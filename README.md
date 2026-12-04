@@ -6,7 +6,7 @@
 
 🇧🇷 Português · [🇺🇸 English](README.en.md) · [🇪🇸 Español](README.es.md)
 
-[![Jogar agora](https://img.shields.io/badge/▶_jogar_agora-GitHub_Pages-ffb21e?style=for-the-badge)](https://wesleyfernandess.github.io/OnAirSimulator/)
+[![Jogar agora](https://img.shields.io/badge/▶_jogar_agora-GitHub_Pages-ffb21e?style=for-the-badge)](https://onairsimulator.com/)
 [![Todos os direitos reservados](https://img.shields.io/badge/©-todos_os_direitos_reservados-2fcf63?style=for-the-badge)](LICENSE)
 [![Mande sua ideia](https://img.shields.io/badge/💡_mande_sua_ideia-issues-4aa3ff?style=for-the-badge)](https://github.com/wesleyfernandess/OnAirSimulator/issues/new/choose)
 
@@ -18,8 +18,8 @@
 
 | Modo | Link |
 |---|---|
-| **Montagem da régie** | https://wesleyfernandess.github.io/OnAirSimulator/ |
-| **Simulador de corte** | https://wesleyfernandess.github.io/OnAirSimulator/simulador-corte/ |
+| **Montagem da régie** | https://onairsimulator.com/ |
+| **Simulador de corte** | https://onairsimulator.com/simulador-corte/ |
 
 Roda no navegador, no computador ou no celular. Não precisa instalar nada nem criar conta. O progresso fica salvo no seu navegador.
 
