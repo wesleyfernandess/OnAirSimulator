@@ -9,7 +9,7 @@ export const BRIEFINGS = [
     id: 'f1-forum',
     title: 'Fase 1 · Fórum com palestra',
     client: 'Associação Comercial da cidade',
-    summary: 'Evento de 3 horas num auditório, transmitido ao vivo pela internet. Você monta a régie do zero.',
+    summary: 'Evento de 3 horas num auditório, transmitido ao vivo pela internet. Você monta toda a produção do zero.',
     rundown: [
       ['00:00', 'Cartela de abertura', 'Arte parada com o nome do evento, rodando do computador.'],
       ['00:01', 'Apresentador entra', 'Abre o evento andando pelo palco, com microfone sem fio.'],
@@ -20,7 +20,7 @@ export const BRIEFINGS = [
     ],
     notes: [
       'Áudio ambiente da plateia (palmas, perguntas) tem que estar na transmissão.',
-      'O local só tem 3 tomadas e um ponto de internet cabeada perto da régie.',
+      'O local só tem 3 tomadas e um ponto de internet cabeada perto da house mix.',
       'Nesta fase o orçamento é livre: monte do seu jeito, o custo fica registrado.'
     ],
     requirements: [

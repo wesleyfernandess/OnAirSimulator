@@ -1,6 +1,6 @@
 # OnAirSimulator: game de treino de produção ao vivo
 
-Jogo web 2D para ensinar a **lógica de montagem de uma régie de evento ao vivo**: o jogador lê um briefing (roteiro do evento), escolhe equipamentos genéricos num catálogo e liga os cabos certos nas portas certas até o sinal de todas as fontes chegar na internet. Funciona como o "jogo dos canos": cada cabo é um cano, e o sinal (a água) tem que chegar ao destino.
+Jogo web 2D para ensinar a **lógica de montagem da produção de um evento ao vivo** (a house mix): o jogador lê um briefing (roteiro do evento), escolhe equipamentos genéricos num catálogo e liga os cabos certos nas portas certas até o sinal de todas as fontes chegar na internet. Funciona como o "jogo dos canos": cada cabo é um cano, e o sinal (a água) tem que chegar ao destino.
 
 Público: quem está começando em produção ao vivo e não tem a lógica do processo (SDI, HDMI, XLR, rede, energia, captura, onde liga o quê). Autor do conteúdo: Wesley (operador e instrutor de vMix). Nada de correria: estrutura bem feita, divertida e didática.
 

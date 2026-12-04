@@ -21,7 +21,7 @@ body:
     id: local
     attributes:
       label: Condições do local
-      description: Tomadas, internet, distância das câmeras até a régie, som do local etc.
+      description: Tomadas, internet, distância das câmeras até a house mix, som do local etc.
   - type: textarea
     id: no-ar
     attributes:
