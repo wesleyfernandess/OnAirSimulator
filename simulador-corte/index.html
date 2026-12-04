@@ -3,7 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OnAirSimulator · Corte</title>
+<title>OnAirSimulator · Simulador de corte</title>
+<meta name="description" content="Treino gratuito de corte ao vivo: siga o diretor, corte no tempo e fuja da câmera sem foco.">
+<meta name="theme-color" content="#111316">
+<link rel="icon" href="../assets/brand/logo-mark.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/brand/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/brand/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OnAirSimulator">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://onairsimulator.com/simulador-corte/">
+<meta property="og:title" content="OnAirSimulator · Simulador de corte">
+<meta property="og:description" content="Treino gratuito de corte ao vivo: o diretor chama os comandos no seu ouvido, você corta no tempo e foge da câmera sem foco.">
+<meta property="og:image" content="https://onairsimulator.com/assets/brand/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OnAirSimulator: monte a régie, ligue os cabos, vá ao ar.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -24,6 +40,7 @@ h1,.lab,button,select{font-family:"Barlow Condensed",Barlow,sans-serif}
 header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:14px max(2vw,14px);border-bottom:1px solid var(--line)}
 h1{margin:0;font-size:28px;line-height:1.05;font-weight:700;letter-spacing:.01em}
 h1 small{display:block;font:500 14px Barlow,sans-serif;color:var(--mute);letter-spacing:0}
+h1{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}h1 small{grid-column:2}.home{grid-row:1/3;display:block;line-height:0}
 .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
 .ctl label{display:grid;gap:2px;font-size:13px;color:var(--mute)}
 select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;font-size:17px;height:44px;padding:0 10px}
@@ -31,7 +48,7 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 #go.stop{background:#3a4049}
 </style>
 <header>
-  <h1>Mesa de Corte<small>Simulador de TD: siga o diretor, corte no tempo e fuja da câmera sem foco</small></h1>
+  <h1><a href="../" class="home" aria-label="Voltar para o OnAirSimulator"><img src="../assets/brand/logo-mark.svg" alt="" width="40" height="40"></a>Mesa de Corte<small>Simulador de TD: siga o diretor, corte no tempo e fuja da câmera sem foco</small></h1>
   <div class="ctl">
     <label>Roteiro<select id="mode"><option value="g">Fórum guiado</option><option value="r">Ao vivo aleatório</option></select></label>
     <label>Ritmo<select id="pace"><option value="6">Treino</option><option value="4" selected>Normal</option><option value="2.6">Ao vivo</option></select></label>
