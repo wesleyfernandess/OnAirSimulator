@@ -10,10 +10,11 @@ export const PORTS = {
   pcie:  { label: 'PCIe',    color: '#ff7a3d', cable: 'Encaixe no slot',      cost: 0,  desc: 'Slot interno do computador onde a placa de captura é encaixada.' },
   pilha: { label: 'Pilha',   color: '#d9c38a', cable: 'Encaixe das pilhas',   cost: 0,  desc: 'Microfone sem fio funciona a pilha. Leve sempre reserva.' },
   lente: { label: 'Lente',   color: '#9aa4b2', cable: 'Encaixe da lente',     cost: 0,  desc: 'Câmera de lente cambiável não faz imagem nenhuma sem lente.' },
-  rf:    { label: 'RF',      color: '#ff5fa2', cable: 'Pareamento sem fio',   cost: 0,  desc: 'Rádio entre o microfone sem fio e o receptor. Precisam estar pareados.' }
+  rf:    { label: 'RF',      color: '#ff5fa2', cable: 'Pareamento sem fio',   cost: 0,  desc: 'Rádio entre o microfone sem fio e o receptor. Precisam estar pareados.' },
+  fone:  { label: 'Fone',    color: '#5fd6c0', cable: 'Cabo de fone (P10/P2)', cost: 6, desc: 'Leva o áudio de retorno até o fone de quem está falando.' }
 };
 
 // Tipos que não carregam sinal de programa: só "habilitam" o equipamento.
 export const UTILITY = new Set(['ac', 'pilha', 'lente']);
 // Tipos que viram item na lista de cabos para levar.
-export const PHYSICAL_CABLES = ['sdi', 'hdmi', 'xlr', 'usb', 'rj45', 'ac'];
+export const PHYSICAL_CABLES = ['sdi', 'hdmi', 'xlr', 'usb', 'rj45', 'ac', 'fone'];

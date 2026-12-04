@@ -24,6 +24,8 @@ const I = {
   // Painel lateral: recolher (seta para o painel) e abrir (seta para fora). Espelhado via CSS no lado direito.
   panelClose: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M16 9l-3 3 3 3"/>',
   panelOpen:  '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M13 9l3 3-3 3"/>',
+  // Mapa de fases: degraus subindo (progressão de nível).
+  phases:   '<path d="M3 20h18"/><path d="M4 20v-4h5v4M9.5 20v-8h5v8M15 20V8h5v12"/><path d="M17.5 3.5v2"/>',
   star:     '<path d="M12 2.8l2.8 5.7 6.3.9-4.55 4.45 1.07 6.27L12 17.2l-5.62 2.95 1.07-6.27L2.9 9.4l6.3-.9z"/>'
 };
 export const icon = (name, size = 22) =>

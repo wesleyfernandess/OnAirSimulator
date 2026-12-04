@@ -56,7 +56,15 @@ export const EQUIPMENT = [
   { id: 'interface', cat: 'Áudio', icon: 'iface', img: 'audio/interface-audio', name: 'Interface de áudio 4 canais', price: 120, roles: [],
     desc: 'Recebe até 4 microfones (XLR) e entrega tudo no computador por USB.', ports: [...P('in', 'xlr', 4), ...P('out', 'usb'), ...AC] },
   { id: 'mesa-som', cat: 'Áudio', icon: 'mixer', img: 'audio/mesa-analogica', name: 'Mesa de som 8 canais', price: 200, roles: [],
-    desc: 'Mixa até 8 entradas. Saída master em XLR e USB.', ports: [...P('in', 'xlr', 8), ...P('out', 'xlr', 2), ...P('out', 'usb'), ...AC] },
+    desc: 'Mixa até 8 entradas. A saída master leva a mixagem de programa (PGM) para o corte; a auxiliar manda o retorno para os fones ou o palco.',
+    ports: [...P('in', 'xlr', 8),
+      { id: 'out-xlr-1', dir: 'out', type: 'xlr', req: false, label: 'Master PGM' },
+      { id: 'out-xlr-2', dir: 'out', type: 'xlr', req: false, label: 'Aux (retorno)' },
+      ...P('out', 'usb'), ...AC] },
+  { id: 'amp-fone', cat: 'Áudio', icon: 'iface', img: 'audio/distribuidor-audio', name: 'Amplificador de fones (4 saídas)', price: 60, roles: [],
+    desc: 'Recebe a saída da mesa de som (XLR) e distribui o retorno para até 4 fones, cada um com volume próprio.', ports: [...P('in', 'xlr'), ...P('out', 'fone', 4), ...AC] },
+  { id: 'fone', cat: 'Áudio', icon: 'mic', img: 'audio/fone-ouvido', name: 'Fone de ouvido fechado', price: 15, roles: ['headphone'],
+    desc: 'Retorno do participante: ouve a si e aos outros. Fechado para o som não vazar no microfone.', ports: [...P('in', 'fone')] },
 
   // Rede
   { id: 'roteador', cat: 'Rede', icon: 'router', img: 'rede/roteador', name: 'Roteador', price: 60, roles: [],
@@ -80,7 +88,11 @@ export const EQUIPMENT = [
   { id: 'local-tomada', cat: 'Local', icon: 'outlet', img: 'energia/tomada-parede', name: 'Tomada do local', price: 0, roles: [], fixed: true,
     desc: 'O local libera só 3 tomadas perto da house mix.', ports: P('out', 'ac', 3) },
   { id: 'local-internet', cat: 'Local', icon: 'globe', img: 'rede/ponto-de-rede', name: 'Internet do local', price: 0, roles: ['internet'], fixed: true,
-    desc: 'Ponto de rede cabeada do local. A transmissão sai por aqui.', ports: P('in', 'rj45') }
+    desc: 'Ponto de rede cabeada do local. A transmissão sai por aqui.', ports: P('in', 'rj45') },
+  { id: 'local-mesa-pa', cat: 'Local', icon: 'mixer', img: 'audio/mesa-digital-16ch', name: 'Mesa de som do PA (técnico da igreja)', price: 0, roles: ['mic', 'pa-feed'], fixed: true,
+    desc: 'Operada pelo técnico de som da igreja, que já microfonou banda e pastor. Peça uma mixagem numa saída auxiliar (XLR) em vez de microfonar tudo de novo.', ports: P('out', 'xlr', 2) },
+  { id: 'local-telao', cat: 'Local', icon: 'monitor', img: 'hdmi/monitor-hdmi-4k', name: 'Telão da igreja', price: 0, roles: ['screen'], fixed: true,
+    desc: 'Projetor/TV do local. Recebe o programa (a saída do corte) por HDMI para a congregação acompanhar.', ports: P('in', 'hdmi') }
 ];
 
 export const CATALOG = Object.fromEntries(EQUIPMENT.map(e => [e.id, e]));

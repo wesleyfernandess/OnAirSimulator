@@ -18,6 +18,8 @@ export function canConnect(cat, state, a, b) {
     let msg = `Não encaixa: ${PORTS[pf.type].label} não liga em ${PORTS[pt.type].label}.`;
     if (pf.type === 'hdmi' && pt.type === 'sdi') msg += ' Use um conversor HDMI → SDI.';
     if (pf.type === 'sdi' && pt.type === 'hdmi') msg += ' Use um conversor SDI → HDMI.';
+    if (pt.type === 'fone') msg += ' Fone só liga na saída de um amplificador de fones. Mande uma saída XLR da mesa de som para o amplificador.';
+    if (pf.type === 'fone') msg += ' A saída de fone vai direto num fone de ouvido.';
     return { ok: false, reason: 'type', msg };
   }
   if (used(state, from) || used(state, to)) return { ok: false, reason: 'busy', msg: 'Essa porta já está ocupada.' };
@@ -71,18 +73,68 @@ export function onAir(cat, state, active = computeActive(cat, state)) {
 
 const withRole = (cat, state, role) => state.devices.filter(d => cat[d.type].roles.includes(role));
 
+// Conjunto de equipamentos ativos que recebem sinal (cabos não utilitários, só por equipamentos ativos)
+// vindo de algum microfone ativo (role 'mic'). Usado no check 'fed' (ex.: retorno de fone).
+export function fedFromMics(cat, state, active = computeActive(cat, state)) {
+  const fwd = new Map();
+  for (const c of state.cables) {
+    if (UTILITY.has(c.type)) continue;
+    if (!fwd.has(c.from.uid)) fwd.set(c.from.uid, []);
+    fwd.get(c.from.uid).push(c.to.uid);
+  }
+  const mics = withRole(cat, state, 'mic').filter(d => active.get(d.uid)).map(d => d.uid);
+  const seen = new Set(mics), fed = new Set(), queue = [...mics];
+  while (queue.length) {
+    const u = queue.shift();
+    for (const down of fwd.get(u) || []) if (!seen.has(down) && active.get(down)) { seen.add(down); fed.add(down); queue.push(down); }
+  }
+  return fed;
+}
+
+// Equipamentos com o role dado, ativos, cujo sinal chega na internet passando por pelo menos um cabo do tipo
+// `cable` (ex.: câmera HDMI -> conversor -> cabo SDI -> captura conta para 'sdi'). Busca no grafo de sinal
+// (cabos não utilitários, só equipamentos ativos) com estado (equipamento, já passou pelo cabo?).
+export function reachedVia(cat, state, role, cable, active = computeActive(cat, state)) {
+  const fwd = new Map();
+  for (const c of state.cables) {
+    if (UTILITY.has(c.type)) continue;
+    if (!fwd.has(c.from.uid)) fwd.set(c.from.uid, []);
+    fwd.get(c.from.uid).push(c);
+  }
+  const isNet = (u) => def(cat, state, u)?.roles.includes('internet');
+  const hit = new Set();
+  for (const d of withRole(cat, state, role)) {
+    if (!active.get(d.uid)) continue;
+    const seen = new Set([`${d.uid}|0`]), queue = [[d.uid, false]];
+    while (queue.length) {
+      const [u, via] = queue.shift();
+      if (via && isNet(u)) { hit.add(d.uid); break; }
+      for (const c of fwd.get(u) || []) {
+        const v = c.to.uid, nv = via || c.type === cable, key = `${v}|${nv ? 1 : 0}`;
+        if (!active.get(v) || seen.has(key)) continue;
+        seen.add(key); queue.push([v, nv]);
+      }
+    }
+  }
+  return hit;
+}
+
 // Avalia os requisitos de um briefing. Devolve { reqs:[{...req, ok, detail}], allOk, active, air }.
 export function evaluate(cat, state, briefing) {
   const active = computeActive(cat, state), air = onAir(cat, state, active);
+  let fed = null;
   const reqs = briefing.requirements.map(r => {
     const k = r.check;
     let ok = false, detail = '';
     if (k.type === 'reach') { const n = withRole(cat, state, k.role).filter(d => air.has(d.uid)).length; ok = n >= k.min; detail = `${Math.min(n, k.min)}/${k.min}`; }
     else if (k.type === 'count') { const n = withRole(cat, state, k.role).length; ok = n >= k.min; detail = `${Math.min(n, k.min)}/${k.min}`; }
     else if (k.type === 'perRole') { const n = withRole(cat, state, k.role).length, need = withRole(cat, state, k.per).length; ok = need > 0 && n >= need; detail = `${n}/${need}`; }
+    else if (k.type === 'fed') { fed ??= fedFromMics(cat, state, active); const n = withRole(cat, state, k.role).filter(d => fed.has(d.uid)).length; ok = n >= k.min; detail = `${Math.min(n, k.min)}/${k.min}`; }
+    else if (k.type === 'via') { const n = reachedVia(cat, state, k.role, k.cable, active).size; ok = n >= k.min; detail = `${Math.min(n, k.min)}/${k.min}`; }
     else if (k.type === 'allActive') { const off = state.devices.filter(d => !active.get(d.uid)); ok = state.devices.length > 2 && off.length === 0; detail = off.length ? `${off.length} desligado(s)` : ''; }
     else if (k.type === 'monitor') {
-      ok = withRole(cat, state, 'monitor').some(m => active.get(m.uid) && state.cables.some(c => c.to.uid === m.uid && !UTILITY.has(c.type) && air.has(c.from.uid) && def(cat, state, c.from.uid).roles.includes('mixer')));
+      // role opcional (padrão 'monitor'): ex. 'screen' para o telão fixo do local (sem energia = já ativo).
+      ok = withRole(cat, state, k.role ?? 'monitor').some(m => active.get(m.uid) && state.cables.some(c => c.to.uid === m.uid && !UTILITY.has(c.type) && air.has(c.from.uid) && def(cat, state, c.from.uid).roles.includes('mixer')));
     }
     else if (k.type === 'budget') {
       const cost = bill(cat, state).total;
