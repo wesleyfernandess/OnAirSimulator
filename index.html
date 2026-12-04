@@ -79,7 +79,8 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 .pbody{flex:1;overflow:auto;padding:4px 12px 12px;visibility:visible;transition:visibility 0s}
 .pane-l .pbody{width:249px}.pane-r .pbody{width:289px}
 .cat-off .pane-l .pbody,.side-off .pane-r .pbody{visibility:hidden;transition:visibility 0s .25s}
-.cat-off .pane-l .phd h2,.side-off .pane-r .phd h2{visibility:hidden}
+.cat-off .pane-l .phd h2,.side-off .pane-r .phd h2{display:none}
+.cat-off .pane-l .phd,.side-off .pane-r .phd{justify-content:center;padding:8px 0 4px}
 .rail{position:absolute;left:0;top:56px;bottom:0;width:47px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 0;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .15s,visibility 0s .15s;text-align:center}
 .cat-off .pane-l .rail,.side-off .pane-r .rail{opacity:1;visibility:visible;transition:opacity .2s .15s,visibility 0s}
 .rail:hover{background:#ffffff08}
