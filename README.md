@@ -2,11 +2,11 @@
 
 # OnAirSimulator
 
-**Treine produção ao vivo jogando: monte a régie, ligue os cabos certos e vá ao ar.**
+**Treine produção ao vivo jogando: monte sua produção, conecte equipamentos e cabos e vá ao ar.**
 
 🇧🇷 Português · [🇺🇸 English](README.en.md) · [🇪🇸 Español](README.es.md)
 
-[![Jogar agora](https://img.shields.io/badge/▶_jogar_agora-GitHub_Pages-ffb21e?style=for-the-badge)](https://wesleyfernandess.github.io/OnAirSimulator/)
+[![Jogar agora](https://img.shields.io/badge/▶_jogar_agora-GitHub_Pages-ffb21e?style=for-the-badge)](https://onairsimulator.com/)
 [![Todos os direitos reservados](https://img.shields.io/badge/©-todos_os_direitos_reservados-2fcf63?style=for-the-badge)](LICENSE)
 [![Mande sua ideia](https://img.shields.io/badge/💡_mande_sua_ideia-issues-4aa3ff?style=for-the-badge)](https://github.com/wesleyfernandess/OnAirSimulator/issues/new/choose)
 
@@ -18,8 +18,8 @@
 
 | Modo | Link |
 |---|---|
-| **Montagem da régie** | https://wesleyfernandess.github.io/OnAirSimulator/ |
-| **Simulador de corte** | https://wesleyfernandess.github.io/OnAirSimulator/simulador-corte/ |
+| **Montagem da produção** | https://onairsimulator.com/ |
+| **Simulador de corte** | https://onairsimulator.com/simulador-corte/ |
 
 Roda no navegador, no computador ou no celular. Não precisa instalar nada nem criar conta. O progresso fica salvo no seu navegador.
 
@@ -37,7 +37,7 @@ O jogo funciona como aquele **jogo dos canos**: cada cabo é um cano e o sinal �
 
 ## 🕹️ Como funciona
 
-### 1. Montagem da régie
+### 1. Montagem da produção
 1. **Leia o briefing.** Você recebe o pedido de um cliente com o roteiro do evento: cartela de abertura, apresentador com microfone sem fio, vídeos, palestrante com slides, 3 câmeras, áudio ambiente. Também vêm as condições do local, como quantas tomadas e onde fica o ponto de internet.
 2. **Escolha os equipamentos.** O catálogo tem equipamentos genéricos: câmeras, lentes, conversores, placas de captura, mesa de corte, computador, notebook, microfones, receptor, interface de áudio, roteador, régua de energia, tripés e até o operador.
 3. **Ligue os cabos.** Arraste de uma porta até outra, ou toque numa porta e depois na outra. Só encaixa **saída em entrada do mesmo tipo**. Errou? O jogo explica por quê, por exemplo: *"HDMI não liga em SDI. Use um conversor HDMI → SDI."*

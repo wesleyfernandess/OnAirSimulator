@@ -10,7 +10,7 @@ Arquivos seus: `index.html`, `src/ui/app.js`, `src/ui/icons.js`, `simulador-cort
 
 Regras:
 - HTML, CSS e JS puros com módulos ES. Sem framework e sem build.
-- Identidade: régie escura (carvão), cor por tipo de cabo (vem de `ports.js`, nunca fixe cor no código da UI), âmbar para ação, Barlow Condensed nos títulos.
+- Identidade: house mix escura (carvão), cor por tipo de cabo (vem de `ports.js`, nunca fixe cor no código da UI), âmbar para ação, Barlow Condensed nos títulos.
 - A UI não decide regra de jogo: tudo vem do motor (`evaluate`, `canConnect`, `missing`, `bill`).
 - Precisa funcionar com mouse, toque (tocar porta e depois a outra) e teclado (Enter na porta). Alvos de toque grandes. Teste a 390 px de largura.
 - Ícones novos: SVG de traço 24×24 em `icons.js`, genéricos e legíveis em 20 px.

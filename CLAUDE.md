@@ -1,13 +1,13 @@
 # OnAirSimulator: game de treino de produção ao vivo
 
-Jogo web 2D para ensinar a **lógica de montagem de uma régie de evento ao vivo**: o jogador lê um briefing (roteiro do evento), escolhe equipamentos genéricos num catálogo e liga os cabos certos nas portas certas até o sinal de todas as fontes chegar na internet. Funciona como o "jogo dos canos": cada cabo é um cano, e o sinal (a água) tem que chegar ao destino.
+Jogo web 2D para ensinar a **lógica de montagem da produção de um evento ao vivo** (a house mix): o jogador lê um briefing (roteiro do evento), escolhe equipamentos genéricos num catálogo e liga os cabos certos nas portas certas até o sinal de todas as fontes chegar na internet. Funciona como o "jogo dos canos": cada cabo é um cano, e o sinal (a água) tem que chegar ao destino.
 
 Público: quem está começando em produção ao vivo e não tem a lógica do processo (SDI, HDMI, XLR, rede, energia, captura, onde liga o quê). Autor do conteúdo: Wesley (operador e instrutor de vMix). Nada de correria: estrutura bem feita, divertida e didática.
 
 ## Como rodar
 - `npm run dev` (ou `python3 -m http.server 8080`) e abra http://localhost:8080. Os módulos ES não abrem via `file://`.
 - `npm test` roda os testes do motor (Node 18+, sem dependências).
-- Deploy: site estático publicado no GitHub Pages do repositório (versão oficial).
+- Deploy: site estático no GitHub Pages do repositório, publicado em https://onairsimulator.com (versão oficial).
 
 ## Arquitetura (sem framework, sem build)
 ```
@@ -46,7 +46,7 @@ Cada agente só edita os arquivos da sua área. Mudança que cruza áreas: a orq
 ## Fluxo de contribuição
 - Comunidade: só ideias, sugestões e bugs por issues (modelos em `.github/ISSUE_TEMPLATE/`).
 - Código: Wesley e colaboradores convidados, sempre por pull request revisado pelo Wesley. Nada vai direto na `main`.
-- Licença: todos os direitos reservados. Versão oficial só no GitHub Pages do repositório.
+- Licença: todos os direitos reservados. Versão oficial só em https://onairsimulator.com.
 
 ## Roadmap
 - **v0.1 (feito)**: Fase 1 "Fórum com palestra", montagem livre, custo só informativo, comparação com a referência, link para o simulador de corte.

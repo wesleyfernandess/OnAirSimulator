@@ -3,14 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OnAirSimulator · Montagem</title>
+<title>OnAirSimulator · Monte sua produção e vá ao ar</title>
+<meta name="description" content="Jogo gratuito para treinar produção ao vivo: monte o setup de um evento, conecte equipamentos e cabos e vá ao ar.">
+<meta name="theme-color" content="#111316">
+<link rel="icon" href="assets/brand/logo-mark.svg" type="image/svg+xml">
+<link rel="icon" href="assets/brand/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/brand/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OnAirSimulator">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://onairsimulator.com/">
+<meta property="og:title" content="OnAirSimulator · Monte sua produção e vá ao ar">
+<meta property="og:description" content="Jogo gratuito para treinar produção ao vivo: monte o setup de um evento, conecte equipamentos e cabos e corte o programa com o diretor no seu ouvido.">
+<meta property="og:image" content="https://onairsimulator.com/assets/brand/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OnAirSimulator: monte sua produção, conecte os cabos, vá ao ar.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: técnico de régie montando o evento, didático e sem pressa
+/* VOICE: técnico da house mix montando o evento, didático e sem pressa
    IDEA: planta técnica / bancada de montagem, cabos coloridos por tipo como fita de identificação
    PICTURE: o próprio tabuleiro com equipamentos e cabos; no teste o sinal corre até a internet
-   COLOUR+TYPE: carvão de régie, cor por tipo de cabo, âmbar de ação; Barlow Condensed + Barlow
+   COLOUR+TYPE: carvão de house mix, cor por tipo de cabo, âmbar de ação; Barlow Condensed + Barlow
    LAYOUT: catálogo à esquerda, bancada no centro, briefing/requisitos/custo à direita */
 :root{color-scheme:dark;--bg:#101215;--panel:#171a1f;--card:#1e2229;--line:#2b3139;--ink:#e9ecf1;--mute:#8d96a3;--amb:#ffb21e;--red:#ec3b32;--grn:#2fcf63}
 *{box-sizing:border-box;min-width:0}
@@ -27,13 +43,14 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 .top{height:60px;display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--panel)}
 .top h1{margin:0;font-size:24px;font-weight:700;line-height:1}
 .top h1 small{display:block;font:500 13px Barlow;color:var(--mute)}
+.top h1 .logo{display:block;height:26px;width:auto;margin-bottom:3px}
 .top .sp{flex:1}
 .btn{height:42px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:18px;font-weight:600}
 .btn.go{background:var(--amb);border-color:var(--amb);color:#231700;font-weight:700}
-@media(max-width:640px){.top h1{font-size:19px;white-space:nowrap}.top h1 small{display:none}.top{gap:8px;padding:0 10px}.btn{padding:0 10px;font-size:16px}#bReset{display:none}}
+@media(max-width:640px){.top h1{font-size:19px;white-space:nowrap}.top h1 .logo{height:36px;width:36px;margin:0}.top h1 small{display:none}.top{gap:8px;padding:0 10px}.btn{padding:0 10px;font-size:16px}#bReset{display:none}}
 </style>
 <header class="top">
-  <h1>OnAirSimulator<small id="phase">Fase 1</small></h1>
+  <h1><picture><source media="(max-width:640px)" srcset="assets/brand/logo-mark.svg"><img class="logo" src="assets/brand/logo.svg" alt="OnAirSimulator"></picture><small id="phase">Fase 1</small></h1>
   <span class="sp"></span>
   <button class="btn" id="bBrief">Briefing</button>
   <button class="btn" id="bReset">Recomeçar</button>
