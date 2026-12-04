@@ -7,7 +7,7 @@ Público: quem está começando em produção ao vivo e não tem a lógica do pr
 ## Como rodar
 - `npm run dev` (ou `python3 -m http.server 8080`) e abra http://localhost:8080. Os módulos ES não abrem via `file://`.
 - `npm test` roda os testes do motor (Node 18+, sem dependências).
-- Deploy: site estático publicado no GitHub Pages do repositório (versão oficial).
+- Deploy: site estático no GitHub Pages do repositório, publicado em https://onairsimulator.com (versão oficial).
 
 ## Arquitetura (sem framework, sem build)
 ```
@@ -46,7 +46,7 @@ Cada agente só edita os arquivos da sua área. Mudança que cruza áreas: a orq
 ## Fluxo de contribuição
 - Comunidade: só ideias, sugestões e bugs por issues (modelos em `.github/ISSUE_TEMPLATE/`).
 - Código: Wesley e colaboradores convidados, sempre por pull request revisado pelo Wesley. Nada vai direto na `main`.
-- Licença: todos os direitos reservados. Versão oficial só no GitHub Pages do repositório.
+- Licença: todos os direitos reservados. Versão oficial só em https://onairsimulator.com.
 
 ## Roadmap
 - **v0.1 (feito)**: Fase 1 "Fórum com palestra", montagem livre, custo só informativo, comparação com a referência, link para o simulador de corte.

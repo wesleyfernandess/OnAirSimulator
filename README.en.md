@@ -6,7 +6,7 @@
 
 [🇧🇷 Português](README.md) · 🇺🇸 English · [🇪🇸 Español](README.es.md)
 
-[![Play now](https://img.shields.io/badge/▶_play_now-GitHub_Pages-ffb21e?style=for-the-badge)](https://wesleyfernandess.github.io/OnAirSimulator/)
+[![Play now](https://img.shields.io/badge/▶_play_now-GitHub_Pages-ffb21e?style=for-the-badge)](https://onairsimulator.com/)
 [![All rights reserved](https://img.shields.io/badge/©-all_rights_reserved-2fcf63?style=for-the-badge)](LICENSE)
 [![Send your idea](https://img.shields.io/badge/💡_send_your_idea-issues-4aa3ff?style=for-the-badge)](https://github.com/wesleyfernandess/OnAirSimulator/issues/new/choose)
 
@@ -20,8 +20,8 @@
 
 | Mode | Link |
 |---|---|
-| **Control room setup** | https://wesleyfernandess.github.io/OnAirSimulator/ |
-| **Live switching simulator** | https://wesleyfernandess.github.io/OnAirSimulator/simulador-corte/ |
+| **Control room setup** | https://onairsimulator.com/ |
+| **Live switching simulator** | https://onairsimulator.com/simulador-corte/ |
 
 Runs in the browser, on desktop or mobile. No install, no account. Your progress is saved in your browser.
 
