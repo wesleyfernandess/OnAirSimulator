@@ -7,7 +7,7 @@
 🇧🇷 Português · [🇺🇸 English](README.en.md) · [🇪🇸 Español](README.es.md)
 
 [![Jogar agora](https://img.shields.io/badge/▶_jogar_agora-GitHub_Pages-ffb21e?style=for-the-badge)](https://wesleyfernandess.github.io/OnAirSimulator/)
-[![Licença MIT](https://img.shields.io/badge/licença-MIT-2fcf63?style=for-the-badge)](LICENSE)
+[![Todos os direitos reservados](https://img.shields.io/badge/©-todos_os_direitos_reservados-2fcf63?style=for-the-badge)](LICENSE)
 [![Mande sua ideia](https://img.shields.io/badge/💡_mande_sua_ideia-issues-4aa3ff?style=for-the-badge)](https://github.com/wesleyfernandess/OnAirSimulator/issues/new/choose)
 
 </div>
@@ -102,6 +102,6 @@ Precisa de uma conta gratuita no GitHub para abrir uma issue. Mais detalhes no *
 
 ## 📄 Licença
 
-[MIT](LICENSE). Use, modifique e compartilhe à vontade, inclusive em cursos e treinamentos. Equipamentos e preços do jogo são genéricos e fictícios.
+© Wesley Fernandes. Todos os direitos reservados ([LICENSE](LICENSE)). O código está aberto para consulta, mas a única versão oficial é a do link acima. Para usar o jogo em cursos ou treinamentos, fale com o autor. Equipamentos e preços do jogo são genéricos e fictícios.
 
 Criado por [Wesley Fernandes](https://github.com/wesleyfernandess), com ideias da comunidade de produção ao vivo.

@@ -23,7 +23,9 @@ Pode escrever em português, inglês ou espanhol.
 - Quando uma ideia entra no jogo, a issue é fechada com o link da versão.
 
 ## Pull requests
-Por enquanto o código é mantido só pelo Wesley, então pull requests não são aceitos. Mande a ideia como issue, que ela é implementada por aqui.
+Por enquanto o código é mantido pelo Wesley e por colaboradores convidados, e todo pull request passa pela revisão do Wesley antes de entrar. Pull requests de fora ainda não são aceitos e serão fechados com um pedido para mandar a ideia como issue. A ideia não se perde: ela é implementada por aqui.
+
+Quando a estrutura do jogo estabilizar, os pull requests da comunidade serão liberados, começando por equipamentos e fases novas.
 
 ## Combinados
 - Equipamentos são **genéricos**: nada de marca ou modelo por enquanto.
