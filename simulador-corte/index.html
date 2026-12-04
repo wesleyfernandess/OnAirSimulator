@@ -20,6 +20,9 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="OnAirSimulator: monte sua produção, conecte os cabos, vá ao ar.">
 <meta name="twitter:card" content="summary_large_image">
+<!-- Botão Reportar: e-mail de contato do projeto (preencher) e modelo de issue de bug no GitHub. -->
+<meta name="onair-report-mail" content="">
+<meta name="onair-report-issue" content="https://github.com/wesleyfernandess/OnAirSimulator/issues/new?template=bug.yml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -46,6 +49,9 @@ h1{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:cente
 select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;font-size:17px;height:44px;padding:0 10px}
 #go{height:44px;padding:0 22px;border:0;border-radius:8px;background:var(--red);color:#fff;font-size:20px;font-weight:700;cursor:pointer}
 #go.stop{background:#3a4049}
+#bReport{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-size:18px;font-weight:600;cursor:pointer}
+#bReport svg{color:var(--amb)}
+#go:focus-visible,#bReport:focus-visible,.rp button:focus-visible,.rp a:focus-visible,.rp summary:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
 </style>
 <header>
   <h1><a href="../" class="home" aria-label="Voltar para o OnAirSimulator"><img src="../assets/brand/logo-mark.svg" alt="" width="40" height="40"></a>Mesa de Corte<small>Simulador de TD: siga o diretor, corte no tempo e fuja da câmera sem foco</small></h1>
@@ -54,6 +60,7 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
     <label>Ritmo<select id="pace"><option value="6">Treino</option><option value="4" selected>Normal</option><option value="2.6">Ao vivo</option></select></label>
     <label>Voz do diretor<select id="lang"><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option><option value="off">Só texto</option></select></label>
     <button id="go">Começar</button>
+    <button id="bReport" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-4.5 3.5V16.5H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z"/><path d="M12 7.5v4.5"/><path d="M12 14.6v.01"/></svg>Reportar</button>
   </div>
 </header>
 
@@ -145,6 +152,31 @@ aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;pa
   <button id="again">Ir ao ar de novo</button>
 </div></div>
 
+<style>
+/* painel Reportar (mesmo desenho do jogo de montagem) */
+#rp{position:fixed;inset:0;background:#000c;display:none;place-items:center;padding:16px;z-index:6;overflow:auto}
+#rp.show{display:grid}
+.rp{background:var(--panel);border:1px solid var(--line);border-radius:14px;max-width:720px;width:100%;padding:24px;outline:none}
+.rp .cl{color:var(--amb);font:600 16px "Barlow Condensed",sans-serif;margin:0 0 4px}
+.rp h2{margin:0;font:700 34px/1.05 "Barlow Condensed",sans-serif}
+.rp>p{margin:8px 0}
+.rp-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 4px}
+.rp-opt{display:flex;flex-direction:column;gap:8px;background:#22262d;border:1px solid var(--line);border-radius:12px;padding:14px}
+.rp-opt h3{display:flex;align-items:center;gap:8px;margin:0;font:700 24px/1.1 "Barlow Condensed",sans-serif}
+.rp-opt h3 svg{color:var(--amb)}
+.rp-opt .who{margin:0;color:#c3cad4;font-size:14px}
+.rp .b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#2b313a;color:var(--ink);font:600 18px "Barlow Condensed",sans-serif;text-decoration:none;cursor:pointer}
+.rp .b.go{background:var(--amb);border-color:var(--amb);color:#231700;font-weight:700}
+.rp-addr{display:flex;gap:6px}
+.rp-addr input{flex:1;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px Barlow,sans-serif;padding:0 10px}
+.rp .ok{color:var(--grn);font-size:13px;margin:0;min-height:1.4em}
+.rp details{margin:10px 0 0}.rp summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--mute);font-size:14px}
+.rp textarea{width:100%;min-height:170px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:#c3cad4;font:13px/1.4 ui-monospace,monospace;padding:8px;resize:vertical}
+.rp .acts{display:flex;gap:10px;margin-top:16px}
+@media(max-width:600px){.rp-opts{grid-template-columns:1fr}.rp{padding:18px}}
+</style>
+<div id="rp" role="dialog" aria-modal="true" aria-labelledby="rpT"><div class="rp" id="rpBody" tabindex="-1"></div></div>
+
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -202,7 +234,7 @@ function take(n){if(S.trans)return;judge(n);S.pgm=n;S.lastT='cut';check()}
 function dsk(){if(run&&(!cur||cur.t!=='dsk'))err('GC não pedido');S.dsk=!S.dsk;check()}
 function ftb(){if(run&&(!cur||cur.t!=='ftb'))err('Fade não pedido');S.ftb=!S.ftb;check()}
 $('bCut').onclick=cut;$('bAuto').onclick=auto;$('bDsk').onclick=dsk;$('bFtb').onclick=ftb;
-addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.repeat)return;const m=e.code.match(/^(?:Digit|Numpad)([1-5])$/);
+addEventListener('keydown',e=>{if(rpOpen()){if(e.key==='Escape'){e.preventDefault();closeReport()}return}if(e.target.tagName==='SELECT'||e.repeat)return;const m=e.code.match(/^(?:Digit|Numpad)([1-5])$/);
  if(m){e.preventDefault();e.shiftKey?take(+m[1]):prev(+m[1]);return}
  const k=e.key.toLowerCase();if(e.code==='Space'){e.preventDefault();cut()}else if(k==='enter'){e.preventDefault();auto()}else if(k==='g')dsk();else if(k==='f')ftb();else if(k==='escape'&&run)stop()});
 
@@ -260,6 +292,43 @@ function finish(){stop();const pct=scored?Math.round(hits/scored*100):0;$('rPct'
  $('rTxt').textContent=pct>=95&&!errs?'Programa limpo. Pode assumir a mesa.':pct>=80?'Bom programa, alguns tropeços.':pct>=60?'Deu pra ir ao ar, mas o diretor ficou nervoso.':'Treina mais um pouco antes do ao vivo.';
  $('rRt').textContent=rts.length?avg(rts).toFixed(2)+'s':'–';$('rErr').textContent=errs;$('rF').textContent=frt.length?avg(frt).toFixed(2)+'s':'–';$('res').classList.add('show');$('cue').textContent='Fim do programa.'}
 $('go').onclick=()=>run?stop():start();$('again').onclick=start;
+
+/* ---------- reportar (e-mail ou GitHub) ---------- */
+const meta=n=>(document.querySelector(`meta[name="${n}"]`)?.content||'').trim();
+const MAIL=meta('onair-report-mail'),ISSUE=meta('onair-report-issue');
+const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SV=p=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const IC={mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/>',code:'<path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 5l-3 14"/>',copy:'<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/>'};
+const optTxt=id=>$(id).selectedOptions[0]?.textContent||$(id).value;
+function reportText(){return['O que aconteceu:','','','','---','Dados técnicos (sem dados pessoais)','Página: Simulador de corte',
+ `Roteiro: ${optTxt('mode')} · Ritmo: ${optTxt('pace')} · Voz: ${optTxt('lang')}`,
+ `Programa: ${run?'no ar':'parado'} · Acertos: ${hits}/${scored} · Erros: ${errs}`,
+ `Navegador: ${navigator.userAgent}`,`Tela: ${innerWidth}×${innerHeight} (densidade ${devicePixelRatio||1})`,
+ `Data: ${new Date().toISOString()}`,`Página: ${location.origin}${location.pathname}`].join('\r\n')}
+async function copyTxt(t,f){try{await navigator.clipboard.writeText(t);return true}catch{}try{f.focus();f.select();if(document.execCommand('copy'))return true}catch{}return false}
+let rpFrom=null;
+function openReport(){rpFrom=document.activeElement;const text=reportText();
+ const mailto=`mailto:${encodeURIComponent(MAIL).replace('%40','@')}?subject=${encodeURIComponent('[OnAirSimulator] Simulador de corte')}&body=${encodeURIComponent(text)}`;
+ $('rpBody').innerHTML=`<p class="cl">Ajude a melhorar o jogo</p><h2 id="rpT">Reportar um problema</h2>
+ <p>Achou um erro ou tem uma sugestão? Escolha o jeito mais fácil para você. O relatório leva só dados técnicos, nada pessoal.</p>
+ <div class="rp-opts">${MAIL?`<section class="rp-opt" aria-labelledby="rpM"><h3 id="rpM">${SV(IC.mail)}Por e-mail</h3><p class="who">Mais fácil, não precisa de conta.</p>
+  <a class="b go" href="${escH(mailto)}">${SV(IC.mail)}Abrir e-mail</a>
+  <p class="who">Não abriu nenhum app de e-mail? Copie o endereço e o relatório e mande pelo seu e-mail.</p><div class="rp-addr"><input id="rpAddr" readonly value="${escH(MAIL)}" aria-label="Endereço de e-mail"><button class="b" id="rpCA">${SV(IC.copy)}Copiar</button></div>
+  <button class="b" id="rpCT">${SV(IC.copy)}Copiar relatório</button><p class="ok" id="rpMO" role="status"></p></section>`
+  :`<section class="rp-opt" aria-labelledby="rpM"><h3 id="rpM">${SV(IC.copy)}Copiar o relatório</h3><p class="who">Copia os dados técnicos para você colar onde preferir.</p>
+  <button class="b" id="rpCT">${SV(IC.copy)}Copiar relatório</button><p class="ok" id="rpMO" role="status"></p></section>`}
+ ${ISSUE?`<section class="rp-opt" aria-labelledby="rpG"><h3 id="rpG">${SV(IC.code)}Pelo GitHub</h3><p class="who">Para quem já usa GitHub. Abre uma issue no repositório do jogo.</p>
+  <a class="b" id="rpI" href="${escH(ISSUE)}" target="_blank" rel="noopener">${SV(IC.code)}Abrir issue no GitHub</a><p class="who">Ao abrir, o relatório é copiado: cole na issue.</p><p class="ok" id="rpGO" role="status"></p></section>`:''}</div>
+ <details id="rpRaw"><summary>Ver o relatório</summary><textarea id="rpTx" readonly aria-label="Relatório técnico">${escH(text)}</textarea></details>
+ <div class="acts"><button class="b" id="rpX">Fechar</button></div>`;
+ const f=$('rpTx'),cp=async(id,msg)=>{const ok=await copyTxt(text,f);if(!ok){$('rpRaw').open=true;f.focus();f.select()}$(id).textContent=ok?msg:'Não deu para copiar sozinho: o relatório está selecionado abaixo. Copie com Ctrl+C (no celular, segure e copie).'};
+ if($('rpCA'))$('rpCA').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(MAIL);ok=true}catch{}if(!ok){$('rpAddr').focus();$('rpAddr').select();try{ok=document.execCommand('copy')}catch{}}$('rpMO').textContent=ok?'Endereço copiado.':'Endereço selecionado: copie com Ctrl+C.'};
+ $('rpCT').onclick=()=>cp('rpMO',MAIL?'Relatório copiado. Cole no corpo do e-mail.':'Relatório copiado.');
+ if($('rpI'))$('rpI').onclick=()=>{cp('rpGO','Relatório copiado. Cole na issue.')};
+ $('rpX').onclick=closeReport;$('rp').classList.add('show');$('rp').scrollTop=0;$('rpBody').focus()}
+function closeReport(){if(!$('rp').classList.contains('show'))return;$('rp').classList.remove('show');(rpFrom&&rpFrom.isConnected?rpFrom:$('bReport')).focus()}
+const rpOpen=()=>$('rp').classList.contains('show');
+$('bReport').onclick=openReport;$('rp').addEventListener('click',e=>{if(e.target===$('rp'))closeReport()});
 
 /* ---------- render ---------- */
 const pv=$('pvw').getContext('2d'),pg=$('pgm').getContext('2d'),tc=tiles.slice(1).map(d=>d.querySelector('canvas').getContext('2d'));

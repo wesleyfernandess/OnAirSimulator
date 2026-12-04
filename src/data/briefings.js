@@ -25,6 +25,7 @@
 // Campos do briefing ligados ao orçamento (v0.3):
 //  budget                     -> verba/cachê fixo que o cliente paga pelo evento, em $ (moeda neutra do jogo)
 //  stars.efficiency           -> 3ª estrela pede custo <= custo da referência × efficiency
+//  stars.mistakes             -> encaixes recusados tolerados para a 3ª estrela (F1 3, F2 2, F3 1, F4 0)
 //  minLevel                   -> nível da Carreira que libera a fase (v0.2)
 //
 // Campo do local:
@@ -41,7 +42,7 @@ export const BRIEFINGS = [
     client: 'Associação Comercial da cidade',
     minLevel: 1,
     budget: 4000,
-    stars: { efficiency: 1.05 },
+    stars: { efficiency: 1.05, mistakes: 3 },
     summary: 'Evento de 3 horas num auditório, transmitido ao vivo pela internet. Você monta toda a produção do zero.',
     rundown: [
       ['00:00', 'Cartela de abertura', 'Arte parada com o nome do evento, rodando do computador.'],
@@ -77,7 +78,7 @@ export const BRIEFINGS = [
     client: 'Canal de entrevistas (podcast semanal)',
     minLevel: 2,
     budget: 2700,
-    stars: { efficiency: 1.05 },
+    stars: { efficiency: 1.05, mistakes: 2 },
     summary: 'Gravação e live de 1h30 num estúdio pequeno. Dois apresentadores e um convidado conversam sentados à mesa, e o episódio vai ao vivo para a internet enquanto grava.',
     rundown: [
       ['00:00', 'Vinheta de abertura', 'Vídeo curto com a marca do canal, rodando de um computador.'],
@@ -113,7 +114,7 @@ export const BRIEFINGS = [
     client: 'Igreja Batista do bairro (equipe de mídia)',
     minLevel: 3,
     budget: 3000,
-    stars: { efficiency: 1.05 },
+    stars: { efficiency: 1.05, mistakes: 1 },
     venue: ['local-tomada', 'local-internet', 'local-mesa-pa', 'local-telao'],
     summary: 'Culto de domingo à noite, 2 horas, com banda ao vivo. A igreja quer transmitir pela internet e mostrar o mesmo programa no telão do templo.',
     rundown: [
@@ -154,7 +155,7 @@ export const BRIEFINGS = [
     client: 'Igreja Batista do bairro (a própria equipe de mídia)',
     minLevel: 4,
     budget: 4750,
-    stars: { efficiency: 1.05 },
+    stars: { efficiency: 1.05, mistakes: 0 },
     venue: ['local-tomada', 'local-tomada-palco', 'local-internet', 'local-telao'],
     summary: 'A igreja montou a própria equipe de mídia e quer a estrutura completa: corte num computador, transmissão num computador separado, 4 câmeras, mesa de som própria, projeção de letras no telão e TVs de retorno no palco. Culto de domingo à noite, 2 horas.',
     rundown: [

@@ -1,13 +1,20 @@
 """Playtest v0.3 (orçamento, estrelas, carreira) com Playwright/Chromium.
 Uso: python3 -m http.server 8791 (na raiz) e depois python3 tests/e2e/qa_v03.py
+(porta configurável: QA_PORT=8791 python3 tests/e2e/qa_v03.py)
 Screenshots em /tmp/qa/. Imprime um log de verificações (OK/FALHA)."""
-import json, re, subprocess, sys
+import json, os, re, subprocess, sys
 from playwright.sync_api import sync_playwright
 
-BASE = 'http://localhost:8791/'
+PORT = os.environ.get('QA_PORT', '8791')
+BASE = f'http://localhost:{PORT}/'
 OUT = '/tmp/qa/'
+os.makedirs(OUT, exist_ok=True)
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 RESULTS = []
 CONSOLE = []
+F1 = 'f1-forum'
+BKEY = f'onair-bancada-{F1}'          # bancada da Fase 1 (antes da v0.2 era 'regie-montagem-v1')
+NCAB = f"JSON.parse(localStorage.getItem('{BKEY}')).state.cables.length"
 
 def check(name, cond, info=''):
     RESULTS.append((bool(cond), name, info))
@@ -15,9 +22,33 @@ def check(name, cond, info=''):
 
 # Solução de referência gerada pelo próprio módulo, com posições em grade.
 REF = json.loads(subprocess.check_output(['node', '--input-type=module', '-e',
-    "import {referenceF1} from '/home/claude/onairsimulator/src/data/solutions.js';"
+    f"import {{referenceF1}} from '{ROOT}/src/data/solutions.js';"
     "const r=referenceF1();r.devices.forEach((d,i)=>{d.x=20+(i%8)*250;d.y=20+Math.floor(i/8)*330});"
     "console.log(JSON.stringify(r))"]))
+CABLE_COST = json.loads(subprocess.check_output(['node', '--input-type=module', '-e',
+    f"import {{PORTS}} from '{ROOT}/src/data/ports.js';"
+    "console.log(JSON.stringify(Object.fromEntries(Object.entries(PORTS).map(([k, v]) => [k, v.cost]))))"]))
+# Fases (e "em breve") que seguem trancadas no nível 2, lidas dos dados.
+LOCKED_LV2 = int(subprocess.check_output(['node', '--input-type=module', '-e',
+    f"import {{BRIEFINGS, UPCOMING}} from '{ROOT}/src/data/briefings.js';"
+    "console.log([...BRIEFINGS, ...UPCOMING].filter(b => (b.minLevel ?? 1) > 2).length)"]))
+TOL = int(subprocess.check_output(['node', '--input-type=module', '-e',
+    f"import {{BRIEFINGS}} from '{ROOT}/src/data/briefings.js';"
+    f"console.log(BRIEFINGS.find(b => b.id === '{F1}').stars?.mistakes ?? 0)"]))
+
+
+def nb(t):
+    """Normaliza o espaço não separável que o jogo usa em valores ($\u00a0931)."""
+    return t.replace('\xa0', ' ')
+
+
+def mist_txt(n):
+    return f"Erros de conexão: {n} de {TOL} {'tolerado' if TOL == 1 else 'tolerados'}"
+
+
+def hdr(p):
+    """Cabeçalho da carreira: (nível, caixa). O botão tem também o contador de cartas de ajuda."""
+    return p.inner_text('#bCareer > b'), nb(p.inner_text('#bCareer .cm'))
 
 def ref_state(mistakes=0, extra=()):
     st = json.loads(json.dumps(REF))
@@ -33,14 +64,25 @@ def new_page(browser, w, h, ls=None):
     if ls is not None:
         ctx.add_init_script(f"if(!sessionStorage.getItem('qa')){{sessionStorage.setItem('qa','1');"
                             f"localStorage.clear();" + ''.join(
-            f"localStorage.setItem({json.dumps(k)},{json.dumps(json.dumps(v))});" for k, v in ls.items()) + "}")
+            f"localStorage.setItem({json.dumps(k)},{json.dumps(v if isinstance(v, str) else json.dumps(v))});" for k, v in ls.items()) + "}")
     p = ctx.new_page()
     tag = f'{w}x{h}'
-    p.on('console', lambda m: m.type in ('error', 'warning') and 'fonts.g' not in m.text and CONSOLE.append((tag, m.type, m.text)))
+    p.on('console', lambda m: m.type in ('error', 'warning') and 'fonts.g' not in m.text + (m.location or {}).get('url', '') and CONSOLE.append((tag, m.type, m.text)))
     p.on('pageerror', lambda e: CONSOLE.append((tag, 'pageerror', str(e))))
     p.on('requestfailed', lambda r: 'fonts.g' not in r.url and CONSOLE.append((tag, 'requestfailed', r.url)))
     p.goto(BASE); p.wait_for_selector('.dev')
     return ctx, p
+
+
+def bench_ls(st):
+    """localStorage com a bancada da F1 e a F1 como fase atual (pula a tela de fases)."""
+    return {BKEY: st, 'onair-fase-atual': F1}
+
+
+def pick_f1(p):
+    """Primeira visita: a tela de fases abre; escolher a F1 abre o briefing."""
+    p.wait_for_selector('#fases.show')
+    p.click(f'[data-play="{F1}"]'); p.wait_for_selector('#brief.show')
 
 def dot(p, uid, port):
     loc = p.locator(f'.port[data-uid="{uid}"][data-port="{port}"] i')
@@ -60,14 +102,14 @@ def tap_connect(p, a, b):
     x, y = dot(p, *b); p.mouse.click(x, y); p.wait_for_timeout(80)
 
 def panel(p):
-    return {'tot': p.inner_text('#tot'), 'req': p.inner_text('#reqCount'),
+    return {'tot': nb(p.inner_text('#tot')), 'req': p.inner_text('#reqCount'),
             'bar': p.eval_on_selector('#reqBar i', 'e=>e.style.width'),
             'cost': p.eval_on_selector('#costBar i', 'e=>e.style.width'),
-            'mist': p.inner_text('#mist'), 'profit': p.inner_text('#profit')}
+            'mist': p.inner_text('#mist'), 'profit': nb(p.inner_text('#profit'))}
 
 def test_tx(p):
     p.click('#bTest'); p.wait_for_selector('#result.show', timeout=5000); p.wait_for_timeout(300)
-    return p.inner_text('#resBody')
+    return nb(p.inner_text('#resBody'))
 
 def nstars(p):
     return p.get_attribute('#resBody .stars', 'aria-label')
@@ -94,7 +136,9 @@ with sync_playwright() as pw:
 
     # ---------- 1. montagem do zero arrastando (1440x900) ----------
     ctx, p = new_page(br, 1440, 900, ls={})
-    check('1. briefing abre na primeira visita', p.is_visible('#brief.show'))
+    check('1. primeira visita abre a tela de fases', p.is_visible('#fases.show'))
+    pick_f1(p)
+    check('1. briefing abre ao escolher a Fase 1', p.is_visible('#brief.show'))
     p.click('#bStart')
     for t in ['cam-fixa', 'cap-sdi', 'pc', 'regua']:
         p.click(f'#cat [data-add="{t}"]'); p.wait_for_timeout(80)
@@ -107,14 +151,18 @@ with sync_playwright() as pw:
              (('regua#6', 'out-ac-1'), ('pc#5', 'in-ac-1')),
              (('regua#6', 'out-ac-2'), ('cam-fixa#3', 'in-ac-1'))]
     for a, b in steps:
-        n = p.evaluate("JSON.parse(localStorage.getItem('regie-montagem-v1')).state.cables.length")
+        n = p.evaluate(NCAB)
         drag(p, a, b)
-        n2 = p.evaluate("JSON.parse(localStorage.getItem('regie-montagem-v1')).state.cables.length")
+        n2 = p.evaluate(NCAB)
         seq.append(panel(p))
         check(f'1. arrasto {a[0]}:{a[1]} -> {b[0]}:{b[1]} cria cabo', n2 == n + 1, f'{n}->{n2}')
     print('   painel por passo:'); [print('   ', s) for s in seq]
     tots = [s['tot'] for s in seq]
-    check('1. custo muda a cada cabo ligado', all(tots[i] != tots[i + 1] for i in range(len(tots) - 1)), ' | '.join(tots))
+    # Cada cabo soma o próprio preço (ports.js). Energia e slot PCIe custam 0: o total não muda neles.
+    val = [int(re.match(r'\$ ([\d.]+)', t).group(1).replace('.', '')) for t in tots]
+    want = [CABLE_COST[a[1].split('-')[1]] for a, _ in steps]
+    check('1. custo soma o preço de cada cabo ligado', [val[i + 1] - val[i] for i in range(len(steps))] == want and any(want),
+          ' | '.join(tots) + f' esperado +{want}')
     reqs = [s['req'] for s in seq]
     check('1. contador/barra do checklist mudam em algum ponto da montagem', len(set(reqs)) > 1 or len(set(s['bar'] for s in seq)) > 1, ' | '.join(reqs))
     p.screenshot(path=OUT + 'montagem-do-zero-desktop.png')
@@ -126,7 +174,7 @@ with sync_playwright() as pw:
     drag(p, ('cam-fixa#3', 'out-hdmi-1'), ('cap-sdi#4', 'in-sdi-2'))
     toast_txt = p.inner_text('#tMsg')
     check('4. HDMI em SDI recusado com dica de conversor', 'conversor HDMI → SDI' in toast_txt, toast_txt)
-    check('4. erro soma 1 em "Erros de conexão"', p.inner_text('#mist') == 'Erros de conexão: 1', p.inner_text('#mist'))
+    check('4. erro soma 1 em "Erros de conexão"', p.inner_text('#mist') == mist_txt(1), p.inner_text('#mist'))
     p.screenshot(path=OUT + 'erro-hdmi-sdi-toast.png')
     # teste incompleto
     body = test_tx(p)
@@ -138,7 +186,7 @@ with sync_playwright() as pw:
 
     # ---------- solução de referência montada 100% pela interface (modo toque) ----------
     ctx, p = new_page(br, 2600, 1900, ls={})
-    p.click('#bStart')
+    pick_f1(p); p.click('#bStart')
     for d in REF['devices'][2:]:
         p.click(f'#cat [data-add="{d["type"]}"]'); p.wait_for_timeout(30)
     uids = p.eval_on_selector_all('.dev', 'els=>els.map(e=>e.dataset.uid)')
@@ -149,7 +197,7 @@ with sync_playwright() as pw:
             tap_connect(p, (c['from']['uid'], c['from']['port']), (c['to']['uid'], c['to']['port']))
         except Exception as e:
             ok_all = False; print('   falhou cabo', c, e)
-    ncab = p.evaluate("JSON.parse(localStorage.getItem('regie-montagem-v1')).state.cables.length")
+    ncab = p.evaluate(NCAB)
     check('REF-UI. todos os cabos da referência ligados pela interface', ncab == len(REF['cables']), f'{ncab}/{len(REF["cables"])}; {p.inner_text("#mist")}')
     print('   painel REF-UI:', panel(p))
     body = test_tx(p)
@@ -157,17 +205,17 @@ with sync_playwright() as pw:
     close_result(p); ctx.close()
 
     # ---------- 2. referência no localStorage: 3 estrelas ----------
-    ctx, p = new_page(br, 1440, 900, ls={'regie-montagem-v1': ref_state()})
+    ctx, p = new_page(br, 1440, 900, ls=bench_ls(ref_state()))
     pn = panel(p); print('   painel ref:', pn)
-    check('2. painel mostra R$ 3.069 de R$ 4.000', 'R$ 3.069' in pn['tot'] and 'R$ 4.000' in pn['tot'], pn['tot'])
+    check('2. painel mostra $ 3.069 de $ 4.000', '$ 3.069' in pn['tot'] and '$ 4.000' in pn['tot'], pn['tot'])
     check('2. checklist 12/12 e barra 100%', pn['req'] == '12/12' and pn['bar'] == '100%', pn['req'] + ' ' + pn['bar'])
     body = test_tx(p)
     print('   resultado ref:\n     ' + body.replace('\n', '\n     '))
     check('2. No ar! com 3 estrelas', 'No ar!' in body and nstars(p) == '3 de 3 estrelas', nstars(p))
-    check('2. +300 XP e +R$ 931', '+300 XP' in body and '+R$ 931' in body)
+    check('2. +300 XP e +$ 931', '+300 XP' in body and '+$ 931' in body)
     check('2. "Subiu para o nível 2!"', 'Subiu para o nível 2!' in body)
     p.screenshot(path=OUT + 'resultado-3-estrelas.png')
-    check('2. botão do cabeçalho virou Nv 2 · R$ 931', 'Nv 2' in p.inner_text('#bCareer') and '931' in p.inner_text('#bCareer'), p.inner_text('#bCareer'))
+    check('2. botão do cabeçalho virou Nv 2 · $ 931', hdr(p) == ('2', '· $ 931'), hdr(p))
     close_result(p)
     body = test_tx(p)
     check('2. segundo teste diz "Nada novo"', 'Nada novo' in body and '+300' not in body)
@@ -178,19 +226,22 @@ with sync_playwright() as pw:
     # ---------- 5. Carreira desktop ----------
     p.click('#bCareer'); p.wait_for_selector('#career.show'); p.wait_for_timeout(200)
     ct = p.inner_text('#careerBody'); print('   carreira modal:\n     ' + ct.replace('\n', '\n     '))
-    check('5. Carreira mostra nível 2, XP, caixa', 'Nível 2' in ct and 'XP' in ct and 'R$ 931' in ct)
+    check('5. Carreira mostra nível 2, XP, caixa', 'Nível 2' in ct and 'XP' in ct and '$ 931' in nb(ct))
     check('5. Fase 1 com 3 estrelas', p.get_attribute('#careerBody .phases li:first-child .mini', 'aria-label') == '3 de 3 estrelas')
-    check('5. fases 3 e 4 trancadas, fase 2 liberada no nível 2', p.locator('#careerBody li.locked').count() == 2, str(p.locator('#careerBody li.locked').count()))
+    check(f'5. no nível 2 só a fase 2 destranca ({LOCKED_LV2} fases acima do nível 2 trancadas)',
+          p.locator('#careerBody li.locked').count() == LOCKED_LV2 and 'Podcast' in p.inner_text('#careerBody .phases li:nth-child(2)')
+          and 'locked' not in (p.get_attribute('#careerBody .phases li:nth-child(2)', 'class') or ''),
+          str(p.locator('#careerBody li.locked').count()))
     p.screenshot(path=OUT + 'carreira-desktop.png')
-    p.click('#cWipe'); p.wait_for_timeout(150)
-    check('5. Recomeçar pede confirmação no modal', p.is_visible('#cYes') and p.is_visible('#cNo'))
+    p.click('#wWipe'); p.wait_for_timeout(150)
+    check('5. Recomeçar pede confirmação no modal', p.is_visible('#career #wYes') and p.is_visible('#career #wNo'))
     p.screenshot(path=OUT + 'carreira-confirmar.png')
-    p.click('#cNo'); p.wait_for_timeout(100)
+    p.click('#wNo'); p.wait_for_timeout(100)
     check('5. Cancelar mantém a carreira', career_ls(p)['xp'] == 300)
-    p.click('#cWipe'); p.click('#cYes'); p.wait_for_timeout(200)
-    cr = career_ls(p); ncab = p.evaluate("JSON.parse(localStorage.getItem('regie-montagem-v1')).state.cables.length")
+    p.click('#wWipe'); p.click('#wYes'); p.wait_for_timeout(200)
+    cr = career_ls(p); ncab = p.evaluate(NCAB)
     check('5. Apagar zera só a carreira', cr['xp'] == 0 and cr['money'] == 0 and cr['phases'] == {} and ncab == len(REF['cables']), f'{cr} cabos={ncab}')
-    check('5. cabeçalho volta a Nv 1', 'Nv 1' in p.inner_text('#bCareer'), p.inner_text('#bCareer'))
+    check('5. cabeçalho volta a Nv 1', hdr(p)[0] == '1', hdr(p))
     p.keyboard.press('Escape'); p.wait_for_timeout(100)
     check('5. Esc fecha Carreira', not p.is_visible('#career.show'))
     # ganha de novo para testar reload
@@ -198,7 +249,7 @@ with sync_playwright() as pw:
 
     # ---------- 6. reload ----------
     p.reload(); p.wait_for_selector('.dev'); p.wait_for_timeout(300)
-    check('6. reload mantém carreira (Nv 2)', 'Nv 2' in p.inner_text('#bCareer'), p.inner_text('#bCareer'))
+    check('6. reload mantém carreira (Nv 2)', hdr(p)[0] == '2', hdr(p))
     check('6. reload mantém bancada', p.locator('.dev').count() == len(REF['devices']) and p.inner_text('#reqCount') == '12/12')
     check('6. briefing não reabre após reload', not p.is_visible('#brief.show'))
 
@@ -208,7 +259,7 @@ with sync_playwright() as pw:
     body = test_tx(p)
     print('   resultado +cinegrafista:\n     ' + body.replace('\n', '\n     '))
     check('3. cinegrafista -> 2 estrelas', nstars(p) == '2 de 3 estrelas', nstars(p))
-    check('3. motivo: R$ 450 acima da referência', 'R$ 450 acima da referência' in body)
+    check('3. motivo: $ 450 acima da referência', '$ 450 acima da referência' in body)
     p.screenshot(path=OUT + 'resultado-2-estrelas.png')
     close_result(p)
     # ---------- 3b. estoura a verba ----------
@@ -224,33 +275,40 @@ with sync_playwright() as pw:
     body = test_tx(p)
     print('   resultado estourado:\n     ' + body.replace('\n', '\n     '))
     check('3. estourou -> 1 estrela', nstars(p) == '1 de 3 estrelas', nstars(p))
-    check('3. motivo: Estourou a verba em R$ 19', 'Estourou a verba em R$ 19' in body)
+    check('3. motivo: Estourou a verba em $ 19', 'Estourou a verba em $ 19' in body)
     p.screenshot(path=OUT + 'resultado-1-estrela.png')
     close_result(p)
     ctx.close()
 
-    # ---------- 4. erro de conexão tira a 3a estrela ----------
-    ctx, p = new_page(br, 1440, 900, ls={'regie-montagem-v1': ref_state()})
+    # ---------- 4. erro de conexão além da tolerância da fase tira a 3a estrela ----------
+    ctx, p = new_page(br, 1440, 900, ls=bench_ls(ref_state()))
     # câmera cam-fixa#7 (col 4,row0) e placa cap-sdi#?; ache uids
     cap = [d['uid'] for d in REF['devices'] if d['type'] == 'cap-sdi'][0]
     cam = [d['uid'] for d in REF['devices'] if d['type'] == 'cam-fixa'][0]
     drag(p, (cam, 'out-hdmi-1'), (cap, 'in-sdi-1'))
-    check('4. erro registrado na referência', p.inner_text('#mist') == 'Erros de conexão: 1', p.inner_text('#mist') + ' / ' + p.inner_text('#tMsg'))
+    check('4. erro registrado na referência', p.inner_text('#mist') == mist_txt(1), p.inner_text('#mist') + ' / ' + p.inner_text('#tMsg'))
     body = test_tx(p)
-    check('4. referência + 1 erro -> 2 estrelas', nstars(p) == '2 de 3 estrelas', nstars(p))
-    check('4. motivo "1 erro de conexão"', '1 erro de conexão' in body)
+    check(f'4. referência + 1 erro (fase tolera {TOL}) -> continua 3 estrelas', nstars(p) == '3 de 3 estrelas', nstars(p))
+    close_result(p)
+    over = TOL + 1
+    for _ in range(over - 1):
+        drag(p, (cam, 'out-hdmi-1'), (cap, 'in-sdi-1'))
+    check(f'4. {over} erros registrados', p.inner_text('#mist') == mist_txt(over), p.inner_text('#mist'))
+    body = test_tx(p)
+    check(f'4. referência + {over} erros -> 2 estrelas', nstars(p) == '2 de 3 estrelas', nstars(p))
+    check(f'4. motivo "{over} erros de conexão (a fase tolera {TOL})"', f'{over} erros de conexão (a fase tolera {TOL})' in body, body.replace('\n', ' | ')[:400])
     close_result(p)
     p.reload(); p.wait_for_selector('.dev')
-    check('4. erros persistem após reload', p.inner_text('#mist') == 'Erros de conexão: 1')
+    check('4. erros persistem após reload', p.inner_text('#mist') == mist_txt(over), p.inner_text('#mist'))
     # Recomeçar zera erros
     p.click('#bReset'); p.wait_for_timeout(150)
-    check('4. Recomeçar zera erros', p.inner_text('#mist') == 'Erros de conexão: 0')
+    check('4. Recomeçar zera erros', p.inner_text('#mist') == mist_txt(0), p.inner_text('#mist'))
     ctx.close()
 
     # ---------- erros comuns: mic sem pilha, computador sem tomada ----------
     st = ref_state()
     st['state']['cables'] = [c for c in st['state']['cables'] if c['type'] != 'pilha' and not (c['to']['uid'].startswith('pc#') and c['type'] == 'ac')]
-    ctx, p = new_page(br, 1440, 900, ls={'regie-montagem-v1': st})
+    ctx, p = new_page(br, 1440, 900, ls=bench_ls(st))
     warns = p.eval_on_selector_all('.dev .warn', 'els=>els.map(e=>e.closest(".dev").dataset.uid+": "+e.textContent)')
     print('   avisos (sem pilha, pc sem tomada):', warns)
     check('erro comum: card do mic sem fio avisa da pilha', any(w.startswith('mic-sf') and 'ilha' in w for w in warns))
@@ -262,13 +320,16 @@ with sync_playwright() as pw:
 
     # ---------- 7. celular ----------
     car = {'version': 1, 'xp': 300, 'money': 931, 'phases': {'f1-forum': {'bestStars': 3, 'bestProfit': 931, 'plays': 1}}}
-    ctx, p = new_page(br, 390, 844, ls={'regie-montagem-v1': ref_state(), 'onair-carreira-v1': car})
+    ctx, p = new_page(br, 390, 844, ls={**bench_ls(ref_state()), 'onair-carreira-v1': car})
     p.wait_for_timeout(300)
     p.screenshot(path=OUT + 'cabecalho-celular.png', clip={'x': 0, 'y': 0, 'width': 390, 'height': 120})
     bt = p.locator('#bTest').bounding_box()
     lh = p.evaluate("parseFloat(getComputedStyle(document.getElementById('bTest')).lineHeight)||20")
-    wrapped = p.evaluate("(()=>{const b=document.getElementById('bTest');const r=document.createRange();r.selectNodeContents(b);return r.getClientRects().length})()")
-    check('7. "Testar transmissão" numa linha só', wrapped == 1, f'linhas={wrapped} caixa={bt}')
+    # Conta as linhas só dos textos visíveis (o botão tem rótulo longo e curto; os <span> também geram retângulos).
+    wrapped, label = p.evaluate("""(()=>{const b=document.getElementById('bTest'),w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT),tops=new Set();let t='',n;
+      while((n=w.nextNode())){if(!n.parentElement.offsetParent||!n.textContent.trim())continue;t+=n.textContent;const r=document.createRange();r.selectNodeContents(n);
+        for(const q of r.getClientRects())tops.add(Math.round(q.top))}return [tops.size,t.trim()]})()""")
+    check('7. "Testar transmissão" numa linha só', wrapped == 1 and label.startswith('Testar'), f'linhas={wrapped} rótulo={label!r} caixa={bt}')
     hdr = overflow_report(p, '.top')
     check('7. cabeçalho sem nada fora da tela', not hdr, '; '.join(hdr[:6]))
     pagew = p.evaluate('document.documentElement.scrollWidth')
@@ -286,11 +347,11 @@ with sync_playwright() as pw:
     ov = overflow_report(p, '#career')
     check('7. modal Carreira sem cortes', not ov, '; '.join(ov[:6]))
     p.screenshot(path=OUT + 'carreira-celular.png')
-    p.click('#cWipe'); p.wait_for_timeout(100)
+    p.click('#wWipe'); p.wait_for_timeout(100)
     ov = overflow_report(p, '#career')
     check('7. confirmação de recomeçar sem cortes', not ov, '; '.join(ov[:6]))
     p.screenshot(path=OUT + 'carreira-confirmar-celular.png')
-    p.click('#cNo')
+    p.click('#wNo')
     p.keyboard.press('Escape')
     # arrastar no celular (toque) do zero
     ctx.close()
@@ -299,7 +360,8 @@ with sync_playwright() as pw:
     ctx = br.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
     p = ctx.new_page()
     p.on('pageerror', lambda e: CONSOLE.append(('390 touch', 'pageerror', str(e))))
-    p.goto(BASE); p.wait_for_selector('#brief.show')
+    p.goto(BASE); p.wait_for_selector('#fases.show')
+    p.locator(f'[data-play="{F1}"]').tap(); p.wait_for_selector('#brief.show')
     ov = overflow_report(p, '#brief')
     check('7. briefing no celular sem cortes', not ov, '; '.join(ov[:4]))
     p.click('#bStart')
@@ -311,7 +373,7 @@ with sync_playwright() as pw:
         b = loc.bounding_box(); p.touchscreen.tap(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2); p.wait_for_timeout(120)
     tapdot('local-tomada#1', 'out-ac-1'); tapdot('regua#3', 'in-ac-1')
     tapdot('regua#3', 'out-ac-1'); tapdot('pc#4', 'in-ac-1')
-    n = p.evaluate("JSON.parse(localStorage.getItem('regie-montagem-v1')).state.cables.length")
+    n = p.evaluate(NCAB)
     check('7. toque porta-a-porta liga cabos no celular', n == 2, f'cabos={n} tot {tot0}->{p.inner_text("#tot")}')
     p.screenshot(path=OUT + 'celular-toque.png')
     ctx.close()
@@ -320,7 +382,7 @@ with sync_playwright() as pw:
     ctx = br.new_context(viewport={'width': 1440, 'height': 900}); p = ctx.new_page()
     errs = []
     p.on('pageerror', lambda e: errs.append(str(e)))
-    p.on('console', lambda m: m.type == 'error' and 'fonts.g' not in m.text and errs.append(m.text))
+    p.on('console', lambda m: m.type == 'error' and 'fonts.g' not in m.text + (m.location or {}).get('url', '') and errs.append(m.text))
     p.goto(BASE + 'simulador-corte/index.html'); p.wait_for_timeout(1500)
     check('8. simulador de corte abre sem erro de JS', not errs, '; '.join(errs[:4]))
     p.screenshot(path=OUT + 'simulador-corte.png')
