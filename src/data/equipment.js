@@ -8,7 +8,7 @@ const P = (dir, type, n = 1, req = false) =>
   }));
 const AC = P('in', 'ac', 1, true);
 
-// Catálogo genérico. price = diária de locação em R$ (valores fictícios de referência).
+// Catálogo genérico. price = diária de locação em $ (moeda neutra do jogo; valores fictícios de referência).
 // img = ícone ilustrado em assets/icons/<img>.webp (sem img, usa o ícone de traço de src/ui/icons.js).
 // roles alimentam os requisitos dos briefings (ver briefings.js).
 export const CATEGORIES = ['Vídeo', 'Computadores', 'Áudio', 'Rede', 'Energia', 'Suporte e equipe'];
@@ -71,6 +71,10 @@ export const EQUIPMENT = [
     desc: 'Um por câmera. Câmera na mão sem cinegrafista não existe.', ports: [] },
   { id: 'operador', cat: 'Suporte e equipe', icon: 'person', img: 'equipe/operador', name: 'Operador de corte (diária)', price: 600, roles: ['operator'],
     desc: 'Quem opera a mesa e o vMix no dia. Também entra no custo.', ports: [] },
+  { id: 'cinegrafista', cat: 'Suporte e equipe', icon: 'person', img: 'equipe/operador', name: 'Cinegrafista (diária)', price: 450, roles: ['camera-operator'],
+    desc: 'Opera a câmera: segue a ação, reenquadra e ajusta foco e zoom. Sem cinegrafista, a câmera fica travada no tripé num plano só.', ports: [] },
+  { id: 'tecnico-audio', cat: 'Suporte e equipe', icon: 'person', img: 'equipe/operador', name: 'Técnico de áudio (diária)', price: 500, roles: ['audio-tech'],
+    desc: 'Cuida da mesa ou interface de áudio, acerta o ganho de cada microfone e troca as pilhas dos sem fio durante o evento.', ports: [] },
 
   // Fixos do local (não aparecem no catálogo)
   { id: 'local-tomada', cat: 'Local', icon: 'outlet', img: 'energia/tomada-parede', name: 'Tomada do local', price: 0, roles: [], fixed: true,

@@ -6,20 +6,21 @@ export const def = (cat, state, uid) => cat[state.devices.find(d => d.uid === ui
 export const portOf = (cat, state, ref) => def(cat, state, ref.uid)?.ports.find(p => p.id === ref.port);
 const used = (state, ref) => state.cables.some(c => (c.from.uid === ref.uid && c.from.port === ref.port) || (c.to.uid === ref.uid && c.to.port === ref.port));
 
-// Valida um cabo entre duas portas (em qualquer ordem). Devolve { ok, msg, cable }.
+// Valida um cabo entre duas portas (em qualquer ordem). Devolve { ok, msg, cable } ou { ok:false, reason, msg }.
+// reason: 'type' (tipo errado) e 'dir' (saída com saída) são erros de lógica; 'busy', 'self' e 'missing' são enganos de clique.
 export function canConnect(cat, state, a, b) {
-  if (a.uid === b.uid) return { ok: false, msg: 'Não dá para ligar um equipamento nele mesmo.' };
+  if (a.uid === b.uid) return { ok: false, reason: 'self', msg: 'Não dá para ligar um equipamento nele mesmo.' };
   const pa = portOf(cat, state, a), pb = portOf(cat, state, b);
-  if (!pa || !pb) return { ok: false, msg: 'Porta não encontrada.' };
-  if (pa.dir === pb.dir) return { ok: false, msg: pa.dir === 'out' ? 'As duas portas são saídas. Ligue uma saída numa entrada.' : 'As duas portas são entradas. Ligue uma saída numa entrada.' };
+  if (!pa || !pb) return { ok: false, reason: 'missing', msg: 'Porta não encontrada.' };
+  if (pa.dir === pb.dir) return { ok: false, reason: 'dir', msg: pa.dir === 'out' ? 'As duas portas são saídas. Ligue uma saída numa entrada.' : 'As duas portas são entradas. Ligue uma saída numa entrada.' };
   const [from, to, pf, pt] = pa.dir === 'out' ? [a, b, pa, pb] : [b, a, pb, pa];
   if (pf.type !== pt.type) {
     let msg = `Não encaixa: ${PORTS[pf.type].label} não liga em ${PORTS[pt.type].label}.`;
     if (pf.type === 'hdmi' && pt.type === 'sdi') msg += ' Use um conversor HDMI → SDI.';
     if (pf.type === 'sdi' && pt.type === 'hdmi') msg += ' Use um conversor SDI → HDMI.';
-    return { ok: false, msg };
+    return { ok: false, reason: 'type', msg };
   }
-  if (used(state, from) || used(state, to)) return { ok: false, msg: 'Essa porta já está ocupada.' };
+  if (used(state, from) || used(state, to)) return { ok: false, reason: 'busy', msg: 'Essa porta já está ocupada.' };
   return { ok: true, cable: { id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, from, to, type: pf.type } };
 }
 
@@ -76,12 +77,17 @@ export function evaluate(cat, state, briefing) {
   const reqs = briefing.requirements.map(r => {
     const k = r.check;
     let ok = false, detail = '';
-    if (k.type === 'reach') { const n = withRole(cat, state, k.role).filter(d => air.has(d.uid)).length; ok = n >= k.min; detail = `${n}/${k.min}`; }
-    else if (k.type === 'count') { const n = withRole(cat, state, k.role).length; ok = n >= k.min; detail = `${n}/${k.min}`; }
+    if (k.type === 'reach') { const n = withRole(cat, state, k.role).filter(d => air.has(d.uid)).length; ok = n >= k.min; detail = `${Math.min(n, k.min)}/${k.min}`; }
+    else if (k.type === 'count') { const n = withRole(cat, state, k.role).length; ok = n >= k.min; detail = `${Math.min(n, k.min)}/${k.min}`; }
     else if (k.type === 'perRole') { const n = withRole(cat, state, k.role).length, need = withRole(cat, state, k.per).length; ok = need > 0 && n >= need; detail = `${n}/${need}`; }
     else if (k.type === 'allActive') { const off = state.devices.filter(d => !active.get(d.uid)); ok = state.devices.length > 2 && off.length === 0; detail = off.length ? `${off.length} desligado(s)` : ''; }
     else if (k.type === 'monitor') {
       ok = withRole(cat, state, 'monitor').some(m => active.get(m.uid) && state.cables.some(c => c.to.uid === m.uid && !UTILITY.has(c.type) && air.has(c.from.uid) && def(cat, state, c.from.uid).roles.includes('mixer')));
+    }
+    else if (k.type === 'budget') {
+      const cost = bill(cat, state).total;
+      if (briefing.budget == null) { ok = true; detail = `${cost}`; }
+      else { ok = state.devices.some(d => !cat[d.type].fixed) && cost <= briefing.budget; detail = `${cost}/${briefing.budget}`; }
     }
     return { ...r, ok, detail };
   });
@@ -99,4 +105,45 @@ export function bill(cat, state) {
   const cableCost = Object.entries(cables).reduce((s, [t, n]) => s + PORTS[t].cost * n, 0);
   const items = state.devices.filter(d => !cat[d.type].fixed).length;
   return { cables, gear, cableCost, total: gear + cableCost, items };
+}
+
+// Nota da montagem (0 a 3 estrelas). Devolve { stars, onAir, withinBudget, efficient, cost, budget, profit }.
+// onAir: todos os requisitos menos o de verba passam. 1 estrela: no ar. 2: no ar e dentro da verba.
+// 3: também eficiente (custo <= refCost * briefing.stars.efficiency e nenhum erro de conexão).
+// Sem budget no briefing: withinBudget = true e profit = -cost.
+export function stars(cat, state, briefing, { refCost, mistakes = 0 } = {}) {
+  const { reqs } = evaluate(cat, state, briefing);
+  const onAir = reqs.filter(r => r.check.type !== 'budget').every(r => r.ok);
+  const cost = bill(cat, state).total;
+  const budget = briefing.budget ?? null;
+  const withinBudget = budget == null || cost <= budget;
+  const factor = briefing.stars?.efficiency ?? 1.05;
+  const efficient = refCost != null && cost <= refCost * factor && mistakes === 0;
+  const n = !onAir ? 0 : !withinBudget ? 1 : !efficient ? 2 : 3;
+  return { stars: n, onAir, withinBudget, efficient, cost, budget, profit: (budget ?? 0) - cost };
+}
+
+// Nível da carreira: 300 XP por nível, nível 1 começa em 0 XP.
+export const XP_PER_LEVEL = 300;
+export function levelFor(xp = 0) {
+  const x = Math.max(0, Math.floor(xp));
+  return { level: Math.floor(x / XP_PER_LEVEL) + 1, xpInLevel: x % XP_PER_LEVEL, xpForNext: XP_PER_LEVEL };
+}
+
+// Aplica o resultado de uma fase na carreira sem mutar a entrada.
+// Só ganha o que melhorou: XP por estrela nova (100 cada) e dinheiro pelo lucro acima do melhor anterior (se no ar).
+export function applyResult(career, phaseId, result) {
+  const base = career && typeof career === 'object' ? career : {};
+  const prev = base.phases?.[phaseId] || { bestStars: 0, bestProfit: 0, plays: 0 };
+  const xp = Math.max(0, (result.stars || 0) - prev.bestStars) * 100;
+  const money = result.onAir ? Math.max(0, result.profit - prev.bestProfit) : 0;
+  const phase = {
+    bestStars: Math.max(prev.bestStars, result.stars || 0),
+    bestProfit: result.onAir ? Math.max(prev.bestProfit, result.profit) : prev.bestProfit,
+    plays: (prev.plays || 0) + 1,
+  };
+  return {
+    career: { version: 1, ...base, xp: (base.xp || 0) + xp, money: (base.money || 0) + money, phases: { ...(base.phases || {}), [phaseId]: phase } },
+    gained: { xp, money },
+  };
 }

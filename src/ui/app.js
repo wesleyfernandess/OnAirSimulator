@@ -1,10 +1,10 @@
 // Interface: catálogo, bancada (cards + cabos SVG), checklist, briefing e teste.
 import { PORTS } from '../data/ports.js';
 import { EQUIPMENT, CATALOG, CATEGORIES } from '../data/equipment.js';
-import { BRIEFINGS } from '../data/briefings.js';
+import { BRIEFINGS, UPCOMING } from '../data/briefings.js';
 import { referenceF1 } from '../data/solutions.js';
-import { canConnect, evaluate, missing, liveCables, bill } from '../engine/graph.js';
-import { icon } from './icons.js';
+import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult } from '../engine/graph.js';
+import { icon, starIcon } from './icons.js';
 
 // Ícone ilustrado quando existe; senão, o ícone de traço.
 const art = (e, size) => e.img
@@ -13,27 +13,41 @@ const art = (e, size) => e.img
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const brl = (n) => 'R$ ' + n.toLocaleString('pt-BR');
+const money = (n) => (n < 0 ? '- ' : '') + '$ ' + Math.abs(n).toLocaleString('pt-BR');
 const SIM_URL = 'simulador-corte/index.html';
 const KEY = 'regie-montagem-v1';
+const CAREER_KEY = 'onair-carreira-v1';
 
 const F = BRIEFINGS[0];
 const REF = bill(CATALOG, referenceF1());
 const board = $('board'), stage = $('stage'), wiresSvg = $('wires'), tempSvg = $('temp');
 
 /* ---------- estado ---------- */
-const fresh = () => ({ seq: 2, devices: [
+const fresh = () => ({ seq: 2, mistakes: 0, devices: [
   { uid: 'local-tomada#1', type: 'local-tomada', x: 40, y: 40 },
   { uid: 'local-internet#2', type: 'local-internet', x: 1100, y: 40 }
 ], cables: [] });
 let S = fresh(), seen = false;
 try { const raw = JSON.parse(localStorage.getItem(KEY)); if (raw?.state?.devices) { S = raw.state; seen = !!raw.seen; } } catch {}
+if (!Number.isFinite(S.mistakes)) S.mistakes = 0;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ state: S, seen })); } catch {} };
+
+/* ---------- carreira (nível, XP, dinheiro da produtora) ---------- */
+const newCareer = () => ({ version: 1, xp: 0, money: 0, phases: {} });
+let C = newCareer();
+try { const raw = JSON.parse(localStorage.getItem(CAREER_KEY)); if (raw && typeof raw === 'object' && raw.phases) C = { ...newCareer(), ...raw }; } catch {}
+const saveCareer = () => { try { localStorage.setItem(CAREER_KEY, JSON.stringify(C)); } catch {} };
+function careerBtn() {
+  const lv = levelFor(C.xp).level;
+  $('bCareer').innerHTML = `Nv <b>${lv}</b><span class="cm"> · ${esc(money(C.money))}</span>`;
+  $('bCareer').setAttribute('aria-label', `Carreira: nível ${lv}, ${money(C.money)} em caixa`);
+}
+const starRow = (n, size, cls = 'stars') => `<div class="${cls}" role="img" aria-label="${n} de 3 estrelas">${[1, 2, 3].map((i) => starIcon(i <= n, size)).join('')}</div>`;
 
 /* ---------- catálogo ---------- */
 $('phase').textContent = F.title;
 $('cat').innerHTML = CATEGORIES.map((c) => `<h3>${c}</h3>` + EQUIPMENT.filter((e) => e.cat === c).map((e) =>
-  `<button class="item" data-add="${e.id}">${art(e, 56)}<b>${esc(e.name)} <em>${brl(e.price)}</em></b><span>${esc(e.desc)}</span></button>`).join('')).join('');
+  `<button class="item" data-add="${e.id}">${art(e, 56)}<b>${esc(e.name)} <em>${money(e.price)}</em></b><span>${esc(e.desc)}</span></button>`).join('')).join('');
 $('cat').addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (b) addDevice(b.dataset.add); });
 $('legend').innerHTML = Object.entries(PORTS).map(([k, p]) => `<span style="--c:${p.color}"><i></i>${p.label}</span>`).join('');
 
@@ -100,10 +114,27 @@ function drawWires() {
   }).join('');
 }
 function panel(ev) {
+  const done = ev.reqs.filter((r) => r.ok).length, total = ev.reqs.length;
+  $('reqCount').textContent = `${done}/${total}`;
+  $('reqBar').firstElementChild.style.width = (total ? (done / total) * 100 : 0) + '%';
+  $('reqBar').setAttribute('aria-valuemax', total); $('reqBar').setAttribute('aria-valuenow', done);
   $('reqs').innerHTML = ev.reqs.map((r) => `<li class="${r.ok ? 'ok' : ''}"><span class="s"></span><span>${esc(r.label)}</span><span class="d">${esc(r.detail || '')}</span></li>`).join('');
   const b = bill(CATALOG, S);
-  $('tot').textContent = brl(b.total);
-  $('totNote').textContent = `${b.items} itens · equipamentos ${brl(b.gear)} · cabos ${brl(b.cableCost)}`;
+  const over = F.budget != null && b.total > F.budget;
+  $('tot').innerHTML = esc(money(b.total)) + (F.budget != null ? ` <small>de ${esc(money(F.budget))}</small>` : '');
+  $('tot').classList.toggle('over', over);
+  const cb = $('costBar');
+  cb.hidden = F.budget == null;
+  if (F.budget != null) {
+    cb.firstElementChild.style.width = Math.min(100, (b.total / F.budget) * 100) + '%';
+    cb.classList.toggle('over', over);
+    cb.setAttribute('aria-valuemax', F.budget); cb.setAttribute('aria-valuenow', Math.min(b.total, F.budget));
+    const pr = F.budget - b.total;
+    $('profit').textContent = !b.items ? 'Monte o setup para ver o lucro previsto' : pr >= 0 ? `Lucro previsto: ${money(pr)}` : `Prejuízo: ${money(-pr)} (estourou a verba)`;
+    $('profit').classList.toggle('neg', pr < 0);
+  } else $('profit').textContent = '';
+  $('mist').textContent = `Erros de conexão: ${S.mistakes || 0}`;
+  $('totNote').textContent = `${b.items} itens · equipamentos ${money(b.gear)} · cabos ${money(b.cableCost)}`;
   const rows = Object.entries(b.cables);
   $('cables').innerHTML = rows.length ? rows.map(([t, n]) => `<li><span>${esc(PORTS[t].cable)}</span><b>${n}×</b></li>`).join('') : '<li><span style="color:var(--mute)">Nenhum cabo ainda</span></li>';
 }
@@ -121,7 +152,11 @@ function markCompat(ref) {
 }
 function tryConnect(a, b) {
   const r = canConnect(CATALOG, S, a, b);
-  if (!r.ok) { toast(r.msg, null, null, true); return; }
+  if (!r.ok) {
+    // Só conta como erro o encaixe errado de lógica (tipo ou direção). Porta ocupada ou clique no mesmo equipamento é só aviso.
+    if (r.reason === 'type' || r.reason === 'dir') { S.mistakes = (S.mistakes || 0) + 1; save(); $('mist').textContent = `Erros de conexão: ${S.mistakes}`; }
+    toast(r.msg, null, null, true); return;
+  }
   S.cables.push(r.cable); clearTest(); render();
 }
 board.addEventListener('pointerdown', (e) => {
@@ -198,11 +233,13 @@ function toast(msg, action, fn, isErr) {
 
 /* ---------- briefing ---------- */
 function openBrief() {
-  $('briefBody').innerHTML = `<p class="cl">${esc(F.client)}</p><h2 id="bT">${esc(F.title)}</h2><p>${esc(F.summary)}</p>
+  $('briefBody').innerHTML = `<p class="cl">${esc(F.client)}</p><h2 id="bT">${esc(F.title)}</h2>
+  ${F.budget != null ? `<div class="verba"><b>Verba disponível: ${esc(money(F.budget))}</b><span>O que sobrar é o lucro da sua produtora</span></div>` : ''}
+  <p>${esc(F.summary)}</p>
   <ul class="run">${F.rundown.map(([t, a, b]) => `<li><time>${t}</time><div><b>${esc(a)}</b><span>${esc(b)}</span></div></li>`).join('')}</ul>
   <ul class="notes">${F.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
   <div class="acts"><button class="btn go" id="bStart">${seen ? 'Voltar para a bancada' : 'Começar a montagem'}</button></div>`;
-  $('brief').classList.add('show'); $('bStart').focus();
+  $('brief').classList.add('show'); $('brief').scrollTop = 0; $('bStart').focus({ preventScroll: true });
   $('bStart').onclick = () => { seen = true; save(); $('brief').classList.remove('show'); };
 }
 $('bBrief').onclick = openBrief;
@@ -224,16 +261,35 @@ $('bTest').onclick = () => {
 };
 function showResult(ev) {
   const b = bill(CATALOG, S);
-  if (ev.allOk) {
-    const diff = b.total - REF.total;
-    $('resBody').innerHTML = `<p class="cl">Teste de transmissão</p><div class="big">No ar!</div>
-    <p>O sinal de todas as fontes chegou na internet. O evento acontece.</p>
-    <div class="cmp"><div><span>Seu setup</span><b>${brl(b.total)}</b><span>${b.items} itens</span></div><div><span>Setup de referência</span><b>${brl(REF.total)}</b><span>${REF.items} itens</span></div></div>
-    <p>${diff > 0 ? `Seu setup custou ${brl(diff)} a mais que a referência. Na próxima fase o orçamento vai contar: dá para enxugar?` : 'Setup enxuto. Quando o orçamento entrar no jogo, você já está pronto.'}</p>
-    <div class="acts"><button class="btn" id="rClose">Continuar ajustando</button><a class="btn go" href="${SIM_URL}" target="_blank" rel="noopener">Ir ao ar e cortar</a></div>`;
+  const st = stars(CATALOG, S, F, { refCost: REF.total, mistakes: S.mistakes || 0 });
+  if (st.stars > 0) {
+    const before = levelFor(C.xp).level;
+    const { career, gained } = applyResult(C, F.id, { stars: st.stars, onAir: st.onAir, profit: st.profit });
+    C = career; saveCareer(); careerBtn();
+    const after = levelFor(C.xp).level;
+    const factor = F.stars?.efficiency ?? 1.05;
+    const effWhy = [];
+    if (b.total > REF.total * factor) effWhy.push(`Setup ${money(b.total - REF.total)} acima da referência`);
+    if (S.mistakes > 0) effWhy.push(`${S.mistakes} ${S.mistakes > 1 ? 'erros' : 'erro'} de conexão`);
+    const rows = [
+      [true, 'No ar', 'O sinal de todas as fontes chegou na internet.'],
+      [st.withinBudget, 'Dentro da verba', st.withinBudget ? (st.budget != null ? `Sobrou ${money(st.profit)} de lucro.` : 'Sem verba definida.') : `Estourou a verba em ${money(st.cost - st.budget)}`],
+      [st.stars === 3, 'Setup enxuto e sem erros', st.stars === 3 ? 'Custo perto da referência e nenhum cabo recusado.'
+        : !st.withinBudget ? 'Primeiro feche dentro da verba.'
+        : effWhy.join(' · ') + (S.mistakes > 0 ? '. Monte de novo sem encaixes errados para a 3ª estrela.' : '')]
+    ];
+    const parts = [gained.xp > 0 ? `+${gained.xp} XP` : '', gained.money > 0 ? `+${money(gained.money)}` : ''].filter(Boolean);
+    $('resBody').innerHTML = `<p class="cl">Teste de transmissão</p><h2 id="rT" class="big">No ar!</h2>
+    ${starRow(st.stars, 56)}
+    <ul class="why">${rows.map(([ok, t, d]) => `<li class="${ok ? 'ok' : ''}">${ok ? icon('check', 22) : starIcon(false, 22)}<div><b>${esc(t)}</b><span>${esc(d)}</span></div></li>`).join('')}</ul>
+    ${after > before ? `<div class="lvlup">Subiu para o nível ${after}!</div>` : ''}
+    ${parts.length ? `<div class="gain">${esc(parts.join(' · '))}</div>` : '<p class="gain none">Nada novo: faça melhor que seu recorde para ganhar mais.</p>'}
+    <div class="cmp"><div><span>Seu setup</span><b>${money(b.total)}</b><span>${b.items} itens</span></div><div><span>Setup de referência</span><b>${money(REF.total)}</b><span>${REF.items} itens</span></div></div>
+    <div class="acts"><button class="btn" id="rClose">Continuar ajustando</button><button class="btn" id="rCareer">Ver carreira</button><a class="btn go" href="${SIM_URL}" target="_blank" rel="noopener">Ir ao ar e cortar</a></div>`;
+    $('rCareer').onclick = () => { $('result').classList.remove('show'); openCareer(); };
   } else {
     const fails = ev.reqs.filter((r) => !r.ok);
-    $('resBody').innerHTML = `<p class="cl">Teste de transmissão</p><div class="big no">Ainda não dá para ir ao ar</div>
+    $('resBody').innerHTML = `<p class="cl">Teste de transmissão</p><h2 id="rT" class="big no">Ainda não dá para ir ao ar</h2>
     <p>${fails.length} ${fails.length > 1 ? 'itens do checklist ainda falham' : 'item do checklist ainda falha'}. Os cabos com sinal chegando na internet estão piscando na bancada.</p>
     <ul class="fails">${fails.map((r) => `<li><b>${esc(r.label)}</b>${r.detail ? ` (${esc(r.detail)})` : ''}<span>${esc(r.hint)}</span></li>`).join('')}</ul>
     <div class="acts"><button class="btn go" id="rClose">Voltar para a bancada</button></div>`;
@@ -241,7 +297,45 @@ function showResult(ev) {
   $('result').classList.add('show'); $('rClose').focus();
   $('rClose').onclick = () => $('result').classList.remove('show');
 }
-addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('result').classList.remove('show'); if (seen) $('brief').classList.remove('show'); } });
+
+/* ---------- carreira (modal) ---------- */
+let confirmWipe = false;
+function openCareer() {
+  const { level, xpInLevel, xpForNext } = levelFor(C.xp);
+  const p = C.phases?.[F.id];
+  const cards = `<li><b>${esc(F.title)}</b>${starRow(p?.bestStars || 0, 20, 'mini')}
+      <span>${p ? `Melhor lucro ${esc(money(p.bestProfit))} · ${p.plays} ${p.plays === 1 ? 'partida' : 'partidas'}` : 'Ainda não testada. Monte e teste a transmissão.'}</span></li>`
+    + UPCOMING.map((u) => {
+      const open = level >= u.minLevel;
+      return `<li class="${open ? '' : 'locked'}"><b>${esc(u.title)}</b>${open
+        ? '<span class="tag soon">Em breve</span>'
+        : `<span class="tag">${icon('lock', 18)}Nível ${esc(u.minLevel)}</span>`}
+        <span>${open ? 'Você já tem nível. A fase chega numa próxima versão.' : `Libera no nível ${esc(u.minLevel)}`}</span></li>`;
+    }).join('');
+  $('careerBody').innerHTML = `<p class="cl">Carreira da produtora</p>
+    <div class="cr-top"><h2 id="cT">Nível ${level}</h2><div class="cash"><span>Caixa da produtora</span><b>${esc(money(C.money))}</b></div>
+      <div class="bar" role="progressbar" aria-label="XP no nível" aria-valuemin="0" aria-valuemax="${xpForNext}" aria-valuenow="${xpInLevel}"><i style="width:${(xpInLevel / xpForNext) * 100}%"></i></div>
+      <div class="xp">${xpInLevel} / ${xpForNext} XP para o nível ${level + 1}</div></div>
+    <ul class="phases">${cards}</ul>
+    <div class="cr-foot">${confirmWipe
+      ? `<p>Apagar nível, XP, dinheiro e recordes? A montagem na bancada continua.</p><div class="acts" style="margin:0"><button class="btn" id="cNo">Cancelar</button><button class="btn danger solid" id="cYes">Apagar carreira</button></div>`
+      : `<div class="acts" style="margin:0"><button class="btn go" id="cClose">Voltar para a bancada</button><button class="btn danger" id="cWipe">Recomeçar carreira</button></div>`}</div>`;
+  $('career').classList.add('show');
+  if (confirmWipe) {
+    $('cNo').onclick = () => { confirmWipe = false; openCareer(); $('cWipe').focus(); };
+    $('cYes').onclick = () => { confirmWipe = false; C = newCareer(); saveCareer(); careerBtn(); openCareer(); toast('Carreira zerada. A bancada continua como estava.'); };
+    $('cNo').focus();
+  } else {
+    $('cClose').onclick = closeCareer;
+    $('cWipe').onclick = () => { confirmWipe = true; openCareer(); };
+    if (!document.activeElement || !$('career').contains(document.activeElement)) $('cClose').focus();
+  }
+}
+function closeCareer() { confirmWipe = false; $('career').classList.remove('show'); $('bCareer').focus(); }
+$('bCareer').onclick = openCareer;
+$('career').addEventListener('click', (e) => { if (e.target === $('career')) closeCareer(); });
+careerBtn();
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { if ($('career').classList.contains('show')) closeCareer(); $('result').classList.remove('show'); if (seen) $('brief').classList.remove('show'); } });
 addEventListener('resize', drawWires);
 
 render();

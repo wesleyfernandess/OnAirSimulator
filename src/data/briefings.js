@@ -4,11 +4,18 @@
 //  allActive {}               -> todo equipamento no tabuleiro está funcionando (energia, pilha, lente)
 //  count   { role, min }      -> N itens com essa função no tabuleiro (ex.: operador)
 //  perRole { role, per }      -> pelo menos um "role" para cada "per" (ex.: tripé por câmera)
+//  budget  {}                 -> custo total do setup (equipamentos, cabos e equipe) <= briefing.budget
+//
+// Campos do briefing ligados ao orçamento (v0.3):
+//  budget                     -> verba/cachê fixo que o cliente paga pelo evento, em $ (moeda neutra do jogo)
+//  stars.efficiency           -> 3ª estrela pede custo <= custo da referência × efficiency
 export const BRIEFINGS = [
   {
     id: 'f1-forum',
     title: 'Fase 1 · Fórum com palestra',
     client: 'Associação Comercial da cidade',
+    budget: 4000,
+    stars: { efficiency: 1.05 },
     summary: 'Evento de 3 horas num auditório, transmitido ao vivo pela internet. Você monta toda a produção do zero.',
     rundown: [
       ['00:00', 'Cartela de abertura', 'Arte parada com o nome do evento, rodando do computador.'],
@@ -21,7 +28,7 @@ export const BRIEFINGS = [
     notes: [
       'Áudio ambiente da plateia (palmas, perguntas) tem que estar na transmissão.',
       'O local só tem 3 tomadas e um ponto de internet cabeada perto da house mix.',
-      'Nesta fase o orçamento é livre: monte do seu jeito, o custo fica registrado.'
+      'O cliente paga $ 4.000 fechados pelo evento. O custo do setup soma equipamentos, cabos e equipe; o que sobrar é o lucro da produtora.'
     ],
     requirements: [
       { id: 'cams', label: '3 câmeras chegando no ar', check: { type: 'reach', role: 'camera', min: 3 }, hint: 'Câmera → (conversor) → captura ou mesa de corte → computador → internet.' },
@@ -34,7 +41,14 @@ export const BRIEFINGS = [
       { id: 'mv', label: 'Multiview para o operador', check: { type: 'monitor' }, hint: 'Ligue um monitor na saída do computador ou da mesa de corte.' },
       { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Confira energia, pilhas e lentes.' },
       { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Adicione tripés do catálogo.' },
-      { id: 'op', label: 'Operador contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa operar no dia.' }
+      { id: 'op', label: 'Operador contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa operar no dia.' },
+      { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'Some equipamentos, cabos e equipe e tire o que sobra.' }
     ]
   }
+];
+
+export const UPCOMING = [
+  { id: 'f2-podcast', title: 'Fase 2 · Podcast com 2 câmeras', minLevel: 2 },
+  { id: 'f3-culto',   title: 'Fase 3 · Culto com mesa de som', minLevel: 3 },
+  { id: 'f4-show',    title: 'Fase 4 · Show com câmeras longe da house mix', minLevel: 4 },
 ];

@@ -42,19 +42,23 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 <style>
 .top{height:60px;display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--panel)}
 .top h1{margin:0;font-size:24px;font-weight:700;line-height:1}
-.top h1 small{display:block;font:500 13px Barlow;color:var(--mute)}
+.top h1 small{display:block;font:500 13px Barlow,sans-serif;color:var(--mute)}
 .top h1 .logo{display:block;height:26px;width:auto;margin-bottom:3px}
 .top .sp{flex:1}
-.btn{height:42px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:18px;font-weight:600}
+.btn{min-height:44px;height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:18px;font-weight:600}
 .btn.go{background:var(--amb);border-color:var(--amb);color:#231700;font-weight:700}
-@media(max-width:640px){.top h1{font-size:19px;white-space:nowrap}.top h1 .logo{height:36px;width:36px;margin:0}.top h1 small{display:none}.top{gap:8px;padding:0 10px}.btn{padding:0 10px;font-size:16px}#bReset{display:none}}
+@media(max-width:640px){.top h1{font-size:19px;white-space:nowrap}.top h1 .logo{height:36px;width:36px;margin:0}.top h1 small{display:none}.top{gap:8px;padding:0 10px}.btn{padding:0 10px;font-size:16px}#bCareer .cm{display:none}#bReset .full{display:none}#bReset .short{display:inline}}
+#bTest{white-space:nowrap}.btn .short{display:none}
+@media(max-width:399px){#bTest .full{display:none}#bTest .short{display:inline}}
+#bCareer{white-space:nowrap}#bCareer b{color:var(--amb)}
 </style>
 <header class="top">
   <h1><picture><source media="(max-width:640px)" srcset="assets/brand/logo-mark.svg"><img class="logo" src="assets/brand/logo.svg" alt="OnAirSimulator"></picture><small id="phase">Fase 1</small></h1>
   <span class="sp"></span>
   <button class="btn" id="bBrief">Briefing</button>
-  <button class="btn" id="bReset">Recomeçar</button>
-  <button class="btn go" id="bTest">Testar transmissão</button>
+  <button class="btn" id="bCareer" aria-haspopup="dialog">Nv <b>1</b><span class="cm"></span></button>
+  <button class="btn" id="bReset"><span class="full">Recomeçar</span><span class="short">Zerar</span></button>
+  <button class="btn go" id="bTest"><span class="full">Testar transmissão</span><span class="short">Testar</span></button>
 </header>
 
 <style>
@@ -63,11 +67,11 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 .cat{border-right:1px solid var(--line)}.side{border-left:1px solid var(--line)}
 .cat h3{margin:14px 0 6px;font-size:15px;color:var(--mute);font-weight:600}
 .cat h3:first-child{margin-top:0}
-.item{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:2px 8px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:6px;font-family:Barlow}
+.item{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:2px 8px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:6px;font-family:Barlow,sans-serif}
 .item:hover{border-color:#47505c}
 .item svg,.item .art{grid-row:1/3;color:var(--amb);justify-self:center}
 .art{object-fit:contain;filter:drop-shadow(0 2px 3px #0008)}
-.item b{font:600 16px/1.15 "Barlow Condensed"}
+.item b{font:600 16px/1.15 "Barlow Condensed",sans-serif}
 .item b em{font-style:normal;color:var(--mute);font-weight:500;white-space:nowrap}
 .item span{font-size:13px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media(max-width:1000px){body{overflow:auto}.wrap{height:auto;grid-template-columns:minmax(0,1fr)}.cat{display:flex;gap:8px;overflow-x:auto;border:0;border-bottom:1px solid var(--line)}.cat h3{display:none}.item{flex:0 0 210px;margin:0}.side{border:0}#stage{height:72vh}}
@@ -87,7 +91,7 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 @keyframes flow{to{stroke-dashoffset:-18}}
 .dev{position:absolute;z-index:1;width:210px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px #0007;user-select:none;touch-action:none}
 .dev .hd{display:flex;align-items:center;gap:7px;padding:5px 8px;min-height:44px;border-bottom:1px solid var(--line);cursor:grab;color:var(--amb)}
-.dev .hd b{flex:1;color:var(--ink);font:600 15px/1.1 "Barlow Condensed"}
+.dev .hd b{flex:1;color:var(--ink);font:600 15px/1.1 "Barlow Condensed",sans-serif}
 .dev .x{width:26px;height:26px;border:0;border-radius:6px;background:none;color:var(--mute);font-size:18px;line-height:1}
 .dev .x:hover{background:#ffffff14;color:var(--ink)}
 .dev.fixed{border-color:#6b5520}.dev.fixed .hd{background:#2a2213;border-radius:10px 10px 0 0}
@@ -119,7 +123,18 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 .reqs li.ok .s{background:var(--grn);border-color:var(--grn);box-shadow:inset 0 0 0 3px var(--panel)}
 .reqs li .d{color:var(--mute);font-size:13px;white-space:nowrap}
 .money{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:14px}
-.money .tot{font:700 34px/1 "Barlow Condensed";color:var(--amb)}
+.money .tot{font:700 34px/1 "Barlow Condensed",sans-serif;color:var(--amb)}
+.money .tot small{font:500 17px Barlow,sans-serif;color:var(--mute)}
+.money .tot.over{color:#ff8f88}
+.bar{height:8px;border-radius:4px;background:#2b3139;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:4px;background:var(--grn);transition:width .3s}
+.bar.over i{background:var(--red)}
+.money .bar{margin:10px 0 6px}
+.money .profit{color:var(--grn);font:600 16px "Barlow Condensed",sans-serif;margin:0}
+.money .profit.neg{color:#ff8f88}
+.prog{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin:0 0 8px}
+.prog b{font:700 18px "Barlow Condensed",sans-serif;color:var(--ink)}
+.mist{font-size:13px;color:var(--mute);margin:-6px 0 14px}
 .money p{margin:4px 0 0;color:var(--mute);font-size:13px}
 .side h3{font-size:16px;margin:0 0 6px;color:var(--mute);font-weight:600}
 .cables{list-style:none;margin:0 0 14px;padding:0;font-size:14px}
@@ -131,8 +146,10 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
   <aside class="side">
     <h2>Checklist do evento</h2>
     <p class="lead">Atualiza enquanto você monta. Teste a transmissão quando achar que está pronto.</p>
+    <div class="prog"><div class="bar" id="reqBar" role="progressbar" aria-label="Checklist cumprido" aria-valuemin="0"><i></i></div><b id="reqCount">0/0</b></div>
     <ul class="reqs" id="reqs"></ul>
-    <div class="money"><div class="cond" style="color:var(--mute);font-weight:600">Custo do setup (diária)</div><div class="tot" id="tot">R$ 0</div><p id="totNote"></p></div>
+    <div class="money"><div class="cond" style="color:var(--mute);font-weight:600">Custo do setup (diária)</div><div class="tot" id="tot">$ 0</div><div class="bar" id="costBar" role="progressbar" aria-label="Custo contra a verba" aria-valuemin="0"><i></i></div><p class="profit" id="profit"></p><p id="totNote"></p></div>
+    <p class="mist" id="mist">Erros de conexão: 0</p>
     <h3>Cabos para levar</h3>
     <ul class="cables" id="cables"></ul>
     <h3>Cores dos cabos</h3>
@@ -146,29 +163,60 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 .modal.show{display:grid}
 .sheet{background:var(--panel);border:1px solid var(--line);border-radius:14px;max-width:640px;width:100%;padding:24px}
 .sheet h2{margin:0;font-size:34px;line-height:1.05}
-.sheet .cl{color:var(--amb);font:600 16px "Barlow Condensed";margin:0 0 4px}
+.sheet .cl{color:var(--amb);font:600 16px "Barlow Condensed",sans-serif;margin:0 0 4px}
 .sheet p{margin:8px 0}
+.verba{margin:12px 0 4px;padding:12px 14px;border:1px solid #6b5520;background:#2a2213;border-radius:10px}
+.verba b{display:block;font:700 30px/1.1 "Barlow Condensed",sans-serif;color:var(--amb)}
+.verba span{display:block;color:#c3cad4;font-size:14px}
 .run{list-style:none;padding:0;margin:14px 0;display:grid;gap:0}
 .run li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}
-.run time{font:700 18px "Barlow Condensed";color:var(--amb)}
-.run b{font:600 17px "Barlow Condensed"}.run span{display:block;color:var(--mute);font-size:14px}
+.run time{font:700 18px "Barlow Condensed",sans-serif;color:var(--amb)}
+.run b{font:600 17px "Barlow Condensed",sans-serif}.run span{display:block;color:var(--mute);font-size:14px}
 .sheet ul.notes{padding-left:18px;color:#c3cad4;font-size:14px}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .acts a{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
-.big{font:700 64px/1 "Barlow Condensed";color:var(--grn);margin:6px 0}
-.big.no{color:var(--red);font-size:44px}
+.sheet .big{font:700 64px/1 "Barlow Condensed",sans-serif;color:var(--grn);margin:6px 0}
+.sheet .big.no{color:var(--red);font-size:44px}
+@media(max-width:640px){.sheet{padding:18px}.sheet .big{font-size:52px}.sheet .big.no{font-size:36px}}
 .cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .cmp div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
-.cmp b{display:block;font:700 28px "Barlow Condensed"}.cmp span{font-size:13px;color:var(--mute)}
+.cmp b{display:block;font:700 28px "Barlow Condensed",sans-serif}.cmp span{font-size:13px;color:var(--mute)}
 .fails{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}
 .fails li{background:var(--card);border-left:3px solid var(--red);padding:8px 10px;border-radius:6px}
 .fails span{display:block;color:var(--mute);font-size:14px}
+.stars{display:flex;gap:10px;margin:10px 0 4px;color:var(--amb)}
+.stars .star{width:56px;height:56px}
+.stars .star:not(.on){color:#59606b}
+.why{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}
+.why li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:start;background:var(--card);border-radius:8px;padding:8px 10px}
+.why li svg{color:#59606b;margin-top:1px}.why li.ok svg{color:var(--grn)}
+.why b{font:600 17px/1.2 "Barlow Condensed",sans-serif}.why span{display:block;color:var(--mute);font-size:14px}
+.gain{font:700 26px/1.1 "Barlow Condensed",sans-serif;color:var(--amb);margin:12px 0 4px}
+.gain.none{font:500 15px Barlow,sans-serif;color:var(--mute)}
+.lvlup{display:inline-block;background:var(--amb);color:#231700;font:700 20px "Barlow Condensed",sans-serif;border-radius:8px;padding:4px 12px;margin:6px 0}
+.cr-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:end;margin:4px 0 14px}
+.cr-top .cash{text-align:right}.cr-top .cash span{display:block;color:var(--mute);font-size:13px}
+.cr-top .cash b{font:700 28px/1 "Barlow Condensed",sans-serif;color:var(--amb)}
+.cr-top .bar{grid-column:1/-1;height:10px}.cr-top .xp{grid-column:1/-1;color:var(--mute);font-size:13px;margin-top:-2px}
+.phases{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.phases li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.phases li b{font:600 18px/1.15 "Barlow Condensed",sans-serif}
+.phases li span{grid-column:1/-1;color:var(--mute);font-size:13px}
+.phases .mini{display:flex;gap:2px;color:var(--amb)}.phases .mini .star:not(.on){color:#59606b}
+.phases li.locked{opacity:.6}.phases li.locked b{color:var(--mute)}
+.phases .tag{display:flex;align-items:center;gap:4px;font:600 14px "Barlow Condensed",sans-serif;color:var(--mute);white-space:nowrap}
+.phases .tag.soon{color:var(--amb)}
+.cr-foot{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+.cr-foot p{margin:0 0 8px;font-size:14px;color:#c3cad4}
+.btn.danger{border-color:var(--red);color:#ff8f88}
+.btn.danger.solid{background:var(--red);color:#fff}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;background:#2a2f37;border:1px solid #3a414b;border-radius:10px;padding:10px 14px;display:none;gap:12px;align-items:center;max-width:calc(100% - 24px);box-shadow:0 10px 30px #000a}
 #toast.show{display:flex}#toast.err{border-color:var(--red)}
 #toast button{border:0;background:none;color:var(--amb);font-size:16px;font-weight:700}
 </style>
 <div class="modal" id="brief" role="dialog" aria-modal="true" aria-labelledby="bT"><div class="sheet" id="briefBody"></div></div>
-<div class="modal" id="result" role="dialog" aria-modal="true"><div class="sheet" id="resBody"></div></div>
+<div class="modal" id="result" role="dialog" aria-modal="true" aria-labelledby="rT"><div class="sheet" id="resBody"></div></div>
+<div class="modal" id="career" role="dialog" aria-modal="true" aria-labelledby="cT"><div class="sheet" id="careerBody"></div></div>
 <div id="toast" role="status"><span id="tMsg"></span><button id="tAct"></button></div>
 
 <script type="module" src="src/ui/app.js"></script>

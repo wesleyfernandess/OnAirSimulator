@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CATALOG } from '../src/data/equipment.js';
 import { BRIEFINGS } from '../src/data/briefings.js';
-import { canConnect, computeActive, onAir, evaluate, bill } from '../src/engine/graph.js';
+import { canConnect, computeActive, onAir, evaluate, bill, stars, levelFor, applyResult } from '../src/engine/graph.js';
 import { referenceF1 } from '../src/data/solutions.js';
 
 const F1 = BRIEFINGS[0];
@@ -86,4 +86,115 @@ test('mesa de corte de hardware também resolve a fase', () => {
   L(sw, 'out-rj45-1', net, 'in-rj45-1', 'rj45'); add('operador');
   const r = evaluate(CATALOG, s, F1);
   for (const q of r.reqs) assert.ok(q.ok, `falhou: ${q.label}`);
+});
+
+// ---- v0.3: verba, estrelas e carreira (issue #3) ----
+// Briefing de teste montado aqui para não depender dos dados da Fase 1.
+const FB = { ...F1, budget: 4000, stars: { efficiency: 1.05 }, requirements: [...F1.requirements, { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' } }] };
+const REF_COST = bill(CATALOG, referenceF1()).total;
+const withExtra = (types) => { const s = clone(referenceF1()); types.forEach((t, i) => s.devices.push({ uid: `extra${i}`, type: t, x: 0, y: 0 })); return s; };
+// Operador extra (600) não tem portas: encarece sem quebrar nada.
+const caro = () => withExtra(['operador']);              // ref + 600, dentro da verba
+const estourado = () => withExtra(['operador', 'operador']); // ref + 1200, acima da verba
+
+test('verba: dentro passa, estourada falha, sem budget passa', () => {
+  const ok = evaluate(CATALOG, referenceF1(), FB).reqs.find(q => q.id === 'budget');
+  assert.equal(ok.ok, true);
+  assert.equal(ok.detail, `${REF_COST}/4000`);
+  const over = evaluate(CATALOG, estourado(), FB).reqs.find(q => q.id === 'budget');
+  assert.equal(over.ok, false);
+  assert.equal(over.detail, `${REF_COST + 1200}/4000`);
+  const semVerba = { ...FB, budget: undefined };
+  assert.equal(evaluate(CATALOG, estourado(), semVerba).reqs.find(q => q.id === 'budget').ok, true);
+});
+
+test('referência sem erros dá 3 estrelas', () => {
+  const r = stars(CATALOG, referenceF1(), FB, { refCost: REF_COST });
+  assert.deepEqual(r, { stars: 3, onAir: true, withinBudget: true, efficient: true, cost: REF_COST, budget: 4000, profit: 4000 - REF_COST });
+});
+
+test('1 erro de conexão tira a 3ª estrela', () => {
+  const r = stars(CATALOG, referenceF1(), FB, { refCost: REF_COST, mistakes: 1 });
+  assert.equal(r.stars, 2);
+  assert.equal(r.efficient, false);
+});
+
+test('setup caro acima da eficiência mas dentro da verba dá 2', () => {
+  const r = stars(CATALOG, caro(), FB, { refCost: REF_COST });
+  assert.ok(r.cost > REF_COST * 1.05 && r.cost <= 4000);
+  assert.equal(r.stars, 2);
+});
+
+test('estourar a verba dá 1 estrela e lucro negativo', () => {
+  const r = stars(CATALOG, estourado(), FB, { refCost: REF_COST });
+  assert.equal(r.onAir, true);
+  assert.equal(r.withinBudget, false);
+  assert.equal(r.stars, 1);
+  assert.ok(r.profit < 0);
+});
+
+test('sem sinal no ar dá 0 estrelas mesmo barato', () => {
+  // Sem o cabo de rede até a internet: mais barato que a referência, mas nada vai ao ar.
+  const s = clone(referenceF1());
+  s.cables = s.cables.filter(c => c.type !== 'rj45');
+  const r = stars(CATALOG, s, FB, { refCost: REF_COST });
+  assert.ok(r.cost < REF_COST);
+  assert.equal(r.onAir, false);
+  assert.equal(r.stars, 0);
+});
+
+test('levelFor: 300 XP por nível', () => {
+  assert.deepEqual(levelFor(0), { level: 1, xpInLevel: 0, xpForNext: 300 });
+  assert.deepEqual(levelFor(299), { level: 1, xpInLevel: 299, xpForNext: 300 });
+  assert.deepEqual(levelFor(300), { level: 2, xpInLevel: 0, xpForNext: 300 });
+  assert.deepEqual(levelFor(650), { level: 3, xpInLevel: 50, xpForNext: 300 });
+});
+
+test('applyResult: primeira vez, repetição, melhora de estrelas e de lucro', () => {
+  const first = applyResult(undefined, 'f1', { stars: 2, onAir: true, profit: 500 });
+  assert.deepEqual(first.gained, { xp: 200, money: 500 });
+  assert.deepEqual(first.career, { version: 1, xp: 200, money: 500, phases: { f1: { bestStars: 2, bestProfit: 500, plays: 1 } } });
+
+  const same = applyResult(first.career, 'f1', { stars: 2, onAir: true, profit: 500 });
+  assert.deepEqual(same.gained, { xp: 0, money: 0 });
+  assert.equal(same.career.phases.f1.plays, 2);
+
+  const better = applyResult(same.career, 'f1', { stars: 3, onAir: true, profit: 500 });
+  assert.deepEqual(better.gained, { xp: 100, money: 0 });
+  assert.equal(better.career.phases.f1.bestStars, 3);
+
+  const richer = applyResult(better.career, 'f1', { stars: 3, onAir: true, profit: 900 });
+  assert.deepEqual(richer.gained, { xp: 0, money: 400 });
+  assert.deepEqual(richer.career, { version: 1, xp: 300, money: 900, phases: { f1: { bestStars: 3, bestProfit: 900, plays: 4 } } });
+
+  const offAir = applyResult(richer.career, 'f1', { stars: 0, onAir: false, profit: 3000 });
+  assert.deepEqual(offAir.gained, { xp: 0, money: 0 });
+});
+
+test('applyResult não muta a carreira original', () => {
+  const career = { version: 1, xp: 100, money: 200, phases: { f1: { bestStars: 1, bestProfit: 200, plays: 1 } } };
+  const snap = clone(career);
+  const r = applyResult(career, 'f1', { stars: 3, onAir: true, profit: 800 });
+  assert.deepEqual(career, snap);
+  assert.notEqual(r.career, career);
+  assert.notEqual(r.career.phases, career.phases);
+});
+
+test('canConnect diz o motivo da recusa', () => {
+  const s = { devices: [{ uid: 'a', type: 'notebook' }, { uid: 'b', type: 'cap-sdi' }, { uid: 'c', type: 'cap-hdmi' }], cables: [] };
+  assert.equal(canConnect(CATALOG, s, { uid: 'a', port: 'out-hdmi-1' }, { uid: 'b', port: 'in-sdi-1' }).reason, 'type');
+  assert.equal(canConnect(CATALOG, s, { uid: 'b', port: 'in-sdi-1' }, { uid: 'c', port: 'in-hdmi-1' }).reason, 'dir');
+  assert.equal(canConnect(CATALOG, s, { uid: 'b', port: 'in-sdi-1' }, { uid: 'b', port: 'in-sdi-2' }).reason, 'self');
+  const ok = canConnect(CATALOG, s, { uid: 'a', port: 'out-hdmi-1' }, { uid: 'c', port: 'in-hdmi-1' });
+  s.cables.push(ok.cable);
+  assert.equal(canConnect(CATALOG, s, { uid: 'a', port: 'out-hdmi-1' }, { uid: 'c', port: 'in-hdmi-2' }).reason, 'busy');
+});
+
+test('verba não conta como cumprida com a bancada vazia e contadores não passam do pedido', () => {
+  const F = { ...F1, budget: 4000, requirements: [{ id: 'budget', label: 'x', check: { type: 'budget' } }, { id: 'pb', label: 'p', check: { type: 'reach', role: 'playback', min: 1 } }] };
+  const vazio = { devices: [{ uid: 't', type: 'local-tomada' }, { uid: 'n', type: 'local-internet' }], cables: [] };
+  assert.equal(evaluate(CATALOG, vazio, F).reqs[0].ok, false);
+  const r = evaluate(CATALOG, referenceF1(), F);
+  assert.equal(r.reqs[0].ok, true);
+  assert.equal(r.reqs[1].detail, '1/1');
 });
