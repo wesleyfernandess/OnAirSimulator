@@ -6,7 +6,7 @@
 assets/icons/<categoria>/<nome>.webp
 ```
 
-Categorias: `video`, `tv`, `audio`, `sem-fio`, `hdmi`, `iluminacao`. A lista completa fica em [`index.json`](index.json).
+Categorias: `video`, `tv`, `audio`, `sem-fio`, `hdmi`, `iluminacao`, `computadores`, `rede`, `energia`, `equipe`. A lista completa fica em [`index.json`](index.json).
 
 ## Como usar no catálogo
 Em `src/data/equipment.js`, coloque o caminho sem a extensão no campo `img`:
@@ -18,10 +18,8 @@ Em `src/data/equipment.js`, coloque o caminho sem a extensão no campo `img`:
 Sem `img`, o jogo usa o ícone de traço de `src/ui/icons.js` (`icon`).
 
 ## Origem
-Recortados das folhas de ícones criadas pelo Eddy Sangalli. As marcas foram apagadas (o "α" da câmera mirrorless e o logo da stage box digital).
-
-## Faltando no estilo ilustrado
-Ainda usam o ícone de traço: **computador torre, notebook, roteador, régua de energia, tomada, pilhas AA, operador e internet do local**.
+- Folhas de ícones criadas pelo Eddy Sangalli (vídeo, TV, áudio, sem fio, HDMI, iluminação). As marcas foram apagadas (o "α" da câmera mirrorless e o logo da stage box digital).
+- `computadores/`, `rede/`, `energia/` e `equipe/`: gerados com ElevenLabs (modelo gpt-image-2) usando ícones das folhas como referência de estilo. Gerados no plano gratuito: uso não comercial, com crédito ao ElevenLabs.
 
 ## Regras para ícones novos
 - Mesmo estilo das folhas atuais (vista 3/4, corpo escuro, detalhes laranja).

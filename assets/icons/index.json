@@ -193,5 +193,21 @@
   "beltpack-sem-fio",
   "matriz-intercom",
   "monitor-programa"
+ ],
+ "computadores": [
+  "computador",
+  "notebook"
+ ],
+ "rede": [
+  "roteador",
+  "ponto-de-rede"
+ ],
+ "energia": [
+  "regua-energia",
+  "tomada-parede",
+  "pilhas-aa"
+ ],
+ "equipe": [
+  "operador"
  ]
 }

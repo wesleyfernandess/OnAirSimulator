@@ -37,9 +37,9 @@ export const EQUIPMENT = [
     desc: 'Para o operador ver o multiview (todas as fontes + preview + program).', ports: [...P('in', 'hdmi'), ...AC] },
 
   // Computadores
-  { id: 'pc', cat: 'Computadores', icon: 'pc', name: 'Computador de produção (vMix)', price: 350, roles: ['mixer', 'playback'],
+  { id: 'pc', cat: 'Computadores', icon: 'pc', img: 'computadores/computador', name: 'Computador de produção (vMix)', price: 350, roles: ['mixer', 'playback'],
     desc: 'Faz o corte, roda vídeos, cartelas e GC, e transmite. Tem 2 slots PCIe para placas de captura.', ports: [...P('in', 'pcie', 2), ...P('in', 'usb', 3), ...P('out', 'hdmi', 2), ...P('out', 'rj45'), ...AC] },
-  { id: 'notebook', cat: 'Computadores', icon: 'laptop', name: 'Notebook', price: 150, roles: ['slides', 'playback'],
+  { id: 'notebook', cat: 'Computadores', icon: 'laptop', img: 'computadores/notebook', name: 'Notebook', price: 150, roles: ['slides', 'playback'],
     desc: 'Passa slides ou roda vídeos. Mande a saída HDMI para o corte. Bateria não segura evento longo: ligue na tomada.', ports: [...P('in', 'usb', 2), ...P('out', 'hdmi'), ...P('out', 'rj45'), ...AC] },
 
   // Áudio
@@ -51,7 +51,7 @@ export const EQUIPMENT = [
     desc: 'Microfone dinâmico com saída XLR. Não precisa de pilha.', ports: P('out', 'xlr') },
   { id: 'mic-amb', cat: 'Áudio', icon: 'mic', img: 'audio/mic-condensador', name: 'Microfone ambiente (condensador)', price: 70, roles: ['mic', 'mic-ambient'],
     desc: 'Capta palmas, risadas e o clima da plateia. Precisa de phantom power da interface ou mesa.', ports: P('out', 'xlr') },
-  { id: 'pilhas', cat: 'Áudio', icon: 'battery', name: 'Pilhas AA (par)', price: 10, roles: [],
+  { id: 'pilhas', cat: 'Áudio', icon: 'battery', img: 'energia/pilhas-aa', name: 'Pilhas AA (par)', price: 10, roles: [],
     desc: 'Um par por microfone sem fio. Leve reserva.', ports: P('out', 'pilha') },
   { id: 'interface', cat: 'Áudio', icon: 'iface', img: 'audio/interface-audio', name: 'Interface de áudio 4 canais', price: 120, roles: [],
     desc: 'Recebe até 4 microfones (XLR) e entrega tudo no computador por USB.', ports: [...P('in', 'xlr', 4), ...P('out', 'usb'), ...AC] },
@@ -59,23 +59,23 @@ export const EQUIPMENT = [
     desc: 'Mixa até 8 entradas. Saída master em XLR e USB.', ports: [...P('in', 'xlr', 8), ...P('out', 'xlr', 2), ...P('out', 'usb'), ...AC] },
 
   // Rede
-  { id: 'roteador', cat: 'Rede', icon: 'router', name: 'Roteador', price: 60, roles: [],
+  { id: 'roteador', cat: 'Rede', icon: 'router', img: 'rede/roteador', name: 'Roteador', price: 60, roles: [],
     desc: 'Distribui a internet do local para vários equipamentos. LAN entra, WAN sai para o ponto do local.', ports: [...P('in', 'rj45', 4), ...P('out', 'rj45'), ...AC] },
 
   // Energia
-  { id: 'regua', cat: 'Energia', icon: 'strip', name: 'Régua de energia (4 tomadas)', price: 15, roles: [],
+  { id: 'regua', cat: 'Energia', icon: 'strip', img: 'energia/regua-energia', name: 'Régua de energia (4 tomadas)', price: 15, roles: [],
     desc: 'Multiplica uma tomada em quatro.', ports: [...P('in', 'ac', 1, true), ...P('out', 'ac', 4)] },
 
   // Suporte e equipe
   { id: 'tripe', cat: 'Suporte e equipe', icon: 'tripod', img: 'video/tripe-profissional', name: 'Tripé de vídeo', price: 50, roles: ['tripod'],
     desc: 'Um por câmera. Câmera na mão sem cinegrafista não existe.', ports: [] },
-  { id: 'operador', cat: 'Suporte e equipe', icon: 'person', name: 'Operador de corte (diária)', price: 600, roles: ['operator'],
+  { id: 'operador', cat: 'Suporte e equipe', icon: 'person', img: 'equipe/operador', name: 'Operador de corte (diária)', price: 600, roles: ['operator'],
     desc: 'Quem opera a mesa e o vMix no dia. Também entra no custo.', ports: [] },
 
   // Fixos do local (não aparecem no catálogo)
-  { id: 'local-tomada', cat: 'Local', icon: 'outlet', name: 'Tomada do local', price: 0, roles: [], fixed: true,
+  { id: 'local-tomada', cat: 'Local', icon: 'outlet', img: 'energia/tomada-parede', name: 'Tomada do local', price: 0, roles: [], fixed: true,
     desc: 'O local libera só 3 tomadas perto da régie.', ports: P('out', 'ac', 3) },
-  { id: 'local-internet', cat: 'Local', icon: 'globe', name: 'Internet do local', price: 0, roles: ['internet'], fixed: true,
+  { id: 'local-internet', cat: 'Local', icon: 'globe', img: 'rede/ponto-de-rede', name: 'Internet do local', price: 0, roles: ['internet'], fixed: true,
     desc: 'Ponto de rede cabeada do local. A transmissão sai por aqui.', ports: P('in', 'rj45') }
 ];
 
