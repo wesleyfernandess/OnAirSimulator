@@ -94,4 +94,57 @@ export function referenceF3() {
   return { devices, cables };
 }
 
-export const REFERENCES = { 'f1-forum': referenceF1, 'f2-podcast': referenceF2, 'f3-culto': referenceF3 };
+// Solução de referência da Fase 4 (culto com estrutura completa).
+// Vídeo: 4 câmeras longe (SDI) -> placa 4x SDI no corte. Programa -> distribuidor -> TV de programa + captura USB do encoder -> internet.
+// Projeção: saída 1 -> telão; saída 2 -> distribuidor -> TV de letras + captura USB no corte. Multiview no monitor.
+// Áudio: mic sem fio (pilhas + receptor), 2 mics com fio em pedestal e mic ambiente -> mesa de som -> USB do corte.
+// Energia: house mix (corte, monitor, encoder, projeção, 2 distribuidores, mesa, receptor = 8) em 2 réguas nas tomadas da house mix;
+// palco (4 câmeras + 2 TVs de retorno = 6) em 3 tomadas do palco + 1 régua. Nenhuma régua puxada de outra régua.
+export function referenceF4() {
+  const devices = [], cables = [];
+  let n = 0;
+  const add = (type) => { const uid = `${type}#${++n}`; devices.push({ uid, type, x: 0, y: 0 }); return uid; };
+  const link = (fu, fp, tu, tp, type) => cables.push({ id: `r${cables.length}`, from: { uid: fu, port: fp }, to: { uid: tu, port: tp }, type });
+
+  const tomada = add('local-tomada'), palco = add('local-tomada-palco'), net = add('local-internet'), telao = add('local-telao');
+  // House mix: 2 réguas nas tomadas da house mix (a 3a tomada fica livre).
+  const r1 = add('regua'), r2 = add('regua');
+  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac'); link(tomada, 'out-ac-2', r2, 'in-ac-1', 'ac');
+  const outs = [r1, r2].flatMap(r => [1, 2, 3, 4].map(i => [r, `out-ac-${i}`]));
+  const power = (uid) => { const [r, p] = outs.shift(); link(r, p, uid, 'in-ac-1', 'ac'); };
+  // Palco: 3 tomadas direto para câmeras + 1 régua para a 4a câmera e as 2 TVs de retorno.
+  const r3 = add('regua'); link(palco, 'out-ac-4', r3, 'in-ac-1', 'ac');
+  const stage = [[palco, 'out-ac-1'], [palco, 'out-ac-2'], [palco, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r3, `out-ac-${i}`])];
+  const powerStage = (uid) => { const [r, p] = stage.shift(); link(r, p, uid, 'in-ac-1', 'ac'); };
+
+  // Corte + câmeras
+  const pc = add('pc'); power(pc);
+  const cap = add('cap-sdi'); link(cap, 'out-pcie-1', pc, 'in-pcie-1', 'pcie');
+  for (let i = 1; i <= 4; i++) { const c = add('cam-fixa'); powerStage(c); link(c, 'out-sdi-1', cap, `in-sdi-${i}`, 'sdi'); add('tripe'); }
+  const mon = add('monitor'); power(mon); link(pc, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
+
+  // Programa -> distribuidor -> TV de programa + encoder -> internet
+  const dPgm = add('dist-hdmi'); power(dPgm); link(pc, 'out-hdmi-2', dPgm, 'in-hdmi-1', 'hdmi');
+  const tvPgm = add('tv-retorno'); powerStage(tvPgm); link(dPgm, 'out-hdmi-1', tvPgm, 'in-hdmi-1', 'hdmi');
+  const enc = add('pc-encoder'); power(enc);
+  const capEnc = add('cap-usb'); link(dPgm, 'out-hdmi-2', capEnc, 'in-hdmi-1', 'hdmi'); link(capEnc, 'out-usb-1', enc, 'in-usb-1', 'usb');
+  link(enc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+
+  // Projeção -> telão + distribuidor -> TV de letras + corte
+  const proj = add('pc-projecao'); power(proj); link(proj, 'out-hdmi-1', telao, 'in-hdmi-1', 'hdmi');
+  const dProj = add('dist-hdmi'); power(dProj); link(proj, 'out-hdmi-2', dProj, 'in-hdmi-1', 'hdmi');
+  const tvLet = add('tv-retorno'); powerStage(tvLet); link(dProj, 'out-hdmi-1', tvLet, 'in-hdmi-1', 'hdmi');
+  const capProj = add('cap-usb'); link(dProj, 'out-hdmi-2', capProj, 'in-hdmi-1', 'hdmi'); link(capProj, 'out-usb-1', pc, 'in-usb-1', 'usb');
+
+  // Áudio
+  const mesa = add('mesa-som'); power(mesa); link(mesa, 'out-usb-1', pc, 'in-usb-2', 'usb');
+  const tx = add('mic-sf'), pil = add('pilhas'), rx = add('mic-rx'); power(rx);
+  link(pil, 'out-pilha-1', tx, 'in-pilha-1', 'pilha'); link(tx, 'out-rf-1', rx, 'in-rf-1', 'rf'); link(rx, 'out-xlr-1', mesa, 'in-xlr-1', 'xlr');
+  for (let i = 2; i <= 3; i++) { const m = add('mic-fio'); add('tripe-mic'); link(m, 'out-xlr-1', mesa, `in-xlr-${i}`, 'xlr'); }
+  const ma = add('mic-amb'); link(ma, 'out-xlr-1', mesa, 'in-xlr-4', 'xlr');
+
+  add('operador');
+  return { devices, cables };
+}
+
+export const REFERENCES = { 'f1-forum': referenceF1, 'f2-podcast': referenceF2, 'f3-culto': referenceF3, 'f4-culto-completo': referenceF4 };

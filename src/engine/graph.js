@@ -17,6 +17,7 @@ export function canConnect(cat, state, a, b) {
   if (pf.type !== pt.type) {
     let msg = `Não encaixa: ${PORTS[pf.type].label} não liga em ${PORTS[pt.type].label}.`;
     if (pf.type === 'hdmi' && pt.type === 'sdi') msg += ' Use um conversor HDMI → SDI.';
+    if (pf.type === 'hdmi' && pt.type === 'usb') msg += ' Use uma captura HDMI → USB entre os dois.';
     if (pf.type === 'sdi' && pt.type === 'hdmi') msg += ' Use um conversor SDI → HDMI.';
     if (pt.type === 'fone') msg += ' Fone só liga na saída de um amplificador de fones. Mande uma saída XLR da mesa de som para o amplificador.';
     if (pf.type === 'fone') msg += ' A saída de fone vai direto num fone de ouvido.';
@@ -119,6 +120,38 @@ export function reachedVia(cat, state, role, cable, active = computeActive(cat, 
   return hit;
 }
 
+// Telas (role `role`, ativas) cuja fonte tem o role `source` e está ativa. A fonte de uma tela é o primeiro
+// equipamento com roles subindo pelo cabo de sinal (não utilitário) que entra nela, atravessando equipamentos
+// sem roles (distribuidor, conversor, captura), que precisam estar ativos para repassar o sinal.
+// Ex.: TV ← distribuidor ← PC de projeção mostra 'projection'; TV ← PC de corte mostra 'mixer'.
+export function sourcesOf(cat, state, uid, active = computeActive(cat, state)) {
+  const found = new Set(), seen = new Set([uid]), queue = [uid];
+  while (queue.length) {
+    const u = queue.shift();
+    for (const c of state.cables) {
+      if (c.to.uid !== u || UTILITY.has(c.type) || seen.has(c.from.uid)) continue;
+      const up = c.from.uid; seen.add(up);
+      if (!active.get(up)) continue;
+      if (def(cat, state, up)?.roles.length) found.add(up); else queue.push(up);
+    }
+  }
+  return found;
+}
+
+export function showing(cat, state, role, source, active = computeActive(cat, state)) {
+  return new Set(withRole(cat, state, role).filter(d => active.get(d.uid) &&
+    [...sourcesOf(cat, state, d.uid, active)].some(u => def(cat, state, u).roles.includes(source))).map(d => d.uid));
+}
+
+// Equipamentos com role `role` cujo sinal chega na internet e deixa de chegar se tirarmos do grafo os
+// equipamentos com role `via` (ex.: corte → encoder → internet conta; corte → internet direto não conta).
+export function reachedThrough(cat, state, role, via, active = computeActive(cat, state), air = onAir(cat, state, active)) {
+  const without = new Map(active);
+  for (const d of withRole(cat, state, via)) without.set(d.uid, false);
+  const airWithout = onAir(cat, state, without);
+  return new Set(withRole(cat, state, role).filter(d => air.has(d.uid) && !airWithout.has(d.uid)).map(d => d.uid));
+}
+
 // Avalia os requisitos de um briefing. Devolve { reqs:[{...req, ok, detail}], allOk, active, air }.
 export function evaluate(cat, state, briefing) {
   const active = computeActive(cat, state), air = onAir(cat, state, active);
@@ -131,6 +164,8 @@ export function evaluate(cat, state, briefing) {
     else if (k.type === 'perRole') { const n = withRole(cat, state, k.role).length, need = withRole(cat, state, k.per).length; ok = need > 0 && n >= need; detail = `${n}/${need}`; }
     else if (k.type === 'fed') { fed ??= fedFromMics(cat, state, active); const n = withRole(cat, state, k.role).filter(d => fed.has(d.uid)).length; ok = n >= k.min; detail = `${Math.min(n, k.min)}/${k.min}`; }
     else if (k.type === 'via') { const n = reachedVia(cat, state, k.role, k.cable, active).size; ok = n >= k.min; detail = `${Math.min(n, k.min)}/${k.min}`; }
+    else if (k.type === 'shows') { const n = showing(cat, state, k.role, k.source, active).size; ok = n >= k.min; detail = `${Math.min(n, k.min)}/${k.min}`; }
+    else if (k.type === 'through') { const n = reachedThrough(cat, state, k.role, k.via, active, air).size; ok = n >= k.min; detail = `${Math.min(n, k.min)}/${k.min}`; }
     else if (k.type === 'allActive') { const off = state.devices.filter(d => !active.get(d.uid)); ok = state.devices.length > 2 && off.length === 0; detail = off.length ? `${off.length} desligado(s)` : ''; }
     else if (k.type === 'monitor') {
       // role opcional (padrão 'monitor'): ex. 'screen' para o telão fixo do local (sem energia = já ativo).
@@ -175,8 +210,8 @@ export function stars(cat, state, briefing, { refCost, mistakes = 0 } = {}) {
   return { stars: n, onAir, withinBudget, efficient, cost, budget, profit: (budget ?? 0) - cost };
 }
 
-// Nível da carreira: 300 XP por nível, nível 1 começa em 0 XP.
-export const XP_PER_LEVEL = 300;
+// Nível da carreira: 250 XP por nível, nível 1 começa em 0 XP.
+export const XP_PER_LEVEL = 250;
 export function levelFor(xp = 0) {
   const x = Math.max(0, Math.floor(xp));
   return { level: Math.floor(x / XP_PER_LEVEL) + 1, xpInLevel: x % XP_PER_LEVEL, xpForNext: XP_PER_LEVEL };

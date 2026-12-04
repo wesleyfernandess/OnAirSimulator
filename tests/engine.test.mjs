@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CATALOG } from '../src/data/equipment.js';
 import { BRIEFINGS } from '../src/data/briefings.js';
-import { canConnect, computeActive, onAir, evaluate, bill, stars, levelFor, applyResult } from '../src/engine/graph.js';
+import { canConnect, computeActive, onAir, evaluate, bill, stars, levelFor, applyResult, XP_PER_LEVEL, showing, reachedThrough, sourcesOf } from '../src/engine/graph.js';
 import { referenceF1 } from '../src/data/solutions.js';
 
 const F1 = BRIEFINGS[0];
@@ -143,11 +143,16 @@ test('sem sinal no ar dá 0 estrelas mesmo barato', () => {
   assert.equal(r.stars, 0);
 });
 
-test('levelFor: 300 XP por nível', () => {
-  assert.deepEqual(levelFor(0), { level: 1, xpInLevel: 0, xpForNext: 300 });
-  assert.deepEqual(levelFor(299), { level: 1, xpInLevel: 299, xpForNext: 300 });
-  assert.deepEqual(levelFor(300), { level: 2, xpInLevel: 0, xpForNext: 300 });
-  assert.deepEqual(levelFor(650), { level: 3, xpInLevel: 50, xpForNext: 300 });
+test('levelFor: 250 XP por nível', () => {
+  assert.equal(XP_PER_LEVEL, 250);
+  assert.deepEqual(levelFor(0), { level: 1, xpInLevel: 0, xpForNext: 250 });
+  assert.deepEqual(levelFor(249), { level: 1, xpInLevel: 249, xpForNext: 250 });
+  assert.deepEqual(levelFor(250), { level: 2, xpInLevel: 0, xpForNext: 250 });
+  assert.deepEqual(levelFor(650), { level: 3, xpInLevel: 150, xpForNext: 250 });
+  // Progressão da Fase 4: F2 com 3 estrelas (300 XP) = nível 2, 5 estrelas = nível 3, 8 estrelas = nível 4.
+  assert.equal(levelFor(300).level, 2);
+  assert.equal(levelFor(500).level, 3);
+  assert.equal(levelFor(800).level, 4);
 });
 
 test('applyResult: primeira vez, repetição, melhora de estrelas e de lucro', () => {
@@ -373,4 +378,185 @@ test('via: referência da Fase 3 tem 3/3 câmeras chegando por SDI', async () =>
   const b = { requirements: [{ id: 'v', check: { type: 'via', role: 'camera', cable: 'sdi', min: 3 } }] };
   const q = evaluate(CATALOG, REFERENCES['f3-culto'](), b).reqs[0];
   assert.ok(q.ok); assert.equal(q.detail, '3/3');
+});
+
+// ---- shows / through (Fase 4) com catálogo de teste próprio, independente do catálogo real ----
+const P = (id, dir, type, req = false) => ({ id, dir, type, req });
+const FX = {
+  tomada:  { fixed: true, price: 0, roles: [], ports: [P('out-ac-1', 'out', 'ac'), P('out-ac-2', 'out', 'ac'), P('out-ac-3', 'out', 'ac'), P('out-ac-4', 'out', 'ac'), P('out-ac-5', 'out', 'ac')] },
+  net:     { fixed: true, price: 0, roles: ['internet'], ports: [P('in-rj45-1', 'in', 'rj45'), P('in-rj45-2', 'in', 'rj45')] },
+  telao:   { fixed: true, price: 0, roles: ['screen'], ports: [P('in-hdmi-1', 'in', 'hdmi')] },
+  corte:   { price: 100, roles: ['mixer'], ports: [P('in-ac', 'in', 'ac', true), P('in-hdmi-1', 'in', 'hdmi'), P('out-hdmi-1', 'out', 'hdmi'), P('out-hdmi-2', 'out', 'hdmi'), P('out-rj45', 'out', 'rj45')] },
+  encoder: { price: 80, roles: ['encoder'], ports: [P('in-ac', 'in', 'ac', true), P('in-hdmi-1', 'in', 'hdmi'), P('out-rj45', 'out', 'rj45')] },
+  proj:    { price: 60, roles: ['projection', 'slides'], ports: [P('in-ac', 'in', 'ac', true), P('out-hdmi-1', 'out', 'hdmi'), P('out-hdmi-2', 'out', 'hdmi')] },
+  dist:    { price: 20, roles: [], ports: [P('in-ac', 'in', 'ac', true), P('in-hdmi-1', 'in', 'hdmi'), P('out-hdmi-1', 'out', 'hdmi'), P('out-hdmi-2', 'out', 'hdmi')] },
+  tv:      { price: 30, roles: ['return-tv'], ports: [P('in-ac', 'in', 'ac', true), P('in-hdmi-1', 'in', 'hdmi')] },
+};
+function fxScene(types) {
+  const s = { devices: [], cables: [] };
+  const add = (type) => { const uid = `${type}${s.devices.length}`; s.devices.push({ uid, type, x: 0, y: 0 }); return uid; };
+  const ids = { tomada: add('tomada'), net: add('net') };
+  let ac = 1;
+  for (const t of types) { ids[t] = add(t); if (FX[t].ports.some(p => p.type === 'ac' && p.req)) L(t, null, 'ac'); }
+  function L(a, b, type, ap, bp) {
+    if (type === 'ac') { s.cables.push({ id: `ac${ac}`, from: { uid: ids.tomada, port: `out-ac-${ac++}` }, to: { uid: ids[a], port: 'in-ac' }, type }); return; }
+    s.cables.push({ id: `c${s.cables.length}`, from: { uid: ids[a], port: ap }, to: { uid: ids[b], port: bp }, type });
+  }
+  const link = (a, ap, b, bp, type = 'hdmi') => L(a, b, type, ap, bp);
+  const unplug = (t) => { s.cables = s.cables.filter(c => !(c.type === 'ac' && c.to.uid === ids[t])); };
+  return { s, ids, link, unplug };
+}
+const SHOWS = { id: 'tv', check: { type: 'shows', role: 'return-tv', source: 'projection', min: 1 } };
+const THROUGH = { id: 'enc', check: { type: 'through', role: 'mixer', via: 'encoder', min: 1 } };
+const fxEval = (s, reqs) => Object.fromEntries(evaluate(FX, s, { requirements: reqs }).reqs.map(r => [r.id, r]));
+
+test('shows: TV ← PC de projeção direto mostra a projeção', () => {
+  const { s, link } = fxScene(['proj', 'tv']);
+  link('proj', 'out-hdmi-1', 'tv', 'in-hdmi-1');
+  const r = fxEval(s, [SHOWS]).tv;
+  assert.equal(r.ok, true); assert.equal(r.detail, '1/1');
+});
+
+test('shows: TV ← distribuidor ← PC de projeção atravessa o distribuidor', () => {
+  const { s, ids, link } = fxScene(['proj', 'dist', 'tv']);
+  link('proj', 'out-hdmi-1', 'dist', 'in-hdmi-1');
+  link('dist', 'out-hdmi-1', 'tv', 'in-hdmi-1');
+  assert.deepEqual([...sourcesOf(FX, s, ids.tv)], [ids.proj]);
+  assert.equal(fxEval(s, [SHOWS]).tv.ok, true);
+});
+
+test('shows: TV ligada direto no corte mostra o mixer, não a projeção', () => {
+  const { s, ids, link } = fxScene(['proj', 'corte', 'tv']);
+  link('proj', 'out-hdmi-1', 'corte', 'in-hdmi-1');
+  link('corte', 'out-hdmi-1', 'tv', 'in-hdmi-1');
+  assert.equal(fxEval(s, [SHOWS]).tv.ok, false, 'a projeção passa pelo corte, mas a TV mostra o programa');
+  assert.equal(showing(FX, s, 'return-tv', 'mixer').has(ids.tv), true);
+});
+
+test('shows: distribuidor sem energia não repassa a projeção', () => {
+  const { s, link, unplug } = fxScene(['proj', 'dist', 'tv']);
+  link('proj', 'out-hdmi-1', 'dist', 'in-hdmi-1');
+  link('dist', 'out-hdmi-1', 'tv', 'in-hdmi-1');
+  unplug('dist');
+  assert.equal(fxEval(s, [SHOWS]).tv.ok, false);
+});
+
+test('shows: TV sem energia ou PC de projeção desligado não conta', () => {
+  const a = fxScene(['proj', 'tv']);
+  a.link('proj', 'out-hdmi-1', 'tv', 'in-hdmi-1'); a.unplug('tv');
+  assert.equal(fxEval(a.s, [SHOWS]).tv.ok, false);
+  const b = fxScene(['proj', 'tv']);
+  b.link('proj', 'out-hdmi-1', 'tv', 'in-hdmi-1'); b.unplug('proj');
+  assert.equal(fxEval(b.s, [SHOWS]).tv.ok, false);
+});
+
+test('shows: telão fixo sem entrada de energia conta como ativo e detail não passa do pedido', () => {
+  const { s, link } = fxScene(['proj', 'dist', 'tv', 'telao']);
+  link('proj', 'out-hdmi-1', 'dist', 'in-hdmi-1');
+  link('dist', 'out-hdmi-1', 'tv', 'in-hdmi-1');
+  link('dist', 'out-hdmi-2', 'telao', 'in-hdmi-1');
+  const r = fxEval(s, [{ id: 'tel', check: { type: 'shows', role: 'screen', source: 'projection', min: 1 } }]).tel;
+  assert.equal(r.ok, true); assert.equal(r.detail, '1/1');
+  const two = fxScene(['proj', 'dist', 'tv']);
+  assert.equal(fxEval(two.s, [{ id: 'x', check: { type: 'shows', role: 'return-tv', source: 'projection', min: 2 } }]).x.detail, '0/2');
+});
+
+test('through: corte → encoder → internet conta', () => {
+  const { s, ids, link } = fxScene(['corte', 'encoder']);
+  link('corte', 'out-hdmi-1', 'encoder', 'in-hdmi-1');
+  link('encoder', 'out-rj45', 'net', 'in-rj45-1', 'rj45');
+  const r = fxEval(s, [THROUGH]).enc;
+  assert.equal(r.ok, true); assert.equal(r.detail, '1/1');
+  assert.ok(reachedThrough(FX, s, 'mixer', 'encoder').has(ids.corte));
+});
+
+test('through: corte ligado direto na internet falha mesmo com encoder na bancada', () => {
+  const { s, ids, link } = fxScene(['corte', 'encoder']);
+  link('corte', 'out-rj45', 'net', 'in-rj45-1', 'rj45');
+  assert.ok(onAir(FX, s).has(ids.corte), 'o corte está no ar');
+  assert.equal(fxEval(s, [THROUGH]).enc.ok, false);
+});
+
+test('through: caminho duplo (direto e pelo encoder) não conta', () => {
+  const { s, link } = fxScene(['corte', 'encoder']);
+  link('corte', 'out-hdmi-1', 'encoder', 'in-hdmi-1');
+  link('encoder', 'out-rj45', 'net', 'in-rj45-1', 'rj45');
+  link('corte', 'out-rj45', 'net', 'in-rj45-2', 'rj45');
+  assert.equal(fxEval(s, [THROUGH]).enc.ok, false);
+});
+
+test('through: encoder sem energia derruba o requisito', () => {
+  const { s, link, unplug } = fxScene(['corte', 'encoder']);
+  link('corte', 'out-hdmi-1', 'encoder', 'in-hdmi-1');
+  link('encoder', 'out-rj45', 'net', 'in-rj45-1', 'rj45');
+  unplug('encoder');
+  const r = fxEval(s, [THROUGH]).enc;
+  assert.equal(r.ok, false); assert.equal(r.detail, '0/1');
+});
+
+// ---- Fase 4: culto com estrutura completa (catálogo real) ----
+test('Fase 4: referência passa tudo com 3 estrelas e verba ≈ referência × 1,15', async () => {
+  const { REFERENCES } = await import('../src/data/solutions.js');
+  const b = BRIEFINGS.find(x => x.id === 'f4-culto-completo');
+  assert.ok(b, 'fase f4-culto-completo existe');
+  assert.equal(b.minLevel, 4);
+  const s = REFERENCES[b.id]();
+  const refCost = bill(CATALOG, s).total;
+  const r = stars(CATALOG, s, b, { refCost });
+  assert.equal(r.stars, 3);
+  assert.ok(b.budget >= refCost * 1.1 && b.budget <= refCost * 1.2, `verba ${b.budget} longe de ${refCost} × 1,15`);
+});
+
+test('Fase 4: erros didáticos (corte direto na internet, TV de letras no corte) falham o requisito certo', async () => {
+  const { REFERENCES } = await import('../src/data/solutions.js');
+  const b = BRIEFINGS.find(x => x.id === 'f4-culto-completo');
+  const byId = (s) => Object.fromEntries(evaluate(CATALOG, s, b).reqs.map(q => [q.id, q.ok]));
+  const find = (s, type, k = 0) => s.devices.filter(d => d.type === type)[k].uid;
+
+  // Corte ligado também direto na internet: o encoder deixa de ser obrigatório no caminho.
+  const a = clone(REFERENCES[b.id]());
+  a.devices.push({ uid: 'roteador#x', type: 'roteador', x: 0, y: 0 });
+  a.cables = a.cables.filter(c => c.type !== 'rj45');
+  const pc = find(a, 'pc'), enc = find(a, 'pc-encoder'), net = find(a, 'local-internet');
+  const L = (fu, fp, tu, tp, type) => a.cables.push({ id: `x${a.cables.length}`, from: { uid: fu, port: fp }, to: { uid: tu, port: tp }, type });
+  L(enc, 'out-rj45-1', 'roteador#x', 'in-rj45-1', 'rj45'); L(pc, 'out-rj45-1', 'roteador#x', 'in-rj45-2', 'rj45');
+  L('roteador#x', 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  const tom = find(a, 'local-tomada');
+  assert.ok(!a.cables.some(c => c.from.uid === tom && c.from.port === 'out-ac-3'), '3a tomada da house mix livre');
+  L(tom, 'out-ac-3', 'roteador#x', 'in-ac-1', 'ac');
+  assert.ok(onAir(CATALOG, a).has(pc), 'o corte continua no ar');
+  assert.equal(byId(a).encoder, false);
+
+  // TV de letras ligada na saída do corte (no lugar do multiview): mostra o programa, não a letra.
+  const t = clone(REFERENCES[b.id]());
+  const tvLet = find(t, 'tv-retorno', 1), mon = find(t, 'monitor'), pc2 = find(t, 'pc');
+  t.cables = t.cables.filter(c => !(c.to.uid === tvLet && c.type === 'hdmi') && !(c.to.uid === mon && c.type === 'hdmi'));
+  t.cables.push({ id: 'y', from: { uid: pc2, port: 'out-hdmi-1' }, to: { uid: tvLet, port: 'in-hdmi-1' }, type: 'hdmi' });
+  const ok = byId(t);
+  assert.equal(ok['tv-letras'], false);
+  assert.equal(ok['tv-pgm'], true);
+});
+
+test('Fase 4: interface de áudio no lugar da mesa falha o requisito da mesa', async () => {
+  const { REFERENCES } = await import('../src/data/solutions.js');
+  const b = BRIEFINGS.find(x => x.id === 'f4-culto-completo');
+  const s = clone(REFERENCES[b.id]());
+  const mesa = s.devices.find(d => d.type === 'mesa-som');
+  mesa.type = 'interface'; // mesmas portas usadas (in-xlr-1..4, out-usb-1, in-ac-1)
+  const ok = Object.fromEntries(evaluate(CATALOG, s, b).reqs.map(q => [q.id, q.ok]));
+  assert.equal(ok.mesa, false);
+  assert.equal(ok['mic-sf'], true); assert.equal(ok['mic-fio'], true); assert.equal(ok.amb, true);
+  assert.equal(ok.power, true);
+});
+
+test('Fase 4: referência sem régua puxada de régua e com câmeras na tomada do palco', async () => {
+  const { REFERENCES } = await import('../src/data/solutions.js');
+  const s = REFERENCES['f4-culto-completo']();
+  const type = Object.fromEntries(s.devices.map(d => [d.uid, d.type]));
+  const ac = s.cables.filter(c => c.type === 'ac');
+  assert.ok(!ac.some(c => type[c.from.uid] === 'regua' && type[c.to.uid] === 'regua'), 'nenhuma régua ligada em régua');
+  const palco = s.devices.find(d => d.type === 'local-tomada-palco').uid;
+  const feeder = (uid) => ac.find(c => c.to.uid === uid).from.uid;
+  const root = (uid) => { let u = feeder(uid); while (type[u] === 'regua') u = feeder(u); return u; };
+  for (const d of s.devices.filter(d => d.type === 'cam-fixa' || d.type === 'tv-retorno')) assert.equal(root(d.uid), palco, `${d.uid} na tomada do palco`);
 });

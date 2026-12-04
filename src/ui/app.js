@@ -48,15 +48,22 @@ try {
 const refBill = (b) => REFERENCES[b.id] ? bill(CATALOG, REFERENCES[b.id]()) : null;
 REF = refBill(F);
 
-// Bancada nova: equipamentos fixos do local (briefing.venue) em grade de 2 colunas a partir do canto superior esquerdo,
-// para caberem na área visível da bancada mesmo com 4 fixos. A altura da linha considera o número de portas do card.
+// Bancada nova: equipamentos fixos do local (briefing.venue) em grade a partir do canto superior esquerdo,
+// para caberem na área visível da bancada mesmo com 4 fixos: 2 colunas quando a bancada visível comporta
+// (24 + 230 + 210 + margem), senão 1 coluna (celular). A altura da linha considera o número de portas do card.
+// Só define a posição inicial: bancadas salvas mantêm as posições gravadas.
+const VENUE_COL = 230, VENUE_X = 24, CARD_W = 210;
+const venueCols = () => {
+  const w = stage.clientWidth || innerWidth;
+  return w >= VENUE_X + VENUE_COL + CARD_W + 16 ? 2 : 1;
+};
 const fresh = () => {
   const venue = (F.venue || DEFAULT_VENUE).filter((t) => CATALOG[t]);
-  const devices = [];
+  const devices = [], cols = venueCols();
   let y = 24;
-  for (let i = 0; i < venue.length; i += 2) {
-    const row = venue.slice(i, i + 2);
-    row.forEach((type, j) => devices.push({ uid: `${type}#${i + j + 1}`, type, x: 24 + j * 230, y }));
+  for (let i = 0; i < venue.length; i += cols) {
+    const row = venue.slice(i, i + cols);
+    row.forEach((type, j) => devices.push({ uid: `${type}#${i + j + 1}`, type, x: VENUE_X + j * VENUE_COL, y }));
     y += 40 + Math.max(...row.map((t) => 60 + 30 * (CATALOG[t].ports?.length || 0)));
   }
   return { seq: venue.length, mistakes: 0, cables: [], devices };
@@ -250,6 +257,7 @@ function markCompat(ref) {
   });
 }
 function tryConnect(a, b) {
+  hidePendingToast();
   const r = canConnect(CATALOG, S, a, b);
   if (!r.ok) {
     // Só conta como erro o encaixe errado de lógica (tipo ou direção). Porta ocupada ou clique no mesmo equipamento é só aviso.
@@ -279,7 +287,7 @@ board.addEventListener('pointerdown', (e) => {
     el.style.zIndex = 3; hd.style.cursor = 'grabbing';
     return;
   }
-  if (pending && !e.target.closest('path')) { pending = null; markCompat(null); }
+  if (pending && !e.target.closest('path')) { pending = null; markCompat(null); hidePendingToast(); }
 });
 addEventListener('pointermove', (e) => {
   if (drag) {
@@ -307,7 +315,7 @@ addEventListener('pointerup', (e) => {
   const w = wire; wire = null; tempSvg.innerHTML = '';
   const target = document.elementFromPoint(e.clientX, e.clientY)?.closest('.port');
   if (target && !(target.dataset.uid === w.ref.uid && target.dataset.port === w.ref.port)) { markCompat(null); tryConnect(w.ref, portRef(target)); }
-  else if (!w.moved) { pending = w.ref; markCompat(w.ref); toast(`${PORTS[w.ref.type].label} selecionada. Toque na porta de destino.`); }
+  else if (!w.moved) { pending = w.ref; markCompat(w.ref); toast(`${PORTS[w.ref.type].label} selecionada. Toque na porta de destino.`); tPending = true; }
   else markCompat(null);
 });
 board.addEventListener('click', (e) => {
@@ -324,15 +332,18 @@ board.addEventListener('keydown', (e) => {
   const port = e.target.closest('.port');
   if (port && (e.key === 'Enter' || e.key === ' ')) {
     e.preventDefault(); const ref = portRef(port);
-    if (pending) { const p = pending; pending = null; markCompat(null); if (!(p.uid === ref.uid && p.port === ref.port)) tryConnect(p, ref); }
+    if (pending) { const p = pending; pending = null; markCompat(null); hidePendingToast(); if (!(p.uid === ref.uid && p.port === ref.port)) tryConnect(p, ref); }
     else { pending = ref; markCompat(ref); }
   }
-  if (e.key === 'Escape') { pending = null; markCompat(null); }
+  if (e.key === 'Escape') { pending = null; markCompat(null); hidePendingToast(); }
 });
 
 /* ---------- toast ---------- */
-let tTimer = 0;
+let tTimer = 0, tPending = false;
+// Fecha o aviso "porta selecionada" quando a seleção termina (ligou, cancelou ou trocou de aviso).
+function hidePendingToast() { if (tPending) { clearTimeout(tTimer); $('toast').classList.remove('show'); tPending = false; } }
 function toast(msg, action, fn, isErr) {
+  tPending = false;
   $('tMsg').textContent = msg; $('toast').classList.toggle('err', !!isErr);
   const b = $('tAct'); b.style.display = action ? '' : 'none'; b.textContent = action || '';
   b.onclick = () => { fn && fn(); $('toast').classList.remove('show'); };

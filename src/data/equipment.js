@@ -35,19 +35,27 @@ export const EQUIPMENT = [
     desc: 'Switcher de hardware: corta 4 fontes HDMI, recebe áudio e transmite direto pela rede.', ports: [...P('in', 'hdmi', 4), ...P('in', 'xlr', 2), ...P('out', 'hdmi'), ...P('out', 'rj45'), ...P('out', 'usb'), ...AC] },
   { id: 'monitor', cat: 'Vídeo', icon: 'monitor', img: 'video/monitor-profissional', name: 'Monitor 24"', price: 60, roles: ['monitor'],
     desc: 'Para o operador ver o multiview (todas as fontes + preview + program).', ports: [...P('in', 'hdmi'), ...AC] },
+  { id: 'dist-hdmi', cat: 'Vídeo', icon: 'conv', img: 'hdmi/splitter-hdmi-1x4', name: 'Distribuidor HDMI 1 → 4', price: 40, roles: [],
+    desc: 'Copia uma fonte HDMI para até 4 destinos ao mesmo tempo, como telão, TV de retorno e corte. Uma saída de vídeo só liga num lugar; para mandar a mesma imagem para vários, distribua.', ports: [...P('in', 'hdmi'), ...P('out', 'hdmi', 4), ...AC] },
+  { id: 'tv-retorno', cat: 'Vídeo', icon: 'monitor', img: 'tv/monitor-programa', name: 'TV de retorno (palco)', price: 50, roles: ['return-tv'],
+    desc: 'Fica no chão do palco virada para quem está se apresentando. Uma com as letras da projeção ajuda banda e pastor; outra com o programa mostra o que está indo ao ar.', ports: [...P('in', 'hdmi'), ...AC] },
 
   // Computadores
   { id: 'pc', cat: 'Computadores', icon: 'pc', img: 'computadores/computador', name: 'Computador de produção (vMix)', price: 350, roles: ['mixer', 'playback'],
     desc: 'Faz o corte, roda vídeos, cartelas e GC, e transmite. Tem 2 slots PCIe para placas de captura.', ports: [...P('in', 'pcie', 2), ...P('in', 'usb', 3), ...P('out', 'hdmi', 2), ...P('out', 'rj45'), ...AC] },
   { id: 'notebook', cat: 'Computadores', icon: 'laptop', img: 'computadores/notebook', name: 'Notebook', price: 150, roles: ['slides', 'playback'],
     desc: 'Passa slides ou roda vídeos. Mande a saída HDMI para o corte. Bateria não segura evento longo: ligue na tomada.', ports: [...P('in', 'usb', 2), ...P('out', 'hdmi'), ...P('out', 'rj45'), ...AC] },
+  { id: 'pc-encoder', cat: 'Computadores', icon: 'pc', img: 'computadores/computador', name: 'Computador encoder (transmissão)', price: 250, roles: ['encoder'],
+    desc: 'Recebe o programa pronto do PC de corte por uma placa de captura e só cuida de transmitir. Separar corte e transmissão evita que um travamento no corte derrube a live.', ports: [...P('in', 'pcie'), ...P('in', 'usb', 2), ...P('out', 'rj45'), ...AC] },
+  { id: 'pc-projecao', cat: 'Computadores', icon: 'pc', img: 'computadores/computador', name: 'Computador de projeção (letras)', price: 200, roles: ['projection', 'slides'],
+    desc: 'Roda o software de letras e avisos. A imagem vai para o telão e também entra no corte como fonte, para a live mostrar a letra.', ports: [...P('in', 'usb', 2), ...P('out', 'hdmi', 2), ...AC] },
 
   // Áudio
   { id: 'mic-sf', cat: 'Áudio', icon: 'mic', img: 'sem-fio/microfones-sem-fio-mao', name: 'Microfone sem fio (bastão)', price: 120, roles: ['mic', 'mic-wireless'],
     desc: 'Transmissor de mão. Precisa de pilhas e de um receptor pareado.', ports: [...P('in', 'pilha', 1, true), ...P('out', 'rf')] },
   { id: 'mic-rx', cat: 'Áudio', icon: 'receiver', img: 'sem-fio/receptor-sem-fio-2ch', name: 'Receptor do microfone sem fio', price: 80, roles: [],
     desc: 'Recebe o rádio do microfone e entrega áudio em XLR.', ports: [...P('in', 'rf'), ...P('out', 'xlr'), ...AC] },
-  { id: 'mic-fio', cat: 'Áudio', icon: 'mic', img: 'audio/mic-dinamico', name: 'Microfone com fio (bastão)', price: 40, roles: ['mic'],
+  { id: 'mic-fio', cat: 'Áudio', icon: 'mic', img: 'audio/mic-dinamico', name: 'Microfone com fio (bastão)', price: 40, roles: ['mic', 'mic-wired'],
     desc: 'Microfone dinâmico com saída XLR. Não precisa de pilha.', ports: P('out', 'xlr') },
   { id: 'mic-amb', cat: 'Áudio', icon: 'mic', img: 'audio/mic-condensador', name: 'Microfone ambiente (condensador)', price: 70, roles: ['mic', 'mic-ambient'],
     desc: 'Capta palmas, risadas e o clima da plateia. Precisa de phantom power da interface ou mesa.', ports: P('out', 'xlr') },
@@ -55,7 +63,7 @@ export const EQUIPMENT = [
     desc: 'Um par por microfone sem fio. Leve reserva.', ports: P('out', 'pilha') },
   { id: 'interface', cat: 'Áudio', icon: 'iface', img: 'audio/interface-audio', name: 'Interface de áudio 4 canais', price: 120, roles: [],
     desc: 'Recebe até 4 microfones (XLR) e entrega tudo no computador por USB.', ports: [...P('in', 'xlr', 4), ...P('out', 'usb'), ...AC] },
-  { id: 'mesa-som', cat: 'Áudio', icon: 'mixer', img: 'audio/mesa-analogica', name: 'Mesa de som 8 canais', price: 200, roles: [],
+  { id: 'mesa-som', cat: 'Áudio', icon: 'mixer', img: 'audio/mesa-analogica', name: 'Mesa de som 8 canais', price: 200, roles: ['audio-mixer'],
     desc: 'Mixa até 8 entradas. A saída master leva a mixagem de programa (PGM) para o corte; a auxiliar manda o retorno para os fones ou o palco.',
     ports: [...P('in', 'xlr', 8),
       { id: 'out-xlr-1', dir: 'out', type: 'xlr', req: false, label: 'Master PGM' },
@@ -77,6 +85,8 @@ export const EQUIPMENT = [
   // Suporte e equipe
   { id: 'tripe', cat: 'Suporte e equipe', icon: 'tripod', img: 'video/tripe-profissional', name: 'Tripé de vídeo', price: 50, roles: ['tripod'],
     desc: 'Um por câmera. Câmera na mão sem cinegrafista não existe.', ports: [] },
+  { id: 'tripe-mic', cat: 'Suporte e equipe', icon: 'tripod', name: 'Tripé de microfone (pedestal)', price: 10, roles: ['mic-stand'],
+    desc: 'Segura o microfone com fio na altura da boca e deixa as mãos livres para quem canta ou toca. Um por microfone com fio.', ports: [] },
   { id: 'operador', cat: 'Suporte e equipe', icon: 'person', img: 'equipe/operador', name: 'Operador de corte (diária)', price: 600, roles: ['operator'],
     desc: 'Quem opera a mesa e o vMix no dia. Também entra no custo.', ports: [] },
   { id: 'cinegrafista', cat: 'Suporte e equipe', icon: 'person', img: 'equipe/operador', name: 'Cinegrafista (diária)', price: 450, roles: ['camera-operator'],
@@ -87,12 +97,14 @@ export const EQUIPMENT = [
   // Fixos do local (não aparecem no catálogo)
   { id: 'local-tomada', cat: 'Local', icon: 'outlet', img: 'energia/tomada-parede', name: 'Tomada do local', price: 0, roles: [], fixed: true,
     desc: 'O local libera só 3 tomadas perto da house mix.', ports: P('out', 'ac', 3) },
+  { id: 'local-tomada-palco', cat: 'Local', icon: 'outlet', img: 'energia/tomada-parede', name: 'Tomadas do palco', price: 0, roles: [], fixed: true,
+    desc: 'Tomadas na frente do palco. Equipamento longe da house mix pega energia aqui, sem puxar extensão de 25 m.', ports: P('out', 'ac', 4) },
   { id: 'local-internet', cat: 'Local', icon: 'globe', img: 'rede/ponto-de-rede', name: 'Internet do local', price: 0, roles: ['internet'], fixed: true,
     desc: 'Ponto de rede cabeada do local. A transmissão sai por aqui.', ports: P('in', 'rj45') },
   { id: 'local-mesa-pa', cat: 'Local', icon: 'mixer', img: 'audio/mesa-digital-16ch', name: 'Mesa de som do PA (técnico da igreja)', price: 0, roles: ['mic', 'pa-feed'], fixed: true,
     desc: 'Operada pelo técnico de som da igreja, que já microfonou banda e pastor. Peça uma mixagem numa saída auxiliar (XLR) em vez de microfonar tudo de novo.', ports: P('out', 'xlr', 2) },
   { id: 'local-telao', cat: 'Local', icon: 'monitor', img: 'hdmi/monitor-hdmi-4k', name: 'Telão da igreja', price: 0, roles: ['screen'], fixed: true,
-    desc: 'Projetor/TV do local. Recebe o programa (a saída do corte) por HDMI para a congregação acompanhar.', ports: P('in', 'hdmi') }
+    desc: 'Projetor/TV do local, com entrada HDMI. Mostra o que chegar nela: o programa do corte ou as letras da projeção, conforme o briefing.', ports: P('in', 'hdmi') }
 ];
 
 export const CATALOG = Object.fromEntries(EQUIPMENT.map(e => [e.id, e]));
