@@ -21,6 +21,9 @@ const I = {
   globe:    '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
   lock:     '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/><path d="M12 15v2"/>',
   check:    '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  // Painel lateral: recolher (seta para o painel) e abrir (seta para fora). Espelhado via CSS no lado direito.
+  panelClose: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M16 9l-3 3 3 3"/>',
+  panelOpen:  '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M13 9l3 3-3 3"/>',
   star:     '<path d="M12 2.8l2.8 5.7 6.3.9-4.55 4.45 1.07 6.27L12 17.2l-5.62 2.95 1.07-6.27L2.9 9.4l6.3-.9z"/>'
 };
 export const icon = (name, size = 22) =>
