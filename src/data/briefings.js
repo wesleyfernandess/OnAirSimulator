@@ -11,6 +11,15 @@
 //  via     { role, cable, min } -> N equipamentos com essa função no ar cujo sinal chega na internet passando
 //                                por pelo menos um cabo do tipo `cable`. Ex.: { role:'camera', cable:'sdi', min:3 }:
 //                                câmera HDMI -> conversor HDMI→SDI -> cabo SDI -> captura conta; HDMI direto não conta
+//  shows   { role, source, min } -> N telas (role `role`, ligadas) mostrando um equipamento com role `source`.
+//                                O que a tela mostra é o primeiro equipamento com role subindo pelo cabo de sinal
+//                                que entra nela, atravessando itens sem role (distribuidor, conversor, captura).
+//                                Ex.: { role:'return-tv', source:'projection', min:1 }: TV ← distribuidor ← PC de
+//                                projeção conta; TV ← PC de corte mostra 'mixer', não a projeção
+//  through { role, via, min }   -> N equipamentos com essa função no ar que só chegam na internet passando por um
+//                                equipamento ligado com role `via`. Ex.: { role:'mixer', via:'encoder', min:1 }:
+//                                corte → captura → PC encoder → internet conta; corte direto na internet não conta
+//                                (nem se houver os dois caminhos ao mesmo tempo)
 //  budget  {}                 -> custo total do setup (equipamentos, cabos e equipe) <= briefing.budget
 //
 // Campos do briefing ligados ao orçamento (v0.3):
@@ -22,6 +31,9 @@
 //  venue                      -> ids de equipamentos fixos do local (fixed: true) que já começam na bancada.
 //                                Padrão, sem venue: ['local-tomada', 'local-internet'].
 //                                Ex.: Fase 3 acrescenta 'local-mesa-pa' (mesa do PA da igreja) e 'local-telao'.
+//
+// Roles novos da Fase 4: encoder (PC encoder), projection (PC de projeção), return-tv (TV de retorno do palco),
+// mic-wired (microfone com fio), mic-stand (pedestal de microfone).
 export const BRIEFINGS = [
   {
     id: 'f1-forum',
@@ -135,9 +147,56 @@ export const BRIEFINGS = [
       { id: 'op', label: 'Operador contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa operar o corte no dia.' },
       { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'Você não precisa pagar microfones para a banda: a mesa do PA já entrega tudo.' }
     ]
+  },
+  {
+    id: 'f4-culto-completo',
+    title: 'Fase 4 · Culto com estrutura completa',
+    client: 'Igreja Batista do bairro (a própria equipe de mídia)',
+    minLevel: 4,
+    budget: 4750,
+    stars: { efficiency: 1.05 },
+    venue: ['local-tomada', 'local-tomada-palco', 'local-internet', 'local-telao'],
+    summary: 'A igreja montou a própria equipe de mídia e quer a estrutura completa: corte num computador, transmissão num computador separado, 4 câmeras, mesa de som própria, projeção de letras no telão e TVs de retorno no palco. Culto de domingo à noite, 2 horas.',
+    rundown: [
+      ['18:50', 'Contagem regressiva', 'Cartela com o nome da igreja rodando no computador de corte. A live já está no ar.'],
+      ['19:00', 'Louvor', 'Duas vozes conduzem o louvor no palco, cada uma com microfone no pedestal. A letra aparece no telão para a congregação e também na live.'],
+      ['19:00', '4 câmeras', 'Plano geral do fundo do templo, palco (banda), púlpito e uma lateral pegando a congregação.'],
+      ['19:30', 'Avisos', 'Slides dos avisos da semana, passados pelo computador de projeção.'],
+      ['19:40', 'Mensagem', 'Pastor prega com microfone sem fio, andando pelo palco. Os textos bíblicos aparecem no telão.'],
+      ['20:35', 'Louvor final', 'Vozes voltam ao palco, congregação canta junto com a letra no telão.'],
+      ['20:55', 'Bênção e encerramento', 'Oração final, cartela com as redes da igreja e fim da transmissão.']
+    ],
+    notes: [
+      'Separar funções: um computador faz o corte e outro (o encoder) só transmite. O programa sai pela saída de vídeo do computador de corte e entra numa captura no encoder. Só o encoder vai para a internet: se o corte travar e precisar reiniciar, a live não cai junto.',
+      'A equipe de projeção roda letras, avisos e textos bíblicos num computador próprio. Essa imagem vai direto para o telão do templo e também entra no corte como fonte, para a live mostrar a letra.',
+      'No chão do palco ficam 2 TVs de retorno viradas para quem está no altar: uma com as letras (para pastor e vozes acompanharem) e outra com o programa (o que está indo ao ar). A igreja já tem a passagem de cabo até a frente do palco: ligue as TVs como HDMI comum.',
+      'A transmissão tem mixagem própria: uma mesa de som da mídia recebe o microfone sem fio do pastor, os 2 microfones com fio das vozes (cada um no seu pedestal) e um microfone ambiente para a congregação.',
+      'A house mix fica no fundo do templo, perto do telão. As 4 câmeras ficam a mais de 25 m dela: HDMI não chega com sinal a essa distância.',
+      'Energia: 3 tomadas perto da house mix e 4 tomadas na frente do palco, além de um ponto de internet cabeada. Ligue cada equipamento na tomada mais perto dele: o que fica no palco ou no templo (câmeras, TVs de retorno) pega energia no palco, sem puxar extensão de 25 m. Muita coisa pede energia: conte antes de montar.',
+      'A igreja reservou $ 4.750 para o culto. O que sobrar depois de equipamentos, cabos e equipe é a economia da equipe de mídia.'
+    ],
+    requirements: [
+      { id: 'cams', label: '4 câmeras chegando no ar', check: { type: 'reach', role: 'camera', min: 4 }, hint: 'Quantas entradas de vídeo o computador de corte precisa só para as câmeras? Uma placa com 4 entradas resolve.' },
+      { id: 'sdi', label: 'Câmeras longe chegando por SDI', check: { type: 'via', role: 'camera', cable: 'sdi', min: 4 }, hint: 'Todas as câmeras estão a mais de 25 m da house mix. Leve cabo SDI até lá: câmera com saída SDI ou conversor HDMI → SDI ao lado dela.' },
+      { id: 'encoder', label: 'Programa indo para a internet pelo encoder', check: { type: 'through', role: 'mixer', via: 'encoder', min: 1 }, hint: 'O encoder não tem entrada HDMI: ele recebe vídeo por uma captura (placa ou USB). E o cabo de rede do corte não vai na internet, senão o encoder não serve para nada.' },
+      { id: 'proj', label: 'Letras da projeção na live', check: { type: 'reach', role: 'projection', min: 1 }, hint: 'O computador de projeção é mais uma fonte de vídeo: a saída HDMI dele precisa entrar numa captura do computador de corte.' },
+      { id: 'telao', label: 'Letras no telão', check: { type: 'shows', role: 'screen', source: 'projection', min: 1 }, hint: 'Nesta igreja o telão mostra a projeção, não o programa. Ligue o telão numa saída que venha do computador de projeção.' },
+      { id: 'tv-letras', label: 'TV de retorno com as letras', check: { type: 'shows', role: 'return-tv', source: 'projection', min: 1 }, hint: 'Se a TV estiver no corte, ela mostra o programa, e o pastor vê câmera em vez da letra. A imagem da projeção vai para 3 lugares: telão, TV e corte. Cada saída liga num lugar só; quando faltam saídas, distribua.' },
+      { id: 'tv-pgm', label: 'TV de retorno com o programa', check: { type: 'shows', role: 'return-tv', source: 'mixer', min: 1 }, hint: 'O programa do corte já tem destino: o encoder. Conte as saídas de vídeo do computador de corte e veja se sobra uma para a TV, ou se o mesmo truque da projeção resolve.' },
+      { id: 'mv', label: 'Multiview para o operador', check: { type: 'monitor' }, hint: 'O monitor do operador liga direto numa saída do computador de corte, sem nada no meio.' },
+      { id: 'mesa', label: 'Mesa de som da igreja no ar', check: { type: 'reach', role: 'audio-mixer', min: 1 }, hint: 'A mixagem da live é feita numa mesa de som: ela junta os microfones e ajusta o volume de cada um antes de o áudio chegar no corte. Uma interface de áudio só digitaliza os canais, não mistura.' },
+      { id: 'mic-sf', label: 'Microfone sem fio do pastor no ar', check: { type: 'reach', role: 'mic-wireless', min: 1 }, hint: 'Sem fio = transmissor com pilhas + receptor na tomada. O receptor entrega XLR para a mesa de som.' },
+      { id: 'mic-fio', label: '2 vozes com microfone com fio no ar', check: { type: 'reach', role: 'mic-wired', min: 2 }, hint: 'Microfones com fio entram em canais da mesa de som. Como a mixagem da mesa chega no computador de corte?' },
+      { id: 'amb', label: 'Congregação (ambiente) no ar', check: { type: 'reach', role: 'mic-ambient', min: 1 }, hint: 'Microfone condensador apontado para a congregação, em mais um canal da mesa.' },
+      { id: 'pedestal', label: 'Um pedestal por microfone com fio', check: { type: 'perRole', role: 'mic-stand', per: 'mic-wired' }, hint: 'Quem canta e toca precisa das mãos livres: tripé de microfone para cada microfone com fio.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Conte separado o que fica na house mix (computadores, monitor, distribuidores, mesa, receptor) e o que fica no palco (câmeras, TVs). Cada grupo usa as suas tomadas: quantas réguas cada lado pede?' },
+      { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Adicione tripés de vídeo do catálogo.' },
+      { id: 'op', label: 'Operador contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa operar o corte no dia.' },
+      { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'Captura não precisa ser placa cara: para uma fonte HDMI só, uma captura USB simples resolve.' }
+    ]
   }
 ];
 
 export const UPCOMING = [
-  { id: 'f4-show',    title: 'Fase 4 · Show com câmeras longe da house mix', minLevel: 4 },
+  { id: 'f5-show',    title: 'Fase 5 · Show com câmeras longe da house mix', minLevel: 5 },
 ];
