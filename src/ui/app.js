@@ -3,7 +3,7 @@ import { PORTS } from '../data/ports.js';
 import { EQUIPMENT, CATALOG, CATEGORIES } from '../data/equipment.js';
 import { BRIEFINGS, UPCOMING } from '../data/briefings.js';
 import { REFERENCES } from '../data/solutions.js';
-import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult } from '../engine/graph.js';
+import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem } from '../engine/graph.js';
 import { icon, starIcon } from './icons.js';
 
 // Ícone ilustrado quando existe; senão, o ícone de traço.
@@ -32,9 +32,11 @@ try {
 const board = $('board'), stage = $('stage'), wiresSvg = $('wires'), tempSvg = $('temp');
 
 /* ---------- carreira (nível, XP, dinheiro da produtora) ---------- */
-const newCareer = () => ({ version: 1, xp: 0, money: 0, phases: {} });
+const newCareer = () => ({ version: 1, xp: 0, money: 0, cards: 1, phases: {} });
 let C = newCareer();
 try { const raw = JSON.parse(localStorage.getItem(CAREER_KEY)); if (raw && typeof raw === 'object' && raw.phases) C = { ...newCareer(), ...raw }; } catch {}
+// Carreira antiga sem `cards` (ou valor inválido) começa com 1 carta de ajuda.
+C.cards = cardsOf(C);
 const saveCareer = () => { try { localStorage.setItem(CAREER_KEY, JSON.stringify(C)); } catch {} };
 const level = () => levelFor(C.xp).level;
 const unlocked = (b) => level() >= (b.minLevel ?? 1);
@@ -66,21 +68,25 @@ const fresh = () => {
     row.forEach((type, j) => devices.push({ uid: `${type}#${i + j + 1}`, type, x: VENUE_X + j * VENUE_COL, y }));
     y += 40 + Math.max(...row.map((t) => 60 + 30 * (CATALOG[t].ports?.length || 0)));
   }
-  return { seq: venue.length, mistakes: 0, cables: [], devices };
+  return { seq: venue.length, mistakes: 0, mistakeLog: [], cables: [], devices };
 };
 let S = fresh(), seen = false;
 function loadBench() {
   S = fresh(); seen = false;
   try { const raw = JSON.parse(localStorage.getItem(benchKey(F.id))); if (raw?.state?.devices) { S = raw.state; seen = !!raw.seen; } } catch {}
   if (!Number.isFinite(S.mistakes)) S.mistakes = 0;
+  // Bancadas antigas não têm o histórico dos encaixes recusados.
+  if (!Array.isArray(S.mistakeLog)) S.mistakeLog = [];
 }
 loadBench();
 const save = () => { try { localStorage.setItem(benchKey(F.id), JSON.stringify({ state: S, seen })); } catch {} };
 function careerBtn() {
   const lv = levelFor(C.xp).level;
-  $('bCareer').innerHTML = `Nv <b>${lv}</b><span class="cm"> · ${esc(money(C.money))}</span>`;
-  $('bCareer').setAttribute('aria-label', `Carreira: nível ${lv}, ${money(C.money)} em caixa`);
+  const n = cardsOf(C);
+  $('bCareer').innerHTML = `Nv <b>${lv}</b><span class="cdc" title="Cartas de ajuda">${icon('helpCard', 18)}<b>${n}</b></span><span class="cm"> · ${esc(money(C.money))}</span>`;
+  $('bCareer').setAttribute('aria-label', `Carreira: nível ${lv}, ${money(C.money)} em caixa, ${cardLabel(n)}`);
 }
+const cardLabel = (n) => `${n} ${n === 1 ? 'carta' : 'cartas'} de ajuda`;
 const starRow = (n, size, cls = 'stars') => `<div class="${cls}" role="img" aria-label="${n} de 3 estrelas">${[1, 2, 3].map((i) => starIcon(i <= n, size)).join('')}</div>`;
 
 /* ---------- catálogo ---------- */
@@ -97,17 +103,39 @@ $('cat').innerHTML = CATEGORIES.map((c) => `<h3>${c}</h3>` + EQUIPMENT.filter((e
 $('cat').addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (b) addDevice(b.dataset.add); });
 $('legend').innerHTML = Object.entries(PORTS).map(([k, p]) => `<span style="--c:${p.color}"><i></i>${p.label}</span>`).join('');
 
+// Item novo: procura o primeiro espaço livre numa grade (passo 24 px) que não encoste em nenhum card,
+// inclusive os fixos do local. Varre a faixa visível na horizontal e desce linha a linha a partir do topo
+// visível (fica à direita dos fixos quando cabe, senão abaixo deles); se passar do fim, a bancada cresce.
+const BOARD_W = 2200, BOARD_H = 1500, GAP = 16, STEP = 24;
+const boardH = () => Math.max(BOARD_H, ...S.devices.map((d) => d.y + 400));
+function fitBoard() { board.style.height = boardH() + 'px'; }
+function freeSpot(h, skip) {
+  const boxes = [...board.querySelectorAll('.dev')].filter((el) => el.dataset.uid !== skip)
+    .map((el) => [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight]);
+  const vw = stage.clientWidth || innerWidth;
+  const x0 = Math.max(STEP, Math.floor(stage.scrollLeft / STEP) * STEP);
+  const xMax = Math.max(x0, Math.min(BOARD_W - CARD_W - GAP, stage.scrollLeft + vw - CARD_W - GAP));
+  const y0 = Math.max(STEP, Math.floor(stage.scrollTop / STEP) * STEP);
+  const free = (x, y) => !boxes.some(([bx, by, bw, bh]) => x < bx + bw + GAP && x + CARD_W + GAP > bx && y < by + bh + GAP && y + h + GAP > by);
+  for (let y = y0; ; y += STEP)
+    for (let x = x0; x <= xMax; x += STEP) if (free(x, y)) return [x, y];
+}
 function addDevice(type) {
-  const vw = stage.clientWidth, vh = stage.clientHeight, x0 = stage.scrollLeft + 20, y0 = stage.scrollTop + 20;
-  const boxes = [...board.querySelectorAll('.dev')].map((el) => [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight]);
-  const h = 60 + Math.max(1, CATALOG[type].ports.length) * 18;
-  let spot = null;
-  for (let y = y0; y < y0 + Math.max(vh, 400) - 60 && !spot; y += 30)
-    for (let x = x0; x < x0 + Math.max(vw, 260) - 200 && !spot; x += 30)
-      if (!boxes.some(([bx, by, bw, bh]) => x < bx + bw + 16 && x + 226 > bx && y < by + bh + 16 && y + h > by)) spot = [x, y];
-  const [x, y] = spot || [x0 + (S.seq % 6) * 24, y0 + (S.seq % 6) * 24];
-  S.devices.push({ uid: `${type}#${++S.seq}`, type, x: Math.min(x, 1980), y: Math.min(y, 1400) });
+  const ports = CATALOG[type].ports;
+  const rows = Math.max(ports.filter((p) => p.dir === 'in').length, ports.filter((p) => p.dir === 'out').length);
+  const d = { uid: `${type}#${++S.seq}`, type };
+  [d.x, d.y] = freeSpot(60 + Math.max(1, rows) * 34);
+  S.devices.push(d);
   clearTest(); render();
+  // Confere com a altura real do card (aviso de energia, nomes longos) e reposiciona se encostou em outro.
+  const el = board.querySelector(`.dev[data-uid="${CSS.escape(d.uid)}"]`);
+  if (el) {
+    const [x, y] = freeSpot(el.offsetHeight, d.uid);
+    const clash = [...board.querySelectorAll('.dev')].some((o) => o !== el && d.x < o.offsetLeft + o.offsetWidth + GAP && d.x + el.offsetWidth + GAP > o.offsetLeft && d.y < o.offsetTop + o.offsetHeight + GAP && d.y + el.offsetHeight + GAP > o.offsetTop);
+    if (clash) { d.x = x; d.y = y; el.style.left = x + 'px'; el.style.top = y + 'px'; fitBoard(); drawWires(); save(); }
+    if (d.y + el.offsetHeight > stage.scrollTop + stage.clientHeight || d.y < stage.scrollTop)
+      stage.scrollTo({ top: Math.max(0, d.y - 24), behavior: 'smooth' });
+  }
   toast(`${CATALOG[type].name} na bancada.`);
 }
 function removeDevice(uid) {
@@ -140,7 +168,8 @@ function render() {
       + (e.ports.length ? `<div class="ports"><div class="col">${ins}</div><div class="col">${outs}</div></div>` : `<div class="note">${esc(e.desc)}</div>`);
     frag.append(el);
   }
-  board.append(frag);
+  board.append(frag); fitBoard();
+  applyHint();
   drawWires(); panel(ev); save();
 }
 function dotPos(uid, port) {
@@ -164,7 +193,7 @@ function panel(ev) {
   $('reqCount').textContent = `${done}/${total}`;
   $('reqBar').firstElementChild.style.width = (total ? (done / total) * 100 : 0) + '%';
   $('reqBar').setAttribute('aria-valuemax', total); $('reqBar').setAttribute('aria-valuenow', done);
-  $('reqs').innerHTML = ev.reqs.map((r) => `<li class="${r.ok ? 'ok' : ''}"><span class="s"></span><span>${esc(r.label)}</span><span class="d">${esc(r.detail || '')}</span></li>`).join('');
+  $('reqs').innerHTML = ev.reqs.map((r, i) => `<li data-i="${i}" class="${r.ok ? 'ok' : ''}"><span class="s"></span><span>${esc(r.label)}</span><span class="d">${esc(r.detail || '')}</span></li>`).join('');
   const b = bill(CATALOG, S);
   const over = F.budget != null && b.total > F.budget;
   $('tot').innerHTML = esc(money(b.total)) + (F.budget != null ? ` <small>de ${esc(money(F.budget))}</small>` : '');
@@ -179,7 +208,7 @@ function panel(ev) {
     $('profit').textContent = !b.items ? 'Monte o setup para ver o lucro previsto' : pr >= 0 ? `Lucro previsto: ${money(pr)}` : `Prejuízo: ${money(-pr)} (estourou a verba)`;
     $('profit').classList.toggle('neg', pr < 0);
   } else $('profit').textContent = '';
-  $('mist').textContent = `Erros de conexão: ${S.mistakes || 0}`;
+  mistUI(); cardUI();
   $('totNote').textContent = `${b.items} itens · equipamentos ${money(b.gear)} · cabos ${money(b.cableCost)}`;
   const rows = Object.entries(b.cables);
   $('cables').innerHTML = rows.length ? rows.map(([t, n]) => `<li><span>${esc(PORTS[t].cable)}</span><b>${n}×</b></li>`).join('') : '<li><span style="color:var(--mute)">Nenhum cabo ainda</span></li>';
@@ -197,6 +226,118 @@ function railSummary(done, total, cost, over) {
   $('tSideSum').innerHTML = `${esc(`${done}/${total}`)} · <span class="${over ? 'over' : ''}">${esc(money(cost))}</span>`;
   sideSum = `${done} de ${total} itens, custo ${money(cost)}${hasBudget ? ` de ${money(F.budget)}` : ''}${over ? ', verba estourada' : ''}`;
   labelPane('side');
+}
+
+/* ---------- erros de conexão: contador e histórico dos encaixes recusados ---------- */
+const tolerance = () => F.stars?.mistakes ?? 0;
+const mistCount = (n, t) => `Erros de conexão: ${n} de ${t} ${t === 1 ? 'tolerado' : 'tolerados'}`;
+const MIST_WHY = 'Encaixe recusado não fica na bancada: sua montagem não tem esse cabo. Conta só para a 3ª estrela.';
+// Lista do histórico (mais recente primeiro). Bancadas antigas podem ter erros contados sem detalhe.
+function mistList() {
+  const log = S.mistakeLog || [], n = S.mistakes || 0;
+  const items = log.slice().reverse().map((m) => `<li><b>${esc(m.from.name)} (${esc(m.from.port)}) → ${esc(m.to.name)} (${esc(m.to.port)})</b>${esc(m.msg)}</li>`).join('');
+  const extra = n > log.length ? `<p class="mlog-note">${n - log.length} ${n - log.length === 1 ? 'erro anterior' : 'erros anteriores'} sem detalhe (o histórico guarda os últimos 20).</p>` : '';
+  return (items ? `<ul class="mlog">${items}</ul>` : '') + extra;
+}
+let mistOpen = false;
+function mistUI() {
+  const n = S.mistakes || 0, t = tolerance(), b = $('mist');
+  b.textContent = mistCount(n, t);
+  b.classList.toggle('over', n > t);
+  b.setAttribute('aria-expanded', String(mistOpen));
+  b.title = n ? 'Ver os encaixes recusados' : 'Nenhum encaixe recusado nesta bancada';
+  $('mistLog').hidden = !mistOpen;
+  if (mistOpen) $('mistLog').innerHTML = (n ? mistList() : '<p class="mlog-note">Nenhum encaixe recusado. Erro de conexão é ligar tipo errado (ex. HDMI em SDI) ou saída com saída.</p>')
+    + (n ? `<p class="mlog-note">${esc(MIST_WHY)}</p>` : '');
+}
+$('mist').onclick = () => { mistOpen = !mistOpen; mistUI(); };
+function logMistake(a, b, msg) {
+  const side = (r) => {
+    const d = S.devices.find((x) => x.uid === r.uid), e = d && CATALOG[d.type];
+    return { name: e?.name || r.uid, port: e?.ports.find((p) => p.id === r.port)?.label || r.port };
+  };
+  S.mistakes = (S.mistakes || 0) + 1;
+  S.mistakeLog = [...(S.mistakeLog || []), { from: side(a), to: side(b), msg }].slice(-20);
+  save(); mistUI();
+}
+
+/* ---------- cartas de ajuda ---------- */
+const NO_CARDS = 'Ganhe cartas fechando fases com 3 estrelas.';
+function cardUI() {
+  const n = cardsOf(C), b = $('bCard');
+  b.querySelector('.ic').innerHTML = icon('helpCard', 20);
+  $('bCardLbl').textContent = `Usar carta de ajuda (${n})`;
+  b.setAttribute('aria-disabled', String(n <= 0));
+  $('cardNote').textContent = n > 0 ? 'Mostra na bancada o primeiro problema da montagem. Não tira estrela.' : NO_CARDS;
+}
+$('bCard').onclick = () => useHelpCard();
+// Destaque temporário do problema. Sobrevive a um render() enquanto não expira.
+const HINT_MS = 4200;
+let hint = null, hintTimer = 0;
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function applyHint() {
+  if (!hint || Date.now() > hint.until) return;
+  if (hint.uid) {
+    board.querySelector(`.dev[data-uid="${CSS.escape(hint.uid)}"]`)?.classList.add('hint');
+    if (hint.port) board.querySelector(`.port[data-uid="${CSS.escape(hint.uid)}"][data-port="${CSS.escape(hint.port)}"]`)?.classList.add('hint');
+  }
+  if (hint.req != null) $('reqs').querySelector(`li[data-i="${hint.req}"]`)?.classList.add('hint');
+}
+function clearHint() {
+  hint = null; clearTimeout(hintTimer);
+  document.querySelectorAll('.hint').forEach((el) => el.classList.remove('hint'));
+}
+function setHint(h) {
+  clearHint();
+  hint = { ...h, until: Date.now() + HINT_MS };
+  hintTimer = setTimeout(clearHint, HINT_MS);
+}
+const openPane = (k) => { if (!L[k]) togglePane(k); };
+// Gasta 1 carta (se houver problema) e aponta o primeiro problema: equipamento na bancada, requisito/catálogo ou custo.
+function useHelpCard() {
+  if (cardsOf(C) <= 0) { toast(NO_CARDS); return; }
+  const p = findProblem(CATALOG, S, F);
+  $('result').classList.remove('show');
+  if (!p) { toast('Tudo certo: teste a transmissão.'); return; }
+  const r = useCard(C);
+  if (!r.ok) { toast(NO_CARDS); return; }
+  C = r.career; saveCareer(); careerBtn(); cardUI();
+  const left = cardsOf(C), tail = left === 0 ? ' Era sua última carta.' : ` ${left === 1 ? 'Resta' : 'Restam'} ${cardLabel(left)}.`;
+  const dot = (t) => /[.!?]$/.test(t) ? t : t + '.';
+  // 'inactive' traz só o motivo ("Sem energia"): o nome do equipamento vem na frente.
+  const pd = p.uid && S.devices.find((x) => x.uid === p.uid);
+  // 'budget': valores formatados na moeda do jogo (o motor manda números crus).
+  const cost = bill(CATALOG, S).total;
+  const msg = dot(p.kind === 'inactive' && pd ? `${CATALOG[pd.type].name}: ${p.msg}`
+    : p.kind === 'budget' && F.budget != null && cost > F.budget ? `Custo ${money(cost)} acima da verba de ${money(F.budget)}. Procure um caminho mais barato`
+    : p.msg);
+  const behavior = reduceMotion() ? 'auto' : 'smooth';
+  const ev = evaluate(CATALOG, S, F);
+  const reqIdx = ev.reqs.findIndex((q) => !q.ok && p.msg?.startsWith(`${q.label ?? q.id}:`));
+  if (p.kind === 'inactive' || p.kind === 'signal') {
+    setHint({ uid: p.uid, port: p.port, req: reqIdx >= 0 ? reqIdx : null }); applyHint();
+    const d = S.devices.find((x) => x.uid === p.uid), el = board.querySelector(`.dev[data-uid="${CSS.escape(p.uid)}"]`);
+    if (d && el) {
+      stage.scrollTo({ left: Math.max(0, d.x - Math.max(0, (stage.clientWidth - el.offsetWidth) / 2)), top: Math.max(0, d.y - Math.max(16, (stage.clientHeight - el.offsetHeight) / 3)), behavior });
+      // Celular: a bancada fica no fluxo da página; traz a bancada para a tela.
+      const sr = stage.getBoundingClientRect();
+      if (sr.top < 0 || sr.bottom > innerHeight) stage.scrollIntoView({ block: 'nearest', behavior });
+      const port = p.port && board.querySelector(`.port[data-uid="${CSS.escape(p.uid)}"][data-port="${CSS.escape(p.port)}"]`);
+      if (port) port.focus({ preventScroll: true }); else { el.tabIndex = -1; el.focus({ preventScroll: true }); }
+    }
+  } else if (p.kind === 'missing') {
+    openPane('side'); openPane('cat');
+    setHint({ req: reqIdx >= 0 ? reqIdx : null }); applyHint();
+    const items = [...$('cat').querySelectorAll('[data-add]')].filter((b) => p.role && CATALOG[b.dataset.add]?.roles.includes(p.role));
+    items.forEach((b) => b.classList.add('hint'));
+    if (items[0]) { items[0].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior }); items[0].focus({ preventScroll: true }); }
+    else $('reqs').querySelector('li.hint')?.scrollIntoView({ block: 'nearest', behavior });
+  } else if (p.kind === 'budget') {
+    openPane('side');
+    setHint({}); $('money').classList.add('hint');
+    $('money').scrollIntoView({ block: 'nearest', behavior });
+  }
+  toast(`Carta de ajuda: ${msg}${tail}`, 'Entendi', null, false, 9000);
 }
 
 /* ---------- painéis recolhíveis (catálogo e checklist) ---------- */
@@ -261,7 +402,7 @@ function tryConnect(a, b) {
   const r = canConnect(CATALOG, S, a, b);
   if (!r.ok) {
     // Só conta como erro o encaixe errado de lógica (tipo ou direção). Porta ocupada ou clique no mesmo equipamento é só aviso.
-    if (r.reason === 'type' || r.reason === 'dir') { S.mistakes = (S.mistakes || 0) + 1; save(); $('mist').textContent = `Erros de conexão: ${S.mistakes}`; }
+    if (r.reason === 'type' || r.reason === 'dir') logMistake(a, b, r.msg);
     toast(r.msg, null, null, true); return;
   }
   S.cables.push(r.cable); clearTest(); render();
@@ -291,7 +432,7 @@ board.addEventListener('pointerdown', (e) => {
 });
 addEventListener('pointermove', (e) => {
   if (drag) {
-    drag.d.x = Math.max(0, Math.min(2000, e.clientX - drag.ox)); drag.d.y = Math.max(0, Math.min(1420, e.clientY - drag.oy));
+    drag.d.x = Math.max(0, Math.min(2000, e.clientX - drag.ox)); drag.d.y = Math.max(0, Math.min(board.offsetHeight - 80, e.clientY - drag.oy));
     drag.el.style.left = drag.d.x + 'px'; drag.el.style.top = drag.d.y + 'px'; drawWires();
   } else if (wire) {
     if (Math.hypot(e.clientX - wire.sx, e.clientY - wire.sy) > 6) wire.moved = true;
@@ -341,14 +482,17 @@ board.addEventListener('keydown', (e) => {
 /* ---------- toast ---------- */
 let tTimer = 0, tPending = false;
 // Fecha o aviso "porta selecionada" quando a seleção termina (ligou, cancelou ou trocou de aviso).
+// Abre um modal/painel e some com o aviso da tela (no celular ele cobriria os botões do rodapé).
+function hideToast() { clearTimeout(tTimer); $('toast').classList.remove('show'); tPending = false; }
+function showModal(id) { hideToast(); $(id).classList.add('show'); }
 function hidePendingToast() { if (tPending) { clearTimeout(tTimer); $('toast').classList.remove('show'); tPending = false; } }
-function toast(msg, action, fn, isErr) {
+function toast(msg, action, fn, isErr, ms) {
   tPending = false;
   $('tMsg').textContent = msg; $('toast').classList.toggle('err', !!isErr);
   const b = $('tAct'); b.style.display = action ? '' : 'none'; b.textContent = action || '';
   b.onclick = () => { fn && fn(); $('toast').classList.remove('show'); };
   $('toast').classList.add('show'); clearTimeout(tTimer);
-  tTimer = setTimeout(() => $('toast').classList.remove('show'), action ? 5000 : 3200);
+  tTimer = setTimeout(() => $('toast').classList.remove('show'), ms || (action ? 5000 : 3200));
 }
 
 /* ---------- briefing ---------- */
@@ -359,7 +503,7 @@ function openBrief() {
   <ul class="run">${F.rundown.map(([t, a, b]) => `<li><time>${t}</time><div><b>${esc(a)}</b><span>${esc(b)}</span></div></li>`).join('')}</ul>
   <ul class="notes">${F.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
   <div class="acts"><button class="btn go" id="bStart">${seen ? 'Voltar para a bancada' : 'Começar a montagem'}</button></div>`;
-  $('brief').classList.add('show'); $('brief').scrollTop = 0; $('bStart').focus({ preventScroll: true });
+  showModal('brief'); $('brief').scrollTop = 0; $('bStart').focus({ preventScroll: true });
   $('bStart').onclick = () => { seen = true; save(); $('brief').classList.remove('show'); };
 }
 $('bBrief').onclick = openBrief;
@@ -379,36 +523,58 @@ $('bTest').onclick = () => {
   if (net) stage.scrollTo({ left: Math.max(0, net.x - stage.clientWidth + 260), top: Math.max(0, net.y - 40), behavior: 'smooth' });
   setTimeout(() => showResult(ev), 1400);
 };
+// Bloco do resultado com os encaixes recusados (recolhível). Aberto quando passou da tolerância.
+function mistBlock(open) {
+  const n = S.mistakes || 0, t = tolerance();
+  if (!n) return '';
+  return `<details class="rmist"${open ? ' open' : ''}><summary class="${n > t ? 'over' : ''}">${esc(mistCount(n, t))}</summary>
+    <p>${esc(MIST_WHY)}</p>${mistList()}</details>`;
+}
+// Botão da carta de ajuda no resultado (teste falhou).
+function cardBlock() {
+  const n = cardsOf(C);
+  return `<div class="rcard"><button class="btn cardbtn" id="rCard" aria-disabled="${n <= 0}" aria-describedby="rCardNote">${icon('helpCard', 20)}Usar carta de ajuda (${n})</button>
+    <p id="rCardNote">${n > 0 ? 'Mostra na bancada o primeiro problema da montagem. Não tira estrela.' : esc(NO_CARDS)}</p></div>`;
+}
+const reportBtn = `<button class="btn ghost" id="rReport" aria-haspopup="dialog">${icon('report', 20)}Reportar</button>`;
 function showResult(ev) {
   const b = bill(CATALOG, S);
-  const st = stars(CATALOG, S, F, { refCost: REF?.total, mistakes: S.mistakes || 0 });
+  const n = S.mistakes || 0, tol = tolerance();
+  const st = stars(CATALOG, S, F, { refCost: REF?.total, mistakes: n });
   if (st.stars > 0) {
-    const before = levelFor(C.xp).level;
+    const before = levelFor(C.xp).level, prevBest = C.phases?.[F.id]?.bestStars || 0;
     const { career, gained } = applyResult(C, F.id, { stars: st.stars, onAir: st.onAir, profit: st.profit });
-    C = career; saveCareer(); careerBtn();
+    C = career; saveCareer(); careerBtn(); cardUI();
     const after = levelFor(C.xp).level;
     const factor = F.stars?.efficiency ?? 1.05;
     const effWhy = [];
     if (REF && b.total > REF.total * factor) effWhy.push(`Setup ${money(b.total - REF.total)} acima da referência`);
     const freed = BRIEFINGS.filter((x) => (x.minLevel ?? 1) > before && (x.minLevel ?? 1) <= after);
-    if (S.mistakes > 0) effWhy.push(`${S.mistakes} ${S.mistakes > 1 ? 'erros' : 'erro'} de conexão`);
+    const overMist = n > tol;
+    if (overMist) effWhy.push(`${n} ${n > 1 ? 'erros' : 'erro'} de conexão (a fase tolera ${tol})`);
+    const tolText = tol === 0 ? 'nenhum encaixe recusado' : `até ${tol} ${tol === 1 ? 'encaixe recusado' : 'encaixes recusados'}`;
     const rows = [
       [true, 'No ar', 'O sinal de todas as fontes chegou na internet.'],
       [st.withinBudget, 'Dentro da verba', st.withinBudget ? (st.budget != null ? `Sobrou ${money(st.profit)} de lucro.` : 'Sem verba definida.') : `Estourou a verba em ${money(st.cost - st.budget)}`],
-      [st.stars === 3, 'Setup enxuto e sem erros', st.stars === 3 ? 'Custo perto da referência e nenhum cabo recusado.'
+      [st.stars === 3, 'Setup enxuto e montagem limpa', st.stars === 3
+        ? `Custo perto da referência e ${n === 0 ? 'nenhum encaixe recusado' : `${n} de ${tol} ${tol === 1 ? 'erro tolerado' : 'erros tolerados'}`}.`
         : !st.withinBudget ? 'Primeiro feche dentro da verba.'
-        : effWhy.join(' · ') + (S.mistakes > 0 ? '. Monte de novo sem encaixes errados para a 3ª estrela.' : '')]
+        : effWhy.join(' · ') + (overMist ? `. Para a 3ª estrela, monte de novo com ${tolText}.` : '.')]
     ];
     const parts = [gained.xp > 0 ? `+${gained.xp} XP` : '', gained.money > 0 ? `+${money(gained.money)}` : ''].filter(Boolean);
+    const cardWon = gained.cards > 0 ? `<div class="gcard">${icon('helpCard', 26)}+1 carta de ajuda</div>`
+      : st.stars === 3 && prevBest < 3 ? `<p class="gcard max">Você já tem ${MAX_CARDS} cartas de ajuda (o máximo).</p>` : '';
     $('resBody').innerHTML = `<p class="cl">Teste de transmissão</p><h2 id="rT" class="big">No ar!</h2>
     ${starRow(st.stars, 56)}
     <ul class="why">${rows.map(([ok, t, d]) => `<li class="${ok ? 'ok' : ''}">${ok ? icon('check', 22) : starIcon(false, 22)}<div><b>${esc(t)}</b><span>${esc(d)}</span></div></li>`).join('')}</ul>
+    ${mistBlock(overMist)}
     ${after > before ? `<div class="lvlup">Subiu para o nível ${after}!</div>` : ''}
     ${freed.length ? `<p><b>Fase liberada:</b> ${esc(freed.map((x) => x.title).join(', '))}</p>` : ''}
-    ${parts.length ? `<div class="gain">${esc(parts.join(' · '))}</div>` : '<p class="gain none">Nada novo: faça melhor que seu recorde para ganhar mais.</p>'}
+    ${parts.length ? `<div class="gain">${esc(parts.join(' · '))}</div>` : (cardWon ? '' : '<p class="gain none">Nada novo: faça melhor que seu recorde para ganhar mais.</p>')}
+    ${cardWon}
     <div class="cmp"><div><span>Seu setup</span><b>${money(b.total)}</b><span>${b.items} itens</span></div>${REF ? `<div><span>Setup de referência</span><b>${money(REF.total)}</b><span>${REF.items} itens</span></div>` : ''}</div>
     <div class="acts"><button class="btn" id="rClose">Continuar ajustando</button>${freed.length
-      ? '<button class="btn" id="rFases">Ver fases</button>' : '<button class="btn" id="rCareer">Ver carreira</button>'}<a class="btn go" href="${SIM_URL}" target="_blank" rel="noopener">Ir ao ar e cortar</a></div>`;
+      ? '<button class="btn" id="rFases">Ver fases</button>' : '<button class="btn" id="rCareer">Ver carreira</button>'}<a class="btn go" href="${SIM_URL}" target="_blank" rel="noopener">Ir ao ar e cortar</a>${reportBtn}</div>`;
     if ($('rCareer')) $('rCareer').onclick = () => { $('result').classList.remove('show'); openCareer(); };
     if ($('rFases')) $('rFases').onclick = () => { $('result').classList.remove('show'); openFases(); };
   } else {
@@ -416,9 +582,13 @@ function showResult(ev) {
     $('resBody').innerHTML = `<p class="cl">Teste de transmissão</p><h2 id="rT" class="big no">Ainda não dá para ir ao ar</h2>
     <p>${fails.length} ${fails.length > 1 ? 'itens do checklist ainda falham' : 'item do checklist ainda falha'}. Os cabos com sinal chegando na internet estão piscando na bancada.</p>
     <ul class="fails">${fails.map((r) => `<li><b>${esc(r.label)}</b>${r.detail ? ` (${esc(r.detail)})` : ''}<span>${esc(r.hint)}</span></li>`).join('')}</ul>
-    <div class="acts"><button class="btn go" id="rClose">Voltar para a bancada</button></div>`;
+    ${cardBlock()}
+    ${mistBlock(false)}
+    <div class="acts"><button class="btn go" id="rClose">Voltar para a bancada</button>${reportBtn}</div>`;
+    $('rCard').onclick = () => useHelpCard();
   }
-  $('result').classList.add('show'); $('rClose').focus();
+  $('rReport').onclick = () => openReport($('rReport'));
+  showModal('result'); $('rClose').focus();
   $('rClose').onclick = () => $('result').classList.remove('show');
 }
 
@@ -427,7 +597,9 @@ function careerTop(hid, kicker) {
   const { level, xpInLevel, xpForNext } = levelFor(C.xp);
   return `<div class="cr-top"><h2 id="${hid}">${kicker}Nível ${level}</h2><div class="cash"><span>Caixa da produtora</span><b>${esc(money(C.money))}</b></div>
       <div class="bar" role="progressbar" aria-label="XP no nível" aria-valuemin="0" aria-valuemax="${xpForNext}" aria-valuenow="${xpInLevel}"><i style="width:${(xpInLevel / xpForNext) * 100}%"></i></div>
-      <div class="xp">${xpInLevel} / ${xpForNext} XP para o nível ${level + 1}</div></div>`;
+      <div class="xp">${xpInLevel} / ${xpForNext} XP para o nível ${level + 1}</div>
+      <div class="cr-cards"><span class="ci" role="img" aria-label="${esc(cardLabel(cardsOf(C)))} de ${MAX_CARDS}">${Array.from({ length: MAX_CARDS }, (_, i) => `<span class="${i < cardsOf(C) ? '' : 'off'}">${icon('helpCard', 22)}</span>`).join('')}</span>
+      <b>${cardsOf(C)} de ${MAX_CARDS} cartas de ajuda</b><span>Ganhe 1 ao fechar uma fase com 3 estrelas pela primeira vez. A carta mostra o primeiro problema da montagem.</span></div></div>`;
 }
 const plays = (p) => `${p.plays} ${p.plays === 1 ? 'partida' : 'partidas'}`;
 // Rodapé com "Recomeçar carreira" e confirmação na própria tela. `back` = botão de voltar (ou vazio).
@@ -441,7 +613,7 @@ function bindWipe(reopen) {
   if (confirmWipe) {
     $('wNo').onclick = () => { confirmWipe = false; reopen(); $('wWipe').focus(); };
     $('wYes').onclick = () => {
-      confirmWipe = false; C = newCareer(); saveCareer(); careerBtn();
+      confirmWipe = false; C = newCareer(); saveCareer(); careerBtn(); cardUI();
       // A fase atual pode ter trancado de novo: volta para a primeira liberada, sem abrir briefing.
       if (!unlocked(F)) loadPhase(BRIEFINGS.find(unlocked).id, { brief: false });
       reopen(); toast('Carreira zerada. As bancadas continuam como estavam.');
@@ -469,7 +641,7 @@ function openCareer() {
   $('careerBody').innerHTML = `<p class="cl">Carreira da produtora</p>${careerTop('cT', '')}
     <ul class="phases">${cards}</ul>
     ${wipeFoot('<button class="btn go" id="cClose">Voltar para a bancada</button><button class="btn" id="cFases">Fases</button>')}`;
-  $('career').classList.add('show');
+  showModal('career');
   bindWipe(openCareer);
   if (!confirmWipe) {
     $('cClose').onclick = closeCareer;
@@ -509,7 +681,7 @@ function openFases() {
     <div class="fsim"><div><b>Simulador de corte</b><span>Treine o corte com o diretor dando os comandos.</span></div><a class="btn" href="${SIM_URL}" target="_blank" rel="noopener">Abrir simulador</a></div>
     ${wipeFoot(chosen ? '<button class="btn" id="fClose">Voltar para a bancada</button>' : '')}`;
   const wasOpen = $('fases').classList.contains('show');
-  $('fases').classList.add('show');
+  showModal('fases');
   bindWipe(openFases);
   if ($('fClose')) $('fClose').onclick = closeFases;
   if (!wasOpen) { $('fases').scrollTop = 0; $('fasesBody').querySelector('.fcard.cur [data-play], [data-play]')?.focus({ preventScroll: true }); }
@@ -540,8 +712,91 @@ function loadPhase(id, { brief = true } = {}) {
   else if (brief) toast(`${F.title} na bancada.`);
 }
 
+/* ---------- reportar (e-mail ou GitHub) ---------- */
+// Endereço de contato vem da meta "onair-report-mail" do index.html (um lugar só para trocar).
+const REPORT_MAIL = document.querySelector('meta[name="onair-report-mail"]')?.content.trim() || '';
+const ISSUE_URL = document.querySelector('meta[name="onair-report-issue"]')?.content.trim() || '';
+// Relatório técnico, sem nada pessoal: fase, nível, bancada, requisitos falhando, erros, navegador, tela, data.
+function reportText() {
+  const ev = evaluate(CATALOG, S, F), fails = ev.reqs.filter((r) => !r.ok).map((r) => r.label ?? r.id);
+  return ['O que aconteceu:', '', '', '', '---', 'Dados técnicos (sem dados pessoais)',
+    `Fase: ${F.title} (${F.id})`,
+    `Nível: ${level()}`,
+    `Equipamentos na bancada: ${S.devices.length}`,
+    `Cabos: ${S.cables.length}`,
+    `Requisitos falhando: ${fails.length ? fails.join('; ') : 'nenhum'}`,
+    `Erros de conexão: ${S.mistakes || 0} (a fase tolera ${tolerance()})`,
+    `Cartas de ajuda: ${cardsOf(C)}`,
+    `Navegador: ${navigator.userAgent}`,
+    `Tela: ${innerWidth}×${innerHeight} (densidade ${devicePixelRatio || 1})`,
+    `Data: ${new Date().toISOString()}`,
+    `Página: ${location.origin}${location.pathname}`].join('\r\n');
+}
+// Copia texto; sem clipboard API tenta execCommand com o campo selecionado.
+async function copyText(text, field) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  try { field.focus(); field.select(); if (document.execCommand('copy')) return true; } catch {}
+  return false;
+}
+let reportFrom = null;
+function openReport(from) {
+  reportFrom = from || document.activeElement;
+  const text = reportText();
+  const mailto = `mailto:${encodeURIComponent(REPORT_MAIL).replace('%40', '@')}?subject=${encodeURIComponent(`[OnAirSimulator] ${F.title}`)}&body=${encodeURIComponent(text)}`;
+  $('reportBody').innerHTML = `<p class="cl">Ajude a melhorar o jogo</p><h2 id="rpT">Reportar um problema</h2>
+    <p>Achou um erro, travou numa fase ou tem uma sugestão? Escolha o jeito mais fácil para você. O relatório leva só dados técnicos da partida, nada pessoal.</p>
+    <div class="rp-opts">
+      ${REPORT_MAIL ? `<section class="rp-opt" aria-labelledby="rpMail"><h3 id="rpMail"><span class="ic">${icon('mail', 24)}</span>Por e-mail</h3>
+        <p class="who">Mais fácil, não precisa de conta.</p>
+        <a class="btn go" id="rpMailto" href="${esc(mailto)}">${icon('mail', 20)}Abrir e-mail</a>
+        <p class="who">Não abriu nenhum app de e-mail? Copie o endereço e o relatório e mande pelo seu e-mail.</p>
+        <div class="rp-addr"><input id="rpAddr" readonly value="${esc(REPORT_MAIL)}" aria-label="Endereço de e-mail"><button class="btn" id="rpCopyAddr">${icon('copy', 18)}Copiar</button></div>
+        <button class="btn" id="rpCopyText">${icon('copy', 20)}Copiar relatório</button>
+        <p class="ok" id="rpMailOk" role="status"></p></section>`
+      // Sem endereço configurado (meta vazia): sem opção de e-mail, só copiar o relatório.
+      : `<section class="rp-opt" aria-labelledby="rpCopyH"><h3 id="rpCopyH"><span class="ic">${icon('copy', 24)}</span>Copiar o relatório</h3>
+        <p class="who">Copia os dados técnicos para você colar onde preferir.</p>
+        <button class="btn" id="rpCopyText">${icon('copy', 20)}Copiar relatório</button>
+        <p class="ok" id="rpMailOk" role="status"></p></section>`}
+      ${ISSUE_URL ? `<section class="rp-opt" aria-labelledby="rpGh"><h3 id="rpGh"><span class="ic">${icon('code', 24)}</span>Pelo GitHub</h3>
+        <p class="who">Para quem já usa GitHub. Abre uma issue no repositório do jogo.</p>
+        <a class="btn" id="rpIssue" href="${esc(ISSUE_URL)}" target="_blank" rel="noopener">${icon('code', 20)}Abrir issue no GitHub</a>
+        <p class="who">Ao abrir, o relatório é copiado: cole na issue.</p>
+        <p class="ok" id="rpGhOk" role="status"></p></section>` : ''}
+    </div>
+    <details class="rp-raw" id="rpRaw"><summary>Ver o relatório</summary><textarea id="rpText" readonly aria-label="Relatório técnico">${esc(text)}</textarea></details>
+    <div class="acts"><button class="btn" id="rpClose">Fechar</button></div>`;
+  const field = $('rpText');
+  const copied = async (okId, msg) => {
+    const ok = await copyText(text, field);
+    if (!ok) { $('rpRaw').open = true; field.focus(); field.select(); }
+    $(okId).textContent = ok ? msg : 'Não deu para copiar sozinho: o relatório está selecionado abaixo. Copie com Ctrl+C (no celular, segure e copie).';
+  };
+  if ($('rpCopyAddr')) $('rpCopyAddr').onclick = async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(REPORT_MAIL); ok = true; } catch {}
+    if (!ok) { $('rpAddr').focus(); $('rpAddr').select(); try { ok = document.execCommand('copy'); } catch {} }
+    $('rpMailOk').textContent = ok ? 'Endereço copiado.' : 'Endereço selecionado: copie com Ctrl+C.';
+  };
+  $('rpCopyText').onclick = () => copied('rpMailOk', REPORT_MAIL ? 'Relatório copiado. Cole no corpo do e-mail.' : 'Relatório copiado.');
+  // Não bloqueia a navegação: o link abre a issue em nova aba enquanto o relatório é copiado.
+  if ($('rpIssue')) $('rpIssue').onclick = () => { copied('rpGhOk', 'Relatório copiado. Cole na issue.'); };
+  $('rpClose').onclick = closeReport;
+  showModal('report'); $('report').scrollTop = 0;
+  $('reportBody').focus();
+}
+function closeReport() {
+  if (!$('report').classList.contains('show')) return;
+  $('report').classList.remove('show');
+  if (reportFrom?.isConnected && reportFrom.offsetParent !== null) reportFrom.focus(); else $('bReport').focus();
+}
+$('bReport').querySelector('.ic').innerHTML = icon('report', 22);
+$('bReport').onclick = () => openReport($('bReport'));
+$('report').addEventListener('click', (e) => { if (e.target === $('report')) closeReport(); });
+
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
+  if ($('report').classList.contains('show')) { closeReport(); return; }
   if ($('fases').classList.contains('show')) { closeFases(); return; }
   if ($('career').classList.contains('show')) closeCareer();
   $('result').classList.remove('show'); if (seen) $('brief').classList.remove('show');

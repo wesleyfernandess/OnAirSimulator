@@ -196,8 +196,8 @@ export function bill(cat, state) {
 
 // Nota da montagem (0 a 3 estrelas). Devolve { stars, onAir, withinBudget, efficient, cost, budget, profit }.
 // onAir: todos os requisitos menos o de verba passam. 1 estrela: no ar. 2: no ar e dentro da verba.
-// 3: também eficiente (custo <= refCost * briefing.stars.efficiency e nenhum erro de conexão).
-// Sem budget no briefing: withinBudget = true e profit = -cost.
+// 3: também eficiente (custo <= refCost * briefing.stars.efficiency e erros de conexão <= briefing.stars.mistakes,
+// tolerância padrão 0). Sem budget no briefing: withinBudget = true e profit = -cost.
 export function stars(cat, state, briefing, { refCost, mistakes = 0 } = {}) {
   const { reqs } = evaluate(cat, state, briefing);
   const onAir = reqs.filter(r => r.check.type !== 'budget').every(r => r.ok);
@@ -205,7 +205,8 @@ export function stars(cat, state, briefing, { refCost, mistakes = 0 } = {}) {
   const budget = briefing.budget ?? null;
   const withinBudget = budget == null || cost <= budget;
   const factor = briefing.stars?.efficiency ?? 1.05;
-  const efficient = refCost != null && cost <= refCost * factor && mistakes === 0;
+  const tolerance = briefing.stars?.mistakes ?? 0;
+  const efficient = refCost != null && cost <= refCost * factor && mistakes <= tolerance;
   const n = !onAir ? 0 : !withinBudget ? 1 : !efficient ? 2 : 3;
   return { stars: n, onAir, withinBudget, efficient, cost, budget, profit: (budget ?? 0) - cost };
 }
@@ -217,20 +218,144 @@ export function levelFor(xp = 0) {
   return { level: Math.floor(x / XP_PER_LEVEL) + 1, xpInLevel: x % XP_PER_LEVEL, xpForNext: XP_PER_LEVEL };
 }
 
+// Cartas de ajuda: carreira nova ou antiga sem o campo começa com 1; nunca passa de MAX_CARDS.
+export const MAX_CARDS = 3;
+export function cardsOf(career) {
+  const n = career && typeof career === 'object' ? career.cards : undefined;
+  return Number.isFinite(n) ? Math.min(MAX_CARDS, Math.max(0, Math.floor(n))) : 1;
+}
+
+// Gasta 1 carta sem mutar a entrada. Sem cartas: { career (igual), ok: false }.
+export function useCard(career) {
+  const base = career && typeof career === 'object' ? career : {};
+  const n = cardsOf(base);
+  if (n <= 0) return { career: { ...base, cards: 0 }, ok: false };
+  return { career: { ...base, cards: n - 1 }, ok: true };
+}
+
 // Aplica o resultado de uma fase na carreira sem mutar a entrada.
 // Só ganha o que melhorou: XP por estrela nova (100 cada) e dinheiro pelo lucro acima do melhor anterior (se no ar).
+// +1 carta de ajuda ao fechar a fase com 3 estrelas pela primeira vez (até MAX_CARDS).
 export function applyResult(career, phaseId, result) {
   const base = career && typeof career === 'object' ? career : {};
   const prev = base.phases?.[phaseId] || { bestStars: 0, bestProfit: 0, plays: 0 };
   const xp = Math.max(0, (result.stars || 0) - prev.bestStars) * 100;
   const money = result.onAir ? Math.max(0, result.profit - prev.bestProfit) : 0;
+  const had = cardsOf(base);
+  const cards = (result.stars || 0) >= 3 && (prev.bestStars || 0) < 3 && had < MAX_CARDS ? 1 : 0;
   const phase = {
     bestStars: Math.max(prev.bestStars, result.stars || 0),
     bestProfit: result.onAir ? Math.max(prev.bestProfit, result.profit) : prev.bestProfit,
     plays: (prev.plays || 0) + 1,
   };
   return {
-    career: { version: 1, ...base, xp: (base.xp || 0) + xp, money: (base.money || 0) + money, phases: { ...(base.phases || {}), [phaseId]: phase } },
-    gained: { xp, money },
+    career: { version: 1, ...base, xp: (base.xp || 0) + xp, money: (base.money || 0) + money, cards: had + cards, phases: { ...(base.phases || {}), [phaseId]: phase } },
+    gained: { xp, money, cards },
   };
+}
+
+// Carta de ajuda: o primeiro problema da montagem, ou null se tudo passa. Ordem:
+//  1. { kind:'inactive', uid, port, msg }  equipamento desligado (port = primeira entrada obrigatória sem fonte ativa)
+//  2. { kind:'signal', uid, port?, msg }   requisito de sinal falhando com equipamento da role na bancada
+//     (reach/via/fed: o item que não atende; shows/monitor: a tela; through: o corte; allActive já cai no 1)
+//     port = primeira porta de sinal livre (saída; numa tela sem saída, entrada) se houver
+//     reach/via/through com o item fora do ar e já mandando sinal por cabo: aponta o equipamento mais adiante
+//     do caminho (ex.: o PC sem cabo para a internet), port = saída livre de um tipo que ele ainda não usa,
+//     preferindo o tipo de entrada da internet (rj45); sem porta adequada, sem port
+//     (fed segue apontando o item que não recebe som: o caminho dele vem dos microfones, não sai dele)
+//  3. { kind:'missing', role, msg }        falta equipamento (count, perRole, ou nenhum/poucos itens da role)
+//  4. { kind:'budget', msg }               só a verba falhando
+// Valor na moeda do jogo, no mesmo formato da UI: "$ 1.234".
+const money = (n) => (n < 0 ? '- ' : '') + '$ ' + Math.abs(n).toLocaleString('pt-BR');
+const SIGNAL_CHECKS =new Set(['reach', 'via', 'through', 'fed', 'shows', 'monitor']);
+export function findProblem(cat, state, briefing) {
+  const ev = evaluate(cat, state, briefing);
+  if (ev.allOk) return null;
+  const { active, air } = ev;
+
+  for (const d of state.devices) {
+    if (active.get(d.uid)) continue;
+    const fedBy = (p) => state.cables.find(c => c.to.uid === d.uid && c.to.port === p.id);
+    const port = cat[d.type].ports.find(p => p.dir === 'in' && p.req && !active.get(fedBy(p)?.from.uid));
+    const msg = missing(cat, state, d.uid, active)[0] || 'Equipamento desligado';
+    return { kind: 'inactive', uid: d.uid, port: port?.id, msg };
+  }
+
+  const failing = ev.reqs.filter(r => !r.ok);
+  const freePort = (uid) => {
+    const sig = cat[state.devices.find(d => d.uid === uid).type].ports.filter(p => !UTILITY.has(p.type) && !used(state, { uid, port: p.id }));
+    return (sig.find(p => p.dir === 'out') || sig.find(p => p.dir === 'in'))?.id;
+  };
+  const signal = (uid, msg) => { const port = freePort(uid); return port ? { kind: 'signal', uid, port, msg } : { kind: 'signal', uid, msg }; };
+  // Tipos de entrada da internet (na bancada; sem nenhuma, os do catálogo): a saída preferida para seguir adiante.
+  const netDevs = withRole(cat, state, 'internet').map(d => cat[d.type]);
+  const netTypes = new Set((netDevs.length ? netDevs : Object.values(cat).filter(e => e.roles?.includes('internet')))
+    .flatMap(e => e.ports.filter(p => p.dir === 'in').map(p => p.type)));
+  // Sinal que sai do item mas não chega na internet: segue os cabos de sinal para frente (só equipamentos ativos)
+  // e aponta o equipamento mais adiante que ainda repassa sinal (tem saída de sinal; telas sem saída são ramos mortos).
+  // port: saída de sinal livre, preferindo um tipo aceito pela internet e nunca um tipo que ele já manda por outro cabo.
+  const stuck = (uid, label) => {
+    const outs = (u) => state.cables.filter(c => c.from.uid === u && !UTILITY.has(c.type));
+    if (!outs(uid).length) return null;
+    const passes = (u) => def(cat, state, u)?.ports.some(p => p.dir === 'out' && !UTILITY.has(p.type));
+    const seen = new Set([uid]), queue = [uid];
+    let last = uid;
+    while (queue.length) {
+      const u = queue.shift();
+      if (passes(u)) last = u;
+      for (const c of outs(u)) if (!seen.has(c.to.uid) && active.get(c.to.uid)) { seen.add(c.to.uid); queue.push(c.to.uid); }
+    }
+    if (last === uid) return null;
+    const sent = new Set(outs(last).map(c => c.type));
+    const free = def(cat, state, last).ports.filter(p => p.dir === 'out' && !UTILITY.has(p.type) && !sent.has(p.type) && !used(state, { uid: last, port: p.id }));
+    const port = (free.find(p => netTypes.has(p.type)) || free[0])?.id;
+    const name = def(cat, state, last).name ?? state.devices.find(d => d.uid === last).type;
+    const msg = `${label}: o sinal chega até aqui (${name}), mas não segue para a internet.`;
+    return port ? { kind: 'signal', uid: last, port, msg } : { kind: 'signal', uid: last, msg };
+  };
+  const missingOut = [];  // [índice do requisito, problema], para manter a ordem do briefing
+  for (const r of failing) {
+    const k = r.check, label = r.label ?? r.id, i = failing.indexOf(r);
+    if (!SIGNAL_CHECKS.has(k.type)) continue;
+    const role = k.type === 'monitor' ? (k.role ?? 'monitor') : k.role;
+    const items = withRole(cat, state, role);
+    let hit = null, msg = '';
+    if (k.type === 'reach') { hit = items.find(d => !air.has(d.uid)); msg = `${label}: o sinal deste equipamento não chega na internet.`; }
+    else if (k.type === 'via') { const ok = reachedVia(cat, state, role, k.cable, active); hit = items.find(d => !ok.has(d.uid)); msg = `${label}: o sinal deste equipamento não passa por cabo ${PORTS[k.cable]?.label ?? k.cable} até a internet.`; }
+    else if (k.type === 'fed') { const ok = fedFromMics(cat, state, active); hit = items.find(d => !ok.has(d.uid)); msg = `${label}: não chega som de microfone aqui.`; }
+    else if (k.type === 'through') {
+      if (!withRole(cat, state, k.via).length) { missingOut.push([i, { kind: 'missing', role: k.via, msg: `${label}: falta um equipamento para o sinal passar.` }]); continue; }
+      const ok = reachedThrough(cat, state, role, k.via, active, air); hit = items.find(d => !ok.has(d.uid)); msg = `${label}: o sinal deste equipamento não passa pelo caminho pedido antes da internet.`;
+    }
+    else if (k.type === 'shows') {
+      if (!withRole(cat, state, k.source).length) { missingOut.push([i, { kind: 'missing', role: k.source, msg: `${label}: falta a fonte que esta tela deve mostrar.` }]); continue; }
+      const ok = showing(cat, state, role, k.source, active); hit = items.find(d => !ok.has(d.uid)); msg = `${label}: esta tela não mostra a fonte certa.`;
+    }
+    else if (k.type === 'monitor') { hit = items[0]; msg = `${label}: esta tela não recebe a saída do corte no ar.`; }
+    // reach/via/through com o item fora do ar: o problema é "não chega"; aponta onde o sinal para.
+    if (hit && ['reach', 'via', 'through'].includes(k.type) && !air.has(hit.uid)) { const p = stuck(hit.uid, label); if (p) return p; }
+    if (hit) return signal(hit.uid, msg);
+    missingOut.push([i, { kind: 'missing', role, msg: `${label}: falta equipamento. Adicione do catálogo.` }]);
+  }
+
+  failing.forEach((r, i) => {
+    const k = r.check, label = r.label ?? r.id;
+    if (k.type === 'count') missingOut.push([i, { kind: 'missing', role: k.role, msg: `${label}: falta equipamento. Adicione do catálogo.` }]);
+    else if (k.type === 'perRole') {
+      const none = !withRole(cat, state, k.per).length;
+      missingOut.push([i, { kind: 'missing', role: none ? k.per : k.role, msg: `${label}: falta equipamento. Adicione do catálogo.` }]);
+    }
+    else if (k.type === 'allActive') missingOut.push([i, { kind: 'missing', role: null, msg: `${label}: a bancada ainda está vazia.` }]);
+  });
+  if (missingOut.length) return missingOut.sort((a, b) => a[0] - b[0])[0][1];
+
+  const b = failing.find(r => r.check.type === 'budget');
+  if (b) {
+    const cost = bill(cat, state).total;
+    const msg = briefing.budget != null && cost > briefing.budget
+      ? `${b.label ?? b.id}: custo ${money(cost)} acima da verba de ${money(briefing.budget)}. Procure um caminho mais barato.`
+      : `${b.label ?? b.id}: monte o setup para calcular o custo.`;
+    return { kind: 'budget', msg };
+  }
+  return null;
 }

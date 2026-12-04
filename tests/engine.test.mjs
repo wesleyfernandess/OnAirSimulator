@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CATALOG } from '../src/data/equipment.js';
 import { BRIEFINGS } from '../src/data/briefings.js';
-import { canConnect, computeActive, onAir, evaluate, bill, stars, levelFor, applyResult, XP_PER_LEVEL, showing, reachedThrough, sourcesOf } from '../src/engine/graph.js';
-import { referenceF1 } from '../src/data/solutions.js';
+import { canConnect, computeActive, onAir, evaluate, bill, stars, levelFor, applyResult, XP_PER_LEVEL, showing, reachedThrough, sourcesOf, MAX_CARDS, cardsOf, useCard, findProblem } from '../src/engine/graph.js';
+import { referenceF1, REFERENCES } from '../src/data/solutions.js';
 
 const F1 = BRIEFINGS[0];
 const clone = (s) => JSON.parse(JSON.stringify(s));
@@ -157,23 +157,23 @@ test('levelFor: 250 XP por nível', () => {
 
 test('applyResult: primeira vez, repetição, melhora de estrelas e de lucro', () => {
   const first = applyResult(undefined, 'f1', { stars: 2, onAir: true, profit: 500 });
-  assert.deepEqual(first.gained, { xp: 200, money: 500 });
-  assert.deepEqual(first.career, { version: 1, xp: 200, money: 500, phases: { f1: { bestStars: 2, bestProfit: 500, plays: 1 } } });
+  assert.deepEqual(first.gained, { xp: 200, money: 500, cards: 0 });
+  assert.deepEqual(first.career, { version: 1, xp: 200, money: 500, cards: 1, phases: { f1: { bestStars: 2, bestProfit: 500, plays: 1 } } });
 
   const same = applyResult(first.career, 'f1', { stars: 2, onAir: true, profit: 500 });
-  assert.deepEqual(same.gained, { xp: 0, money: 0 });
+  assert.deepEqual(same.gained, { xp: 0, money: 0, cards: 0 });
   assert.equal(same.career.phases.f1.plays, 2);
 
   const better = applyResult(same.career, 'f1', { stars: 3, onAir: true, profit: 500 });
-  assert.deepEqual(better.gained, { xp: 100, money: 0 });
+  assert.deepEqual(better.gained, { xp: 100, money: 0, cards: 1 });
   assert.equal(better.career.phases.f1.bestStars, 3);
 
   const richer = applyResult(better.career, 'f1', { stars: 3, onAir: true, profit: 900 });
-  assert.deepEqual(richer.gained, { xp: 0, money: 400 });
-  assert.deepEqual(richer.career, { version: 1, xp: 300, money: 900, phases: { f1: { bestStars: 3, bestProfit: 900, plays: 4 } } });
+  assert.deepEqual(richer.gained, { xp: 0, money: 400, cards: 0 });
+  assert.deepEqual(richer.career, { version: 1, xp: 300, money: 900, cards: 2, phases: { f1: { bestStars: 3, bestProfit: 900, plays: 4 } } });
 
   const offAir = applyResult(richer.career, 'f1', { stars: 0, onAir: false, profit: 3000 });
-  assert.deepEqual(offAir.gained, { xp: 0, money: 0 });
+  assert.deepEqual(offAir.gained, { xp: 0, money: 0, cards: 0 });
 });
 
 test('applyResult não muta a carreira original', () => {
@@ -559,4 +559,181 @@ test('Fase 4: referência sem régua puxada de régua e com câmeras na tomada d
   const feeder = (uid) => ac.find(c => c.to.uid === uid).from.uid;
   const root = (uid) => { let u = feeder(uid); while (type[u] === 'regua') u = feeder(u); return u; };
   for (const d of s.devices.filter(d => d.type === 'cam-fixa' || d.type === 'tv-retorno')) assert.equal(root(d.uid), palco, `${d.uid} na tomada do palco`);
+});
+
+// ---- v0.2: cartas de ajuda (docs/contratos/v0.2-cartas-de-ajuda.md) ----
+test('stars: tolerância de erros de conexão por fase (stars.mistakes)', () => {
+  const tol = { ...FB, stars: { efficiency: 1.05, mistakes: 2 } };
+  assert.equal(stars(CATALOG, referenceF1(), tol, { refCost: REF_COST, mistakes: 2 }).stars, 3);
+  const over = stars(CATALOG, referenceF1(), tol, { refCost: REF_COST, mistakes: 3 });
+  assert.equal(over.stars, 2); assert.equal(over.efficient, false);
+  // Sem o campo, a tolerância é 0.
+  assert.equal(stars(CATALOG, referenceF1(), FB, { refCost: REF_COST, mistakes: 0 }).stars, 3);
+  assert.equal(stars(CATALOG, referenceF1(), FB, { refCost: REF_COST, mistakes: 1 }).stars, 2);
+});
+
+test('cardsOf: padrão 1 sem o campo, limitado entre 0 e MAX_CARDS', () => {
+  assert.equal(MAX_CARDS, 3);
+  assert.equal(cardsOf(undefined), 1);
+  assert.equal(cardsOf({ version: 1, xp: 300 }), 1);
+  assert.equal(cardsOf({ cards: 0 }), 0);
+  assert.equal(cardsOf({ cards: 2 }), 2);
+  assert.equal(cardsOf({ cards: 9 }), 3);
+  assert.equal(cardsOf({ cards: -1 }), 0);
+});
+
+test('applyResult: +1 carta só na primeira vez com 3 estrelas, até o máximo', () => {
+  const a = applyResult(undefined, 'f1', { stars: 3, onAir: true, profit: 100 });
+  assert.equal(a.gained.cards, 1); assert.equal(a.career.cards, 2);
+  const again = applyResult(a.career, 'f1', { stars: 3, onAir: true, profit: 100 });
+  assert.equal(again.gained.cards, 0); assert.equal(again.career.cards, 2);
+  const two = applyResult(again.career, 'f2', { stars: 2, onAir: true, profit: 100 });
+  assert.equal(two.gained.cards, 0);
+  const b = applyResult(two.career, 'f2', { stars: 3, onAir: true, profit: 100 });
+  assert.equal(b.gained.cards, 1); assert.equal(b.career.cards, 3);
+  const full = applyResult(b.career, 'f3', { stars: 3, onAir: true, profit: 100 });
+  assert.equal(full.gained.cards, 0); assert.equal(full.career.cards, MAX_CARDS);
+  // Carreira antiga sem o campo: começa em 1.
+  const old = { version: 1, xp: 100, money: 0, phases: { f1: { bestStars: 1, bestProfit: 0, plays: 1 } } };
+  const up = applyResult(old, 'f1', { stars: 3, onAir: true, profit: 0 });
+  assert.equal(up.career.cards, 2); assert.equal(up.gained.cards, 1);
+  assert.equal(applyResult(old, 'f1', { stars: 2, onAir: true, profit: 0 }).career.cards, 1);
+});
+
+test('useCard: gasta 1 carta sem mutar; sem cartas devolve ok false', () => {
+  const c = { version: 1, xp: 0, cards: 1 };
+  const r = useCard(c);
+  assert.deepEqual(r, { career: { version: 1, xp: 0, cards: 0 }, ok: true });
+  assert.equal(c.cards, 1);
+  const none = useCard(r.career);
+  assert.equal(none.ok, false); assert.equal(none.career.cards, 0);
+  const fresh = useCard(undefined);
+  assert.equal(fresh.ok, true); assert.equal(fresh.career.cards, 0);
+});
+
+test('findProblem: null com a referência de cada fase', () => {
+  for (const b of BRIEFINGS) assert.equal(findProblem(CATALOG, REFERENCES[b.id](), b), null, b.id);
+});
+
+test('findProblem inactive: computador sem energia aponta a porta de energia', () => {
+  const s = clone(referenceF1());
+  const pc = s.devices.find(d => d.type === 'pc').uid;
+  s.cables = s.cables.filter(c => !(c.to.uid === pc && c.type === 'ac'));
+  assert.deepEqual(findProblem(CATALOG, s, F1), { kind: 'inactive', uid: pc, port: 'in-ac-1', msg: 'Sem energia' });
+});
+
+test('findProblem inactive: microfone sem fio sem pilhas', () => {
+  const s = clone(referenceF1());
+  s.cables = s.cables.filter(c => c.type !== 'pilha');
+  const p = findProblem(CATALOG, s, F1);
+  assert.equal(p.kind, 'inactive');
+  assert.equal(s.devices.find(d => d.uid === p.uid).type, 'mic-sf');
+  assert.equal(p.port, 'in-pilha-1'); assert.equal(p.msg, 'Sem pilhas');
+});
+
+test('findProblem signal reach (cenário do QA): PC sem cabo para a internet aponta o PC e a saída RJ45, não a câmera', () => {
+  const s = clone(referenceF1());
+  const pc = s.devices.find(d => d.type === 'pc').uid, net = s.devices.find(d => d.type === 'local-internet').uid;
+  s.cables = s.cables.filter(c => !(c.from.uid === pc && c.from.port === 'out-rj45-1' && c.to.uid === net));
+  const p = findProblem(CATALOG, s, F1);
+  assert.deepEqual(p, { kind: 'signal', uid: pc, port: 'out-rj45-1',
+    msg: '3 câmeras chegando no ar: o sinal chega até aqui (Computador de produção (vMix)), mas não segue para a internet.' });
+});
+
+test('findProblem signal reach: nunca sugere saída de um tipo que o equipamento já usa; sem porta adequada, sem port', () => {
+  // projeção -> distribuidor -> TV: o distribuidor é o mais adiante que repassa sinal (a TV não tem saída);
+  // a out-hdmi-2 dele está livre, mas ele já manda HDMI, e não tem RJ45: carta sem port.
+  const { s, ids, link } = fxScene(['proj', 'dist', 'tv']);
+  link('proj', 'out-hdmi-1', 'dist', 'in-hdmi-1');
+  link('dist', 'out-hdmi-1', 'tv', 'in-hdmi-1');
+  const p = findProblem(FX, s, { requirements: [{ id: 'r', label: 'Slides no ar', check: { type: 'reach', role: 'slides', min: 1 } }] });
+  assert.deepEqual(p, { kind: 'signal', uid: ids.dist, msg: 'Slides no ar: o sinal chega até aqui (dist), mas não segue para a internet.' });
+});
+
+test('findProblem signal reach: câmera sem nenhum cabo de sinal aponta a própria câmera', () => {
+  const s = clone(referenceF1());
+  const cam = s.devices.find(d => d.type === 'cam-fixa').uid;
+  s.cables = s.cables.filter(c => !(c.from.uid === cam && c.type === 'sdi'));
+  const p = findProblem(CATALOG, s, F1);
+  assert.deepEqual(p, { kind: 'signal', uid: cam, port: 'out-sdi-1', msg: '3 câmeras chegando no ar: o sinal deste equipamento não chega na internet.' });
+});
+
+test('findProblem signal monitor: monitor ligado na tomada mas sem cabo do corte', () => {
+  const s = clone(referenceF1());
+  const mon = s.devices.find(d => d.type === 'monitor').uid;
+  s.cables = s.cables.filter(c => !(c.to.uid === mon && c.type === 'hdmi'));
+  assert.deepEqual(findProblem(CATALOG, s, F1), { kind: 'signal', uid: mon, port: 'in-hdmi-1', msg: 'Multiview para o operador: esta tela não recebe a saída do corte no ar.' });
+});
+
+test('findProblem signal via: câmera chegando só por HDMI aponta a saída SDI livre', () => {
+  const s = { devices: [], cables: [] }; let n = 0;
+  const add = (t) => { const u = t + ++n; s.devices.push({ uid: u, type: t }); return u; };
+  const L = (a, ap, b, bp, t) => s.cables.push({ id: s.cables.length, from: { uid: a, port: ap }, to: { uid: b, port: bp }, type: t });
+  const tom = add('local-tomada'), net = add('local-internet'), cam = add('cam-fixa'), sw = add('switcher');
+  L(tom, 'out-ac-1', cam, 'in-ac-1', 'ac'); L(tom, 'out-ac-2', sw, 'in-ac-1', 'ac');
+  L(cam, 'out-hdmi-1', sw, 'in-hdmi-1', 'hdmi'); L(sw, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  const b = { requirements: [{ id: 'sdi', label: 'Câmeras longe chegando por SDI', check: { type: 'via', role: 'camera', cable: 'sdi', min: 1 } }] };
+  const p = findProblem(CATALOG, s, b);
+  assert.equal(p.kind, 'signal'); assert.equal(p.uid, cam); assert.equal(p.port, 'out-sdi-1');
+  assert.match(p.msg, /SDI/);
+});
+
+test('findProblem signal shows: aponta a TV que mostra o corte (sem porta livre) e o telão com entrada livre', () => {
+  const a = fxScene(['proj', 'corte', 'tv']);
+  a.link('proj', 'out-hdmi-1', 'corte', 'in-hdmi-1');
+  a.link('corte', 'out-hdmi-1', 'tv', 'in-hdmi-1');
+  const p = findProblem(FX, a.s, { requirements: [{ ...SHOWS, label: 'TV com as letras' }] });
+  assert.deepEqual(p, { kind: 'signal', uid: a.ids.tv, msg: 'TV com as letras: esta tela não mostra a fonte certa.' });
+  const b = fxScene(['proj', 'telao']);
+  const q = findProblem(FX, b.s, { requirements: [{ id: 't', label: 'Letras no telão', check: { type: 'shows', role: 'screen', source: 'projection', min: 1 } }] });
+  assert.equal(q.kind, 'signal'); assert.equal(q.uid, b.ids.telao); assert.equal(q.port, 'in-hdmi-1');
+});
+
+test('findProblem signal through: corte direto na internet aponta o corte', () => {
+  const { s, ids, link } = fxScene(['corte', 'encoder']);
+  link('corte', 'out-rj45', 'net', 'in-rj45-1', 'rj45');
+  const p = findProblem(FX, s, { requirements: [{ ...THROUGH, label: 'Programa pelo encoder' }] });
+  assert.equal(p.kind, 'signal'); assert.equal(p.uid, ids.corte); assert.equal(p.port, 'out-hdmi-1');
+  assert.match(p.msg, /^Programa pelo encoder:/);
+});
+
+test('findProblem missing: through sem encoder e shows sem projeção apontam a role que falta', () => {
+  const a = fxScene(['corte']);
+  a.link('corte', 'out-rj45', 'net', 'in-rj45-1', 'rj45');
+  assert.equal(findProblem(FX, a.s, { requirements: [THROUGH] }).role, 'encoder');
+  const b = fxScene(['tv']);
+  const p = findProblem(FX, b.s, { requirements: [SHOWS] });
+  assert.equal(p.kind, 'missing'); assert.equal(p.role, 'projection'); assert.equal(p.uid, undefined);
+});
+
+test('findProblem missing: operador, tripés e câmeras', () => {
+  const noOp = clone(referenceF1());
+  noOp.devices = noOp.devices.filter(d => d.type !== 'operador');
+  const p = findProblem(CATALOG, noOp, F1);
+  assert.deepEqual(p, { kind: 'missing', role: 'operator', msg: 'Operador contratado: falta equipamento. Adicione do catálogo.' });
+  const noTripe = clone(referenceF1());
+  noTripe.devices = noTripe.devices.filter(d => d.type !== 'tripe');
+  assert.equal(findProblem(CATALOG, noTripe, F1).role, 'tripod');
+  const noCam = clone(referenceF1());
+  const cams = new Set(noCam.devices.filter(d => d.type === 'cam-fixa').map(d => d.uid));
+  noCam.devices = noCam.devices.filter(d => !cams.has(d.uid));
+  noCam.cables = noCam.cables.filter(c => !cams.has(c.from.uid) && !cams.has(c.to.uid));
+  assert.deepEqual(findProblem(CATALOG, noCam, F1), { kind: 'missing', role: 'camera', msg: '3 câmeras chegando no ar: falta equipamento. Adicione do catálogo.' });
+});
+
+test('findProblem ordem: inactive antes de signal, signal antes de missing', () => {
+  const s = clone(referenceF1());
+  const pc = s.devices.find(d => d.type === 'pc').uid;
+  s.devices = s.devices.filter(d => d.type !== 'operador');
+  s.cables = s.cables.filter(c => c.type !== 'rj45');
+  assert.equal(findProblem(CATALOG, s, F1).kind, 'signal');
+  s.cables = s.cables.filter(c => !(c.to.uid === pc && c.type === 'ac'));
+  assert.equal(findProblem(CATALOG, s, F1).kind, 'inactive');
+});
+
+test('findProblem budget: só a verba falhando', () => {
+  const b = { ...FB, budget: REF_COST - 1 };
+  const p = findProblem(CATALOG, referenceF1(), b);
+  assert.deepEqual(p, { kind: 'budget', msg: `Custo dentro da verba: custo $ ${REF_COST.toLocaleString('pt-BR')} acima da verba de $ ${(REF_COST - 1).toLocaleString('pt-BR')}. Procure um caminho mais barato.` });
+  assert.equal(findProblem(CATALOG, referenceF1(), FB), null);
 });

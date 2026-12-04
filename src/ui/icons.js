@@ -26,6 +26,14 @@ const I = {
   panelOpen:  '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M13 9l3 3-3 3"/>',
   // Mapa de fases: degraus subindo (progressão de nível).
   phases:   '<path d="M3 20h18"/><path d="M4 20v-4h5v4M9.5 20v-8h5v8M15 20V8h5v12"/><path d="M17.5 3.5v2"/>',
+  // Carta de ajuda: carta com ponto de interrogação.
+  helpCard: '<rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><path d="M12 16.8v.01"/>',
+  // Reportar: balão de conversa com exclamação.
+  report:   '<path d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-4.5 3.5V16.5H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z"/><path d="M12 7.5v4.5"/><path d="M12 14.6v.01"/>',
+  mail:     '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/>',
+  // GitHub genérico: chave de código (sem logotipo de marca).
+  code:     '<path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 5l-3 14"/>',
+  copy:     '<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/>',
   star:     '<path d="M12 2.8l2.8 5.7 6.3.9-4.55 4.45 1.07 6.27L12 17.2l-5.62 2.95 1.07-6.27L2.9 9.4l6.3-.9z"/>'
 };
 export const icon = (name, size = 22) =>

@@ -1,10 +1,12 @@
 """Playtest v0.2 (Fases 2 e 3, tela de fases, bancada por fase) com Playwright/Chromium.
 Uso: python3 -m http.server 8796 (na raiz) e depois python3 tests/e2e/qa_v02_fases.py
+(porta configurável: QA_PORT=8796 python3 tests/e2e/qa_v02_fases.py)
 Screenshots em /tmp/qa2/. Imprime um log de verificações (OK/FALHA)."""
 import json, os, subprocess
 from playwright.sync_api import sync_playwright
 
-BASE = 'http://localhost:8796/'
+PORT = os.environ.get('QA_PORT', '8796')
+BASE = f'http://localhost:{PORT}/'
 OUT = '/tmp/qa2/'
 os.makedirs(OUT, exist_ok=True)
 RESULTS, CONSOLE = [], []
@@ -37,7 +39,7 @@ def new_page(browser, w, h, ls=None, wait='.top'):
                             + ''.join(f"localStorage.setItem({json.dumps(k)},{json.dumps(v)});" for k, v in ls.items()) + "}")
     p = ctx.new_page()
     tag = f'{w}x{h}'
-    p.on('console', lambda m: m.type in ('error', 'warning') and 'fonts.g' not in m.text and CONSOLE.append((tag, m.type, m.text)))
+    p.on('console', lambda m: m.type in ('error', 'warning') and 'fonts.g' not in m.text + (m.location or {}).get('url', '') and CONSOLE.append((tag, m.type, m.text)))
     p.on('pageerror', lambda e: CONSOLE.append((tag, 'pageerror', str(e))))
     p.on('requestfailed', lambda r: 'fonts.g' not in r.url and CONSOLE.append((tag, 'requestfailed', r.url)))
     p.goto(BASE); p.wait_for_selector(wait); p.wait_for_timeout(300)
@@ -74,8 +76,13 @@ def move_card(p, uid, x, y):
     # pega o cabeçalho longe do ícone: arrastar pelo ícone dispara o drag nativo da imagem (ver bug no relatório)
     hd = p.locator(f'.dev[data-uid="{uid}"] .hd')
     hd.scroll_into_view_if_needed()
-    bb = hd.bounding_box(); bb = {'x': bb['x'] + bb['width'] - 60, 'y': bb['y'], 'height': bb['height']}; cur = p.evaluate("u=>{const d=document.querySelector(`.dev[data-uid=\"${u}\"]`);return [d.offsetLeft,d.offsetTop]}", uid)
-    sx, sy = bb['x'] + 10, bb['y'] + bb['height'] / 2
+    bb = hd.bounding_box(); cur = p.evaluate("u=>{const d=document.querySelector(`.dev[data-uid=\"${u}\"]`);return [d.offsetLeft,d.offsetTop]}", uid)
+    # um card colocado antes pode estar por cima do cabeçalho deste: pega um ponto do cabeçalho que seja mesmo deste card
+    pts = [(bb['x'] + bb['width'] - 50 - dx, bb['y'] + dy) for dx in range(0, int(bb['width']) - 60, 20) for dy in (bb['height'] / 2, 6, bb['height'] - 6)]
+    free = p.evaluate("""([u,pts])=>pts.find(([x,y])=>{const e=document.elementFromPoint(x,y),d=e&&e.closest('.dev');
+        return d&&d.dataset.uid===u&&e.closest('.hd')&&!e.closest('.port,.x,button,img,svg')})||null""", [uid, pts])
+    assert free, f'cabeçalho de {uid} todo coberto'
+    sx, sy = free
     p.mouse.move(sx, sy); p.mouse.down(); p.mouse.move(sx + (x - cur[0]), sy + (y - cur[1]), steps=10); p.mouse.up()
     p.wait_for_timeout(80)
 
@@ -249,7 +256,7 @@ with sync_playwright() as pw:
     check('5. F3 mantém bancada', go('f3-culto') == len(REF['f3-culto']['devices']))
     p.reload(); p.wait_for_selector('.dev'); p.wait_for_timeout(200)
     check('5. recarregar: fase atual F3 e bancada mantidas', 'Culto' in p.locator('#phase').inner_text() and p.locator('.dev').count() == len(REF['f3-culto']['devices']))
-    check('5. recarregar: carreira nível 4 (300 XP por fase com 3 estrelas)', p.locator('#bCareer b').inner_text() == '4', p.locator('#bCareer').inner_text())
+    check('5. recarregar: carreira nível 4 (300 XP por fase com 3 estrelas)', p.locator('#bCareer > b').inner_text() == '4', p.locator('#bCareer').inner_text())
 
     # ---------- 6. recomeçar carreira ----------
     p.locator('#bFases').click(); p.wait_for_selector('#fases.show')
@@ -258,7 +265,7 @@ with sync_playwright() as pw:
     p.locator('#wYes').click(); p.wait_for_timeout(300)
     check('6. fases trancadas de novo', p.locator('[data-play="f2-podcast"]').count() == 0 and p.locator('[data-play="f3-culto"]').count() == 0)
     check('6. fase atual volta para F1', 'Fórum' in p.locator('#phase').inner_text() and ls(p, 'onair-fase-atual') == 'f1-forum', ls(p, 'onair-fase-atual'))
-    check('6. Nível 1 no cabeçalho', p.locator('#bCareer b').inner_text() == '1')
+    check('6. Nível 1 no cabeçalho', p.locator('#bCareer > b').inner_text() == '1')
     check('6. bancadas preservadas', ls(p, 'onair-bancada-f3-culto') is not None)
     p.screenshot(path=OUT + '15-fases-apos-wipe.png')
     p.locator('#fClose').click(); p.wait_for_timeout(200)
@@ -311,7 +318,7 @@ with sync_playwright() as pw:
     # ---------- 8. simulador de corte ----------
     ctx = br.new_context(viewport={'width': 1440, 'height': 900}); p = ctx.new_page()
     n0 = len(CONSOLE)
-    p.on('console', lambda m: m.type == 'error' and 'fonts.g' not in m.text and CONSOLE.append(('sim', m.type, m.text)))
+    p.on('console', lambda m: m.type == 'error' and 'fonts.g' not in m.text + (m.location or {}).get('url', '') and CONSOLE.append(('sim', m.type, m.text)))
     p.on('pageerror', lambda e: CONSOLE.append(('sim', 'pageerror', str(e))))
     p.goto(BASE + 'simulador-corte/index.html'); p.wait_for_timeout(1500)
     p.screenshot(path=OUT + '30-simulador-corte.png')
