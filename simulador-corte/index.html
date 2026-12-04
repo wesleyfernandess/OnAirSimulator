@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OnAirSimulator · Corte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sala de controle ao vivo, tensa e precisa
+   IDEA: a própria mesa de corte (ATEM/vMix) com multiview e tally
+   PICTURE: monitores PVW/PGM grandes com cenas desenhadas ao vivo
+   COLOUR+TYPE: carvão da galeria, tally vermelho, preview verde, âmbar nas keys; Barlow Condensed
+   LAYOUT: monitores em cima, diretor à direita, superfície de botões embaixo */
+:root{color-scheme:dark;--bg:#111316;--panel:#1a1d22;--line:#2a2f37;--ink:#e9ecf1;--mute:#8d96a3;--red:#ec3b32;--grn:#2fcf63;--amb:#ffb21e;--key:#2b313a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,.lab,button,select{font-family:"Barlow Condensed",Barlow,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:14px max(2vw,14px);border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:28px;line-height:1.05;font-weight:700;letter-spacing:.01em}
+h1 small{display:block;font:500 14px Barlow,sans-serif;color:var(--mute);letter-spacing:0}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.ctl label{display:grid;gap:2px;font-size:13px;color:var(--mute)}
+select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;font-size:17px;height:44px;padding:0 10px}
+#go{height:44px;padding:0 22px;border:0;border-radius:8px;background:var(--red);color:#fff;font-size:20px;font-weight:700;cursor:pointer}
+#go.stop{background:#3a4049}
+</style>
+<header>
+  <h1>Mesa de Corte<small>Simulador de TD: siga o diretor, corte no tempo e fuja da câmera sem foco</small></h1>
+  <div class="ctl">
+    <label>Roteiro<select id="mode"><option value="g">Fórum guiado</option><option value="r">Ao vivo aleatório</option></select></label>
+    <label>Ritmo<select id="pace"><option value="6">Treino</option><option value="4" selected>Normal</option><option value="2.6">Ao vivo</option></select></label>
+    <label>Voz do diretor<select id="lang"><option value="pt">Português</option><option value="en">English</option><option value="off">Só texto</option></select></label>
+    <button id="go">Começar</button>
+  </div>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;padding:14px max(2vw,14px)}
+.mon{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.scr{position:relative;background:#000;border:3px solid var(--line);border-radius:6px;overflow:hidden}
+.scr canvas{display:block;width:100%;aspect-ratio:16/9}
+.scr .tag{position:absolute;left:0;top:0;padding:2px 10px;font:700 15px "Barlow Condensed";color:#fff;background:#0009}
+#pvwBox{border-color:var(--grn)}#pvwBox .tag{background:var(--grn);color:#062}
+#pgmBox{border-color:var(--red)}#pgmBox .tag{background:var(--red)}
+.mv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
+.mv .scr{border-width:2px}.mv .tag{font-size:13px;padding:1px 6px}
+.mv .scr.p{border-color:var(--red)}.mv .scr.v{border-color:var(--grn)}
+.nf{position:absolute;inset:auto 0 0 0;text-align:center;font:700 13px "Barlow Condensed";background:var(--red);color:#fff;display:none}
+.scr.f .nf{display:block}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.lab{font-size:14px;color:var(--mute);font-weight:600}
+#cue{font:700 30px/1.1 "Barlow Condensed";min-height:2.2em;text-wrap:balance}
+#cue.alarm{color:var(--red)}
+.bar{height:8px;background:var(--key);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--amb)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.stats b{display:block;font:700 26px "Barlow Condensed"}.stats span{font-size:13px;color:var(--mute)}
+#log{list-style:none;margin:0;padding:0;font-size:14px;max-height:230px;overflow:auto;display:grid;gap:3px}
+#log li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:2px 0}
+#log .ok{color:var(--grn)}#log .x{color:var(--red)}#log .e{color:var(--amb)}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.mon{grid-template-columns:minmax(0,1fr)}.mv{grid-template-columns:repeat(3,minmax(0,1fr))}#cue{font-size:24px}}
+</style>
+<main>
+  <section>
+    <div class="mon">
+      <div class="scr" id="pvwBox"><canvas id="pvw" width="640" height="360"></canvas><span class="tag">PREVIEW</span></div>
+      <div class="scr" id="pgmBox"><canvas id="pgm" width="640" height="360"></canvas><span class="tag">PROGRAM</span></div>
+    </div>
+    <div class="mv" id="mv"></div>
+  </section>
+  <aside>
+    <div><div class="lab">Diretor</div><div id="cue">Aperte Começar. O diretor vai chamar os cortes.</div></div>
+    <div class="bar"><i id="tbar"></i></div>
+    <div class="stats"><div><b id="sHit">0</b><span>acertos</span></div><div><b id="sErr">0</b><span>erros</span></div><div><b id="sRt">–</b><span>reação média</span></div></div>
+    <div class="lab">Registro</div>
+    <ul id="log"></ul>
+  </aside>
+</main>
+
+<style>
+.deck{margin:0 max(2vw,14px) 20px;background:#0b0d10;border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 16px;align-items:center}
+.row{display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));gap:8px}
+.k{position:relative;height:58px;border:0;border-radius:9px;background:var(--key);color:var(--ink);font-size:20px;font-weight:700;cursor:pointer;box-shadow:inset 0 -3px 0 #0006;line-height:1}
+.k small{display:block;font:500 11px Barlow;color:var(--mute);margin-top:3px}
+.k:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.k.v{background:var(--grn);color:#042}.k.v small{color:#063}
+.k.p{background:var(--red);color:#fff}.k.p small{color:#fdd}
+.k.on{background:var(--amb);color:#311}.k.on small{color:#532}
+.k.f::after{content:"";position:absolute;inset:6px;background:linear-gradient(45deg,transparent 46%,var(--red) 46% 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,var(--red) 46% 54%,transparent 54%)}
+.k:active{transform:translateY(2px)}
+.tr{grid-row:1/3;grid-column:3;display:grid;grid-template-columns:repeat(2,84px);gap:8px}
+.tr .k{height:58px}
+.keys{grid-column:1/-1;font-size:14px;color:var(--mute)}
+.keys kbd{font:600 13px "Barlow Condensed";background:var(--key);border-radius:4px;padding:1px 6px;color:var(--ink)}
+@media(max-width:700px){.deck{grid-template-columns:auto minmax(0,1fr)}.tr{grid-row:auto;grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<section class="deck">
+  <span class="lab">PROGRAM</span><div class="row" id="rPgm"></div>
+  <span class="lab">PREVIEW</span><div class="row" id="rPvw"></div>
+  <div class="tr">
+    <button class="k" id="bCut">CUT<small>Espaço</small></button>
+    <button class="k" id="bAuto">AUTO<small>Enter</small></button>
+    <button class="k" id="bDsk">DSK GC<small>G</small></button>
+    <button class="k" id="bFtb">FTB<small>F</small></button>
+  </div>
+  <div class="keys">Teclado: <kbd>1</kbd>–<kbd>5</kbd> preview · <kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>5</kbd> corte direto no program · <kbd>Espaço</kbd> cut · <kbd>Enter</kbd> mix · <kbd>G</kbd> GC · <kbd>F</kbd> fade to black. Funciona com Stream Deck usando a ação “Hotkey”. Cenas e nomes são fictícios.</div>
+</section>
+
+<style>
+#res{position:fixed;inset:0;background:#000c;display:none;place-items:center;padding:16px;z-index:5}
+#res.show{display:grid}
+#res .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px;max-width:440px;width:100%;text-align:center}
+#res .big{font:700 72px/1 "Barlow Condensed";color:var(--amb)}
+#res p{color:var(--mute);margin:6px 0 16px}
+#res .stats{margin-bottom:18px}
+#again{height:48px;padding:0 28px;border:0;border-radius:8px;background:var(--red);color:#fff;font:700 20px "Barlow Condensed";cursor:pointer}
+</style>
+<div id="res"><div class="card">
+  <div class="lab">Resultado do programa</div>
+  <div class="big" id="rPct">0%</div><p id="rTxt"></p>
+  <div class="stats"><div><b id="rRt">–</b><span>reação média</span></div><div><b id="rErr">0</b><span>erros</span></div><div><b id="rF">–</b><span>reação à falha</span></div></div>
+  <button id="again">Ir ao ar de novo</button>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const CAMS={pt:['','Plano geral','Apresentadora','Convidados','Plateia','Telão'],en:['','Wide shot','Host','Guests','Audience','Screen']};
+const SHOW='PRAÇA PÚBLICA';
+const L={
+ pt:{code:'pt-BR',stand:'Atenção, estúdio. Vamos ao ar.',fadeUp:'Abre o fade.',ftb:'Fade to black. Valeu, pessoal!',prep:(n,c)=>`Prepara a ${n}, ${c}.`,cut:'Corta!',mix:'Mixa.',gcOn:'Entra GC.',gcOff:'Tira GC.',fault:n=>`A ${n} perdeu o foco! Sai dela!`,back:n=>`Câmera ${n} liberada.`},
+ en:{code:'en-US',stand:'Stand by, studio. Here we go.',fadeUp:'Fade up.',ftb:'Fade to black. Thanks, everyone!',prep:(n,c)=>`Ready ${n}, ${c}.`,cut:'Take!',mix:'Dissolve.',gcOn:'Key the lower third.',gcOff:'Lose the lower third.',fault:n=>`Camera ${n} lost focus! Get off it!`,back:n=>`Camera ${n} is back.`}
+};
+const lang=()=>$('lang').value==='en'?'en':'pt';
+const T=()=>L[lang()], cname=n=>CAMS[lang()][n];
+
+/* ---------- cenas ---------- */
+const src=[null];for(let i=1;i<=5;i++){const c=document.createElement('canvas');c.width=640;c.height=360;src.push(c)}
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+function bg(c,a='#0e3a66',b='#0a2340'){const g=c.createLinearGradient(0,0,0,360);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(0,0,640,360);c.fillStyle='#ffffff0d';for(let x=0;x<640;x+=32)c.fillRect(x,0,14,300)}
+function guy(c,x,y,s,o,t){c.fillStyle=o.shirt;rr(c,x-30*s,y,60*s,90*s,16*s);c.fillStyle=o.skin;c.fillRect(x-6*s,y-8*s,12*s,12*s);
+ c.beginPath();c.arc(x,y-24*s,21*s,0,7);c.fill();c.fillStyle=o.hair;c.beginPath();c.arc(x,y-30*s,o.big?27*s:22*s,Math.PI*.95,Math.PI*2.05);c.fill();
+ c.fillStyle='#111';c.beginPath();c.arc(x-7*s,y-26*s,2.2*s,0,7);c.arc(x+7*s,y-26*s,2.2*s,0,7);c.fill();
+ const m=o.talk?2+Math.abs(Math.sin(t*13+x))*5:1.5;c.fillStyle='#5a1a1a';c.beginPath();c.ellipse(x,y-13*s,6*s,m*s/2+.5,0,0,7);c.fill()}
+const HOST={skin:'#f1b37a',hair:'#2a1a12',shirt:'#1f8aa6',big:1},G1={skin:'#c98b5a',hair:'#1c1c1c',shirt:'#3c4a7a'},G2={skin:'#e8b892',hair:'#6b3b1f',shirt:'#2b8fb5'},MIC={skin:'#a86f48',hair:'#222',shirt:'#5e8f6e'};
+function crowd(c,y0,rows,cols,sz,t){for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){const x=(k+.5+(r%2)*.5)*640/cols,y=y0+r*sz*2.3+Math.sin(t*1.5+k*1.7+r)*1.2;c.fillStyle='#2a1a14';c.beginPath();c.arc(x,y-sz*.35,sz*1.05,Math.PI,0);c.fill();c.fillStyle=['#e9a56a','#c4844f','#f0c08f','#9c6a44'][(k+r)%4];c.beginPath();c.arc(x,y,sz,0,7);c.fill()}}
+function screenSign(c,x,y,w,h,sz){c.fillStyle='#08182c';rr(c,x,y,w,h,6);c.fillStyle='#ffffff14';for(let i=0;i<w;i+=10)c.fillRect(x+i,y+h*.55,5,h*.4*Math.abs(Math.sin(i)));c.fillStyle='#dfe9f5';c.font=`700 ${sz}px "Barlow Condensed",sans-serif`;c.textAlign='center';c.fillText(SHOW,x+w/2,y+h*.5)}
+const talking=t=>Math.sin(t*.8)>-.4;
+const DRAW=[null,
+ (c,t)=>{bg(c);screenSign(c,150,24,340,86,40);c.fillStyle='#163a5f';c.fillRect(70,196,500,26);c.fillStyle='#3a6ea0';rr(c,196,160,42,48,4);guy(c,217,150,.42,{...HOST,talk:talking(t)},t);guy(c,390,170,.45,G1,t);guy(c,450,170,.45,G2,t);c.fillStyle='#071a30';c.fillRect(0,232,640,128);crowd(c,250,4,24,7,t)},
+ (c,t)=>{bg(c);guy(c,320,250,3.6,{...HOST,talk:talking(t)},t);c.fillStyle='#3a6ea0';rr(c,190,320,260,60,8)},
+ (c,t)=>{bg(c);screenSign(c,180,22,280,60,30);c.fillStyle='#2c5884';rr(c,180,290,110,40,6);rr(c,350,290,110,40,6);guy(c,235,170,1.35,{...G1,talk:Math.sin(t*.6)>.3},t);guy(c,405,170,1.35,{...G2,talk:Math.sin(t*.6)<-.3},t)},
+ (c,t)=>{bg(c,'#1a2433','#0c121b');crowd(c,60,7,14,15,t);guy(c,430,150,1.7,{...MIC,talk:1},t);c.fillStyle='#222';c.fillRect(468,130,8,40);c.beginPath();c.arc(472,128,7,0,7);c.fill()},
+ (c,t)=>{const g=c.createLinearGradient(0,0,640,360);g.addColorStop(0,'#0d4c7a');g.addColorStop(1,'#071a30');c.fillStyle=g;c.fillRect(0,0,640,360);c.fillStyle='#ffffff10';for(let i=0;i<40;i++){const x=(i*53+t*40)%700-30;c.fillRect(x,0,3,360)}
+  c.fillStyle='#fff';c.textAlign='center';c.font='700 76px "Barlow Condensed",sans-serif';c.fillText(SHOW,320,190);c.font='600 24px Barlow,sans-serif';c.fillStyle='#ffb21e';c.fillText('FÓRUM DA CIDADE · AO VIVO',320,232)}
+];
+
+/* ---------- estado ---------- */
+const S={pgm:5,pvw:1,dsk:false,dskA:0,ftb:true,ftbA:1,trans:null,lastT:'cut',fault:{},blur:[0,0,0,0,0,0]};
+let run=false,cur=null,timer=0,idx=0,count=0,hits=0,scored=0,errs=0,rts=[],frt=[],pend=null;
+
+/* ---------- multiview + botões ---------- */
+const mv=$('mv'),tiles=[null];
+for(let i=1;i<=5;i++){const d=document.createElement('div');d.className='scr';d.innerHTML=`<canvas width="320" height="180"></canvas><span class="tag">${i} ${CAMS.pt[i]}</span><span class="nf">SEM FOCO</span>`;mv.append(d);tiles.push(d)}
+const kp=[null],kv=[null];
+for(let i=1;i<=5;i++){for(const [row,arr,fn,h] of [['rPgm',kp,()=>take(i,'hot'),'Shift+'+i],['rPvw',kv,()=>prev(i),''+i]]){const b=document.createElement('button');b.className='k';b.innerHTML=`${i}<small>${h}</small>`;b.onclick=fn;$(row).append(b);arr.push(b)}}
+function ui(){for(let i=1;i<=5;i++){const f=!!S.fault[i];kp[i].classList.toggle('p',S.pgm===i);kv[i].classList.toggle('v',S.pvw===i);kp[i].classList.toggle('f',f);kv[i].classList.toggle('f',f);
+ tiles[i].classList.toggle('p',S.pgm===i);tiles[i].classList.toggle('v',S.pvw===i&&S.pgm!==i);tiles[i].classList.toggle('f',f)}
+ $('bDsk').classList.toggle('on',S.dsk);$('bFtb').classList.toggle('p',S.ftb);$('bAuto').classList.toggle('on',!!S.trans)}
+
+/* ---------- ações ---------- */
+function err(m){if(!run)return;errs++;log(m,'e','erro')}
+function judge(n){if(!run||n===S.pgm)return;if(S.fault[n])err(`Foi pra ${n}, câmera sem foco`);else if(!cur||!(cur.t==='take'||cur.t==='fault'))err('Corte não pedido');else if(cur.t==='take'&&cur.n!==n)err(`Cortou a ${n}, pediu a ${cur.n}`)}
+function prev(n){S.pvw=n;check()}
+function cut(){if(S.trans)return;const n=S.pvw;judge(n);S.pvw=S.pgm;S.pgm=n;S.lastT='cut';check()}
+function auto(){if(S.trans||S.pvw===S.pgm)return;judge(S.pvw);S.trans={from:S.pgm,to:S.pvw,p:0}}
+function take(n){if(S.trans)return;judge(n);S.pgm=n;S.lastT='cut';check()}
+function dsk(){if(run&&(!cur||cur.t!=='dsk'))err('GC não pedido');S.dsk=!S.dsk;check()}
+function ftb(){if(run&&(!cur||cur.t!=='ftb'))err('Fade não pedido');S.ftb=!S.ftb;check()}
+$('bCut').onclick=cut;$('bAuto').onclick=auto;$('bDsk').onclick=dsk;$('bFtb').onclick=ftb;
+addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.repeat)return;const m=e.code.match(/^(?:Digit|Numpad)([1-5])$/);
+ if(m){e.preventDefault();e.shiftKey?take(+m[1]):prev(+m[1]);return}
+ const k=e.key.toLowerCase();if(e.code==='Space'){e.preventDefault();cut()}else if(k==='enter'){e.preventDefault();auto()}else if(k==='g')dsk();else if(k==='f')ftb();else if(k==='escape'&&run)stop()});
+
+/* ---------- passos do diretor ---------- */
+const I=(key,on)=>({t:'info',sayF:()=>typeof key==='function'?key():T()[key],on});
+const P=n=>({t:'pvw',n,sayF:()=>T().prep(n,cname(n)),need:s=>s.pvw===n,fix:s=>s.pvw=n,lbl:`PVW ${n}`});
+const C=n=>({t:'take',n,sayF:()=>T().cut,need:s=>s.pgm===n&&!s.trans,fix:s=>{s.pvw=s.pgm;s.pgm=n},lbl:`Cut ${n}`});
+const M=n=>({t:'take',n,mix:1,sayF:()=>T().mix,need:s=>s.pgm===n&&!s.trans&&s.lastT==='mix',fix:s=>{s.pvw=s.pgm;s.pgm=n;s.lastT='mix'},lbl:`Mix ${n}`});
+const G=v=>({t:'dsk',sayF:()=>v?T().gcOn:T().gcOff,need:s=>s.dsk===v,fix:s=>s.dsk=v,lbl:v?'GC on':'GC off'});
+const F=v=>({t:'ftb',sayF:()=>v?T().ftb:T().fadeUp,need:s=>s.ftb===v,fix:s=>s.ftb=v,lbl:v?'Fade to black':'Abre fade'});
+const X=n=>({t:'fault',n,alarm:1,sayF:()=>T().fault(n),on:()=>{S.fault[n]=true;beep()},need:s=>s.pgm!==n&&!s.trans,fix:s=>{s.pgm=s.pvw!==n?s.pvw:n%4+1},lbl:`Falha ${n}`,pre:2600});
+const R=n=>I(()=>T().back(n),()=>{S.fault[n]=false});
+const SCRIPT=()=>[I('stand'),F(false),P(1),C(1),P(2),M(2),G(true),G(false),P(3),C(3),P(4),C(4),P(2),C(2),X(2),P(1),M(1),R(2),P(3),C(3),P(2),C(2),G(true),G(false),P(5),M(5),F(true)];
+let script=[];
+function gen(){count++;if(count===1)return I('stand');if(count===2)return F(false);if(count>30)return count===31?F(true):null;
+ if(pend&&--pend.k<=0){const n=pend.n;pend=null;return R(n)}
+ const last=gen.last,live=[1,2,3,4,5].filter(n=>!S.fault[n]);let st;
+ if(last&&last.t==='pvw')st=Math.random()<.7?C(last.n):M(last.n);
+ else if(last&&last.t==='take'&&!pend&&S.pgm<5&&Math.random()<.25){st=X(S.pgm);pend={n:S.pgm,k:3}}
+ else if(last&&last.t==='take'&&(S.dsk||[2,3].includes(S.pgm))&&Math.random()<.3)st=G(!S.dsk);
+ else{const opts=live.filter(n=>n!==S.pgm);st=P(opts[Math.random()*opts.length|0])}
+ return gen.last=st}
+
+/* ---------- voz e som ---------- */
+let voices=[];const lv=()=>{try{voices=speechSynthesis.getVoices()}catch{}};lv();try{speechSynthesis.onvoiceschanged=lv}catch{}
+function say(txt){$('cue').textContent=txt;if($('lang').value==='off')return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang=T().code;
+ const v=voices.find(v=>v.lang.replace('_','-')===u.lang)||voices.find(v=>v.lang.startsWith(u.lang.slice(0,2)));if(v)u.voice=v;u.rate=1.12;speechSynthesis.speak(u)}catch{}}
+let ac;function beep(){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=880;g.gain.value=.06;o.connect(g).connect(ac.destination);o.start();o.frequency.setValueAtTime(660,ac.currentTime+.15);o.stop(ac.currentTime+.32)}catch{}}
+
+/* ---------- motor ---------- */
+function log(txt,cls,right){const li=document.createElement('li');li.innerHTML=`<span></span><span class="${cls}"></span>`;li.children[0].textContent=txt;li.children[1].textContent=right;$('log').prepend(li);stats()}
+function stats(){$('sHit').textContent=`${hits}/${scored}`;$('sErr').textContent=errs;$('sRt').textContent=rts.length?avg(rts).toFixed(2)+'s':'–'}
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function next(){if(!run)return;const st=$('mode').value==='g'?script[idx++]:gen();if(!st){finish();return}
+ const go=()=>{if(!run)return;cur=st;st.start=performance.now();st.on&&st.on();const txt=st.sayF();say(txt);$('cue').classList.toggle('alarm',!!st.alarm);
+  if(st.t==='info'){cur=null;timer=setTimeout(next,1900);return}
+  scored++;st.deadline=st.start+(+$('pace').value+txt.length*.045)*1000;st.len=st.deadline-st.start;stats();check()};
+ st.pre?timer=setTimeout(go,st.pre):go()}
+function check(){if(!cur||cur.done||!cur.need(S))return;cur.done=1;const rt=(performance.now()-cur.start)/1000;hits++;rts.push(rt);if(cur.t==='fault')frt.push(rt);
+ log(cur.lbl,'ok','✓ '+rt.toFixed(2)+'s');cur=null;timer=setTimeout(next,700+Math.random()*1200)}
+function miss(){const c=cur;cur=null;c.fix(S);if(c.t==='fault')frt.push(+$('pace').value+2);log(c.lbl,'x','✗ perdeu');timer=setTimeout(next,900)}
+function start(){Object.assign(S,{pgm:5,pvw:4,dsk:false,ftb:true,trans:null,lastT:'cut',fault:{}});script=SCRIPT();idx=0;count=0;gen.last=null;pend=null;hits=scored=errs=0;rts=[];frt=[];
+ $('log').innerHTML='';run=true;$('go').textContent='Parar';$('go').classList.add('stop');$('res').classList.remove('show');stats();next()}
+function stop(){run=false;cur=null;clearTimeout(timer);try{speechSynthesis.cancel()}catch{}S.fault={};$('go').textContent='Começar';$('go').classList.remove('stop');$('cue').classList.remove('alarm')}
+function finish(){stop();const pct=scored?Math.round(hits/scored*100):0;$('rPct').textContent=pct+'%';
+ $('rTxt').textContent=pct>=95&&!errs?'Programa limpo. Pode assumir a mesa.':pct>=80?'Bom programa, alguns tropeços.':pct>=60?'Deu pra ir ao ar, mas o diretor ficou nervoso.':'Treina mais um pouco antes do ao vivo.';
+ $('rRt').textContent=rts.length?avg(rts).toFixed(2)+'s':'–';$('rErr').textContent=errs;$('rF').textContent=frt.length?avg(frt).toFixed(2)+'s':'–';$('res').classList.add('show');$('cue').textContent='Fim do programa.'}
+$('go').onclick=()=>run?stop():start();$('again').onclick=start;
+
+/* ---------- render ---------- */
+const pv=$('pvw').getContext('2d'),pg=$('pgm').getContext('2d'),tc=tiles.slice(1).map(d=>d.querySelector('canvas').getContext('2d'));
+function put(c,n,a=1){const w=c.canvas.width,b=S.blur[n];c.globalAlpha=a;c.filter=b>.2?`blur(${b*w/640}px)`:'none';c.drawImage(src[n],0,0,w,c.canvas.height);c.filter='none';c.globalAlpha=1}
+function l3(c,a,n0){if(a<=0)return;const n=n0||(S.trans?S.trans.to:S.pgm),txt={2:['Marina Costa','Apresentadora'],3:['Paulo Reis e Ana Lima','Convidados do fórum'],4:['Plateia','Pergunta do público']}[n]||[SHOW,'Fórum da cidade'];
+ const w=360*Math.min(1,a*1.4);c.save();c.globalAlpha=Math.min(1,a*2);c.fillStyle='#0b2b4c';c.fillRect(40,262,w,58);c.fillStyle='#ffb21e';c.fillRect(40,262,6,58);c.beginPath();c.rect(40,262,w,58);c.clip();
+ c.textAlign='left';c.fillStyle='#fff';c.font='700 28px "Barlow Condensed",sans-serif';c.fillText(txt[0].toUpperCase(),58,292);c.fillStyle='#9fc4e8';c.font='500 15px Barlow,sans-serif';c.fillText(txt[1],58,311);c.restore()}
+let lt=performance.now();
+function loop(now){const dt=Math.min(.05,(now-lt)/1000),t=now/1000;lt=now;
+ for(let i=1;i<=5;i++){DRAW[i](src[i].getContext('2d'),t);const tgt=S.fault[i]?7+Math.sin(t*3)*2:0;S.blur[i]+=(tgt-S.blur[i])*Math.min(1,dt*2.2)}
+ if(S.trans){S.trans.p+=dt/1;if(S.trans.p>=1){const{from,to}=S.trans;S.trans=null;S.pvw=from;S.pgm=to;S.lastT='mix';check()}}
+ S.dskA+=((S.dsk?1:0)-S.dskA)*Math.min(1,dt*8);S.ftbA+=((S.ftb?1:0)-S.ftbA)*Math.min(1,dt*3.5);
+ pg.fillStyle='#000';pg.fillRect(0,0,640,360);put(pg,S.trans?S.trans.from:S.pgm);if(S.trans)put(pg,S.trans.to,S.trans.p);l3(pg,S.dskA);if(S.ftbA>.01){pg.fillStyle=`rgba(0,0,0,${S.ftbA})`;pg.fillRect(0,0,640,360)}
+ put(pv,S.pvw);if(S.dsk)l3(pv,1,S.pvw);
+ tc.forEach((c,i)=>put(c,i+1));
+ if(cur&&cur.deadline){const r=Math.max(0,(cur.deadline-now)/cur.len);$('tbar').style.width=r*100+'%';if(now>cur.deadline)miss()}else $('tbar').style.width='0';
+ ui();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

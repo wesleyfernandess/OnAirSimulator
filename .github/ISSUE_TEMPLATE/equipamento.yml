@@ -1,0 +1,44 @@
+name: Novo equipamento
+description: Sugira um equipamento genérico para o catálogo
+title: "[Equipamento] "
+labels: ["equipamento"]
+body:
+  - type: input
+    id: nome
+    attributes:
+      label: Nome genérico
+      description: "Sem marca. Ex.: \"Gravador de cartão SD\", \"Distribuidor SDI 1×4\""
+    validations:
+      required: true
+  - type: dropdown
+    id: categoria
+    attributes:
+      label: Categoria
+      options: [Vídeo, Computadores, Áudio, Rede, Energia, Suporte e equipe]
+    validations:
+      required: true
+  - type: textarea
+    id: entradas
+    attributes:
+      label: Entradas
+      description: "Uma por linha, com o tipo. Ex.: \"1× SDI\", \"1× energia (obrigatória)\""
+    validations:
+      required: true
+  - type: textarea
+    id: saidas
+    attributes:
+      label: Saídas
+      description: "Uma por linha. Ex.: \"4× SDI\""
+    validations:
+      required: true
+  - type: input
+    id: diaria
+    attributes:
+      label: Diária aproximada de locação (R$)
+  - type: textarea
+    id: ensina
+    attributes:
+      label: O que esse equipamento ensina?
+      description: Em que situação real ele resolve um problema?
+    validations:
+      required: true

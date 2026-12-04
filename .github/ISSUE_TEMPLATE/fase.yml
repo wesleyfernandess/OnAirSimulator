@@ -1,0 +1,38 @@
+name: Ideia de fase
+description: Proponha um evento para virar fase do jogo
+title: "[Fase] "
+labels: ["fase"]
+body:
+  - type: input
+    id: evento
+    attributes:
+      label: Tipo de evento
+      description: "Ex.: podcast com 2 convidados, culto, show, formatura, live de e-commerce"
+    validations:
+      required: true
+  - type: textarea
+    id: roteiro
+    attributes:
+      label: Roteiro
+      description: O que acontece, em ordem, com horários aproximados
+    validations:
+      required: true
+  - type: textarea
+    id: local
+    attributes:
+      label: Condições do local
+      description: Tomadas, internet, distância das câmeras até a régie, som do local etc.
+  - type: textarea
+    id: no-ar
+    attributes:
+      label: O que precisa ir ao ar
+      description: Câmeras, microfones, vídeos, slides, retorno, gravação...
+    validations:
+      required: true
+  - type: textarea
+    id: conceito
+    attributes:
+      label: Que conceito novo essa fase ensina?
+      description: "Ex.: \"cabo HDMI não chega a 30 m, precisa converter para SDI\""
+    validations:
+      required: true

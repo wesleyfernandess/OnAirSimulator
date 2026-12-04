@@ -1,0 +1,24 @@
+// Ícones genéricos (traço, 24×24). Um por "família" de equipamento.
+const I = {
+  camera:   '<rect x="2" y="7" width="13" height="10" rx="2"/><path d="M15 10.5l6-3v9l-6-3"/><circle cx="8.5" cy="12" r="2.5"/>',
+  lens:     '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.5"/>',
+  conv:     '<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h8m-3-3 3 3-3 3"/>',
+  card:     '<rect x="2" y="6" width="18" height="10" rx="1"/><path d="M5 16v3m3-3v3m3-3v3m3-3v3M20 9h2v4h-2"/><rect x="6" y="9" width="5" height="4"/>',
+  switcher: '<rect x="2" y="7" width="20" height="10" rx="2"/><rect x="5" y="10" width="2.5" height="2.5"/><rect x="9" y="10" width="2.5" height="2.5"/><rect x="13" y="10" width="2.5" height="2.5"/><path d="M18 9.5v5"/>',
+  monitor:  '<rect x="2" y="4" width="20" height="13" rx="1.5"/><path d="M8 21h8m-4-4v4"/><path d="M2 10.5h20M12 4v13"/>',
+  pc:       '<rect x="6" y="2" width="12" height="20" rx="1.5"/><path d="M9 6h6M9 9h6"/><circle cx="12" cy="17" r="1.5"/>',
+  laptop:   '<rect x="4" y="5" width="16" height="11" rx="1"/><path d="M2 19h20l-2-3H4z"/>',
+  mic:      '<rect x="9" y="2" width="6" height="10" rx="3"/><path d="M12 12v10m-3 0h6"/>',
+  receiver: '<rect x="3" y="11" width="18" height="8" rx="1.5"/><path d="M7 11 5 3m12 8 2-8"/><circle cx="16" cy="15" r="1.3"/>',
+  iface:    '<rect x="2" y="7" width="20" height="10" rx="2"/><circle cx="7" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="17" cy="12" r="2"/>',
+  mixer:    '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 7v10m5-10v10m5-10v10"/><rect x="5.5" y="9" width="3" height="2"/><rect x="10.5" y="13" width="3" height="2"/><rect x="15.5" y="10" width="3" height="2"/>',
+  battery:  '<rect x="3" y="8" width="16" height="8" rx="1.5"/><path d="M19 11h2v2h-2M6 12h4m-2-2v4"/>',
+  router:   '<rect x="2" y="12" width="20" height="7" rx="1.5"/><path d="M6 12 4 5m14 7 2-7"/><circle cx="7" cy="15.5" r="1"/><circle cx="11" cy="15.5" r="1"/>',
+  strip:    '<rect x="2" y="9" width="20" height="7" rx="1.5"/><path d="M6 11.5v2m2-2v2m4-2v2m2-2v2M22 12.5h0"/>',
+  tripod:   '<rect x="8" y="2" width="8" height="5" rx="1"/><path d="M12 7v4m0 0-7 11m7-11 7 11m-7-11v11"/>',
+  person:   '<circle cx="12" cy="7" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',
+  outlet:   '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9.5 9v3m5-3v3"/><path d="M10 16h4"/>',
+  globe:    '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'
+};
+export const icon = (name, size = 22) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[name] || I.conv}</svg>`;

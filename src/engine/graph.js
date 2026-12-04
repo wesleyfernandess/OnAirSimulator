@@ -1,0 +1,102 @@
+// Motor de sinal: funções puras, sem DOM. Testado em tests/engine.test.mjs.
+// state = { devices: [{ uid, type, x, y }], cables: [{ id, from:{uid,port}, to:{uid,port}, type }] }
+import { PORTS, UTILITY, PHYSICAL_CABLES } from '../data/ports.js';
+
+export const def = (cat, state, uid) => cat[state.devices.find(d => d.uid === uid)?.type];
+export const portOf = (cat, state, ref) => def(cat, state, ref.uid)?.ports.find(p => p.id === ref.port);
+const used = (state, ref) => state.cables.some(c => (c.from.uid === ref.uid && c.from.port === ref.port) || (c.to.uid === ref.uid && c.to.port === ref.port));
+
+// Valida um cabo entre duas portas (em qualquer ordem). Devolve { ok, msg, cable }.
+export function canConnect(cat, state, a, b) {
+  if (a.uid === b.uid) return { ok: false, msg: 'Não dá para ligar um equipamento nele mesmo.' };
+  const pa = portOf(cat, state, a), pb = portOf(cat, state, b);
+  if (!pa || !pb) return { ok: false, msg: 'Porta não encontrada.' };
+  if (pa.dir === pb.dir) return { ok: false, msg: pa.dir === 'out' ? 'As duas portas são saídas. Ligue uma saída numa entrada.' : 'As duas portas são entradas. Ligue uma saída numa entrada.' };
+  const [from, to, pf, pt] = pa.dir === 'out' ? [a, b, pa, pb] : [b, a, pb, pa];
+  if (pf.type !== pt.type) {
+    let msg = `Não encaixa: ${PORTS[pf.type].label} não liga em ${PORTS[pt.type].label}.`;
+    if (pf.type === 'hdmi' && pt.type === 'sdi') msg += ' Use um conversor HDMI → SDI.';
+    if (pf.type === 'sdi' && pt.type === 'hdmi') msg += ' Use um conversor SDI → HDMI.';
+    return { ok: false, msg };
+  }
+  if (used(state, from) || used(state, to)) return { ok: false, msg: 'Essa porta já está ocupada.' };
+  return { ok: true, cable: { id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, from, to, type: pf.type } };
+}
+
+// Quais equipamentos estão funcionando: toda entrada obrigatória (energia, pilha, lente)
+// precisa de cabo vindo de um equipamento que também funciona. Ponto fixo iterativo.
+export function computeActive(cat, state) {
+  const active = new Map(state.devices.map(d => [d.uid, false]));
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const d of state.devices) {
+      if (active.get(d.uid)) continue;
+      const ok = cat[d.type].ports.filter(p => p.dir === 'in' && p.req).every(p => {
+        const c = state.cables.find(c => c.to.uid === d.uid && c.to.port === p.id);
+        return c && active.get(c.from.uid);
+      });
+      if (ok) { active.set(d.uid, true); changed = true; }
+    }
+  }
+  return active;
+}
+
+// O que falta para um equipamento funcionar (para mostrar no card).
+export function missing(cat, state, uid, active) {
+  const d = state.devices.find(d => d.uid === uid);
+  return cat[d.type].ports.filter(p => p.dir === 'in' && p.req).filter(p => {
+    const c = state.cables.find(c => c.to.uid === uid && c.to.port === p.id);
+    return !c || !active.get(c.from.uid);
+  }).map(p => ({ ac: 'Sem energia', pilha: 'Sem pilhas', lente: 'Sem lente' }[p.type] || `Falta ${PORTS[p.type].label}`));
+}
+
+// Conjunto de equipamentos cujo sinal chega na internet passando só por equipamentos funcionando.
+export function onAir(cat, state, active = computeActive(cat, state)) {
+  const rev = new Map();
+  for (const c of state.cables) {
+    if (UTILITY.has(c.type)) continue;
+    if (!rev.has(c.to.uid)) rev.set(c.to.uid, []);
+    rev.get(c.to.uid).push(c.from.uid);
+  }
+  const air = new Set(), queue = state.devices.filter(d => cat[d.type].roles.includes('internet') && active.get(d.uid)).map(d => d.uid);
+  queue.forEach(u => air.add(u));
+  while (queue.length) {
+    const u = queue.shift();
+    for (const up of rev.get(u) || []) if (!air.has(up) && active.get(up)) { air.add(up); queue.push(up); }
+  }
+  return air;
+}
+
+const withRole = (cat, state, role) => state.devices.filter(d => cat[d.type].roles.includes(role));
+
+// Avalia os requisitos de um briefing. Devolve { reqs:[{...req, ok, detail}], allOk, active, air }.
+export function evaluate(cat, state, briefing) {
+  const active = computeActive(cat, state), air = onAir(cat, state, active);
+  const reqs = briefing.requirements.map(r => {
+    const k = r.check;
+    let ok = false, detail = '';
+    if (k.type === 'reach') { const n = withRole(cat, state, k.role).filter(d => air.has(d.uid)).length; ok = n >= k.min; detail = `${n}/${k.min}`; }
+    else if (k.type === 'count') { const n = withRole(cat, state, k.role).length; ok = n >= k.min; detail = `${n}/${k.min}`; }
+    else if (k.type === 'perRole') { const n = withRole(cat, state, k.role).length, need = withRole(cat, state, k.per).length; ok = need > 0 && n >= need; detail = `${n}/${need}`; }
+    else if (k.type === 'allActive') { const off = state.devices.filter(d => !active.get(d.uid)); ok = state.devices.length > 2 && off.length === 0; detail = off.length ? `${off.length} desligado(s)` : ''; }
+    else if (k.type === 'monitor') {
+      ok = withRole(cat, state, 'monitor').some(m => active.get(m.uid) && state.cables.some(c => c.to.uid === m.uid && !UTILITY.has(c.type) && air.has(c.from.uid) && def(cat, state, c.from.uid).roles.includes('mixer')));
+    }
+    return { ...r, ok, detail };
+  });
+  return { reqs, allOk: reqs.every(r => r.ok), active, air };
+}
+
+// Cabos que carregam sinal até o ar (para a animação do teste).
+export const liveCables = (state, air) => state.cables.filter(c => !UTILITY.has(c.type) && air.has(c.from.uid) && air.has(c.to.uid));
+
+// Lista de cabos para levar e custo total.
+export function bill(cat, state) {
+  const cables = {};
+  for (const c of state.cables) if (PHYSICAL_CABLES.includes(c.type)) cables[c.type] = (cables[c.type] || 0) + 1;
+  const gear = state.devices.reduce((s, d) => s + cat[d.type].price, 0);
+  const cableCost = Object.entries(cables).reduce((s, [t, n]) => s + PORTS[t].cost * n, 0);
+  const items = state.devices.filter(d => !cat[d.type].fixed).length;
+  return { cables, gear, cableCost, total: gear + cableCost, items };
+}

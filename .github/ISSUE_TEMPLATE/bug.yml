@@ -1,0 +1,28 @@
+name: Bug
+description: Algo não funcionou como deveria
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: passos
+    attributes:
+      label: O que você fez
+      description: Passo a passo até o problema
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que esperava e o que aconteceu
+    validations:
+      required: true
+  - type: input
+    id: aparelho
+    attributes:
+      label: Navegador e aparelho
+      description: "Ex.: Chrome no Windows, Safari no iPhone"
+  - type: textarea
+    id: print
+    attributes:
+      label: Print ou vídeo
+      description: Arraste a imagem aqui

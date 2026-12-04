@@ -1,0 +1,52 @@
+# OnAirSimulator: game de treino de produção ao vivo
+
+Jogo web 2D para ensinar a **lógica de montagem de uma régie de evento ao vivo**: o jogador lê um briefing (roteiro do evento), escolhe equipamentos genéricos num catálogo e liga os cabos certos nas portas certas até o sinal de todas as fontes chegar na internet. Funciona como o "jogo dos canos": cada cabo é um cano, e o sinal (a água) tem que chegar ao destino.
+
+Público: quem está começando em produção ao vivo e não tem a lógica do processo (SDI, HDMI, XLR, rede, energia, captura, onde liga o quê). Autor do conteúdo: Wesley (operador e instrutor de vMix). Nada de correria: estrutura bem feita, divertida e didática.
+
+## Como rodar
+- `npm run dev` (ou `python3 -m http.server 8080`) e abra http://localhost:8080. Os módulos ES não abrem via `file://`.
+- `npm test` roda os testes do motor (Node 18+, sem dependências).
+- Deploy: é um site estático. Qualquer host serve (GitHub Pages, Netlify, Vercel, a hospedagem do Wesley).
+
+## Arquitetura (sem framework, sem build)
+```
+index.html              layout + CSS (identidade visual)
+src/data/ports.js       tipos de porta/cabo: cor, custo, texto didático
+src/data/equipment.js   catálogo genérico: portas, preço (diária), roles, descrição
+src/data/briefings.js   fases: roteiro, notas e requisitos (mini-DSL)
+src/data/solutions.js   solução de referência de cada fase (testes + custo de comparação)
+src/engine/graph.js     motor puro: canConnect, computeActive, onAir, evaluate, bill
+src/ui/app.js           bancada, cabos SVG, checklist, briefing, teste de transmissão
+src/ui/icons.js         ícones SVG genéricos
+tests/engine.test.mjs   testes do motor (node:test)
+simulador-corte/        simulador de corte (o diretor dá os comandos) para integrar depois
+```
+
+### Regras do modelo
+- Porta = `{ id, dir: 'in'|'out', type, req }`. Só liga **saída → entrada do mesmo tipo**, uma ligação por porta.
+- `req: true` = entrada obrigatória para o equipamento funcionar (energia, pilha, lente). Um equipamento está **ativo** se todas as entradas obrigatórias recebem cabo de um equipamento ativo (ponto fixo).
+- Tipos utilitários (`ac`, `pilha`, `lente`) só habilitam; não carregam sinal de programa.
+- **No ar** = há caminho de sinal (cabos não utilitários) até um equipamento com role `internet`, passando só por equipamentos ativos. Todo equipamento repassa o sinal das entradas para as saídas.
+- Requisitos de fase usam roles (`camera`, `mixer`, `slides`, `playback`, `mic`, `mic-wireless`, `mic-ambient`, `monitor`, `tripod`, `operator`, `internet`) e os checks `reach`, `count`, `perRole`, `allActive`, `monitor`.
+- Toda fase precisa de uma solução de referência em `solutions.js` com teste passando.
+- Preços são diárias fictícias de referência em R$. Pessoas (operador) também têm custo.
+
+## Orquestração com agentes
+A sessão principal é a **orquestradora**: quebra cada pedido em tarefas, delega ao agente dono da área e integra o resultado. Ordem padrão de uma feature:
+
+1. `catalogo-equipamentos`: dados de portas e equipamentos (o contrato de dados vem primeiro).
+2. `motor-de-sinal`: regras novas no motor, sempre com teste.
+3. `fases-e-briefings`: fases, requisitos, solução de referência e balanceamento.
+4. `interface-e-arte`: UI, ícones, animação, mobile e acessibilidade.
+5. `qa-playtest`: testes + jogar a fase no navegador e reportar.
+
+Cada agente só edita os arquivos da sua área. Mudança que cruza áreas: a orquestradora divide em tarefas. Rode `npm test` antes de dar qualquer tarefa como pronta.
+
+## Roadmap
+- **v0.1 (feito)**: Fase 1 "Fórum com palestra", montagem livre, custo só informativo, comparação com a referência, link para o simulador de corte.
+- **v0.2**: coletar feedback dos testers (link de formulário no resultado), dicas progressivas, mais 3 fases (podcast com 2 câmeras, culto com mesa de som, show com câmeras longe exigindo SDI).
+- **v0.3**: orçamento. Pontos viram dinheiro da produtora, cada briefing tem verba, equipe paga (operador, cinegrafista, técnico de áudio), estrelas por eficiência.
+- **v0.4**: realismo. Comprimento de cabo (HDMI acima de ~10 m falha) com planta do local, phantom power, redundância (nobreak, internet 4G de backup), falha surpresa no teste.
+- **v0.5**: integração. O setup montado define as fontes do simulador de corte e o jogador vai ao ar com o que montou.
+- Depois: modelos específicos de equipamento, ranking online (precisa backend), modo professor para turmas.
