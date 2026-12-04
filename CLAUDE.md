@@ -7,7 +7,7 @@ Público: quem está começando em produção ao vivo e não tem a lógica do pr
 ## Como rodar
 - `npm run dev` (ou `python3 -m http.server 8080`) e abra http://localhost:8080. Os módulos ES não abrem via `file://`.
 - `npm test` roda os testes do motor (Node 18+, sem dependências).
-- Deploy: é um site estático. Qualquer host serve (GitHub Pages, Netlify, Vercel, a hospedagem do Wesley).
+- Deploy: site estático publicado no GitHub Pages do repositório (versão oficial).
 
 ## Arquitetura (sem framework, sem build)
 ```
@@ -42,6 +42,11 @@ A sessão principal é a **orquestradora**: quebra cada pedido em tarefas, deleg
 5. `qa-playtest`: testes + jogar a fase no navegador e reportar.
 
 Cada agente só edita os arquivos da sua área. Mudança que cruza áreas: a orquestradora divide em tarefas. Rode `npm test` antes de dar qualquer tarefa como pronta.
+
+## Fluxo de contribuição
+- Comunidade: só ideias, sugestões e bugs por issues (modelos em `.github/ISSUE_TEMPLATE/`).
+- Código: Wesley e colaboradores convidados, sempre por pull request revisado pelo Wesley. Nada vai direto na `main`.
+- Licença: todos os direitos reservados. Versão oficial só no GitHub Pages do repositório.
 
 ## Roadmap
 - **v0.1 (feito)**: Fase 1 "Fórum com palestra", montagem livre, custo só informativo, comparação com a referência, link para o simulador de corte.

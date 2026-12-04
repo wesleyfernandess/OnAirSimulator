@@ -1,0 +1,22 @@
+name: Sugestão
+description: "Qualquer ideia para o jogo: regras, pontuação, visual, modos novos"
+title: "[Sugestão] "
+labels: ["sugestão"]
+body:
+  - type: textarea
+    id: ideia
+    attributes:
+      label: Qual é a ideia?
+      description: Explique do seu jeito. Pode escrever em português, inglês ou espanhol.
+    validations:
+      required: true
+  - type: textarea
+    id: porque
+    attributes:
+      label: Por que deixaria o jogo melhor?
+      description: O que ela ensina ou o que fica mais divertido?
+  - type: textarea
+    id: exemplo
+    attributes:
+      label: Exemplo ou referência
+      description: Um print, um desenho, um vídeo, outro jogo que faz algo parecido...
