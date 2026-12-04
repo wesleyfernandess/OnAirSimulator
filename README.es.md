@@ -60,7 +60,7 @@ Funciona como el clásico **juego de las tuberías**: cada cable es un tubo y la
 | 🌸 | RF | Micrófono inalámbrico ↔ receptor |
 
 ### 2. Simulador de corte
-Tú operas el switcher. El director da las órdenes en voz alta: *"Prepara la 2… ¡Corta!"*, *"Mezcla"*, *"Entra el GC"*. En medio del programa una cámara pierde el foco y tienes que salir de ella rápido. Al final ves tus aciertos, errores y tiempo de reacción.
+Tú operas el switcher. El director da las órdenes en voz alta: *"Prepara la 2… ¡Corta!"*, *"Mezcla"*, *"Entra el GC"*. En medio del programa una cámara pierde el foco y tienes que salir de ella rápido. Al final ves tus aciertos, errores y tiempo de reacción. La voz del director está grabada en español, portugués e inglés.
 
 | Tecla | Acción |
 |---|---|
@@ -104,6 +104,6 @@ Necesitas una cuenta gratuita de GitHub para abrir una issue. Más detalles en *
 
 ## 📄 Licencia
 
-© Wesley Fernandes. Todos los derechos reservados ([LICENSE](LICENSE)). El código está visible para consulta, pero la única versión oficial es la del enlace de arriba. Para usar el juego en cursos o capacitaciones, contacta al autor. Los equipos y precios del juego son genéricos y ficticios.
+© Wesley Fernandes. Todos los derechos reservados ([LICENSE](LICENSE)). El código está visible para consulta, pero la única versión oficial es la del enlace de arriba. Para usar el juego en cursos o capacitaciones, contacta al autor. Los equipos y precios del juego son genéricos y ficticios. La voz del director y algunos íconos se generaron con [ElevenLabs](https://elevenlabs.io).
 
 Creado por [Wesley Fernandes](https://github.com/wesleyfernandess), con ideas de la comunidad de producción en vivo.

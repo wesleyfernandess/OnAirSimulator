@@ -60,7 +60,7 @@ It works like the classic **pipe puzzle**: each cable is a pipe and the signal i
 | 🌸 | RF | Wireless mic ↔ receiver |
 
 ### 2. Live switching simulator
-You run the switcher. The director calls the shots out loud: *"Ready 2… Take!"*, *"Dissolve"*, *"Key the lower third"*. Mid-show, a camera loses focus and you have to get off it fast. At the end you see your hits, mistakes and reaction time. The director's voice can be set to English.
+You run the switcher. The director calls the shots out loud: *"Ready 2… Take!"*, *"Dissolve"*, *"Key the lower third"*. Mid-show, a camera loses focus and you have to get off it fast. At the end you see your hits, mistakes and reaction time. The director's voice is recorded in English, Portuguese and Spanish.
 
 | Key | Action |
 |---|---|
@@ -104,6 +104,6 @@ You need a free GitHub account to open an issue. More details in **[CONTRIBUTING
 
 ## 📄 License
 
-© Wesley Fernandes. All rights reserved ([LICENSE](LICENSE)). The code is visible for reference, but the only official version is the link above. To use the game in courses or training, contact the author. Equipment and prices in the game are generic and fictional.
+© Wesley Fernandes. All rights reserved ([LICENSE](LICENSE)). The code is visible for reference, but the only official version is the link above. To use the game in courses or training, contact the author. Equipment and prices in the game are generic and fictional. The director's voice and some icons were generated with [ElevenLabs](https://elevenlabs.io).
 
 Created by [Wesley Fernandes](https://github.com/wesleyfernandess), with ideas from the live production community.
