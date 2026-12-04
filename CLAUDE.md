@@ -28,7 +28,9 @@ simulador-corte/        simulador de corte (o diretor dá os comandos) para inte
 - `req: true` = entrada obrigatória para o equipamento funcionar (energia, pilha, lente). Um equipamento está **ativo** se todas as entradas obrigatórias recebem cabo de um equipamento ativo (ponto fixo).
 - Tipos utilitários (`ac`, `pilha`, `lente`) só habilitam; não carregam sinal de programa.
 - **No ar** = há caminho de sinal (cabos não utilitários) até um equipamento com role `internet`, passando só por equipamentos ativos. Todo equipamento repassa o sinal das entradas para as saídas.
-- Requisitos de fase usam roles (`camera`, `mixer`, `slides`, `playback`, `mic`, `mic-wireless`, `mic-ambient`, `monitor`, `tripod`, `operator`, `internet`) e os checks `reach`, `count`, `perRole`, `allActive`, `monitor`.
+- Requisitos de fase usam roles (`camera`, `mixer`, `slides`, `playback`, `mic`, `mic-wireless`, `mic-ambient`, `monitor`, `tripod`, `operator`, `internet`, `headphone`, `pa-feed`, `screen`) e os checks `reach`, `count`, `perRole`, `allActive`, `monitor` (com `role` opcional, ex. telão), `budget`, `fed` (sinal de microfone chegando no equipamento, ex. retorno nos fones) e `via` (sinal passando por um tipo de cabo, ex. câmera longe por SDI).
+- Cada briefing tem `minLevel` (nível que libera a fase) e pode ter `venue` (equipamentos fixos do local, padrão tomada + internet). Referências de todas as fases em `REFERENCES` (`solutions.js`), e um teste garante que cada fase passa com a sua.
+- Bancada salva por fase em `onair-bancada-<id>`; fase atual em `onair-fase-atual`.
 - Toda fase precisa de uma solução de referência em `solutions.js` com teste passando.
 - Preços são diárias fictícias de referência na moeda neutra do jogo (`$`). Pessoas (operador, cinegrafista, técnico de áudio) também têm custo.
 - Cada briefing tem `budget` (verba) e `stars.efficiency`. Estrelas: 1 = no ar, 2 = dentro da verba, 3 = custo até referência × efficiency e nenhum erro de conexão (tipo errado ou saída com saída). Carreira (XP, nível, dinheiro) em `applyResult`, salva em `onair-carreira-v1`.
@@ -51,7 +53,7 @@ Cada agente só edita os arquivos da sua área. Mudança que cruza áreas: a orq
 
 ## Roadmap
 - **v0.1 (feito)**: Fase 1 "Fórum com palestra", montagem livre, custo só informativo, comparação com a referência, link para o simulador de corte.
-- **v0.2**: coletar feedback dos testers (link de formulário no resultado), dicas progressivas, mais 3 fases (podcast com 2 câmeras, culto com mesa de som, show com câmeras longe exigindo SDI).
+- **v0.2 (em andamento)**: Fase 2 "Podcast com 2 câmeras" (retorno de fone) e Fase 3 "Culto com banda" (áudio da mesa do PA, telão, câmeras longe por SDI) e tela inicial de fases (feito). Falta: Fase 4 (show com câmeras longe), dicas progressivas e link de feedback no resultado.
 - **v0.3 (feito)**: orçamento. Verba por briefing, lucro da produtora, equipe paga, 1 a 3 estrelas, XP, nível e aba Carreira.
 - **v0.4**: realismo. Comprimento de cabo (HDMI acima de ~10 m falha) com planta do local, phantom power, redundância (nobreak, internet 4G de backup), falha surpresa no teste.
 - **v0.5**: integração. O setup montado define as fontes do simulador de corte e o jogador vai ao ar com o que montou.

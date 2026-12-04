@@ -27,3 +27,71 @@ export function referenceF1() {
   add('operador');
   return { devices, cables };
 }
+
+// Solução de referência da Fase 2 (podcast). Caminho mais barato que cumpre tudo:
+// mesa de corte de hardware (4× HDMI) + notebook para a vinheta, em vez de computador + captura.
+// Áudio: 3 microfones com fio -> mesa de som; saída 1 da mesa -> corte, saída 2 -> amplificador -> 3 fones.
+// Energia: 7 equipamentos na tomada e só 3 tomadas no local -> 2 réguas + 1 ligação direta.
+export function referenceF2() {
+  const devices = [], cables = [];
+  let n = 0;
+  const add = (type) => { const uid = `${type}#${++n}`; devices.push({ uid, type, x: 0, y: 0 }); return uid; };
+  const link = (fu, fp, tu, tp, type) => cables.push({ id: `r${cables.length}`, from: { uid: fu, port: fp }, to: { uid: tu, port: tp }, type });
+
+  const tomada = add('local-tomada'), net = add('local-internet');
+  const r1 = add('regua'), r2 = add('regua');
+  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac'); link(tomada, 'out-ac-2', r2, 'in-ac-1', 'ac');
+  const outs = [[tomada, 'out-ac-3'], ...[r1, r2].flatMap(r => [1, 2, 3, 4].map(i => [r, `out-ac-${i}`]))];
+  const power = (uid) => { const [r, p] = outs.shift(); link(r, p, uid, 'in-ac-1', 'ac'); };
+
+  const sw = add('switcher'); power(sw);
+  for (let i = 1; i <= 2; i++) { const c = add('cam-fixa'); power(c); link(c, 'out-hdmi-1', sw, `in-hdmi-${i}`, 'hdmi'); add('tripe'); }
+  const nb = add('notebook'); power(nb); link(nb, 'out-hdmi-1', sw, 'in-hdmi-3', 'hdmi');
+  const mon = add('monitor'); power(mon); link(sw, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
+  link(sw, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+
+  const mesa = add('mesa-som'); power(mesa);
+  for (let i = 1; i <= 3; i++) { const m = add('mic-fio'); link(m, 'out-xlr-1', mesa, `in-xlr-${i}`, 'xlr'); }
+  link(mesa, 'out-xlr-1', sw, 'in-xlr-1', 'xlr');
+  const amp = add('amp-fone'); power(amp); link(mesa, 'out-xlr-2', amp, 'in-xlr-1', 'xlr');
+  for (let i = 1; i <= 3; i++) { const f = add('fone'); link(amp, `out-fone-${i}`, f, 'in-fone-1', 'fone'); }
+
+  add('operador');
+  return { devices, cables };
+}
+
+// Solução de referência da Fase 3 (culto). Computador + placa de captura SDI, porque:
+// - o computador tem 2 saídas HDMI (multiview + telão); a mesa de corte de hardware só tem 1;
+// - o computador também roda letras e avisos (role playback), sem notebook extra;
+// - câmeras do palco e do púlpito ficam longe: câmera com saída SDI direto na placa SDI, sem conversor.
+// Áudio: saída auxiliar da mesa do PA + microfone ambiente -> interface de áudio -> USB do computador.
+// Energia: 6 equipamentos na tomada (pc, 3 câmeras, interface, monitor) -> 1 régua + 2 tomadas diretas.
+export function referenceF3() {
+  const devices = [], cables = [];
+  let n = 0;
+  const add = (type) => { const uid = `${type}#${++n}`; devices.push({ uid, type, x: 0, y: 0 }); return uid; };
+  const link = (fu, fp, tu, tp, type) => cables.push({ id: `r${cables.length}`, from: { uid: fu, port: fp }, to: { uid: tu, port: tp }, type });
+
+  const tomada = add('local-tomada'), net = add('local-internet'), pa = add('local-mesa-pa'), telao = add('local-telao');
+  const r1 = add('regua');
+  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac');
+  const outs = [[tomada, 'out-ac-2'], [tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`])];
+  const power = (uid) => { const [r, p] = outs.shift(); link(r, p, uid, 'in-ac-1', 'ac'); };
+
+  const pc = add('pc'); power(pc);
+  const cap = add('cap-sdi'); link(cap, 'out-pcie-1', pc, 'in-pcie-1', 'pcie');
+  for (let i = 1; i <= 3; i++) { const c = add('cam-fixa'); power(c); link(c, 'out-sdi-1', cap, `in-sdi-${i}`, 'sdi'); add('tripe'); }
+
+  const iface = add('interface'); power(iface); link(iface, 'out-usb-1', pc, 'in-usb-1', 'usb');
+  link(pa, 'out-xlr-1', iface, 'in-xlr-1', 'xlr');
+  const ma = add('mic-amb'); link(ma, 'out-xlr-1', iface, 'in-xlr-2', 'xlr');
+
+  const mon = add('monitor'); power(mon); link(pc, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
+  link(pc, 'out-hdmi-2', telao, 'in-hdmi-1', 'hdmi');
+  link(pc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+
+  add('operador');
+  return { devices, cables };
+}
+
+export const REFERENCES = { 'f1-forum': referenceF1, 'f2-podcast': referenceF2, 'f3-culto': referenceF3 };
