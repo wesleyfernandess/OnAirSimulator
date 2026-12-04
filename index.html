@@ -46,9 +46,10 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 .cat{border-right:1px solid var(--line)}.side{border-left:1px solid var(--line)}
 .cat h3{margin:14px 0 6px;font-size:15px;color:var(--mute);font-weight:600}
 .cat h3:first-child{margin-top:0}
-.item{display:grid;grid-template-columns:30px minmax(0,1fr);gap:2px 8px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:6px;font-family:Barlow}
+.item{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:2px 8px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:6px;font-family:Barlow}
 .item:hover{border-color:#47505c}
-.item svg{grid-row:1/3;color:var(--amb);margin-top:2px}
+.item svg,.item .art{grid-row:1/3;color:var(--amb);justify-self:center}
+.art{object-fit:contain;filter:drop-shadow(0 2px 3px #0008)}
 .item b{font:600 16px/1.15 "Barlow Condensed"}
 .item b em{font-style:normal;color:var(--mute);font-weight:500;white-space:nowrap}
 .item span{font-size:13px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -68,7 +69,7 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 #wires path.flow{stroke-dasharray:10 8;animation:flow .5s linear infinite;filter:drop-shadow(0 0 4px currentColor);opacity:1}
 @keyframes flow{to{stroke-dashoffset:-18}}
 .dev{position:absolute;z-index:1;width:210px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px #0007;user-select:none;touch-action:none}
-.dev .hd{display:flex;align-items:center;gap:7px;padding:7px 8px;border-bottom:1px solid var(--line);cursor:grab;color:var(--amb)}
+.dev .hd{display:flex;align-items:center;gap:7px;padding:5px 8px;min-height:44px;border-bottom:1px solid var(--line);cursor:grab;color:var(--amb)}
 .dev .hd b{flex:1;color:var(--ink);font:600 15px/1.1 "Barlow Condensed"}
 .dev .x{width:26px;height:26px;border:0;border-radius:6px;background:none;color:var(--mute);font-size:18px;line-height:1}
 .dev .x:hover{background:#ffffff14;color:var(--ink)}

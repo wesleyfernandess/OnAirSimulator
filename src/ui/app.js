@@ -6,6 +6,11 @@ import { referenceF1 } from '../data/solutions.js';
 import { canConnect, evaluate, missing, liveCables, bill } from '../engine/graph.js';
 import { icon } from './icons.js';
 
+// Ícone ilustrado quando existe; senão, o ícone de traço.
+const art = (e, size) => e.img
+  ? `<img class="art" src="assets/icons/${e.img}.webp" width="${size}" height="${size}" alt="" loading="lazy" decoding="async">`
+  : icon(e.icon, Math.round(size * 0.7));
+
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const brl = (n) => 'R$ ' + n.toLocaleString('pt-BR');
@@ -28,7 +33,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ state: S, 
 /* ---------- catálogo ---------- */
 $('phase').textContent = F.title;
 $('cat').innerHTML = CATEGORIES.map((c) => `<h3>${c}</h3>` + EQUIPMENT.filter((e) => e.cat === c).map((e) =>
-  `<button class="item" data-add="${e.id}">${icon(e.icon, 26)}<b>${esc(e.name)} <em>${brl(e.price)}</em></b><span>${esc(e.desc)}</span></button>`).join('')).join('');
+  `<button class="item" data-add="${e.id}">${art(e, 56)}<b>${esc(e.name)} <em>${brl(e.price)}</em></b><span>${esc(e.desc)}</span></button>`).join('')).join('');
 $('cat').addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (b) addDevice(b.dataset.add); });
 $('legend').innerHTML = Object.entries(PORTS).map(([k, p]) => `<span style="--c:${p.color}"><i></i>${p.label}</span>`).join('');
 
@@ -70,7 +75,7 @@ function render() {
     el.dataset.uid = d.uid; el.style.left = d.x + 'px'; el.style.top = d.y + 'px';
     const ins = e.ports.filter((p) => p.dir === 'in').map((p) => portHtml(d, p, conn)).join('');
     const outs = e.ports.filter((p) => p.dir === 'out').map((p) => portHtml(d, p, conn)).join('');
-    el.innerHTML = `<div class="hd">${icon(e.icon, 20)}<b>${esc(e.name)}</b>${e.fixed ? '' : '<button class="x" aria-label="Remover">×</button>'}</div>`
+    el.innerHTML = `<div class="hd">${art(e, 34)}<b>${esc(e.name)}</b>${e.fixed ? '' : '<button class="x" aria-label="Remover">×</button>'}</div>`
       + (miss.length ? `<div class="warn">${esc(miss.join(' · '))}</div>` : '')
       + (e.ports.length ? `<div class="ports"><div class="col">${ins}</div><div class="col">${outs}</div></div>` : `<div class="note">${esc(e.desc)}</div>`);
     frag.append(el);
