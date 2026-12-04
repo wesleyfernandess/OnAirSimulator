@@ -30,7 +30,8 @@ simulador-corte/        simulador de corte (o diretor dá os comandos) para inte
 - **No ar** = há caminho de sinal (cabos não utilitários) até um equipamento com role `internet`, passando só por equipamentos ativos. Todo equipamento repassa o sinal das entradas para as saídas.
 - Requisitos de fase usam roles (`camera`, `mixer`, `slides`, `playback`, `mic`, `mic-wireless`, `mic-ambient`, `monitor`, `tripod`, `operator`, `internet`) e os checks `reach`, `count`, `perRole`, `allActive`, `monitor`.
 - Toda fase precisa de uma solução de referência em `solutions.js` com teste passando.
-- Preços são diárias fictícias de referência em R$. Pessoas (operador) também têm custo.
+- Preços são diárias fictícias de referência na moeda neutra do jogo (`$`). Pessoas (operador, cinegrafista, técnico de áudio) também têm custo.
+- Cada briefing tem `budget` (verba) e `stars.efficiency`. Estrelas: 1 = no ar, 2 = dentro da verba, 3 = custo até referência × efficiency e nenhum erro de conexão (tipo errado ou saída com saída). Carreira (XP, nível, dinheiro) em `applyResult`, salva em `onair-carreira-v1`.
 
 ## Orquestração com agentes
 A sessão principal é a **orquestradora**: quebra cada pedido em tarefas, delega ao agente dono da área e integra o resultado. Ordem padrão de uma feature:
@@ -51,7 +52,7 @@ Cada agente só edita os arquivos da sua área. Mudança que cruza áreas: a orq
 ## Roadmap
 - **v0.1 (feito)**: Fase 1 "Fórum com palestra", montagem livre, custo só informativo, comparação com a referência, link para o simulador de corte.
 - **v0.2**: coletar feedback dos testers (link de formulário no resultado), dicas progressivas, mais 3 fases (podcast com 2 câmeras, culto com mesa de som, show com câmeras longe exigindo SDI).
-- **v0.3**: orçamento. Pontos viram dinheiro da produtora, cada briefing tem verba, equipe paga (operador, cinegrafista, técnico de áudio), estrelas por eficiência.
+- **v0.3 (feito)**: orçamento. Verba por briefing, lucro da produtora, equipe paga, 1 a 3 estrelas, XP, nível e aba Carreira.
 - **v0.4**: realismo. Comprimento de cabo (HDMI acima de ~10 m falha) com planta do local, phantom power, redundância (nobreak, internet 4G de backup), falha surpresa no teste.
 - **v0.5**: integração. O setup montado define as fontes do simulador de corte e o jogador vai ao ar com o que montou.
 - Depois: modelos específicos de equipamento, ranking online (precisa backend), modo professor para turmas.

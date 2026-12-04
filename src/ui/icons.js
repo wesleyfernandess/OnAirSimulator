@@ -18,7 +18,14 @@ const I = {
   tripod:   '<rect x="8" y="2" width="8" height="5" rx="1"/><path d="M12 7v4m0 0-7 11m7-11 7 11m-7-11v11"/>',
   person:   '<circle cx="12" cy="7" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',
   outlet:   '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9.5 9v3m5-3v3"/><path d="M10 16h4"/>',
-  globe:    '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'
+  globe:    '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  lock:     '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/><path d="M12 15v2"/>',
+  check:    '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  star:     '<path d="M12 2.8l2.8 5.7 6.3.9-4.55 4.45 1.07 6.27L12 17.2l-5.62 2.95 1.07-6.27L2.9 9.4l6.3-.9z"/>'
 };
 export const icon = (name, size = 22) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[name] || I.conv}</svg>`;
+
+// Estrela de nota: preenchida (conquistada) ou só contorno (vazia). A cor vem do CSS (currentColor).
+export const starIcon = (filled, size = 22) =>
+  `<svg class="star${filled ? ' on' : ''}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">${I.star}</svg>`;
