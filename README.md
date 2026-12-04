@@ -58,7 +58,7 @@ O jogo funciona como aquele **jogo dos canos**: cada cabo é um cano e o sinal �
 | 🌸 | RF | Microfone sem fio ↔ receptor |
 
 ### 2. Simulador de corte
-Você é o operador do switcher. O diretor chama os comandos por voz: *"Prepara a 2… Corta!"*, *"Mixa"*, *"Entra GC"*. No meio do programa uma câmera perde o foco e você precisa sair dela rápido. No fim, o jogo mostra seus acertos, erros e tempo de reação.
+Você é o operador do switcher. O diretor chama os comandos por voz: *"Prepara a 2… Corta!"*, *"Mixa"*, *"Entra GC"*. No meio do programa uma câmera perde o foco e você precisa sair dela rápido. No fim, o jogo mostra seus acertos, erros e tempo de reação. A voz do diretor é gravada em português, inglês e espanhol.
 
 | Tecla | Ação |
 |---|---|
@@ -102,6 +102,6 @@ Precisa de uma conta gratuita no GitHub para abrir uma issue. Mais detalhes no *
 
 ## 📄 Licença
 
-© Wesley Fernandes. Todos os direitos reservados ([LICENSE](LICENSE)). O código está aberto para consulta, mas a única versão oficial é a do link acima. Para usar o jogo em cursos ou treinamentos, fale com o autor. Equipamentos e preços do jogo são genéricos e fictícios.
+© Wesley Fernandes. Todos os direitos reservados ([LICENSE](LICENSE)). O código está aberto para consulta, mas a única versão oficial é a do link acima. Para usar o jogo em cursos ou treinamentos, fale com o autor. Equipamentos e preços do jogo são genéricos e fictícios. A voz do diretor e alguns ícones foram gerados com [ElevenLabs](https://elevenlabs.io).
 
 Criado por [Wesley Fernandes](https://github.com/wesleyfernandess), com ideias da comunidade de produção ao vivo.

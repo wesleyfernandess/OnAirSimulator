@@ -35,7 +35,7 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
   <div class="ctl">
     <label>Roteiro<select id="mode"><option value="g">Fórum guiado</option><option value="r">Ao vivo aleatório</option></select></label>
     <label>Ritmo<select id="pace"><option value="6">Treino</option><option value="4" selected>Normal</option><option value="2.6">Ao vivo</option></select></label>
-    <label>Voz do diretor<select id="lang"><option value="pt">Português</option><option value="en">English</option><option value="off">Só texto</option></select></label>
+    <label>Voz do diretor<select id="lang"><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option><option value="off">Só texto</option></select></label>
     <button id="go">Começar</button>
   </div>
 </header>
@@ -109,7 +109,7 @@ aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;pa
     <button class="k" id="bDsk">DSK GC<small>G</small></button>
     <button class="k" id="bFtb">FTB<small>F</small></button>
   </div>
-  <div class="keys">Teclado: <kbd>1</kbd>–<kbd>5</kbd> preview · <kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>5</kbd> corte direto no program · <kbd>Espaço</kbd> cut · <kbd>Enter</kbd> mix · <kbd>G</kbd> GC · <kbd>F</kbd> fade to black. Funciona com Stream Deck usando a ação “Hotkey”. Cenas e nomes são fictícios.</div>
+  <div class="keys">Teclado: <kbd>1</kbd>–<kbd>5</kbd> preview · <kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>5</kbd> corte direto no program · <kbd>Espaço</kbd> cut · <kbd>Enter</kbd> mix · <kbd>G</kbd> GC · <kbd>F</kbd> fade to black. Funciona com Stream Deck usando a ação “Hotkey”. Cenas e nomes são fictícios. Voz do diretor gerada com ElevenLabs.</div>
 </section>
 
 <style>
@@ -131,13 +131,14 @@ aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;pa
 <script>
 {
 const $=id=>document.getElementById(id);
-const CAMS={pt:['','Plano geral','Apresentadora','Convidados','Plateia','Telão'],en:['','Wide shot','Host','Guests','Audience','Screen']};
+const CAMS={pt:['','Plano geral','Apresentadora','Convidados','Plateia','Telão'],en:['','Wide shot','Host','Guests','Audience','Screen'],es:['','Plano general','Presentadora','Invitados','Público','Pantalla']};
 const SHOW='PRAÇA PÚBLICA';
 const L={
  pt:{code:'pt-BR',stand:'Atenção, estúdio. Vamos ao ar.',fadeUp:'Abre o fade.',ftb:'Fade to black. Valeu, pessoal!',prep:(n,c)=>`Prepara a ${n}, ${c}.`,cut:'Corta!',mix:'Mixa.',gcOn:'Entra GC.',gcOff:'Tira GC.',fault:n=>`A ${n} perdeu o foco! Sai dela!`,back:n=>`Câmera ${n} liberada.`},
- en:{code:'en-US',stand:'Stand by, studio. Here we go.',fadeUp:'Fade up.',ftb:'Fade to black. Thanks, everyone!',prep:(n,c)=>`Ready ${n}, ${c}.`,cut:'Take!',mix:'Dissolve.',gcOn:'Key the lower third.',gcOff:'Lose the lower third.',fault:n=>`Camera ${n} lost focus! Get off it!`,back:n=>`Camera ${n} is back.`}
+ en:{code:'en-US',stand:'Stand by, studio. Here we go.',fadeUp:'Fade up.',ftb:'Fade to black. Thanks, everyone!',prep:(n,c)=>`Ready ${n}, ${c}.`,cut:'Take!',mix:'Dissolve.',gcOn:'Key the lower third.',gcOff:'Lose the lower third.',fault:n=>`Camera ${n} lost focus! Get off it!`,back:n=>`Camera ${n} is back.`},
+ es:{code:'es-MX',stand:'Atención, estudio. Salimos al aire.',fadeUp:'Abre el fundido.',ftb:'Fundido a negro. ¡Gracias, equipo!',prep:(n,c)=>`Prepara la ${n}, ${c.toLowerCase()}.`,cut:'¡Corta!',mix:'Mezcla.',gcOn:'Entra el GC.',gcOff:'Sale el GC.',fault:n=>`¡La ${n} perdió el foco! ¡Sal de ella!`,back:n=>`Cámara ${n} liberada.`}
 };
-const lang=()=>$('lang').value==='en'?'en':'pt';
+const lang=()=>L[$('lang').value]?$('lang').value:'pt';
 const T=()=>L[lang()], cname=n=>CAMS[lang()][n];
 
 /* ---------- cenas ---------- */
@@ -189,14 +190,14 @@ addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.repeat)return;c
  const k=e.key.toLowerCase();if(e.code==='Space'){e.preventDefault();cut()}else if(k==='enter'){e.preventDefault();auto()}else if(k==='g')dsk();else if(k==='f')ftb();else if(k==='escape'&&run)stop()});
 
 /* ---------- passos do diretor ---------- */
-const I=(key,on)=>({t:'info',sayF:()=>typeof key==='function'?key():T()[key],on});
-const P=n=>({t:'pvw',n,sayF:()=>T().prep(n,cname(n)),need:s=>s.pvw===n,fix:s=>s.pvw=n,lbl:`PVW ${n}`});
-const C=n=>({t:'take',n,sayF:()=>T().cut,need:s=>s.pgm===n&&!s.trans,fix:s=>{s.pvw=s.pgm;s.pgm=n},lbl:`Cut ${n}`});
-const M=n=>({t:'take',n,mix:1,sayF:()=>T().mix,need:s=>s.pgm===n&&!s.trans&&s.lastT==='mix',fix:s=>{s.pvw=s.pgm;s.pgm=n;s.lastT='mix'},lbl:`Mix ${n}`});
-const G=v=>({t:'dsk',sayF:()=>v?T().gcOn:T().gcOff,need:s=>s.dsk===v,fix:s=>s.dsk=v,lbl:v?'GC on':'GC off'});
-const F=v=>({t:'ftb',sayF:()=>v?T().ftb:T().fadeUp,need:s=>s.ftb===v,fix:s=>s.ftb=v,lbl:v?'Fade to black':'Abre fade'});
-const X=n=>({t:'fault',n,alarm:1,sayF:()=>T().fault(n),on:()=>{S.fault[n]=true;beep()},need:s=>s.pgm!==n&&!s.trans,fix:s=>{s.pgm=s.pvw!==n?s.pvw:n%4+1},lbl:`Falha ${n}`,pre:2600});
-const R=n=>I(()=>T().back(n),()=>{S.fault[n]=false});
+const I=(key,on,vk)=>({t:'info',vk:vk||key,sayF:()=>typeof key==='function'?key():T()[key],on});
+const P=n=>({t:'pvw',n,vk:'prep'+n,sayF:()=>T().prep(n,cname(n)),need:s=>s.pvw===n,fix:s=>s.pvw=n,lbl:`PVW ${n}`});
+const C=n=>({t:'take',n,vk:'cut',sayF:()=>T().cut,need:s=>s.pgm===n&&!s.trans,fix:s=>{s.pvw=s.pgm;s.pgm=n},lbl:`Cut ${n}`});
+const M=n=>({t:'take',n,mix:1,vk:'mix',sayF:()=>T().mix,need:s=>s.pgm===n&&!s.trans&&s.lastT==='mix',fix:s=>{s.pvw=s.pgm;s.pgm=n;s.lastT='mix'},lbl:`Mix ${n}`});
+const G=v=>({t:'dsk',vk:v?'gcon':'gcoff',sayF:()=>v?T().gcOn:T().gcOff,need:s=>s.dsk===v,fix:s=>s.dsk=v,lbl:v?'GC on':'GC off'});
+const F=v=>({t:'ftb',vk:v?'ftb':'fadeup',sayF:()=>v?T().ftb:T().fadeUp,need:s=>s.ftb===v,fix:s=>s.ftb=v,lbl:v?'Fade to black':'Abre fade'});
+const X=n=>({t:'fault',n,alarm:1,vk:'fault'+n,sayF:()=>T().fault(n),on:()=>{S.fault[n]=true;beep()},need:s=>s.pgm!==n&&!s.trans,fix:s=>{s.pgm=s.pvw!==n?s.pvw:n%4+1},lbl:`Falha ${n}`,pre:2600});
+const R=n=>I(()=>T().back(n),()=>{S.fault[n]=false},'back'+n);
 const SCRIPT=()=>[I('stand'),F(false),P(1),C(1),P(2),M(2),G(true),G(false),P(3),C(3),P(4),C(4),P(2),C(2),X(2),P(1),M(1),R(2),P(3),C(3),P(2),C(2),G(true),G(false),P(5),M(5),F(true)];
 let script=[];
 function gen(){count++;if(count===1)return I('stand');if(count===2)return F(false);if(count>30)return count===31?F(true):null;
@@ -210,7 +211,16 @@ function gen(){count++;if(count===1)return I('stand');if(count===2)return F(fals
 
 /* ---------- voz e som ---------- */
 let voices=[];const lv=()=>{try{voices=speechSynthesis.getVoices()}catch{}};lv();try{speechSynthesis.onvoiceschanged=lv}catch{}
-function say(txt){$('cue').textContent=txt;if($('lang').value==='off')return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang=T().code;
+// Voz gravada (assets/voz/<idioma>/<fala>.mp3). Se o arquivo não carregar, usa a voz do navegador.
+const VOZ='../assets/voz/',clips={};let playing=null;
+const clip=(lg,k)=>{const id=lg+'/'+k;if(!(id in clips)){const a=new Audio(VOZ+id+'.mp3');a.preload='auto';a.onerror=()=>{clips[id]=null};clips[id]=a}return clips[id]};
+function preload(){const lg=lang();['stand','fadeup','cut','mix','gcon','gcoff','ftb',1,2,3,4,5].forEach(k=>typeof k==='number'?['prep','fault','back'].forEach(p=>!(p!=='prep'&&k===5)&&clip(lg,p+k)):clip(lg,k))}
+function say(txt,vk){$('cue').textContent=txt;if($('lang').value==='off')return;
+ try{speechSynthesis.cancel()}catch{}if(playing){playing.pause();playing=null}
+ const a=vk&&clip(lang(),vk);
+ if(a){a.currentTime=0;playing=a;a.play().catch(()=>tts(txt));return}
+ tts(txt)}
+function tts(txt){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang=T().code;
  const v=voices.find(v=>v.lang.replace('_','-')===u.lang)||voices.find(v=>v.lang.startsWith(u.lang.slice(0,2)));if(v)u.voice=v;u.rate=1.12;speechSynthesis.speak(u)}catch{}}
 let ac;function beep(){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=880;g.gain.value=.06;o.connect(g).connect(ac.destination);o.start();o.frequency.setValueAtTime(660,ac.currentTime+.15);o.stop(ac.currentTime+.32)}catch{}}
 
@@ -219,14 +229,14 @@ function log(txt,cls,right){const li=document.createElement('li');li.innerHTML=`
 function stats(){$('sHit').textContent=`${hits}/${scored}`;$('sErr').textContent=errs;$('sRt').textContent=rts.length?avg(rts).toFixed(2)+'s':'–'}
 const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
 function next(){if(!run)return;const st=$('mode').value==='g'?script[idx++]:gen();if(!st){finish();return}
- const go=()=>{if(!run)return;cur=st;st.start=performance.now();st.on&&st.on();const txt=st.sayF();say(txt);$('cue').classList.toggle('alarm',!!st.alarm);
+ const go=()=>{if(!run)return;cur=st;st.start=performance.now();st.on&&st.on();const txt=st.sayF();say(txt,st.vk);$('cue').classList.toggle('alarm',!!st.alarm);
   if(st.t==='info'){cur=null;timer=setTimeout(next,1900);return}
   scored++;st.deadline=st.start+(+$('pace').value+txt.length*.045)*1000;st.len=st.deadline-st.start;stats();check()};
  st.pre?timer=setTimeout(go,st.pre):go()}
 function check(){if(!cur||cur.done||!cur.need(S))return;cur.done=1;const rt=(performance.now()-cur.start)/1000;hits++;rts.push(rt);if(cur.t==='fault')frt.push(rt);
  log(cur.lbl,'ok','✓ '+rt.toFixed(2)+'s');cur=null;timer=setTimeout(next,700+Math.random()*1200)}
 function miss(){const c=cur;cur=null;c.fix(S);if(c.t==='fault')frt.push(+$('pace').value+2);log(c.lbl,'x','✗ perdeu');timer=setTimeout(next,900)}
-function start(){Object.assign(S,{pgm:5,pvw:4,dsk:false,ftb:true,trans:null,lastT:'cut',fault:{}});script=SCRIPT();idx=0;count=0;gen.last=null;pend=null;hits=scored=errs=0;rts=[];frt=[];
+function start(){preload();Object.assign(S,{pgm:5,pvw:4,dsk:false,ftb:true,trans:null,lastT:'cut',fault:{}});script=SCRIPT();idx=0;count=0;gen.last=null;pend=null;hits=scored=errs=0;rts=[];frt=[];
  $('log').innerHTML='';run=true;$('go').textContent='Parar';$('go').classList.add('stop');$('res').classList.remove('show');stats();next()}
 function stop(){run=false;cur=null;clearTimeout(timer);try{speechSynthesis.cancel()}catch{}S.fault={};$('go').textContent='Começar';$('go').classList.remove('stop');$('cue').classList.remove('alarm')}
 function finish(){stop();const pct=scored?Math.round(hits/scored*100):0;$('rPct').textContent=pct+'%';
