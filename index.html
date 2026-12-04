@@ -22,6 +22,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<script>/* painéis recolhidos antes da 1ª pintura (sem piscar); o app.js assume daqui em diante */
+try{var L=JSON.parse(localStorage.getItem('onair-layout-v1'));if(L&&L.cat===false)document.documentElement.classList.add('cat-off');if(L&&L.side===false)document.documentElement.classList.add('side-off')}catch(e){}</script>
 <style>
 /* VOICE: técnico da house mix montando o evento, didático e sem pressa
    IDEA: planta técnica / bancada de montagem, cabos coloridos por tipo como fita de identificação
@@ -62,9 +64,33 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 </header>
 
 <style>
-.wrap{height:calc(100% - 60px);display:grid;grid-template-columns:250px minmax(0,1fr) 290px}
-.cat,.side{overflow:auto;background:var(--panel);padding:12px}
-.cat{border-right:1px solid var(--line)}.side{border-left:1px solid var(--line)}
+.wrap{--cw:250px;--sw:290px;height:calc(100% - 60px);display:grid;grid-template-columns:var(--cw) minmax(0,1fr) var(--sw);transition:grid-template-columns .25s ease}
+.cat-off .wrap{--cw:48px}.side-off .wrap{--sw:48px}
+/* painéis laterais recolhíveis: cabeçalho com botão na borda, corpo de largura fixa (não reflui na transição), trilho quando recolhido */
+.pane{position:relative;display:flex;flex-direction:column;overflow:hidden;background:var(--panel)}
+.pane-l{border-right:1px solid var(--line)}.pane-r{border-left:1px solid var(--line)}
+.phd{flex:none;display:flex;align-items:center;gap:8px;padding:8px 1px 4px 12px}
+.pane-r .phd{padding:8px 12px 4px 1px}
+.phd h2{flex:1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:22px;line-height:1.1}
+.ptog{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:44px;min-height:44px;height:44px;padding:0;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--amb);font-size:17px;font-weight:600}
+.ptog:hover{border-color:var(--amb)}
+.ptog .ic{display:inline-flex}.ptog .lbl,.ptog .sum{display:none}
+.pane-r .ptog .ic svg{transform:scaleX(-1)}
+.pbody{flex:1;overflow:auto;padding:4px 12px 12px;visibility:visible;transition:visibility 0s}
+.pane-l .pbody{width:249px}.pane-r .pbody{width:289px}
+.cat-off .pane-l .pbody,.side-off .pane-r .pbody{visibility:hidden;transition:visibility 0s .25s}
+.cat-off .pane-l .phd h2,.side-off .pane-r .phd h2{visibility:hidden}
+.rail{position:absolute;left:0;top:56px;bottom:0;width:47px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 0;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .15s,visibility 0s .15s;text-align:center}
+.cat-off .pane-l .rail,.side-off .pane-r .rail{opacity:1;visibility:visible;transition:opacity .2s .15s,visibility 0s}
+.rail:hover{background:#ffffff08}
+.rail .vt{writing-mode:vertical-rl;transform:rotate(180deg);font:600 15px "Barlow Condensed",sans-serif;color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+.rail .rs{display:grid;gap:1px;line-height:1}
+.rail b{font:700 17px/1 "Barlow Condensed",sans-serif;color:var(--ink)}
+.rail small{font:500 11px/1.2 Barlow,sans-serif;color:var(--mute)}
+.rail .done b{color:var(--grn)}.rail .over b{color:#ff8f88}
+.rail .vbar{position:relative;width:6px;height:56px;border-radius:3px;background:#2b3139;overflow:hidden}
+.rail .vbar i{position:absolute;left:0;right:0;bottom:0;border-radius:3px;background:var(--grn)}
+.rail .vbar.over i{background:var(--red)}
 .cat h3{margin:14px 0 6px;font-size:15px;color:var(--mute);font-weight:600}
 .cat h3:first-child{margin-top:0}
 .item{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:2px 8px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:6px;font-family:Barlow,sans-serif}
@@ -74,10 +100,34 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 .item b{font:600 16px/1.15 "Barlow Condensed",sans-serif}
 .item b em{font-style:normal;color:var(--mute);font-weight:500;white-space:nowrap}
 .item span{font-size:13px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-@media(max-width:1000px){body{overflow:auto}.wrap{height:auto;grid-template-columns:minmax(0,1fr)}.cat{display:flex;gap:8px;overflow-x:auto;border:0;border-bottom:1px solid var(--line)}.cat h3{display:none}.item{flex:0 0 210px;margin:0}.side{border:0}#stage{height:72vh}}
+@media(max-width:1000px){
+  body{overflow:auto}
+  .wrap{height:auto;grid-template-columns:minmax(0,1fr);transition:none}
+  .pane{display:block;overflow:visible;border:0}
+  .pane-l{border-bottom:1px solid var(--line)}.pane-r{border-top:1px solid var(--line)}
+  .phd,.pane-r .phd{flex-wrap:wrap;padding:8px 10px}
+  .pane-l .phd h2{display:none}
+  .pane-r .phd h2{flex-basis:100%;margin-top:6px}
+  .side-off .pane-r .phd h2{display:none}
+  .ptog{width:100%;justify-content:flex-start;padding:0 14px}
+  .ptog .lbl{display:inline;color:var(--ink)}
+  .side-off .pane-r .ptog .sum{display:inline;margin-left:auto;color:var(--mute);font-weight:500;white-space:nowrap}
+  .ptog .sum .over{color:#ff8f88}
+  .pane-l .ptog .ic svg{transform:rotate(90deg)}.pane-r .ptog .ic svg{transform:rotate(-90deg)}
+  .pane-l .pbody,.pane-r .pbody{width:auto;overflow:visible;padding:0 10px 12px}
+  .cat{display:flex;gap:8px;overflow-x:auto!important}.cat h3{display:none}.item{flex:0 0 210px;margin:0}
+  .cat-off #cat,.side-off #sideBody{display:none}
+  .rail{display:none}
+  #stage{height:72vh}
+  .cat-off #stage{height:calc(100vh - 128px);height:calc(100svh - 128px)}
+}
 </style>
 <div class="wrap">
-  <aside class="cat" id="cat" aria-label="Catálogo de equipamentos"></aside>
+  <aside class="pane pane-l" id="paneCat" aria-label="Catálogo de equipamentos">
+    <div class="phd"><h2>Catálogo</h2><button class="ptog" id="tCat" aria-controls="cat" aria-expanded="true"><span class="ic"></span><span class="lbl"></span></button></div>
+    <div class="pbody cat" id="cat"></div>
+    <div class="rail" id="railCat" aria-hidden="true"><span class="vt">Catálogo</span></div>
+  </aside>
 
 <style>
 #stage{position:relative;overflow:auto;background:#0d0f12}
@@ -115,7 +165,6 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
   </section>
 
 <style>
-.side h2{margin:0 0 4px;font-size:22px;line-height:1.1}
 .side .lead{color:var(--mute);font-size:14px;margin:0 0 12px}
 .reqs{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:4px}
 .reqs li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:6px;align-items:start;font-size:14px;padding:5px 0;border-bottom:1px solid var(--line)}
@@ -143,8 +192,10 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 .legend span{display:flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:50%;background:var(--c)}
 .help{font-size:13px;color:var(--mute);margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
 </style>
-  <aside class="side">
-    <h2>Checklist do evento</h2>
+  <aside class="pane pane-r" id="paneSide" aria-label="Checklist do evento">
+   <div class="phd"><button class="ptog" id="tSide" aria-controls="sideBody" aria-expanded="true"><span class="ic"></span><span class="lbl"></span><span class="sum" id="tSideSum"></span></button><h2>Checklist do evento</h2></div>
+   <div class="rail" id="railSide" aria-hidden="true"></div>
+   <div class="pbody side" id="sideBody">
     <p class="lead">Atualiza enquanto você monta. Teste a transmissão quando achar que está pronto.</p>
     <div class="prog"><div class="bar" id="reqBar" role="progressbar" aria-label="Checklist cumprido" aria-valuemin="0"><i></i></div><b id="reqCount">0/0</b></div>
     <ul class="reqs" id="reqs"></ul>
@@ -155,6 +206,7 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
     <h3>Cores dos cabos</h3>
     <div class="legend" id="legend"></div>
     <p class="help">Arraste de uma porta até outra para ligar o cabo, ou toque numa porta e depois na outra. Toque num cabo para tirar. Arraste o equipamento pelo título. Valores fictícios de referência.</p>
+   </div>
   </aside>
 </div>
 

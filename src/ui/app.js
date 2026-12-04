@@ -137,7 +137,67 @@ function panel(ev) {
   $('totNote').textContent = `${b.items} itens · equipamentos ${money(b.gear)} · cabos ${money(b.cableCost)}`;
   const rows = Object.entries(b.cables);
   $('cables').innerHTML = rows.length ? rows.map(([t, n]) => `<li><span>${esc(PORTS[t].cable)}</span><b>${n}×</b></li>`).join('') : '<li><span style="color:var(--mute)">Nenhum cabo ainda</span></li>';
+  railSummary(done, total, b.total, over);
 }
+// Resumo do checklist recolhido: trilho vertical (desktop) e texto no botão (celular).
+function railSummary(done, total, cost, over) {
+  const num = (n) => Math.abs(n).toLocaleString('pt-BR');
+  const pct = total ? (done / total) * 100 : 0, hasBudget = F.budget != null;
+  $('railSide').innerHTML = `<div class="rs${total && done === total ? ' done' : ''}"><b>${esc(`${done}/${total}`)}</b><small>itens</small></div>`
+    + `<span class="vbar"><i style="height:${pct}%"></i></span>`
+    + `<div class="rs${over ? ' over' : ''}"><small>$</small><b>${esc(num(cost))}</b>${hasBudget ? `<small>de ${esc(num(F.budget))}</small>` : ''}</div>`
+    + (hasBudget ? `<span class="vbar${over ? ' over' : ''}"><i style="height:${Math.min(100, (cost / F.budget) * 100)}%"></i></span>` : '')
+    + '<span class="vt">Checklist</span>';
+  $('tSideSum').innerHTML = `${esc(`${done}/${total}`)} · <span class="${over ? 'over' : ''}">${esc(money(cost))}</span>`;
+  sideSum = `${done} de ${total} itens, custo ${money(cost)}${hasBudget ? ` de ${money(F.budget)}` : ''}${over ? ', verba estourada' : ''}`;
+  labelPane('side');
+}
+
+/* ---------- painéis recolhíveis (catálogo e checklist) ---------- */
+const LAYOUT_KEY = 'onair-layout-v1';
+let L = { cat: true, side: true }, sideSum = '';
+try { const raw = JSON.parse(localStorage.getItem(LAYOUT_KEY)); if (raw && typeof raw === 'object') L = { cat: raw.cat !== false, side: raw.side !== false }; } catch {}
+const PANES = {
+  cat: { btn: $('tCat'), body: $('cat'), rail: $('railCat'), name: 'catálogo', key: '[' },
+  side: { btn: $('tSide'), body: $('sideBody'), rail: $('railSide'), name: 'checklist', key: ']' }
+};
+function labelPane(k) {
+  const p = PANES[k], open = L[k], label = `${open ? 'Ocultar' : 'Mostrar'} ${p.name}`;
+  p.btn.setAttribute('aria-expanded', String(open));
+  p.btn.setAttribute('aria-label', label + (!open && k === 'side' && sideSum ? ` (${sideSum})` : ''));
+  p.btn.title = `${label} (atalho ${p.key})`;
+  p.btn.querySelector('.lbl').textContent = label;
+  p.btn.querySelector('.ic').innerHTML = icon(open ? 'panelClose' : 'panelOpen', 22);
+}
+function syncPane(k) {
+  document.documentElement.classList.toggle(`${k}-off`, !L[k]);
+  PANES[k].body.inert = !L[k];
+  labelPane(k);
+}
+function togglePane(k) {
+  const p = PANES[k];
+  L[k] = !L[k];
+  if (!L[k] && p.body.contains(document.activeElement)) p.btn.focus();
+  syncPane(k);
+  try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(L)); } catch {}
+  redrawSoon();
+}
+// Cabos dependem da posição das portas: redesenha quando a bancada muda de tamanho.
+let rafWires = 0;
+const redrawSoon = () => { if (!rafWires) rafWires = requestAnimationFrame(() => { rafWires = 0; drawWires(); }); };
+for (const k of Object.keys(PANES)) {
+  PANES[k].btn.addEventListener('click', () => togglePane(k));
+  PANES[k].rail.addEventListener('click', () => { if (!L[k]) togglePane(k); });
+  syncPane(k);
+}
+document.querySelector('.wrap').addEventListener('transitionend', (e) => { if (e.propertyName === 'grid-template-columns') drawWires(); });
+if ('ResizeObserver' in window) new ResizeObserver(redrawSoon).observe(stage);
+addEventListener('keydown', (e) => {
+  if ((e.key !== '[' && e.key !== ']') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target;
+  if (t?.closest?.('input,select,textarea') || t?.isContentEditable || document.querySelector('.modal.show')) return;
+  e.preventDefault(); togglePane(e.key === '[' ? 'cat' : 'side');
+});
 
 /* ---------- interações: arrastar card, ligar cabos ---------- */
 let drag = null, wire = null, pending = null;
