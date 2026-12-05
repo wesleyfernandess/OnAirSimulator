@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T18:55:39.671Z",
+  "generated_at": "2026-12-05T19:16:09.424Z",
   "generator": "tools/homologacao/build-edge-engine.mjs",
   "bundle": "onair-edge-engine",
   "bundle_version": "1.0.0",
@@ -118,8 +118,8 @@
     },
     "data/equipment-art.js": {
       "source": "src/data/equipment-art.js",
-      "sha256": "0c80d5593033f40b60605724b6a0fa308b67fec3a37e49b764acbfc91dc8fdac",
-      "bytes": 15550
+      "sha256": "81fd6b0c60cc59ba9712fa49e5a03e52b13199976b8033b47bd35928e40678b7",
+      "bytes": 30520
     },
     "engine/graph.js": {
       "source": "src/engine/graph.js",
@@ -166,6 +166,6 @@
     "catalog": "0631823954c592bacd12236693ee73afdc778884a5958cddf128ee5ff235db3e",
     "phases": "587be96a2543332bf3b62c2be155c8803e143581ffd51e509a5acd9e0b22f193",
     "engine": "7210973f876d946f40167dc14d07ece429dd9b4738050a1d7811b80c33b8ef01",
-    "bundle": "74903cfcf3bdc8b65be21c12c433da3584627d2a574bb9faa694828a3db1a711"
+    "bundle": "ededcbec486b44ad342bb95d17bd2946a30bc60d31e1496fa22673dc593e7868"
   }
 }

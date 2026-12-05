@@ -58,7 +58,7 @@ Este PR consolida a homologação da branch `eddy/homologacao-expansao` em uma �
 - Editor/treinamento: cenários declarativos, JSON validado, 7 templates e modelos de organização — `qa_editor.py` 31/31.
 - Integrações preparadas: sessão compartilhada, fontes de navegador, adaptadores mock vMix/OBS, controles e gateway contratual — `qa_integracoes.py` 30/30.
 - Replay: host e adaptador determinístico preservando a frente externa do PR #33 — `qa_replay_host.py` 19/19.
-- Assets: arte própria para os 420 equipamentos, com 329 desenhos gerados no padrão escuro/laranja e zero fallbacks — `catalog-icons.test.mjs` e `qa_catalogo.py` 23/23.
+- Assets: arte própria para os 420 equipamentos, com 420 equipamentos usando o acervo original de artes, sem estilo divergente e zero fallbacks — `catalog-icons.test.mjs` e `qa_catalogo.py` 23/23.
 - Desempenho: monitor adaptativo e medição real de 60 fps nas páginas principais — `qa_desempenho.py` 7/7.
 
 ### 6. Fundação online (Supabase)

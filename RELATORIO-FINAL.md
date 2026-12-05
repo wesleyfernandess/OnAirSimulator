@@ -63,7 +63,7 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 - **Formação:** slides HTML/SVG por equipamento, 52 perguntas de quiz, briefing guiado que valida cada ação e cronômetro pausado em modais.
 - **Operação por níveis:** sete estações compartilhando sessão (corte, replay, GC, áudio, streaming, PTZ e diretor), de Iniciação a Direção.
 - **Produtora:** contratos com semente reproduzível, agenda com conflitos, patrimônio físico, equipe, logística, manutenção e eventos simultâneos.
-- **Assets:** arte própria para os 420 equipamentos (329 novas no padrão escuro/laranja), índice atualizado e zero itens com fallback genérico.
+- **Assets:** arte própria para os 420 equipamentos (todas do acervo original, sem estilo divergente), índice atualizado e zero itens com fallback genérico.
 - **House mix:** terminologia padronizada em toda a interface e nos dados editados.
 - **Planejamento:** planta 2D, visita técnica com consequências, documentação automática (SVG/JSON/CSV/HTML), 8 presets e comparador de soluções.
 - **Editor:** cenários declarativos validados, import/export JSON e treinamentos personalizados sem código arbitrário.
