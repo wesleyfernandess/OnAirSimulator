@@ -25,9 +25,11 @@ Este roadmap organiza o caminho até **137 equipamentos** e **30 fases** sem tra
 
 As quantidades são metas de conteúdo, não obrigação de inflar. Item que o motor não consegue representar sem ensinar errado fica fora do catálogo ou entra como abstração didática explicitamente documentada.
 
+> As metas por lote são **teto, não cota**. Se o lote 2 entregar 4–6 itens sem extensões, os lotes 3–5 ou uma extensão aprovada pelo Wesley precisam compensar para chegar a 137. O total realista sem extensões é menor.
+
 ## Lote 2 — Áudio, comunicação e retorno (15 candidatos, 5 fases)
 
-**Meta de 15 equipamentos, mas a quantidade final depende da triagem:** 6 são implementáveis sem mudar o motor; os demais exigem decisão do Wesley sobre P10, alto-falante, snake digital ou canal de controle. Não será inflado com itens decorativos.
+**Meta de 15 candidatos; a triagem independente mostra 4–6 implementáveis sem mudar o motor.** Mesa 48 e amp de fones 8 foram cortados por duplicação; IFB reusa a cadeia do in-ear. O restante exige decisão do Wesley sobre P10, alto-falante, snake digital ou canal de controle. Não será inflado com itens decorativos.
 
 ### Fases
 
