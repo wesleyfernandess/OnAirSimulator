@@ -1,6 +1,7 @@
 // Diccionario español (es). Respeta exactamente el árbol de claves de pt.js.
 // La paridad de claves y la ausencia de valores vacíos se validan en tests/i18n.test.mjs.
 // Equipos sin entrada en equipment.* siguen en PT por el fallback documentado en index.js.
+import { EQUIPMENT_ES } from './equipment-es.js';
 import { PHASES_ES } from './phases-es.js';
 
 export const es = {
@@ -288,5 +289,7 @@ export const es = {
     unknown: 'Error desconocido ({code}).'
   }
 };
+
+Object.assign(es.equipment, EQUIPMENT_ES);
 
 export default es;

@@ -86,3 +86,153 @@ export function rehearsalTimeline(seconds = 20, steps = 10) {
     label: i === 0 ? 'Início' : i === n ? 'Sinal estável' : `Verificação ${i}`,
   }));
 }
+
+// --- Injeção de falhas no ensaio (issue #4) ---
+// Cada falha reaproveita o evento do rehearsalReport que mede a CONTINGÊNCIA correta:
+//   bateria         -> pilha reserva fora do circuito (evento 'wireless')
+//   hdmi-longo      -> conversor HDMI→SDI / caminho SDI ou fibra (evento 'hdmi-distance')
+//   notebook-sem-ac -> notebook/PC de conteúdo na tomada (evento 'notebook-power')
+//   internet-oscila -> modem 4G/bonding ativo (evento 'internet')
+//   phantom         -> phantom no condensador explícito (evento 'phantom')
+//   camera-sem-foco -> câmera ativa com operador (cinegrafista/operador/técnico de vídeo)
+// A falha só é dada como mitigada se a contingência existir de fato; reserva desligada,
+// cabo sem metragem e equipamento sem energia não contam. Nada muta o relatório recebido.
+const FAILURES = {
+  bateria: {
+    label: 'Pilha do sem fio acabou',
+    detail: 'Transmissor sem pilha reserva pronta para troca.',
+    mitigated: 'Pilha reserva fora do circuito pronta para a troca.',
+    fix: 'Leve um par reserva por transmissor; pilha já conectada não é reserva.',
+    event: 'wireless',
+  },
+  'hdmi-longo': {
+    label: 'HDMI longo perdeu sinal',
+    detail: 'HDMI direto acima de 10 m oscila e pode cair no meio do evento.',
+    mitigated: 'Conversor/SDI/fibra cobre a distância longa.',
+    fix: 'Use SDI, fibra ou extensor HDMI para a câmera longe da régie.',
+    event: 'hdmi-distance',
+  },
+  'notebook-sem-ac': {
+    label: 'Notebook caiu na bateria',
+    detail: 'Notebook de slides/playback sem AC não segura um evento longo.',
+    mitigated: 'Notebook/PC de conteúdo está na tomada.',
+    fix: 'Ligue o notebook na tomada; a bateria não segura um evento longo.',
+    event: 'notebook-power',
+  },
+  'internet-oscila': {
+    label: 'Internet do local oscilou',
+    detail: 'Sem link reserva ativo, a queda do local derruba a transmissão.',
+    mitigated: 'Modem 4G/bonding ativo assume a queda do link do local.',
+    fix: 'Monte modem 4G/bonding e deixe o link reserva ativo.',
+    event: 'internet',
+  },
+  phantom: {
+    label: 'Phantom caiu',
+    detail: 'Condensador explícito sem phantom 48 V fica mudo.',
+    mitigated: 'Phantom 48 V presente no condensador.',
+    fix: 'Ligue a saída phantom da mesa/interface na entrada phantom do microfone.',
+    event: 'phantom',
+  },
+  'camera-sem-foco': {
+    label: 'Câmera perdeu o foco',
+    detail: 'Sem operador acompanhando, a câmera não reenquadra nem refaz o foco.',
+    mitigated: 'Câmera ativa com operador acompanhando o enquadramento.',
+    fix: 'Coloque cinegrafista/operador de câmera e mantenha a câmera ligada.',
+    event: 'signal',
+  },
+};
+const FOCUS_OPERATOR_ROLES = ['camera-operator', 'operator', 'video-tech'];
+const TIMELINE_SECONDS = 20;
+const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+
+function buildTimeline(ids, failures, stable, ticks = 10) {
+  const steps = Math.max(2, Math.floor(Number(ticks) || 10));
+  const point = (i) => ({ at: Math.round((TIMELINE_SECONDS * i / steps) * 100) / 100, pct: Math.round((i / steps) * 100) });
+  const timeline = [];
+  for (const id of ids) timeline.push({ ...point(0), type: 'inject', failureId: id, label: `Falha injetada: ${id}`, ok: false });
+  failures.forEach((failure, i) => {
+    timeline.push({
+      ...point(Math.min(steps - 1, i + 1)),
+      type: failure.ok ? 'mitigated' : 'failed',
+      failureId: failure.id,
+      label: failure.ok ? `${failure.label}: contingência cobriu` : `${failure.label}: sem contingência`,
+      ok: failure.ok, detail: failure.detail, fix: failure.fix,
+    });
+  });
+  timeline.push({ ...point(steps), type: 'stable', label: stable ? 'Sinal estável' : 'Ensaio com falhas', ok: stable });
+  return timeline;
+}
+
+function finalizeReport(report, events, injected, failures) {
+  const passed = events.filter((event) => event.ok).length;
+  const stable = events.length > 0 && events.every((event) => event.ok);
+  return {
+    ...report,
+    events, injected, failures,
+    score: events.length ? Math.round((passed / events.length) * 100) : 0,
+    ok: stable,
+    stable,
+    timeline: buildTimeline(injected, failures, stable),
+    summary: stable
+      ? 'Ensaio estável: a contingência cobriu as falhas injetadas.'
+      : 'Ensaio com falhas: corrija a contingência antes do ao vivo.',
+  };
+}
+
+// injectFailure(report, failureId, contingencies?) -> novo relatório, sem mutar o original.
+// `contingencies` é um mapa opcional { [failureId]: boolean } para casos em que a decisão
+// depende da bancada inteira (ex.: câmera ativa + operador), não de um único evento.
+export function injectFailure(report, failureId, contingencies = {}) {
+  const def = FAILURES[failureId];
+  const events = Array.isArray(report?.events) ? report.events.map((event) => ({ ...event })) : [];
+  const injected = Array.isArray(report?.injected) ? [...report.injected] : [];
+  const failures = Array.isArray(report?.failures) ? [...report.failures] : [];
+  if (!def) {
+    const event = {
+      id: `failure:${failureId}`, label: String(failureId), ok: false,
+      detail: 'Falha não reconhecida pelo ensaio.',
+      fix: 'Use: bateria, hdmi-longo, notebook-sem-ac, internet-oscila, phantom ou camera-sem-foco.',
+      injected: true, unknown: true,
+    };
+    events.push(event);
+    injected.push(failureId);
+    failures.push({ id: failureId, label: String(failureId), ok: false, mitigated: false, event: event.id, detail: event.detail, fix: event.fix, unknown: true });
+    return finalizeReport(report, events, injected, failures);
+  }
+  const repeated = events.findIndex((event) => event.failureId === failureId);
+  const index = repeated >= 0 ? repeated : events.findIndex((event) => event.id === def.event);
+  const ok = own(contingencies, failureId) ? Boolean(contingencies[failureId]) : Boolean(index >= 0 && events[index].ok);
+  const event = {
+    id: def.event, label: def.label, ok,
+    detail: ok ? def.mitigated : def.detail,
+    fix: def.fix, injected: true, failureId,
+  };
+  if (index >= 0) events[index] = event; else events.push(event);
+  injected.push(failureId);
+  failures.push({ id: failureId, label: def.label, ok, mitigated: ok, event: event.id, detail: event.detail, fix: event.fix });
+  return finalizeReport(report, events, injected, failures);
+}
+
+// simulateRehearsal(catalog, state, { distanceM, failures = [], ticks = 10 }) -> relatório com
+// events (± `injected`/`failureId`), failures[], timeline (inject -> mitigated/failed -> stable),
+// score final e stable. A falha hdmi-longo é sempre avaliada em distância longa; a de foco
+// exige câmera ativa E operador/vídeo-técnico ativo.
+export function simulateRehearsal(catalog, state, { distanceM = 30, failures = [], ticks = 10 } = {}) {
+  const base = rehearsalReport(catalog, state, { distanceM });
+  const ids = [...new Set(Array.isArray(failures) ? failures.filter((id) => typeof id === 'string') : [])];
+  const contingencies = {};
+  if (ids.includes('hdmi-longo')) {
+    const long = rehearsalReport(catalog, state, { distanceM: Math.max(Number(distanceM) || 30, 11) });
+    contingencies['hdmi-longo'] = long.events.some((event) => event.id === 'hdmi-distance' && event.ok);
+  }
+  if (ids.includes('camera-sem-foco') && catalog && Array.isArray(state?.devices)) {
+    const active = activeOf(catalog, state);
+    const camera = state.devices.some((d) => active.get(d.uid) && role(catalog[d.type] || {}, 'camera'));
+    const operator = state.devices.some((d) => active.get(d.uid) && FOCUS_OPERATOR_ROLES.some((r) => role(catalog[d.type] || {}, r)));
+    contingencies['camera-sem-foco'] = camera && operator;
+  }
+  let report = { ...base, injected: [], failures: [] };
+  for (const id of ids) report = injectFailure(report, id, contingencies);
+  const steps = Math.max(2, Math.floor(Number(ticks) || 10));
+  return { ...report, distanceM, ticks: steps, timeline: buildTimeline(report.injected, report.failures, report.stable, steps) };
+}

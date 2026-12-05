@@ -1,10 +1,10 @@
 {
   "project": "OnAirSimulator",
   "portal": "Homologacao",
-  "generatedAt": "2026-12-05T16:42:25.615Z",
+  "generatedAt": "2026-12-05T17:20:57.572Z",
   "branch": "eddy/homologacao-expansao",
-  "commit": "9834d4f",
-  "commitDate": "2026-12-05T13:25:51-03:00",
+  "commit": "1cadab1",
+  "commitDate": "2026-12-05T13:45:59-03:00",
   "baseline": "a1bfbaa",
   "checkpoint": {
     "version": 1,
@@ -15,21 +15,21 @@
     "prUrl": "https://github.com/wesleyfernandess/OnAirSimulator/pull/30",
     "status": "READY_FOR_REVIEW",
     "done": false,
-    "session": 19,
-    "currentTask": "ISS-005",
-    "nextTask": "ISS-016",
-    "lastCommit": "bb51143",
+    "session": 20,
+    "currentTask": "ISS-028",
+    "nextTask": "ISS-028",
+    "lastCommit": "2cbb001",
     "lastStableCommit": "9ffc33c",
     "tests": {
-      "node": "418/418",
-      "browser": "464/464 (23 QAs: bancada 40, operação 47, dia/loja 49, cronômetro/idioma 12, financeiro 8)"
+      "node": "459/459",
+      "browser": "483/483 (24 QAs: bancada 52, operação 47, dia/loja 49, ensaio 6, financeiro 9, cronômetro/idioma 12)"
     },
     "blockers": [
       "Claude Code CLI sem autenticação válida neste ambiente (Invalid API key). Executor real: OpenCode.",
       "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
     ],
-    "notes": "Entrega ampliada no PR #30: 60 fases, 420 itens, 26 portas, carreira A1-A8, 10 certificações, teste prático de corte, Supabase local validado com RLS/OTP/submit-run e recompensas idempotentes (0004), configuração Supabase externa para GitHub Pages, operação com áudio/GC/replay/tally/PTZ, dia do evento com 12 acontecimentos, loja/inventário, cronômetro, seleção múltipla e 60 fases em EN/ES. 5 issues validadas e 7 parciais com limitações explícitas; nada mesclado.",
-    "updatedAt": "2026-12-05T16:41:45.131Z",
+    "notes": "Entrega final no PR #30: 61 fases, 420 itens, 26 portas, 21 exercícios, 10 certificações, 12 issues validadas na homologação com limitações documentadas, Supabase local com RLS/OTP/submit-run e recompensas idempotentes, Supabase externo preparado para GitHub Pages. Sem merge e sem alteração do site oficial.",
+    "updatedAt": "2026-12-05T17:18:27.255Z",
     "autonomy": {
       "supervisorTest": "PASS real OpenCode em 2026-12-05 12:21 (P2-006; limite de passos, trabalho concluído manualmente)",
       "executor": "OpenCode real; Claude Code com auth inválida",
@@ -46,11 +46,11 @@
       "professionals": 17,
       "fixed": 5,
       "departments": 12,
-      "phases": 60,
+      "phases": 61,
       "intro": 8,
       "operator": 2,
-      "production": 50,
-      "cards": 60,
+      "production": 51,
+      "cards": 61,
       "icons": 191
     },
     "difficulty": {
@@ -150,12 +150,13 @@
         "c27-opera-legendas",
         "c28-apuracao-eleitoral",
         "c29-formatura-militar",
-        "c30-final-esportiva"
+        "c30-final-esportiva",
+        "c31-estudio-ptz-remoto"
       ],
       "localRecording": [
         "b1-gravacao"
       ],
-      "tests": "246/246 unitárias + 304/304 navegador"
+      "tests": "459/459 unitárias + 483/483 navegador"
     },
     "catalog": {
       "taxonomy": "src/data/taxonomy.js",
@@ -200,7 +201,7 @@
   },
   "backlog": {
     "version": 1,
-    "updatedAt": "2026-12-05T16:26:37.604Z",
+    "updatedAt": "2026-12-05T17:18:07.688Z",
     "tasks": [
       {
         "id": "P2-020",
@@ -221,7 +222,7 @@
           "src/data/campaign4.js",
           "tests/campaign4.test.mjs"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P2-021",
@@ -242,7 +243,7 @@
           "src/data/campaign5.js",
           "tests/campaign5.test.mjs"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P2-022",
@@ -263,7 +264,7 @@
           "src/data/campaign6.js",
           "tests/campaign6.test.mjs"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P2-023",
@@ -284,7 +285,7 @@
           "src/data/equipment-extra-a.js",
           "tests/catalog-expansion.test.mjs"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P2-024",
@@ -304,13 +305,13 @@
           "src/data/equipment-extra-b.js",
           "tests/catalog-expansion.test.mjs"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P2-025",
         "area": "catalogo",
         "priority": "P2",
-        "title": "Expandir rede/energia/suportes/estrutura para ~420 itens",
+        "title": "Expandir rede/energia/suportes/estrutura para 420 itens",
         "status": "VALIDATED",
         "dependsOn": [
           "P2-024"
@@ -324,7 +325,7 @@
           "src/data/equipment-extra-c.js",
           "tests/catalog-expansion.test.mjs"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P2-006",
@@ -346,7 +347,7 @@
           "homologacao/evidencias/assets-audit.md",
           "src/ui/icons.js"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P2-007",
@@ -365,7 +366,7 @@
         "evidence": [
           "tests/motor-expansion.test.mjs"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P2-008",
@@ -383,7 +384,7 @@
         ],
         "acceptance": "Entrevista/webinar/podcast em ordem pedagógica, capítulos coerentes e saves preservados.",
         "evidence": [],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P2-026",
@@ -400,7 +401,7 @@
         ],
         "acceptance": "Corrigir reutilizações enganosas e criar arte para novas famílias.",
         "evidence": [],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P2-027",
@@ -417,7 +418,7 @@
         ],
         "acceptance": "Planta com zonas, distâncias, energia/rede e visita que altera a montagem.",
         "evidence": [],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P2-028",
@@ -434,7 +435,7 @@
         ],
         "acceptance": "Ensaio, falhas reproduzíveis e etapas do evento integradas.",
         "evidence": [],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P2-029",
@@ -451,7 +452,7 @@
         ],
         "acceptance": "Gestão inicial com contratos validados e sem economia quebrada.",
         "evidence": [],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P2-030",
@@ -468,7 +469,7 @@
         ],
         "acceptance": "Área de equipe e logística com consequências reais.",
         "evidence": [],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P2-031",
@@ -485,7 +486,7 @@
         ],
         "acceptance": "Ferramentas declarativas com validação e import/export seguro.",
         "evidence": [],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "AUTO-001",
@@ -918,7 +919,7 @@
           "tests/e2e/qa_carreira_inicial.py",
           "tests/career.test.mjs"
         ],
-        "updatedAt": "2026-12-05T16:26:37.603Z"
+        "updatedAt": "2026-12-05T17:18:07.687Z"
       },
       {
         "id": "P1-009",
@@ -938,7 +939,7 @@
         "evidence": [
           "tests/e2e/qa_operador.py"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P1-010",
@@ -959,7 +960,7 @@
           "tests/catalog.test.mjs",
           "docs/planejamento/catalogo-taxonomia.md"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P1-011",
@@ -979,7 +980,7 @@
         "evidence": [
           "tests/e2e/qa_catalogo.py"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P1-012",
@@ -1001,7 +1002,7 @@
           "tests/catalog.test.mjs",
           "homologacao/data.json"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P1-013",
@@ -1021,7 +1022,7 @@
         "evidence": [
           "tests/e2e/qa_academy.py"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P1-014",
@@ -1042,7 +1043,7 @@
         "evidence": [
           "tests/e2e/qa_sos.py"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P1-015",
@@ -1064,7 +1065,7 @@
         "evidence": [
           "tests/e2e/qa_campaign2.py"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P2-003",
@@ -1085,13 +1086,13 @@
           "tests/e2e/qa_carreira_inicial.py",
           "tests/e2e/qa_catalogo.py"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P2-004",
         "area": "campanha",
         "priority": "P2",
-        "title": "Ampliar a campanha para ~60 fases (subdividida)",
+        "title": "Ampliar a campanha para 61 fases (subdividida)",
         "status": "BLOCKED",
         "dependsOn": [
           "P2-020",
@@ -1105,13 +1106,13 @@
         ],
         "acceptance": "Subdividida em P2-020, P2-021 e P2-022.",
         "evidence": [],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P2-005",
         "area": "catalogo",
         "priority": "P2",
-        "title": "Biblioteca de ~420 itens (subdividida)",
+        "title": "Biblioteca de 420 itens (subdividida)",
         "status": "BLOCKED",
         "dependsOn": [
           "P2-023",
@@ -1123,7 +1124,7 @@
         ],
         "acceptance": "Subdividida em P2-023, P2-024 e P2-025.",
         "evidence": [],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "ONLINE-001",
@@ -1141,7 +1142,7 @@
         ],
         "acceptance": "Tabelas centrais, RLS, ranking público seguro, start-run/submit-run com validação e testes estáticos.",
         "evidence": [],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "ONLINE-002",
@@ -1159,7 +1160,7 @@
         ],
         "acceptance": "Modo visitante, OTP via SDK quando configurado, fila/debounce, conflito por revisão, migração explícita e rankings vazios sem backend.",
         "evidence": [],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "ONLINE-003",
@@ -1179,7 +1180,7 @@
         "evidence": [
           "tests/e2e/qa_online.py"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "ONLINE-004",
@@ -1195,7 +1196,7 @@
         ],
         "acceptance": "Arquitetura, threat model, setup local, plano de QA e limites declarados.",
         "evidence": [],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "ONLINE-005",
@@ -1213,7 +1214,7 @@
         ],
         "acceptance": "Projeto sob controle da equipe, SMTP testado, dois navegadores sincronizados, RLS e ranking validados. Sem credenciais no repositório.",
         "evidence": [],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P2-009",
@@ -1230,7 +1231,7 @@
         ],
         "acceptance": "Inspector pronto; planta/ensaio em P2-027/P2-028.",
         "evidence": [],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P5-002",
@@ -1253,7 +1254,7 @@
         ],
         "acceptance": "Só depois do escopo global e da revisão do Eddy; um PR, sem merge.",
         "evidence": [],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P2-010",
@@ -1273,7 +1274,7 @@
           "tests/campaign3.test.mjs",
           "tests/e2e/qa_campaign3.py"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P2-011",
@@ -1293,7 +1294,7 @@
           "tests/catalog.test.mjs",
           "tests/motor-expansion.test.mjs"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P2-012",
@@ -1313,7 +1314,7 @@
           "tests/e2e/qa_inspector.py",
           "tests/e2e/qa_records.py"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P2-013",
@@ -1335,13 +1336,13 @@
           "tests/certifications.test.mjs",
           "tests/e2e/qa_certifications.py"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P2-014",
         "area": "campanha",
         "priority": "P2",
-        "title": "Campanha de ~60 fases (subdividida)",
+        "title": "Campanha de 61 fases (subdividida)",
         "status": "BLOCKED",
         "dependsOn": [
           "P2-020",
@@ -1353,13 +1354,13 @@
         ],
         "acceptance": "Subdividida em P2-020..P2-022.",
         "evidence": [],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P2-015",
         "area": "catalogo",
         "priority": "P2",
-        "title": "Biblioteca de ~400 itens (subdividida)",
+        "title": "Biblioteca de 420 itens (subdividida)",
         "status": "BLOCKED",
         "dependsOn": [
           "P2-023",
@@ -1371,7 +1372,7 @@
         ],
         "acceptance": "Subdividida em P2-023..P2-025.",
         "evidence": [],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P2-016",
@@ -1388,7 +1389,7 @@
         ],
         "acceptance": "Subdividida em P2-027/P2-028.",
         "evidence": [],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "AUT-004",
@@ -1404,7 +1405,7 @@
         ],
         "acceptance": "Sessão real executada e commit produzido.",
         "evidence": [],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "ONLINE-006",
@@ -1426,7 +1427,7 @@
           "docs/online/local-validation.md",
           "homologacao/evidencias/supabase-local.txt"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "ONLINE-007",
@@ -1442,7 +1443,7 @@
         ],
         "acceptance": "Projeto autorizado, SMTP, dois navegadores, RLS e ranking.",
         "evidence": [],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "P2-032",
@@ -1466,7 +1467,7 @@
           "tests/e2e/qa_corte.py",
           "simulador-corte/index.html"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "ISS-002",
@@ -1491,7 +1492,7 @@
           "tests/board.test.mjs",
           "tests/e2e/qa_board.py"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "ISS-004",
@@ -1499,7 +1500,7 @@
         "priority": "P2",
         "issue": 4,
         "title": "Ensaio, distância de cabo, phantom e redundância",
-        "status": "IMPLEMENTED",
+        "status": "VALIDATED",
         "dependsOn": [
           "P2-007"
         ],
@@ -1515,7 +1516,7 @@
           "src/ui/rehearsal-panel.js",
           "tests/rehearsal.test.mjs"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "ISS-005",
@@ -1538,7 +1539,7 @@
           "tests/operation.test.mjs",
           "tests/e2e/qa_operacao.py"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "ISS-010",
@@ -1546,7 +1547,7 @@
         "priority": "P2",
         "issue": 10,
         "title": "PT/EN/ES com seletor, fallback e persistência",
-        "status": "IMPLEMENTED",
+        "status": "VALIDATED",
         "dependsOn": [
           "P1-011"
         ],
@@ -1560,7 +1561,7 @@
           "src/i18n/phases-es.js",
           "tests/i18n-phases.test.mjs"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "ISS-012",
@@ -1583,7 +1584,7 @@
           "tests/timer.test.mjs",
           "tests/e2e/qa_timer_lang.py"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "ISS-016",
@@ -1591,7 +1592,7 @@
         "priority": "P2",
         "issue": 16,
         "title": "Fechamento financeiro, patrimônio e idempotência",
-        "status": "IMPLEMENTED",
+        "status": "VALIDATED",
         "dependsOn": [
           "P1-008"
         ],
@@ -1605,7 +1606,7 @@
           "tests/shop.test.mjs",
           "tests/e2e/qa_day_shop.py"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "ISS-017",
@@ -1627,7 +1628,7 @@
           "tests/day-panel.test.mjs",
           "tests/e2e/qa_day_shop.py"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "ISS-020",
@@ -1649,7 +1650,7 @@
           "tests/e2e/qa_board.py",
           "tests/e2e/qa_carreira_inicial.py"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "ISS-022",
@@ -1657,7 +1658,7 @@
         "priority": "P2",
         "issue": 22,
         "title": "Câmera PTZ com SDI, HDMI, NDI e PoE",
-        "status": "IMPLEMENTED",
+        "status": "VALIDATED",
         "dependsOn": [
           "P2-007"
         ],
@@ -1671,7 +1672,7 @@
           "tests/engine-ptz.test.mjs",
           "src/data/academy.js"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "ISS-023",
@@ -1679,7 +1680,7 @@
         "priority": "P2",
         "issue": 23,
         "title": "Organizar bancada, snap e pontos de dobra",
-        "status": "IMPLEMENTED",
+        "status": "VALIDATED",
         "dependsOn": [
           "ISS-002"
         ],
@@ -1694,7 +1695,7 @@
           "tests/selection.test.mjs",
           "tests/e2e/qa_board.py"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "ISS-026",
@@ -1715,7 +1716,7 @@
           "docs/planejamento/github-issues-matrix.md",
           "tests/campaign2.test.mjs"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       },
       {
         "id": "ISS-028",
@@ -1723,7 +1724,7 @@
         "priority": "P2",
         "issue": 28,
         "title": "Áudio profissional, P10, phantom, IFB, intercom e tally",
-        "status": "IMPLEMENTED",
+        "status": "VALIDATED",
         "dependsOn": [
           "P2-007"
         ],
@@ -1738,7 +1739,7 @@
           "src/engine/graph.js",
           "tests/audio-pro.test.mjs"
         ],
-        "updatedAt": "2026-12-05T16:26:37.604Z"
+        "updatedAt": "2026-12-05T17:18:07.688Z"
       }
     ]
   },
@@ -1748,11 +1749,11 @@
     "catalog": 398,
     "fixed": 5,
     "categories": 7,
-    "phases": 60,
+    "phases": 61,
     "intro": 8,
     "operator": 2,
-    "production": 50,
-    "campaign": 52,
+    "production": 51,
+    "campaign": 53,
     "departments": 12,
     "professionals": 17,
     "roles": 66,
@@ -2473,8 +2474,8 @@
     {
       "id": "temporada-completa",
       "name": "Temporada completa",
-      "desc": "As 18 produções finais: documentário, cozinha, arena, congresso, casamento, comédia, telemedicina, aula, leilão, desfile, feira, Natal, campeonato, festival, ópera, eleição, formatura e final esportiva.",
-      "phases": 18
+      "desc": "As 19 produções finais: documentário, cozinha, arena, congresso, casamento, comédia, telemedicina, aula, leilão, desfile, feira, Natal, campeonato, festival, ópera, eleição, formatura, final esportiva e estúdio remoto com PTZ/NDI/PoE.",
+      "phases": 19
     }
   ],
   "chapters": [
@@ -38135,19 +38136,111 @@
           "hint": "O switcher SDI de 24 entradas e o replay de quatro canais pesam; não duplique equipamento que o distribuidor resolve."
         }
       ]
+    },
+    {
+      "id": "c31-estudio-ptz-remoto",
+      "title": "C31 · Estúdio remoto com PTZ, NDI e PoE",
+      "client": "Rede regional · telejornal de estúdio remoto",
+      "chapter": "Televisão",
+      "minLevel": 52,
+      "budget": 7000,
+      "intro": false,
+      "requires": [
+        "c30-final-esportiva"
+      ],
+      "recommended": "profissional",
+      "summary": "Telejornal de 1 hora num estúdio remoto montado em sala comercial. Uma câmera PTZ NDI alimentada por PoE, vídeo pela rede até um decoder NDI → HDMI, corte numa mesa SDI, encoder separado para a internet e um segundo link de reserva. O controle de pan/tilt/zoom e o tally ficam à parte do programa.",
+      "reqCount": 12,
+      "referenceCost": 4071,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "ptz",
+          "label": "Câmera PTZ no ar",
+          "type": "reach",
+          "hint": "A PTZ precisa estar ativa (AC ou PoE) e com o vídeo chegando à internet."
+        },
+        {
+          "id": "ndi",
+          "label": "Vídeo da PTZ chega por NDI",
+          "type": "via",
+          "hint": "Ligue a saída NDI da câmera ao decoder NDI → HDMI. O cabo de controle não carrega imagem."
+        },
+        {
+          "id": "decoder",
+          "label": "Decoder NDI → HDMI na régie",
+          "type": "count",
+          "hint": "O fluxo NDI precisa virar HDMI antes de entrar no conversor para a mesa SDI."
+        },
+        {
+          "id": "mixer",
+          "label": "Corte na mesa SDI",
+          "type": "reach",
+          "hint": "A mesa junta o vídeo da PTZ, o áudio e manda o programa ao encoder."
+        },
+        {
+          "id": "encoder",
+          "label": "Programa indo pelo encoder separado",
+          "type": "through",
+          "hint": "O encoder SDI recebe a saída da mesa e é o único caminho da mesa até a internet."
+        },
+        {
+          "id": "mv",
+          "label": "Monitor no corte",
+          "type": "monitor",
+          "hint": "Ligue um monitor SDI numa saída da mesa de corte para acompanhar o programa."
+        },
+        {
+          "id": "ptz-op",
+          "label": "Operador de PTZ contratado",
+          "type": "count",
+          "hint": "Alguém precisa operar os presets e o pan/tilt/zoom da câmera robótica."
+        },
+        {
+          "id": "tally",
+          "label": "Central de tally no estúdio",
+          "type": "count",
+          "hint": "A central acende a luz da câmera no ar. Tally é controle, não imagem."
+        },
+        {
+          "id": "backup",
+          "label": "Internet principal e link de reserva",
+          "type": "count",
+          "hint": "O ponto de internet do local e o modem 4G são os dois destinos do programa."
+        },
+        {
+          "id": "op",
+          "label": "Operador de corte contratado",
+          "type": "count",
+          "hint": "Alguém precisa cortar o telejornal e chamar os planos da PTZ."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "Confira AC ou PoE na câmera, a energia do decoder, do conversor, da mesa, do encoder, do monitor, do switch, do modem e da central de tally."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "O conversor HDMI → SDI é barato e evita trocar a mesa inteira; o switch PoE substitui a fonte da câmera."
+        }
+      ]
     }
   ],
   "tests": {
     "ok": true,
-    "pass": 418,
+    "pass": 459,
     "fail": 0,
     "command": "npm test",
-    "logTail": "  type: 'test'\n  ...\n1..418\n# tests 418\n# suites 0\n# pass 418\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 568.2854\n"
+    "logTail": "  type: 'test'\n  ...\n1..459\n# tests 459\n# suites 0\n# pass 459\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 634.0798\n"
   },
   "browser": {
-    "pass": 464,
+    "pass": 483,
     "fail": 0,
-    "note": "23 QAs: 36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 27 portal; 28 enciclopédia; 14 academia (21 exercícios); 12 sandbox; 14 SOS; 8 esportes; 14 online visitante; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte; 40 bancada; 47 operação; 12 cronômetro/idioma; 8 financeiro; 49 dia do evento/loja.",
+    "note": "24 QAs: 36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 27 portal; 28 enciclopédia; 14 academia (21 exercícios); 12 sandbox; 14 SOS; 8 esportes; 14 online visitante; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte; 52 bancada/comandos de dobra; 47 operação; 12 cronômetro/idioma; 9 financeiro; 49 dia/loja; 6 ensaio com falhas.",
     "portal": {
       "pass": 27,
       "fail": 0
@@ -38221,7 +38314,7 @@
       "fail": 0
     },
     "board": {
-      "pass": 40,
+      "pass": 52,
       "fail": 0
     },
     "operation": {
@@ -38233,13 +38326,17 @@
       "fail": 0
     },
     "finance": {
-      "pass": 8,
+      "pass": 9,
       "fail": 0
     },
     "dayShop": {
       "pass": 49,
       "fail": 0
     },
-    "date": "2026-12-06T00:30:00.000Z"
+    "rehearsal": {
+      "pass": 6,
+      "fail": 0
+    },
+    "date": "2026-12-06T02:30:00.000Z"
   }
 }

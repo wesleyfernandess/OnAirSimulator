@@ -24,7 +24,7 @@ Estados: **Implementado**, **Parcial**, **Fundação**, **Bloqueado**, **Pendent
 
 | ID | Requisito | Estado | Evidência | Próxima ação |
 |---|---|---|---|---|
-| CAM-01 | ~60 fases | Implementado (60) | A/B + F1-F20 + C1-C30, com referência e testes | Manter evidências de QA por capítulo |
+| CAM-01 | ~61 fases | Implementado (60) | A/B + F1-F20 + C1-C30, com referência e testes | Manter evidências de QA por capítulo |
 | CAM-02 | Capítulos e progressão visual | Implementado | `CHAPTERS`, tela de fases | — |
 | CAM-03 | Próxima missão recomendada | Implementado | `app.js` | — |
 | CAM-04 | Dificuldade progressiva | Implementado | `recommendedDifficulty` | — |
@@ -120,6 +120,6 @@ Estados: **Implementado**, **Parcial**, **Fundação**, **Bloqueado**, **Pendent
 
 ## Leitura honesta
 
-O jogo já é uma entrega grande e jogável (60 fases, 420 itens, 20 Academia, 20 SOS, inspector,
+O jogo já é uma entrega grande e jogável (61 fases, 420 itens, 20 Academia, 20 SOS, inspector,
 recordes e 10 certificações), mas **não** é a plataforma completa: operação integrada, avaliações de capítulo,
 online hospedado e conteúdo avançado seguem no backlog. As linhas **Pendente/Bloqueado** são o escopo real restante.

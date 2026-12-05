@@ -669,6 +669,12 @@ export const PHASES_EN = {
     client: 'National League · grand final at the arena',
     summary: 'The season’s grand final, with three hours of play in the arena. Four cameras, four-channel replay, score and stats CG, five audio sources, a return feed for the commentator, tally, intercom, genlock and a redundant internet link with bonding.',
     chapter: 'Sports'
+  },
+  'c31-estudio-ptz-remoto': {
+    title: 'C31 · Remote studio with PTZ, NDI and PoE',
+    client: 'Regional network · remote studio newscast',
+    summary: 'A one-hour newscast in a remote studio set up in a commercial room. One NDI PTZ camera powered by PoE, video over the network to an NDI to HDMI decoder, switching on an SDI mixer, a separate encoder for the internet and a second backup link. Pan/tilt/zoom control and tally stay separate from the program.',
+    chapter: 'Television'
   }
 };
 export default PHASES_EN;

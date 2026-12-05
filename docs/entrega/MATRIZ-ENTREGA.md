@@ -35,7 +35,7 @@ Atualizado em 2026-12-05. Esta matriz evita confundir implementação, fundaçã
 | Integração montagem × operação | Bloqueada por contrato | P4-001 |
 | Editor de fases | Não implementado | backlog |
 | Patrimônio/contratos/turmas/multiplayer | Não implementado | backlog |
-| 60 fases | Implementado | `homologacao/checkpoint.json`, testes |
+| 61 fases | Implementado | `homologacao/checkpoint.json`, testes |
 | 420 itens | Implementado | `homologacao/checkpoint.json`, `catalog-expansion.test.mjs` |
 | Vídeos/capas | Não produzidos | backlog |
 

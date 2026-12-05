@@ -208,8 +208,8 @@ test('localizeEquipment: traduz icônicos e preserva id, portas, preço e roles'
 });
 
 test('localizeEquipment: equipamento sem dicionário mantém o texto original em PT', () => {
-  // cam-4k-fixa existe no catálogo, mas não tem entrada em equipment.* de propósito.
-  const original = CATALOG['cam-4k-fixa'];
+  // Id sintético fora dos mapaspara provar o fallback PT.
+  const original = { id: 'fora-do-mapa', name: 'Aparelho de teste', desc: 'Texto em português', cat: 'Vídeo', price: 1, roles: [], ports: [] };
   const localized = localizeEquipment('en', original);
 
   assert.notStrictEqual(localized, original);
@@ -229,7 +229,10 @@ test('localizePhase: F1 traduz conteúdo e preserva id/requisitos', () => {
 
   assert.notStrictEqual(localized, f1);
   assert.equal(localized.id, f1.id);
-  assert.strictEqual(localized.requirements, f1.requirements);
+  assert.deepEqual(localized.requirements.map((r) => r.id), f1.requirements.map((r) => r.id));
+  assert.deepEqual(localized.requirements.map((r) => r.check), f1.requirements.map((r) => r.check));
+  assert.notEqual(localized.requirements[0].label, f1.requirements[0].label);
+  assert.deepEqual(f1.requirements, JSON.parse(JSON.stringify(f1.requirements)), 'o original não pode ser mutado');
   assert.equal(localized.title, en.phases['f1-forum'].title);
   assert.equal(localized.summary, en.phases['f1-forum'].summary);
   assert.equal(localized.client, en.phases['f1-forum'].client);

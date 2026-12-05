@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T15:42:34.769Z",
+  "generated_at": "2026-12-05T16:59:03.121Z",
   "generator": "tools/homologacao/build-edge-engine.mjs",
   "bundle": "onair-edge-engine",
   "bundle_version": "1.0.0",
@@ -61,15 +61,20 @@
       "sha256": "167d32ce4776e9df080f5f708560ff65840f19a96e654f427713a23d7d4b8037",
       "bytes": 41951
     },
+    "data/campaign7.js": {
+      "source": "src/data/campaign7.js",
+      "sha256": "6b161b24dbc1f6eddc3efe29a47528c541ff35215d7ab67f45b2f9d489e9a3ff",
+      "bytes": 6139
+    },
     "data/briefings.js": {
       "source": "src/data/briefings.js",
-      "sha256": "81caec27be64e38b69c064336805a2b7051c3d3de8380b88d84150262b5335f8",
-      "bytes": 84065
+      "sha256": "5636a2f40839b92c573f391927c8da5c5b29f2409d88d2bf71fbf640cdbbedfe",
+      "bytes": 84135
     },
     "data/solutions.js": {
       "source": "src/data/solutions.js",
-      "sha256": "022567680fc07117073f3c4f28f2033531a5a4d1fc318b3dd8da5c92b4bfeb0f",
-      "bytes": 137354
+      "sha256": "4e4ae54d9c944592b239157c98c4de439adbdf892edae269e6070dcb083586d1",
+      "bytes": 137468
     },
     "data/solutions-campaign4.js": {
       "source": "src/data/solutions-campaign4.js",
@@ -85,6 +90,11 @@
       "source": "src/data/solutions-campaign6.js",
       "sha256": "e05291fa6243f7c7fd19f4e7467d5c6d1f3a09581640b5550dda9fa035d1af6e",
       "bytes": 39968
+    },
+    "data/solutions-campaign7.js": {
+      "source": "src/data/solutions-campaign7.js",
+      "sha256": "af2e3d13d4b9515521a40978f915de734988710528575e023b905efaf7e3f3b0",
+      "bytes": 4484
     },
     "data/equipment.js": {
       "source": "src/data/equipment.js",
@@ -108,8 +118,8 @@
     },
     "engine/graph.js": {
       "source": "src/engine/graph.js",
-      "sha256": "d6d0279eb1714c08146f362f19ac992eacda688897eeb0473dde9ff946726ca0",
-      "bytes": 26843
+      "sha256": "09a3db4011cbd42dd696ed3ee91272a0620647fd3f4b597b5295036e145caccf",
+      "bytes": 32139
     }
   },
   "exports": [
@@ -135,8 +145,8 @@
   ],
   "hashes": {
     "catalog": "8527f4f3bdbbb8423225db8608ec854fc940db3f076a4913981b171f1779a1fe",
-    "phases": "74d9fba791df5fbe8a401906cf2f795c4b79879185248154215adfaa7702b25c",
-    "engine": "d6d0279eb1714c08146f362f19ac992eacda688897eeb0473dde9ff946726ca0",
-    "bundle": "2b3d4926f27acb97c0c37e67abb9a04bee07d7282bbf451b2dd873d354ff11ca"
+    "phases": "71591988315808291f8f7d9b129fb6fa5f6e199de539c78f35253ae353d37393",
+    "engine": "09a3db4011cbd42dd696ed3ee91272a0620647fd3f4b597b5295036e145caccf",
+    "bundle": "66902f29510c739b2809dffbde097666afa513c58b98140ae2d311bd0a75d6fc"
   }
 }

@@ -210,10 +210,16 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 #wires path.rf{stroke-dasharray:3 7}
 #wires path.flow{stroke-dasharray:10 8;animation:flow .5s linear infinite;filter:drop-shadow(0 0 4px currentColor);opacity:1}
 @keyframes flow{to{stroke-dashoffset:-18}}
+/* Alça da dobra ajustável: area de toque generosa, ponto pequeno e foco visível. */
+#wires .bend-handle{cursor:move;pointer-events:all;outline:none}
+#wires .bend-handle .hit{fill:#ffb21e1f}
+#wires .bend-handle .ring{fill:#0d0f12;stroke:var(--amb);stroke-width:2.5}
+#wires .bend-handle .core{fill:var(--amb)}
+#wires .bend-handle:hover .ring,#wires .bend-handle:focus-visible .ring{stroke-width:4;filter:drop-shadow(0 0 5px var(--amb))}
 /* Barra de ferramentas da bancada: sticky dentro do estágio, quebra linha no celular. */
 #boardBar{position:sticky;top:0;left:0;z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px;background:#0d0f12f2;border-bottom:1px solid var(--line);font-family:Barlow,sans-serif}
 #boardBar .btool{min-height:40px;padding:0 12px;border-radius:8px;border:1px solid #47505c;background:var(--card);color:var(--amb);font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.03em}
-#boardBar .btool:hover,#boardBar .btool:focus-visible{border-color:var(--amb);background:#2a2213}
+#boardBar .btool:hover,#boardBar .btool:focus-visible,#boardBar .btool[aria-pressed="true"]{border-color:var(--amb);background:#2a2213}
 #boardBar .cablefilter{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
 #boardBar .cablefilter button{min-height:40px;padding:0 10px;border-radius:7px;border:1px solid var(--line);background:#15181d;color:var(--mute);font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.02em}
 #boardBar .cablefilter button:hover{border-color:#47505c;color:var(--ink)}
@@ -267,6 +273,7 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
   <section id="stage" aria-label="Bancada de montagem">
     <div id="boardBar" role="toolbar" aria-label="Ferramentas da bancada">
       <button class="btool" id="bOrganize" type="button" aria-label="Organizar equipamentos por zona: palco à esquerda, régie no centro, saída à direita">Organizar</button>
+      <button class="btool" id="bHarness" type="button" aria-pressed="false" aria-label="Chicote: separar levemente cabos do mesmo fluxo no desenho, sem alterar conexões">Chicote</button>
       <div class="seltools" role="group" aria-label="Seleção múltipla: Shift+clique nos equipamentos">
         <button class="btool" id="bSelClear" type="button" disabled aria-label="Limpar seleção">Limpar</button>
         <span class="selcount" id="selCount" aria-live="polite"></span>

@@ -1,7 +1,7 @@
 {
-  "pass": 464,
+  "pass": 483,
   "fail": 0,
-  "note": "23 QAs: 36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 27 portal; 28 enciclopédia; 14 academia (21 exercícios); 12 sandbox; 14 SOS; 8 esportes; 14 online visitante; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte; 40 bancada; 47 operação; 12 cronômetro/idioma; 8 financeiro; 49 dia do evento/loja.",
+  "note": "24 QAs: 36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 27 portal; 28 enciclopédia; 14 academia (21 exercícios); 12 sandbox; 14 SOS; 8 esportes; 14 online visitante; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte; 52 bancada/comandos de dobra; 47 operação; 12 cronômetro/idioma; 9 financeiro; 49 dia/loja; 6 ensaio com falhas.",
   "portal": { "pass": 27, "fail": 0 },
   "game": { "pass": 18, "fail": 0 },
   "career": { "pass": 36, "fail": 0 },
@@ -20,10 +20,11 @@
   "records": { "pass": 24, "fail": 0 },
   "monitor": { "pass": 3, "fail": 0 },
   "cut": { "pass": 6, "fail": 0 },
-  "board": { "pass": 40, "fail": 0 },
+  "board": { "pass": 52, "fail": 0 },
   "operation": { "pass": 47, "fail": 0 },
   "timerLang": { "pass": 12, "fail": 0 },
-  "finance": { "pass": 8, "fail": 0 },
+  "finance": { "pass": 9, "fail": 0 },
   "dayShop": { "pass": 49, "fail": 0 },
-  "date": "2026-12-06T00:30:00.000Z"
+  "rehearsal": { "pass": 6, "fail": 0 },
+  "date": "2026-12-06T02:30:00.000Z"
 }

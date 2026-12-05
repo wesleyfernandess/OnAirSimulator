@@ -1,6 +1,6 @@
 // Certificações internas do jogo. Não são acreditações profissionais externas.
 // Cada certificação exige a conclusão de um conjunto de fases; a UI mostra progresso e badge.
-import { INTRO, OPERATOR, CAMPAIGN2, CAMPAIGN3, CAMPAIGN4, CAMPAIGN5, CAMPAIGN6 } from './briefings.js';
+import { INTRO, OPERATOR, CAMPAIGN2, CAMPAIGN3, CAMPAIGN4, CAMPAIGN5, CAMPAIGN6, CAMPAIGN7 } from './briefings.js';
 
 const ids = (list) => list.map((p) => (typeof p === 'string' ? p : p.id));
 
@@ -71,8 +71,8 @@ export const CERTIFICATIONS = [
   {
     id: 'temporada-completa',
     name: 'Temporada completa',
-    desc: 'As 18 produções finais: documentário, cozinha, arena, congresso, casamento, comédia, telemedicina, aula, leilão, desfile, feira, Natal, campeonato, festival, ópera, eleição, formatura e final esportiva.',
-    phases: [...ids(CAMPAIGN4), ...ids(CAMPAIGN5), ...ids(CAMPAIGN6)],
+    desc: 'As 19 produções finais: documentário, cozinha, arena, congresso, casamento, comédia, telemedicina, aula, leilão, desfile, feira, Natal, campeonato, festival, ópera, eleição, formatura, final esportiva e estúdio remoto com PTZ/NDI/PoE.',
+    phases: [...ids(CAMPAIGN4), ...ids(CAMPAIGN5), ...ids(CAMPAIGN6), ...ids(CAMPAIGN7)],
     color: 'amber',
   },
 ];

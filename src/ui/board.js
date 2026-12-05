@@ -136,6 +136,85 @@ export function bendPoints(x1, y1, x2, y2) {
   return [a, { x: midX, y: a.y }, { x: midX, y: b.y }, b];
 }
 
+/* ---------- dobras ajustáveis e chicote (#23) ---------- */
+// Tudo aqui é puro: recebe cabos, devolve cópias novas e nunca mexe em ids, portas ou conexões.
+// `bend` pode ser { x, y } (uma dobra) ou { points: [{x,y}, …] } (várias); o roteador usa a mesma lista.
+
+const coord = (v) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+};
+
+// Pontos válidos da dobra de um cabo, na ordem em que o cabo deve atravessá-los.
+export function cableBendPoints(cable) {
+  const bend = cable?.bend;
+  if (!bend || typeof bend !== 'object') return [];
+  const raw = Array.isArray(bend.points) ? bend.points : [bend];
+  const pts = [];
+  for (const p of raw) {
+    const x = coord(p?.x), y = coord(p?.y);
+    if (x !== null && y !== null) pts.push({ x, y });
+  }
+  return pts;
+}
+
+const withBend = (cable, bend) => {
+  const next = { ...cable };
+  if (bend == null) delete next.bend;
+  else next.bend = bend;
+  return next;
+};
+
+// Cria (ou reposiciona) a primeira dobra. Pontos extras de uma dobra múltipla são preservados.
+export function addBend(cable, x, y) {
+  if (!cable || typeof cable !== 'object') return cable;
+  const px = coord(x), py = coord(y);
+  if (px === null || py === null) return { ...cable };
+  const pts = cableBendPoints(cable);
+  if (pts.length > 1 && Array.isArray(cable.bend.points)) {
+    return withBend(cable, { points: [{ x: px, y: py }, ...pts.slice(1)] });
+  }
+  return withBend(cable, { x: px, y: py });
+}
+
+// Move a dobra principal; se o cabo ainda não tem dobra, cria uma no lugar pedido.
+export function moveBend(cable, x, y) {
+  return addBend(cable, x, y);
+}
+
+// Remove apenas a dobra, mantendo todas as outras propriedades do cabo (incluindo id e portas).
+export function clearBend(cable) {
+  if (!cable || typeof cable !== 'object') return cable;
+  if (!('bend' in cable)) return { ...cable };
+  return withBend(cable, null);
+}
+
+// Deslocamento determinístico (poucos px) do enésimo cabo de um mesmo chicote: 0, +4, -4, +8, -8…
+export function harnessOffset(index) {
+  const i = Number(index);
+  if (!Number.isFinite(i)) return 0;
+  const k = Math.max(0, Math.floor(i));
+  const step = Math.ceil(k / 2) * 4;
+  return step === 0 ? 0 : (k % 2 === 0 ? -step : step);
+}
+
+// Cabos do mesmo fluxo: mesmo tipo e ponta em comum (paralelos) ou em sequência (encadeados).
+// Aceita objetos cabo ou ids; nunca altera a lista recebida.
+export function sameFlow(a, b, cables) {
+  const list = Array.isArray(cables) ? cables : [];
+  const find = (v) => {
+    if (v == null) return null;
+    if (typeof v !== 'object') return list.find((c) => c?.id === v) || null;
+    return list.includes(v) ? v : (list.find((c) => c?.id === v.id) || null);
+  };
+  const A = find(a), B = find(b);
+  if (!A || !B || A === B) return false;
+  if (normalize(A.type) !== normalize(B.type)) return false;
+  const aFrom = A.from?.uid, aTo = A.to?.uid, bFrom = B.from?.uid, bTo = B.to?.uid;
+  return (aFrom != null && (aFrom === bFrom || aFrom === bTo))
+    || (aTo != null && (aTo === bFrom || aTo === bTo));
+}
+
 // Famílias visuais do filtro de cabos. Um mesmo cabo pode aparecer em mais de uma família
 // quando o padrão carrega mais de um tipo de sinal (NDI/Dante são vídeo/áudio por rede).
 const FAMILIES = {

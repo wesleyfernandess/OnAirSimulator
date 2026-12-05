@@ -4,12 +4,15 @@
 import pt from './pt.js';
 import en from './en.js';
 import es from './es.js';
+import REQUIREMENTS_EN from './requirements-en.js';
+import REQUIREMENTS_ES from './requirements-es.js';
 
 export const SUPPORTED = Object.freeze(['pt', 'en', 'es']);
 export const DEFAULT_LANGUAGE = 'en';
 export const STORAGE_KEY = 'onair-lang';
 
 const DICTIONARIES = Object.freeze({ pt, en, es });
+const REQUIREMENT_MAPS = Object.freeze({ en: REQUIREMENTS_EN, es: REQUIREMENTS_ES });
 
 // HTML lang usa BCP 47: português brasileiro é pt-BR, inglês e espanhol não precisam de região.
 const DOCUMENT_LANGUAGE = Object.freeze({ pt: 'pt-BR', en: 'en', es: 'es' });
@@ -229,6 +232,21 @@ export function localizePhase(lang, phase) {
       localizeRundownItem(item, translated && Array.isArray(entry.rundown) ? entry.rundown[index] : undefined)
     )
     : phase.rundown;
+
+  // Checklist: traduz label/hint sem tocar em id/check/reference da fase original.
+  const language = normalizeLanguage(lang);
+  const reqMap = REQUIREMENT_MAPS[language]?.[phase.id];
+  if (reqMap && Array.isArray(phase.requirements)) {
+    out.requirements = phase.requirements.map((r) => {
+      const tr = r && typeof r.id === 'string' ? reqMap[r.id] : null;
+      if (!tr) return r;
+      return {
+        ...r,
+        label: isText(tr.label) ? tr.label : r.label,
+        hint: isText(tr.hint) ? tr.hint : r.hint,
+      };
+    });
+  }
 
   return out;
 }

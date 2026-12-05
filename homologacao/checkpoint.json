@@ -7,21 +7,21 @@
   "prUrl": "https://github.com/wesleyfernandess/OnAirSimulator/pull/30",
   "status": "READY_FOR_REVIEW",
   "done": false,
-  "session": 19,
-  "currentTask": "ISS-005",
-  "nextTask": "ISS-016",
+  "session": 20,
+  "currentTask": "ISS-028",
+  "nextTask": "ISS-028",
   "lastCommit": "2cbb001",
   "lastStableCommit": "9ffc33c",
   "tests": {
-    "node": "418/418",
-    "browser": "464/464 (23 QAs)"
+    "node": "459/459",
+    "browser": "483/483 (24 QAs: bancada 52, operação 47, dia/loja 49, ensaio 6, financeiro 9, cronômetro/idioma 12)"
   },
   "blockers": [
     "Claude Code CLI sem autenticação válida neste ambiente (Invalid API key). Executor real: OpenCode.",
     "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
   ],
-  "notes": "Entrega ampliada no PR #30: 60 fases, 420 itens, 26 portas, carreira A1-A8, 10 certificações, teste prático de corte, Supabase local validado com RLS/OTP/submit-run e recompensas idempotentes (0004), configuração Supabase externa para GitHub Pages, operação com áudio/GC/replay/tally/PTZ, dia do evento com 12 acontecimentos, loja/inventário, cronômetro, seleção múltipla e 60 fases em EN/ES. 5 issues validadas e 7 parciais com limitações explícitas; nada mesclado.",
-  "updatedAt": "2026-12-05T16:42:50.277Z",
+  "notes": "Entrega final no PR #30: 61 fases, 420 itens, 26 portas, 21 exercícios, 10 certificações, 12 issues validadas na homologação com limitações documentadas, Supabase local com RLS/OTP/submit-run e recompensas idempotentes, Supabase externo preparado para GitHub Pages. Sem merge e sem alteração do site oficial.",
+  "updatedAt": "2026-12-05T17:18:27.255Z",
   "autonomy": {
     "supervisorTest": "PASS real OpenCode em 2026-12-05 12:21 (P2-006; limite de passos, trabalho concluído manualmente)",
     "executor": "OpenCode real; Claude Code com auth inválida",
@@ -38,11 +38,11 @@
     "professionals": 17,
     "fixed": 5,
     "departments": 12,
-    "phases": 60,
+    "phases": 61,
     "intro": 8,
     "operator": 2,
-    "production": 50,
-    "cards": 60,
+    "production": 51,
+    "cards": 61,
     "icons": 191
   },
   "difficulty": {
@@ -142,12 +142,13 @@
       "c27-opera-legendas",
       "c28-apuracao-eleitoral",
       "c29-formatura-militar",
-      "c30-final-esportiva"
+      "c30-final-esportiva",
+      "c31-estudio-ptz-remoto"
     ],
     "localRecording": [
       "b1-gravacao"
     ],
-    "tests": "246/246 unitárias + 304/304 navegador"
+    "tests": "459/459 unitárias + 483/483 navegador"
   },
   "catalog": {
     "taxonomy": "src/data/taxonomy.js",

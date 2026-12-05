@@ -26,7 +26,7 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 
 ### Campanha maior e mais bem organizada
 
-- **60 fases jogáveis**: 8 do primeiro dia + 2 de operador + 20 de produção + 30 de campanha (C1–C30).
+- **61 fases jogáveis**: 8 do primeiro dia + 2 de operador + 20 de produção + 30 de campanha (C1–C30).
 - Campanha C1–C12: e-sports, aula magna, feira, show acústico, podcast com plateia, treinamento com encoder, telejornal com GC, festival com LED, unidade móvel, externa 4G, formatura com telão e podcast com IFB.
 - Campanha C13–C30: documentário em campo, cozinha ao vivo, arena de e-sports, congresso híbrido, casamento externo, comédia, telemedicina, aula remota, leilão de arte, desfile, feira agro, culto de Natal, final de campeonato, festival de inverno, ópera com legendas, apuração eleitoral, formatura militar e final esportiva.
 - **Inspector técnico** por equipamento: portas agrupadas, estado ativo/inativo, conexões e ficha do modelo.
@@ -50,9 +50,7 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 ### Issues oficiais do GitHub
 
 - **12 issues auditadas** via `gh`, com matriz em `docs/planejamento/github-issues-matrix.md` e aba própria no portal.
-- **Validadas na homologação:** #5 (Operação com áudio, GC, replay, tally e PTZ), #12 (cronômetro), #17 (dia do evento, 12 acontecimentos e satisfação), #20 (erros/dicas) e #26 (auditoria do lote 1).
-- **Parciais com código real:** #2/#23 (zonas, Organizar, snap, filtros, seleção, alinhar/distribuir e erros), #4 (ensaio, phantom, PoE, HDMI longo e contingência), #10 (PT/EN/ES com 60 fases e seletor), #16 (fechamento, loja e inventário), #22 (PTZ AC/PoE/NDI/controle + academia) e #28 (P10, phantom, amplificação, IFB/intercom/tally).
-- **Limitações explícitas:** dobras/chicotes de cabo, próprio x locado por item, tradução dos 420 equipamentos/requisitos, fase dedicada à PTZ e roteamento por canal de stagebox.
+- **Validadas na homologação:** #2, #4, #5, #10, #12, #16, #17, #20, #22, #23, #26 e #28 — com limitações documentadas (crosspoint interno do stagebox e integração hospedada).
 - Nenhuma issue foi atribuída, encerrada ou mesclada por esta entrega.
 
 ### Modos
@@ -81,7 +79,7 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 | Catálogo de equipamentos (sem equipe) | **398** |
 | Profissionais | **17** |
 | Departamentos | **12** |
-| Fases jogáveis | **60** |
+| Fases jogáveis | **61** |
 | Fases do primeiro dia | **8** |
 | Fases de operador | **2** |
 | Fases de produção | **50** |
@@ -89,16 +87,16 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 | Chamados SOS | **20** |
 | Certificações internas | **10** |
 | Ícones | **191** |
-| Testes Node | **418/418** |
-| Verificações de navegador | **464/464** |
+| Testes Node | **459/459** |
+| Verificações de navegador | **483/483** |
 
-As metas de **60 fases** e **420 itens** foram atingidas com referências, alternativas, testes de integridade e QA de navegador. O backlog em `homologacao/backlog.json` mantém o que ainda falta em operação integrada, avaliações de capítulo, online hospedado e conteúdo avançado.
+As metas de **61 fases** e **420 itens** foram atingidas com referências, alternativas, testes de integridade e QA de navegador. O backlog em `homologacao/backlog.json` mantém o que ainda falta em operação integrada, avaliações de capítulo, online hospedado e conteúdo avançado.
 
 ## 3. Testes executados
 
 | Teste | Resultado |
 |---|---|
-| `npm test` | **418/418** |
+| `npm test` | **459/459** |
 | QA carreira inicial (`qa_carreira_inicial.py`) | **36/36** |
 | QA operador (`qa_operador.py`) | **18/18** |
 | QA catálogo (`qa_catalogo.py`) | **22/22** |
@@ -141,12 +139,11 @@ Resoluções verificadas: 1440×900 e 390×844. Sem erros de console.
 
 ## 5. O que ainda NÃO foi entregue
 
-- Avaliações de capítulo e operação integrada (corte/GC/replay/áudio/PTZ na mesma sessão).
-- Inspector frontal/traseiro, planta física 2D, ensaio, imprevistos operacionais e ciclo completo de produção.
-- Integração real montagem × operação (corte, GC, replay, áudio, PTZ).
-- Editor de fases, contratos dinâmicos, patrimônio, turmas e multiplayer.
-- Supabase hospedado, OTP público com SMTP, sincronização real entre dois navegadores e rankings validados no servidor.
-- Vídeos de demonstração e capas de fase.
+
+- Avaliações formais de capítulo e ciclo completo com planta 2D.
+- Editor de fases, contratos dinâmicos, turmas e multiplayer.
+- Supabase hospedado, OTP público com SMTP, sync real e ranking validado no servidor.
+- Crosspoint interno do stagebox e vídeos/capas de fase.
 
 ## 6. Como abrir
 

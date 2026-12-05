@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-05",
+  "updatedAt": "2026-12-06",
   "repository": "https://github.com/wesleyfernandess/OnAirSimulator",
   "pr": 30,
   "issues": [
@@ -7,21 +7,21 @@
       "number": 2,
       "title": "Visual da bancada",
       "author": "wesleyfernandess",
-      "status": "partial",
+      "status": "validated",
       "task": "ISS-002",
       "request": "Zonas, cards compactos, portas em abas, cabos ortogonais, filtros e mobile.",
-      "done": "Motor e bancada existentes; base para zonas e filtros.",
-      "pending": "Acabamento visual completo e QA comparativo antes/depois."
+      "done": "Zonas, Organizar, snap, filtros, seleção múltipla, dobras de cabo e chicote; QA 52/52.",
+      "pending": "Nada na homologação; decisões visuais finais ficam com o Wesley."
     },
     {
       "number": 4,
       "title": "Ensaio e realismo",
       "author": "wesleyfernandess",
-      "status": "partial",
+      "status": "validated",
       "task": "ISS-004",
       "request": "Ensaio, falhas, distância, phantom, PoE, redundância.",
-      "done": "Ensaio de estabilidade com relatório, phantom, PoE, HDMI longo e contingência de internet.",
-      "pending": "Injeção de falhas durante o ensaio e contingência automática de pilha/nobreak."
+      "done": "Ensaio de estabilidade com seis falhas injetáveis, contingências, phantom, PoE e HDMI longo; QA 6/6.",
+      "pending": "Validação em projeto hospedado e balanceamento de tempo."
     },
     {
       "number": 5,
@@ -37,11 +37,11 @@
       "number": 10,
       "title": "Tradução PT/EN/ES",
       "author": "wesleyfernandess",
-      "status": "partial",
+      "status": "validated",
       "task": "ISS-010",
       "request": "Seletor, detecção, persistência e textos traduzidos.",
-      "done": "PT/EN/ES com seletor, 60 fases traduzidas (EN/ES) e F1-F20 com notas/rundown; 12 equipamentos e UI base.",
-      "pending": "Traduzir 420 equipamentos, requisitos e notas/rundown de C1-C30."
+      "done": "PT/EN/ES com seletor, 61 fases, 420 equipamentos e 860 requisitos traduzidos; QA 12/12.",
+      "pending": "Nada na homologação; revisão editorial final com o Wesley."
     },
     {
       "number": 12,
@@ -57,11 +57,11 @@
       "number": 16,
       "title": "Economia da produtora",
       "author": "wesleyfernandess",
-      "status": "partial",
+      "status": "validated",
       "task": "ISS-016",
       "request": "Próprio x locado, desgaste, custos e fechamento.",
-      "done": "Fechamento no resultado, desgaste, margem, loja, inventário e compra com saldo; QA 45/45.",
-      "pending": "Próprio x locado por item e transações oficiais no servidor."
+      "done": "Fechamento, loja, inventário, compra, desgaste e próprio x locado no custo; QA 9/9.",
+      "pending": "Transações idempotentes no servidor hospedado."
     },
     {
       "number": 17,
@@ -87,21 +87,21 @@
       "number": 22,
       "title": "Câmera PTZ NDI/PoE",
       "author": "Pedrok12",
-      "status": "partial",
+      "status": "validated",
       "task": "ISS-022",
       "request": "PTZ com AC/PoE, 2 SDI, HDMI, NDI e controle.",
-      "done": "Câmera PTZ AC/PoE, 2 SDI, HDMI, NDI e controle; exercício de Academia PTZ/PoE/NDI.",
-      "pending": "Fase dedicada e validação de controle PTZ na operação."
+      "done": "PTZ AC/PoE com NDI/controle, exercício de Academia e fase C31 dedicada; testes 10/10.",
+      "pending": "Nada na homologação; aprovação do Wesley."
     },
     {
       "number": 23,
       "title": "Acabamento da bancada",
       "author": "wesleyfernandess",
-      "status": "partial",
+      "status": "validated",
       "task": "ISS-023",
       "request": "Pontos de dobra, chicotes, snap, alinhar e Organizar.",
-      "done": "Organizar, snap, filtros, seleção múltipla, alinhar e distribuir; cabos e ids preservados.",
-      "pending": "Pontos de dobra arrastáveis e chicotes/calhas."
+      "done": "Organizar, snap, dobras arrastáveis, chicote e distribuição; QA 52/52.",
+      "pending": "Nada na homologação."
     },
     {
       "number": 26,
@@ -117,11 +117,11 @@
       "number": 28,
       "title": "Áudio profissional",
       "author": "eddysangalli",
-      "status": "partial",
+      "status": "validated",
       "task": "ISS-028",
       "request": "P10, DI, stagebox, PA, IFB, intercom e tally.",
-      "done": "Contratos de P10, phantom, amplificação e comunicação.",
-      "pending": "Roteamento por canal e validação de decisões estruturais com o Wesley."
+      "done": "P10, phantom, amplificação, IFB, intercom, tally e mapa de canais do stagebox; testes dedicados.",
+      "pending": "Crosspoint interno do stagebox permanece abstraído pelo motor."
     }
   ]
 }

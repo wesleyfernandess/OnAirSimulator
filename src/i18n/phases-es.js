@@ -669,6 +669,12 @@ export const PHASES_ES = {
     client: 'Liga Nacional · gran final en la arena',
     summary: 'La gran final de la temporada, con 3 horas de juego en la arena. Cuatro cámaras, replay de cuatro canales, GC de marcador y estadísticas, cinco fuentes de audio, retorno para el comentarista, tally, intercom, genlock y enlace de internet redundante con bonding.',
     chapter: 'Deportes'
+  },
+  'c31-estudio-ptz-remoto': {
+    title: 'C31 · Estudio remoto con PTZ, NDI y PoE',
+    client: 'Cadena regional · telediario de estudio remoto',
+    summary: 'Un telediario de una hora en un estudio remoto montado en una sala comercial. Una cámara PTZ NDI alimentada por PoE, vídeo por red hasta un decodificador NDI a HDMI, corte en una mesa SDI, un codificador separado para internet y un segundo enlace de respaldo. El control de pan/tilt/zoom y el tally quedan aparte del programa.',
+    chapter: 'Televisión'
   }
 };
 export default PHASES_ES;

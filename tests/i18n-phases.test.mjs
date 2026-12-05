@@ -1,4 +1,4 @@
-// Testes da cobertura editorial de i18n para as 60 fases (issue #10).
+// Testes da cobertura editorial de i18n para as 61 fases (issue #10).
 // Verificam mapa por fase, tradução EN/ES, fallback PT, paridade estrutural
 // e a integração com localizePhase sem mutação dos dados originais.
 import { test } from 'node:test';
@@ -40,8 +40,8 @@ function shapeOf(value, path = '', out = []) {
   return out;
 }
 
-test('mapas: 60 fases canônicas em pt/en/es, mesmos IDs e capas integradas', () => {
-  assert.equal(ALL_PHASES.length, 60, 'ALL_PHASES precisa ter exatamente 60 fases');
+test('mapas: 61 fases canônicas em pt/en/es, mesmos IDs e capas integradas', () => {
+  assert.equal(ALL_PHASES.length, 61, 'ALL_PHASES precisa ter exatamente 61 fases');
 
   for (const [lang, map] of Object.entries(MAPS)) {
     assert.deepEqual(Object.keys(map).sort(), IDS, `${lang}: IDs do mapa divergem de ALL_PHASES`);
@@ -119,7 +119,8 @@ test('localizePhase EN: aplica mapa, preserva id/requirements e não muta a fase
 
     assert.notStrictEqual(localized, phase, `${phase.id}: precisa devolver cópia`);
     assert.equal(localized.id, phase.id);
-    assert.strictEqual(localized.requirements, phase.requirements, `${phase.id}: requirements mudou`);
+    assert.deepEqual(localized.requirements.map((r) => r.id), phase.requirements.map((r) => r.id), `${phase.id}: ids dos requisitos mudaram`);
+    assert.deepEqual(localized.requirements.map((r) => r.check), phase.requirements.map((r) => r.check), `${phase.id}: checks mudaram`);
     assert.equal(localized.title, entry.title);
     assert.equal(localized.summary, entry.summary);
     assert.equal(localized.client, entry.client);
@@ -145,7 +146,7 @@ test('localizePhase ES: cobre fase de campanha e mantém horários do rundown', 
   assert.equal(localized.title, 'C30 · Gran final deportiva con enlace redundante');
   assert.equal(localized.chapter, 'Deportes');
   assert.equal(localized.id, phase.id);
-  assert.strictEqual(localized.requirements, phase.requirements);
+  assert.deepEqual(localized.requirements.map((r) => r.id), phase.requirements.map((r) => r.id));
   assert.equal(phase.title, 'C30 · Grande final esportiva com link redundante');
 });
 

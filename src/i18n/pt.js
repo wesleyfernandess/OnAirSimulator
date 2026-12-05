@@ -2,6 +2,7 @@
 // Estrutura de chaves independente de idioma: ui.*, ports.*, equipment.*, errors.*, categories.*.
 // Namespaces adicionais (chapters.* e phases.*) cobrem conteúdo editorial sem acoplar ao código.
 // Equipamentos sem entrada em equipment.* continuam em PT por fallback documentado em index.js.
+import { CATALOG } from '../data/equipment.js';
 import { PHASES_PT } from './phases-pt.js';
 
 export const pt = {
@@ -289,5 +290,7 @@ export const pt = {
     unknown: 'Erro desconhecido ({code}).'
   }
 };
+
+Object.assign(pt.equipment, Object.fromEntries(Object.entries(CATALOG).map(([id, e]) => [id, { name: e.name, desc: e.desc, cat: e.cat }])));
 
 export default pt;

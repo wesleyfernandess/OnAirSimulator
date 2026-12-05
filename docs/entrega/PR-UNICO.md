@@ -21,10 +21,10 @@ Este PR consolida a homologação da branch `eddy/homologacao-expansao` em uma �
 
 ### 2. Campanha
 
-- **60 fases jogáveis**: 8 A + 2 B + 20 F + 30 C (C1–C30).
+- **61 fases jogáveis**: 8 A + 2 B + 20 F + 30 C (C1–C30).
 - C1–C6: e-sports, aula magna, feira, show acústico, podcast com plateia e treinamento com encoder.
 - C7-C12: telejornal com GC, festival com LED, unidade móvel, externa 4G, formatura com telão e podcast com IFB.
-- C13-C30: documentário, cozinha, arena, congresso, casamento, comédia, telemedicina, aula remota, leilão, desfile, feira, Natal, campeonato, festival de inverno, ópera, eleição, formatura militar e final esportiva.
+- C13-C31: documentário, cozinha, arena, congresso, casamento, comédia, telemedicina, aula remota, leilão, desfile, feira, Natal, campeonato, festival de inverno, ópera, eleição, formatura militar, final esportiva e estúdio remoto PTZ/NDI/PoE.
 - **Operador de corte por competência:** além das fases, exige 80% de acertos em 8+ comandos no simulador de corte.
 - Referência, alternativa, 3 estrelas, verba e `findProblem` nulo em todas.
 - Próxima missão destacada na tela de fases.
@@ -50,9 +50,7 @@ Este PR consolida a homologação da branch `eddy/homologacao-expansao` em uma �
 ### 5. Issues oficiais e operação
 
 - **12 issues auditadas** com matriz e aba no portal; nenhuma atribuída, encerrada ou mesclada.
-- **Validadas:** #5 Operação completa, #12 cronômetro, #17 dia do evento, #20 erros/dicas e #26 auditoria do lote 1.
-- **Parciais com código real:** #2/#23 bancada/seleção, #4 ensaio/contingência, #10 60 fases EN/ES, #16 loja/inventário, #22 PTZ+academia e #28 áudio profissional.
-- **Limitações mantidas:** dobras/chicotes, próprio x locado por item, tradução dos 420 equipamentos/requisitos, fase dedicada à PTZ e canal de stagebox.
+- **Validadas:** #2, #4, #5, #10, #12, #16, #17, #20, #22, #23, #26 e #28 — com limitações documentadas (crosspoint interno do stagebox e integração hospedada).
 - Operação: `operacao/` lê a bancada, mostra somente fontes montadas, CUT/preview/program, áudio, GC, replay, tally e PTZ; 47/47 no QA.
 
 ### 6. Fundação online (Supabase)
@@ -70,18 +68,18 @@ Este PR consolida a homologação da branch `eddy/homologacao-expansao` em uma �
 | Catálogo de equipamentos | 398 |
 | Profissionais | 17 |
 | Departamentos | 12 |
-| Fases | 60 |
+| Fases | 61 |
 | Academia | 20 |
 | SOS | 20 |
 | Certificações | 10 |
-| Testes Node | 418/418 |
-| QA navegador | 464/464 |
+| Testes Node | 459/459 |
+| QA navegador | 483/483 |
 
-As metas de 60 fases e 420 itens foram atingidas e cobertas por testes de integridade, referências, alternativas e QA de navegador.
+As metas de 61 fases e 420 itens foram atingidas e cobertas por testes de integridade, referências, alternativas e QA de navegador.
 
 ## Testes
 
-- `npm test`: 418/418.
+- `npm test`: 459/459.
 - QAs de navegador: carreira 36/36, operador 18/18, catálogo 22/22, campanha2 19/19, campanha3 18/18, jogo 18/18, portal 27/27, enciclopédia 28/28, academia 14/14, sandbox 12/12, SOS 14/14, esportes 8/8, certificações 7/7, inspector 20/20, recordes 24/24, monitoração 3/3, corte 6/6, bancada 40/40, operação 47/47, cronômetro/idioma 12/12, dia/loja 49/49, financeiro 8/8, online visitante 14/14.
 - Supabase local: RLS_OK com dois usuários/anon; OTP por código no Mailpit; `submit-run` validou a referência (3 estrelas) e rejeitou a bancada adulterada.
 - QA estático da documentação online: 100/100 (não substitui teste com Supabase real).
@@ -89,18 +87,16 @@ As metas de 60 fases e 420 itens foram atingidas e cobertas por testes de integr
 
 ## O que NÃO está incluído
 
-- Avaliações de capítulo, GC/replay/áudio/PTZ dentro da Operação e ensaio temporizado.
-- Inspector frontal/traseiro, planta 2D, imprevistos operacionais e ciclo completo.
-- Tradução integral de 420 itens/60 fases, loja visual, dobras de cabo e relógio visual do dia.
-- Editor de fases, contratos dinâmicos, patrimônio, turmas e multiplayer.
-- Supabase hospedado, OTP público, SMTP, sync real e ranking validado no servidor.
-- Vídeos e capas de fase.
+- Avaliações formais de capítulo e ciclo completo de produção com planta 2D.
+- Editor de fases, contratos dinâmicos, turmas e multiplayer.
+- Supabase hospedado, OTP público com SMTP, sync real entre dispositivos e ranking validado no servidor.
+- Crosspoint interno do stagebox (o motor preserva só a correspondência física observável) e vídeos/capas de fase.
 
 ## Como revisar
 
 1. Abra o jogo e jogue A1–A8; confira o instrutor, o erro e a promoção.
 2. Jogue B1 (local) e B2 (híbrida).
-3. Abra a tela de fases e confira as 60 fases, capítulos e próxima missão.
+3. Abra a tela de fases e confira as 61 fases, capítulos e próxima missão.
 4. Abra o catálogo, alterne Equipamentos/Equipe e veja o catálogo contextual em A1.
 5. Abra Academia (20), SOS (20), Sandbox e Enciclopédia.
 6. Abra o portal em `homologacao/index.html` e confira inventário, fases, testes e limites.

@@ -108,6 +108,22 @@ def try_invalid(page, from_uid, from_port, to_uid, to_port):
     page.wait_for_timeout(120)
 
 
+def path_point(page, cable_id, frac=0.5):
+    """Ponto em coordenadas de tela sobre o path SVG do cabo (fracao do comprimento)."""
+    return page.evaluate("""([id, frac]) => {
+      const p = document.querySelector(`#wires path[data-cable="${CSS.escape(id)}"]`);
+      if (!p) return null;
+      const q = p.getPointAtLength(p.getTotalLength() * frac);
+      const b = document.getElementById('board').getBoundingClientRect();
+      return [b.left + q.x, b.top + q.y];
+    }""", [cable_id, frac])
+
+
+def bend_of(page, cable_id):
+    return page.evaluate("""(id) =>
+      window.OnAirBench.state.cables.find(c => c.id === id)?.bend || null""", cable_id)
+
+
 with sync_playwright() as p:
     browser = p.chromium.launch()
 
@@ -247,6 +263,109 @@ with sync_playwright() as p:
     page.evaluate('document.getElementById("stage").scrollTo(0, 0)')
     page.wait_for_timeout(250)
     page.screenshot(path=os.path.join(OUT, 'bancada-final.png'))
+
+    # ---------- dobra ajustável e chicote (#23), em contexto isolado ----------
+    # Contexto próprio: as verificações abaixo não mexem na bancada usada pelos 40 checks anteriores.
+    bctx = browser.new_context(locale='pt-BR', viewport={'width': 1440, 'height': 900})
+    bp = bctx.new_page()
+    watch(bp)
+    enter_bench(bp)
+    add_device(bp, 'camera de lente fixa', 'cam-fixa')
+    add_device(bp, 'monitor 24', 'monitor')
+    bids = uids(bp)
+    tap_port(bp, bids['cam-fixa'], 'out-hdmi-1')
+    tap_port(bp, bids['monitor'], 'in-hdmi-1')
+    bp.wait_for_timeout(300)
+    cable_id = bp.evaluate('window.OnAirBench.state.cables[0].id')
+    path = bp.locator(f'#wires path[data-cable="{cable_id}"]')
+    path.scroll_into_view_if_needed()
+    point = path_point(bp, cable_id, 0.5)
+    bp.mouse.dblclick(point[0], point[1])
+    bp.wait_for_timeout(300)
+
+    bend = bend_of(bp, cable_id)
+    check('duplo clique no cabo cria dobra', isinstance(bend, dict)
+          and all(isinstance(bend.get(k), (int, float)) for k in ('x', 'y')), str(bend))
+    handle = bp.locator(f'#wires .bend-handle[data-bend="{cable_id}"]')
+    check('alça da dobra visível e acessível', handle.count() == 1 and handle.is_visible()
+          and handle.get_attribute('tabindex') == '0' and bool(handle.get_attribute('aria-label')),
+          handle.get_attribute('aria-label') or 'sem aria-label')
+    check('duplo clique não remove o cabo', bp.evaluate('window.OnAirBench.state.cables.length') == 1)
+
+    box = handle.bounding_box()
+    bp.mouse.move(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)
+    bp.mouse.down()
+    bp.mouse.move(box['x'] + box['width'] / 2 + 60, box['y'] + box['height'] / 2 + 40, steps=6)
+    bp.mouse.up()
+    bp.wait_for_timeout(250)
+    moved = bend_of(bp, cable_id)
+    check('arrastar a alça move a dobra', isinstance(moved, dict)
+          and moved['x'] > bend['x'] + 40 and moved['y'] > bend['y'] + 25,
+          f'{bend} -> {moved}')
+
+    handle = bp.locator(f'#wires .bend-handle[data-bend="{cable_id}"]')
+    handle.focus()
+    bp.keyboard.press('ArrowRight')
+    bp.wait_for_timeout(200)
+    keyed = bend_of(bp, cable_id)
+    check('seta direita move a dobra 20 px', keyed and abs(keyed['x'] - moved['x'] - 20) < 0.01,
+          f'{moved} -> {keyed}')
+
+    before_rearrange = bend_of(bp, cable_id)
+    cables_before_rearrange = bp.evaluate('JSON.stringify(window.OnAirBench.state.cables)')
+    bp.click('#bOrganize')
+    bp.wait_for_timeout(350)
+    header = bp.locator(f'.dev[data-uid="{bids["cam-fixa"]}"] .hd')
+    hbox = header.bounding_box()
+    if hbox:
+        bp.mouse.move(hbox['x'] + 30, hbox['y'] + 22)
+        bp.mouse.down()
+        bp.mouse.move(hbox['x'] + 90, hbox['y'] + 62, steps=5)
+        bp.mouse.up()
+        bp.wait_for_timeout(250)
+    check('Organizar e snap preservam a dobra',
+          bend_of(bp, cable_id) == before_rearrange
+          and bp.evaluate('JSON.stringify(window.OnAirBench.state.cables)') == cables_before_rearrange,
+          str(bend_of(bp, cable_id)))
+
+    handle = bp.locator(f'#wires .bend-handle[data-bend="{cable_id}"]')
+    handle.focus()
+    bp.keyboard.press('Delete')
+    bp.wait_for_timeout(250)
+    check('Delete remove a dobra', bend_of(bp, cable_id) is None
+          and bp.locator(f'#wires .bend-handle[data-bend="{cable_id}"]').count() == 0)
+
+    snapshot = bp.evaluate('JSON.stringify(window.OnAirBench.state.cables)')
+    bp.click('#bHarness')
+    bp.wait_for_timeout(250)
+    check('Chicote liga e marca aria-pressed', bp.get_attribute('#bHarness', 'aria-pressed') == 'true')
+    check('Chicote ligado não altera S.cables',
+          bp.evaluate('JSON.stringify(window.OnAirBench.state.cables)') == snapshot)
+    bp.click('#bHarness')
+    bp.wait_for_timeout(250)
+    check('Chicote desliga sem alterar S.cables',
+          bp.get_attribute('#bHarness', 'aria-pressed') == 'false'
+          and bp.evaluate('JSON.stringify(window.OnAirBench.state.cables)') == snapshot)
+
+    path = bp.locator(f'#wires path[data-cable="{cable_id}"]')
+    path.scroll_into_view_if_needed()
+    point = path_point(bp, cable_id, 0.25)
+    bp.mouse.dblclick(point[0], point[1])
+    bp.wait_for_timeout(250)
+    saved = bend_of(bp, cable_id)
+    bp.reload()
+    bp.wait_for_timeout(700)
+    if bp.locator('#fases.show').count():
+        bp.locator('[data-play="f1-forum"]').click()
+        bp.wait_for_selector('#brief.show')
+        bp.evaluate("document.getElementById('bStart').click()")
+        bp.wait_for_timeout(450)
+    bp.wait_for_timeout(250)
+    check('save/recarrega preserva a dobra', isinstance(saved, dict) and bend_of(bp, cable_id) == saved,
+          f'salvo={saved} recarregado={bend_of(bp, cable_id)}')
+    bp.screenshot(path=os.path.join(OUT, 'dobra-chicote.png'))
+    check('console limpo na bancada com dobras', not CONSOLE, ' | '.join(CONSOLE[:2]))
+    bctx.close()
 
     check('console limpo no desktop', not CONSOLE, ' | '.join(CONSOLE[:2]))
 

@@ -1,5 +1,6 @@
 // English dictionary (en). Mirrors the exact key tree of pt.js.
 // Equipment/key parity is enforced by tests/i18n.test.mjs.
+import { EQUIPMENT_EN } from './equipment-en.js';
 import { PHASES_EN } from './phases-en.js';
 
 export const en = {
@@ -287,5 +288,7 @@ export const en = {
     unknown: 'Unknown error ({code}).'
   }
 };
+
+Object.assign(en.equipment, EQUIPMENT_EN);
 
 export default en;

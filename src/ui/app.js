@@ -2,7 +2,7 @@
 import { PORTS } from '../data/ports.js';
 import { EQUIPMENT, CATALOG } from '../data/equipment.js';
 import { DEPARTMENTS } from '../data/taxonomy.js';
-import { BRIEFINGS, INTRO, OPERATOR, CAMPAIGN2, CAMPAIGN3, CAMPAIGN4, CAMPAIGN5, CAMPAIGN6, UPCOMING, DIFFICULTIES, DEFAULT_DIFFICULTY, CHAPTERS, ALL_PHASES, recommendedDifficulty } from '../data/briefings.js';
+import { BRIEFINGS, INTRO, OPERATOR, CAMPAIGN2, CAMPAIGN3, CAMPAIGN4, CAMPAIGN5, CAMPAIGN6, CAMPAIGN7, UPCOMING, DIFFICULTIES, DEFAULT_DIFFICULTY, CHAPTERS, ALL_PHASES, recommendedDifficulty } from '../data/briefings.js';
 import { roleFor, nextRoleHint, phaseUnlocked, missingRequirements, cutPassed } from '../data/career.js';
 import { certificationSummary } from '../data/certifications.js';
 import { REFERENCES, ALTERNATIVES } from '../data/solutions.js';
@@ -14,6 +14,7 @@ import { icon, starIcon } from './icons.js';
 import { openEncyclopedia, closeEncyclopedia, encyclopediaOpen } from './encyclopedia.js';
 import { openAuth } from './online.js';
 import { createAssemblyTimer, formatDuration } from './timer-ui.js';
+import { inventoryItems } from './shop.js';
 import { toggleSelection, alignSelection, distributeSelection } from './selection.js';
 import { eventFinance, financeHtml } from './finance-ui.js';
 import { initLanguage } from './lang-ui.js';
@@ -25,7 +26,7 @@ import { openAcademy, closeAcademy, academyOpen, recordAttempt, recordSuccess } 
 import { openSandbox, closeSandbox, sandboxOpen } from './sandbox.js';
 import { openSos, closeSos, sosOpen, recordSosAttempt, recordSosSuccess } from './sos.js';
 import { routeCables, roundedPath } from './route.js';
-import { organizeLayout, layoutStats, snapPosition, filterCables } from './board.js';
+import { organizeLayout, layoutStats, snapPosition, filterCables, cableBendPoints, addBend, moveBend, clearBend } from './board.js';
 import { applySupabaseBoot } from '../config/supabase-boot.js';
 
 // Config pública do Supabase (se existir) antes de criar o engine de sync.
@@ -47,6 +48,12 @@ let montagem = null;
 let montagemActive = false;
 let lastAssemblyMs = null;
 let selected = new Set();
+// Patrimônio próprio reduz o custo para 10% de desgaste (motor bill/evaluate/stars).
+const ownedGear = () => {
+  try { return new Set(inventoryItems(JSON.parse(localStorage.getItem('onair-inventario-v1') || 'null')).filter((x) => Number(x.qty) > 0).map((x) => String(x.id))); }
+  catch { return new Set(); }
+};
+
 const PHASE_KEY = 'onair-fase-atual';
 const benchKey = (id) => `onair-bancada-${id}`;
 const DEFAULT_VENUE = ['local-tomada', 'local-internet'];
@@ -106,6 +113,7 @@ const phaseLabel = (b) => b.chapter === 'Assistente de montagem'
   : CAMPAIGN4.includes(b) ? `C${CAMPAIGN2.length + CAMPAIGN3.length + CAMPAIGN4.indexOf(b) + 1}`
   : CAMPAIGN5.includes(b) ? `C${CAMPAIGN2.length + CAMPAIGN3.length + CAMPAIGN4.length + CAMPAIGN5.indexOf(b) + 1}`
   : CAMPAIGN6.includes(b) ? `C${CAMPAIGN2.length + CAMPAIGN3.length + CAMPAIGN4.length + CAMPAIGN5.length + CAMPAIGN6.indexOf(b) + 1}`
+  : CAMPAIGN7.includes(b) ? `C${CAMPAIGN2.length + CAMPAIGN3.length + CAMPAIGN4.length + CAMPAIGN5.length + CAMPAIGN6.length + CAMPAIGN7.indexOf(b) + 1}`
   : `F${BRIEFINGS.indexOf(b) + 1}`;
 const lockText = (b) => {
   const falta = missingRequirements(C, b);
@@ -542,7 +550,7 @@ function portHtml(d, p, conn) {
 }
 function render() {
   hideConnectError();
-  const ev = SO ? evaluateSos(CATALOG, S, SO) : SB ? evaluateSandbox(CATALOG, S) : A ? evaluateAcademy(CATALOG, S, A) : evaluate(CATALOG, S, P); lastEval = ev;
+  const ev = SO ? evaluateSos(CATALOG, S, SO) : SB ? evaluateSandbox(CATALOG, S) : A ? evaluateAcademy(CATALOG, S, A) : evaluate(CATALOG, S, P, { owned: ownedGear() }); lastEval = ev;
   board.querySelectorAll('.dev').forEach((el) => el.remove());
   const frag = document.createDocumentFragment();
   for (const d of S.devices) {
@@ -580,6 +588,8 @@ const curve = ([x1, y1], [x2, y2]) => { const dx = Math.max(50, Math.abs(x2 - x1
 let flowing = new Set();
 // Filtro visual dos cabos: só decide o que é desenhado; S.cables nunca é alterado.
 let cableFilter = 'all';
+// Chicote: só visual. As dobras ficam em S.cables[i].bend e são serializadas pelo save().
+let harnessOn = false;
 // Cabos contornando os cards (route.js): a saída (from) fica na direita do card, a entrada (to) na esquerda.
 // Recalcula tudo a cada desenho, menos durante o arrasto de um card (`dragUid`): aí os cabos desse card
 // viram curva (fluido) e os outros mantêm a última rota; no fim do arrasto, recalcula.
@@ -587,25 +597,96 @@ let cableFilter = 'all';
 let routes = new Map();
 function drawWires(dragUid) {
   const shown = cableFilter === 'all' ? S.cables : filterCables(S.cables, cableFilter);
-  const ends = new Map();
+  const ends = new Map(), list = [];
   for (const c of shown) {
     const a = dotPos(c.from.uid, c.from.port), b = dotPos(c.to.uid, c.to.port);
-    if (a && b) ends.set(c.id, [a, b]);
+    if (!a || !b) continue;
+    ends.set(c.id, [a, b]);
+    // from/to/type mandam só para o chicote reconhecer cabos do mesmo fluxo; bends são do estado.
+    list.push({ id: c.id, from: c.from, to: c.to, type: c.type, bend: c.bend,
+      a: { x: a[0], y: a[1], side: 'right' }, b: { x: b[0], y: b[1], side: 'left' } });
   }
   if (!dragUid) {
     const boxes = [...board.querySelectorAll('.dev')].map((el) => ({ id: el.dataset.uid, x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }));
-    const list = [...ends].map(([id, [a, b]]) => ({ id, a: { x: a[0], y: a[1], side: 'right' }, b: { x: b[0], y: b[1], side: 'left' } }));
-    try { routes = routeCables(boxes, list); } catch { routes = new Map(); }
+    try { routes = routeCables(boxes, list, { harness: harnessOn }); } catch { routes = new Map(); }
   }
-  wiresSvg.innerHTML = shown.map((c) => {
+  const paths = shown.map((c) => {
     const e = ends.get(c.id);
     if (!e) return '';
     const [a, b] = e, pts = dragUid && (c.from.uid === dragUid || c.to.uid === dragUid) ? null : routes.get(c.id);
     const col = PORTS[c.type].color;
-    return `<path d="${pts ? roundedPath(pts) : curve(a, b)}" stroke="${col}" style="color:${col}" class="${c.type === 'rf' ? 'rf' : ''}${flowing.has(c.id) ? ' flow' : ''}" data-cable="${esc(c.id)}"><title>${esc(PORTS[c.type].cable)} · toque para tirar</title></path>`;
+    return `<path d="${pts ? roundedPath(pts) : curve(a, b)}" stroke="${col}" style="color:${col}" class="${c.type === 'rf' ? 'rf' : ''}${flowing.has(c.id) ? ' flow' : ''}" data-cable="${esc(c.id)}"><title>${esc(PORTS[c.type].cable)} · clique para tirar, duplo clique para criar uma dobra</title></path>`;
   }).join('');
+  // Alça da dobra: faz parte do SVG da bancada, então acompanha rolagem e redesenho.
+  const handles = shown.map((c) => {
+    const p = cableBendPoints(c)[0];
+    if (!p || !ends.has(c.id)) return '';
+    if (dragUid && (c.from.uid === dragUid || c.to.uid === dragUid)) return '';
+    const label = `Ponto de dobra do cabo ${PORTS[c.type]?.cable || c.type}. Setas movem 20 pixels, Delete remove a dobra.`;
+    return `<g class="bend-handle" data-bend="${esc(c.id)}" tabindex="0" role="button" aria-label="${esc(label)}" transform="translate(${p.x},${p.y})"><circle class="hit" r="15"></circle><circle class="ring" r="7"></circle><circle class="core" r="2.5"></circle></g>`;
+  }).join('');
+  wiresSvg.innerHTML = paths + handles;
   updateFinish();
 }
+
+/* ---------- ponto de dobra ajustável (#23) ---------- */
+const boardPoint = (e) => {
+  const b = board.getBoundingClientRect();
+  return [e.clientX - b.left, e.clientY - b.top];
+};
+// Substitui o cabo pelo índice, preservando ordem, id, portas e todas as outras propriedades.
+const replaceCable = (id, fn) => {
+  const i = S.cables.findIndex((c) => c.id === id);
+  if (i < 0) return false;
+  const next = fn(S.cables[i]);
+  if (next === S.cables[i]) return false;
+  S.cables[i] = next;
+  return true;
+};
+const refocusBend = (id) => {
+  wiresSvg.querySelector(`.bend-handle[data-bend="${CSS.escape(id)}"]`)?.focus();
+};
+let bendDrag = null, cableRemoveTimer = null;
+
+// Arrastar a alça: atualiza só cable.bend e redesenha; o save acontece ao soltar.
+wiresSvg.addEventListener('pointerdown', (e) => {
+  const h = e.target.closest('.bend-handle');
+  if (!h) return;
+  e.preventDefault(); e.stopPropagation();
+  bendDrag = { id: h.dataset.bend };
+});
+addEventListener('pointermove', (e) => {
+  if (!bendDrag) return;
+  const [x, y] = boardPoint(e);
+  const px = Math.max(0, Math.min(BOARD_W, x)), py = Math.max(0, Math.min(BOARD_H, y));
+  if (replaceCable(bendDrag.id, (c) => moveBend(c, px, py))) drawWires();
+});
+addEventListener('pointerup', () => {
+  if (!bendDrag) return;
+  bendDrag = null; save();
+});
+
+// Teclado: setas movem 20 px, Delete/Backspace remove a dobra. O foco volta para a alça.
+wiresSvg.addEventListener('keydown', (e) => {
+  const h = e.target.closest('.bend-handle');
+  if (!h) return;
+  const id = h.dataset.bend;
+  const step = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }[e.key];
+  if (step) {
+    e.preventDefault(); e.stopPropagation();
+    const moved = replaceCable(id, (c) => {
+      const p = cableBendPoints(c)[0];
+      return p ? moveBend(c, p.x + step[0], p.y + step[1]) : c;
+    });
+    if (moved) { drawWires(); refocusBend(id); save(); }
+    return;
+  }
+  if (e.key === 'Delete' || e.key === 'Backspace') {
+    e.preventDefault(); e.stopPropagation();
+    if (replaceCable(id, clearBend)) { drawWires(); toast('Dobra removida.'); save(); }
+  }
+});
+
 // Próximo passo do instrutor: usa o primeiro requisito que ainda falha.
 // Quando a tela de destino já está na bancada, destaca a fonte que falta (ex.: câmera no monitor).
 /* ---------- ferramentas da bancada: organizar, filtrar cabos e acabamento ---------- */
@@ -638,7 +719,22 @@ document.querySelectorAll('[data-cable-filter]').forEach((b) => {
     syncCableFilter();
   });
 });
-// Organizar só troca x/y dos equipamentos; ids, portas, cabos e conexões ficam intactos.
+// Chicote = só desenho: offsets determinísticos por ordem do cabo dentro do mesmo fluxo.
+// Nada aqui toca S.cables, ids ou conexões; ai que reside a dobra salva.
+const syncHarness = () => {
+  const b = $('bHarness');
+  if (!b) return;
+  b.classList.toggle('on', harnessOn);
+  b.setAttribute('aria-pressed', String(harnessOn));
+  drawWires();
+};
+$('bHarness')?.addEventListener('click', () => {
+  harnessOn = !harnessOn;
+  syncHarness();
+  toast(harnessOn ? 'Chicote ativado: cabos do mesmo fluxo levemente separados no desenho.' : 'Chicote desativado.', null, null, false, 2400);
+});
+
+// Organizar só troca x/y dos equipamentos; as dobras dos cabos (e as conexões) ficam intactas.
 function organizeBoard() {
   const laid = organizeLayout(S.devices, CATALOG, { width: BOARD_W, height: BOARD_H });
   const byUid = new Map(laid.map((d) => [d.uid, d]));
@@ -745,7 +841,7 @@ function panel(ev) {
   $('reqBar').firstElementChild.style.width = (total ? (done / total) * 100 : 0) + '%';
   $('reqBar').setAttribute('aria-valuemax', total); $('reqBar').setAttribute('aria-valuenow', done);
   $('reqs').innerHTML = ev.reqs.map((r, i) => `<li data-i="${i}" class="${r.ok ? 'ok' : ''}"><span class="s"></span><span>${esc(r.label)}</span><span class="d">${esc(r.detail || '')}</span></li>`).join('');
-  const b = bill(CATALOG, S);
+  const b = bill(CATALOG, S, { owned: ownedGear() });
   const over = P.budget != null && b.total > P.budget;
   $('tot').innerHTML = esc(money(b.total)) + (P.budget != null ? ` <small>de ${esc(money(P.budget))}</small>` : '');
   $('tot').classList.toggle('over', over);
@@ -878,7 +974,7 @@ function explanationFor(a, b, result) {
 function nextProblemMessage() {
   if (A || SB || SO || !P?.requirements) return '';
   try {
-    const problem = findProblem(CATALOG, S, P);
+    const problem = findProblem(CATALOG, S, P, { owned: ownedGear() });
     if (!problem) return '';
     const device = problem.uid && S.devices.find((d) => d.uid === problem.uid);
     const name = device && CATALOG[device.type]?.name;
@@ -971,7 +1067,7 @@ const openPane = (k) => { if (!L[k]) togglePane(k); };
 // Gasta 1 carta (se houver problema) e aponta o primeiro problema: equipamento na bancada, requisito/catálogo ou custo.
 function useHelpCard() {
   if (cardsOf(C) <= 0) { toast(NO_CARDS); return; }
-  const p = findProblem(CATALOG, S, P);
+  const p = findProblem(CATALOG, S, P, { owned: ownedGear() });
   $('result').classList.remove('show');
   if (!p) { toast('Tudo certo: teste a transmissão.'); return; }
   const r = useCard(C);
@@ -982,12 +1078,12 @@ function useHelpCard() {
   // 'inactive' traz só o motivo ("Sem energia"): o nome do equipamento vem na frente.
   const pd = p.uid && S.devices.find((x) => x.uid === p.uid);
   // 'budget': valores formatados na moeda do jogo (o motor manda números crus).
-  const cost = bill(CATALOG, S).total;
+  const cost = bill(CATALOG, S, { owned: ownedGear() }).total;
   const msg = dot(p.kind === 'inactive' && pd ? `${CATALOG[pd.type].name}: ${p.msg}`
     : p.kind === 'budget' && P.budget != null && cost > P.budget ? `Custo ${money(cost)} acima da verba de ${money(P.budget)}. Procure um caminho mais barato`
     : p.msg);
   const behavior = reduceMotion() ? 'auto' : 'smooth';
-  const ev = evaluate(CATALOG, S, P);
+  const ev = evaluate(CATALOG, S, P, { owned: ownedGear() });
   const reqIdx = ev.reqs.findIndex((q) => !q.ok && p.msg?.startsWith(`${q.label ?? q.id}:`));
   if (p.kind === 'inactive' || p.kind === 'signal') {
     setHint({ uid: p.uid, port: p.port, req: reqIdx >= 0 ? reqIdx : null }); applyHint();
@@ -1127,6 +1223,7 @@ addEventListener('pointermove', (e) => {
 function endDrag() { if (!drag) return; drag.el.style.zIndex = ''; drag.el.querySelector('.hd').style.cursor = ''; drag = null; drawWires(); save(); }
 // O navegador cancelou o ponteiro (drag nativo, gesto do sistema, janela perdeu o foco): encerra arrasto e cabo sem ligar nada.
 function cancelPointer() {
+  if (bendDrag) { bendDrag = null; save(); }
   endDrag(); endCatDrag(false);
   if (wire) { wire = null; tempSvg.innerHTML = ''; if (!pending) markCompat(null); }
 }
@@ -1154,10 +1251,30 @@ board.addEventListener('click', (e) => {
   const x = e.target.closest('.x');
   if (x) { removeDevice(x.closest('.dev').dataset.uid); return; }
   const p = e.target.closest('path[data-cable]');
-  if (p) {
-    const c = S.cables.find((c) => c.id === p.dataset.cable);
-    S.cables = S.cables.filter((k) => k !== c); clearTest(); render();
-    toast(`${PORTS[c.type].cable} removido.`, 'Desfazer', () => { S.cables.push(c); render(); });
+  if (p && e.detail < 2) {
+    // A remoção é adiada para o duplo clique (criar dobra) poder cancelá-la.
+    const c = S.cables.find((k) => k.id === p.dataset.cable);
+    if (!c) return;
+    if (cableRemoveTimer) clearTimeout(cableRemoveTimer);
+    cableRemoveTimer = setTimeout(() => {
+      cableRemoveTimer = null;
+      const i = S.cables.indexOf(c);
+      if (i < 0) return;
+      S.cables.splice(i, 1); clearTest(); render();
+      toast(`${PORTS[c.type].cable} removido.`, 'Desfazer', () => { S.cables.push(c); render(); });
+    }, 350);
+  }
+});
+// Duplo clique no cabo cria (ou reposiciona) a dobra no ponto clicado.
+board.addEventListener('dblclick', (e) => {
+  const p = e.target.closest('path[data-cable]');
+  if (!p) return;
+  e.preventDefault(); e.stopPropagation();
+  if (cableRemoveTimer) { clearTimeout(cableRemoveTimer); cableRemoveTimer = null; }
+  const id = p.dataset.cable, [x, y] = boardPoint(e);
+  if (replaceCable(id, (c) => addBend(c, x, y))) {
+    drawWires(); save(); refocusBend(id);
+    toast('Dobra criada: arraste a alça, use as setas ou Delete para removê-la.', null, null, false, 2600);
   }
 });
 board.addEventListener('keydown', (e) => {
@@ -1315,7 +1432,7 @@ $('bTest').onclick = () => {
     setTimeout(() => showAcademyResult(ev), 600);
     return;
   }
-  const ev = evaluate(CATALOG, S, P);
+  const ev = evaluate(CATALOG, S, P, { owned: ownedGear() });
   // No sucesso, congela o tempo de montagem e registra o melhor tempo da fase.
   if (ev.allOk && montagemActive && montagem) {
     lastAssemblyMs = montagem.stop();
@@ -1352,7 +1469,7 @@ function showAcademyResult(ev) {
 }
 // Resultado do Sandbox: só diagnóstico. Sem estrelas, verba, XP, cartas ou gravação na carreira.
 function showSandboxResult(ev) {
-  const b = bill(CATALOG, S), ok = ev.allOk;
+  const b = bill(CATALOG, S, { owned: ownedGear() }), ok = ev.allOk;
   const rows = ev.reqs.map((r) => `<li class="${r.ok ? 'ok' : ''}">${r.ok ? icon('check', 20) : starIcon(false, 20)}<div><b>${esc(r.label)}${r.detail ? ` (${esc(r.detail)})` : ''}</b>${r.hint && !r.ok ? `<span>${esc(r.hint)}</span>` : ''}</div></li>`).join('');
   $('resBody').innerHTML = `<p class="cl">Sandbox · bancada livre</p>
   <h2 id="rT" class="big ${ok ? '' : 'no'}">${ok ? 'Sinal chegando na internet' : 'Diagnóstico da bancada'}</h2>
@@ -1404,9 +1521,9 @@ function cardBlock() {
 }
 const reportBtn = `<button class="btn ghost" id="rReport" aria-haspopup="dialog">${icon('report', 20)}Reportar</button>`;
 function showResult(ev) {
-  const b = bill(CATALOG, S);
+  const b = bill(CATALOG, S, { owned: ownedGear() });
   const n = S.mistakes || 0, tol = tolerance();
-  const st = stars(CATALOG, S, P, { refCost: REF?.total, mistakes: n });
+  const st = stars(CATALOG, S, P, { refCost: REF?.total, mistakes: n, owned: ownedGear() });
   if (st.stars > 0) {
     const before = levelFor(C.xp).level, prevBest = C.phases?.[F.id]?.bestStars || 0;
     const prevCareer = C, roleBefore = roleFor(C, before);
@@ -1452,6 +1569,7 @@ function showResult(ev) {
     ${D !== 'normal' ? `<p class="small muted">Carreira usa a verba Normal; a dificuldade muda o desafio, não o caixa.</p>` : ''}
     ${starRow(st.stars, 56)}
     ${timeLine}
+    ${b.ownedSavings > 0 ? `<p class="small muted">Patrimônio próprio: ${b.owned.size} item(ns) por conta de desgaste. Economia de ${money(b.ownedSavings)} em relação à locação.</p>` : ''}
     <ul class="why">${rows.map(([ok, t, d]) => `<li class="${ok ? 'ok' : ''}">${ok ? icon('check', 22) : starIcon(false, 22)}<div><b>${esc(t)}</b><span>${esc(d)}</span></div></li>`).join('')}</ul>
     ${mistBlock(overMist)}
     ${after > before ? `<div class="lvlup">Subiu para o nível ${after}!</div>` : ''}
@@ -1657,7 +1775,7 @@ const REPORT_MAIL = document.querySelector('meta[name="onair-report-mail"]')?.co
 const ISSUE_URL = document.querySelector('meta[name="onair-report-issue"]')?.content.trim() || '';
 // Relatório técnico, sem nada pessoal: fase, nível, bancada, requisitos falhando, erros, navegador, tela, data.
 function reportText() {
-  const ev = SB ? evaluateSandbox(CATALOG, S) : evaluate(CATALOG, S, P), fails = ev.reqs.filter((r) => !r.ok).map((r) => r.label ?? r.id);
+  const ev = SB ? evaluateSandbox(CATALOG, S) : evaluate(CATALOG, S, P, { owned: ownedGear() }), fails = ev.reqs.filter((r) => !r.ok).map((r) => r.label ?? r.id);
   return ['O que aconteceu:', '', '', '', '---', 'Dados técnicos (sem dados pessoais)',
     `Modo: ${SB ? 'Sandbox (bancada livre)' : A ? `Academia (${A.id})` : `Campanha (${F.id})`}`,
     `Fase: ${SB ? 'Sandbox' : A ? A.title : `${F.title} (${F.id})`}`,

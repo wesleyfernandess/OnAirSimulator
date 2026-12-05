@@ -39,7 +39,7 @@ with sync_playwright() as p:
     page.goto(f'{BASE}/index.html')
     page.wait_for_timeout(600)
     bench = {'state': reference('f1-forum'), 'seen': True}
-    page.evaluate("([b]) => { localStorage.setItem('onair-bancada-f1-forum', JSON.stringify(b)); localStorage.setItem('onair-fase-atual','f1-forum'); }", [bench])
+    page.evaluate("([b]) => { localStorage.setItem('onair-bancada-f1-forum', JSON.stringify(b)); localStorage.setItem('onair-fase-atual','f1-forum'); localStorage.setItem('onair-inventario-v1', JSON.stringify({version:1, items:[{id:'notebook', qty:1, unitValue:800}]})); }", [bench])
     page.reload()
     page.wait_for_timeout(700)
     if page.locator('#brief.show').count():
@@ -60,6 +60,7 @@ with sync_playwright() as p:
     check('despesa de equipamento aparece', 'Equipamento locado' in body)
     check('lucro e margem aparecem', 'Lucro da produtora' in body and 'margem' in body)
     check('tempo de montagem aparece no resultado', 'Tempo de montagem' in body)
+    check('patrimônio próprio reduz o custo', 'Patrimônio próprio' in body and 'Economia de' in body)
     page.screenshot(path=os.path.join(OUT, 'resultado-financeiro.png'), full_page=True)
     check('sem erro de console/página', not CONSOLE, ' | '.join(CONSOLE[:3]))
     browser.close()

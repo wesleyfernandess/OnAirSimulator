@@ -5,8 +5,10 @@ import assert from 'node:assert/strict';
 import { CATALOG } from '../src/data/equipment.js';
 import {
   zoneOf, snapPosition, organizeLayout, layoutStats, bendPoints, filterCables,
+  cableBendPoints, addBend, moveBend, clearBend, harnessOffset, sameFlow,
   CARD_W
 } from '../src/ui/board.js';
+import { routeCables, roundedPath } from '../src/ui/route.js';
 
 test('board: zona de câmera, microfone e slides é o palco', () => {
   assert.equal(zoneOf(CATALOG['cam-fixa']), 'palco');
@@ -168,4 +170,105 @@ test('board: layoutStats aproxima cruzamento entre cabos de equipamentos diferen
   assert.equal(stats.cables, 2);
   assert.ok(stats.intersections >= 1, `cruzamentos=${stats.intersections}`);
   assert.ok(Number.isFinite(stats.length));
+});
+
+/* ---------- dobra ajustável e chicote (#23) ---------- */
+
+const cable = () => ({ id: 'k1', from: { uid: 'cam', port: 'out' }, to: { uid: 'mon', port: 'in' }, type: 'hdmi' });
+
+test('board: addBend cria e reposiciona a dobra sem mutate o cabo', () => {
+  const c = cable();
+  const before = structuredClone(c);
+  const withBend = addBend(c, 320, 180);
+  assert.notEqual(withBend, c);
+  assert.deepEqual(c, before, 'cabo original não pode mudar');
+  assert.deepEqual(withBend.bend, { x: 320, y: 180 });
+  assert.deepEqual(addBend(withBend, 400, 200).bend, { x: 400, y: 200 });
+  assert.deepEqual(addBend(c, NaN, 10), { ...c }, 'coordenada inválida não cria dobra');
+});
+
+test('board: moveBend e clearBend preservam id, portas e pontos extras', () => {
+  const c = { ...cable(), bend: { points: [{ x: 10, y: 20 }, { x: 30, y: 40 }] } };
+  const moved = moveBend(c, 50, 60);
+  assert.deepEqual(moved.bend.points, [{ x: 50, y: 60 }, { x: 30, y: 40 }]);
+  assert.deepEqual(clearBend(moved), cable(), 'limpar dobra devolve o cabo original');
+  assert.deepEqual(cableBendPoints(moved), [{ x: 50, y: 60 }, { x: 30, y: 40 }]);
+  assert.deepEqual(cableBendPoints(cable()), []);
+  const without = moveBend(cable(), 7, 9);
+  assert.deepEqual(without.bend, { x: 7, y: 9 }, 'mover sem dobra cria uma');
+});
+
+test('board: harnessOffset é determinístico e fica em poucos pixels', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map(harnessOffset), [0, 4, -4, 8, -8, 12]);
+  assert.equal(harnessOffset(-3), 0);
+  assert.equal(harnessOffset('x'), 0);
+});
+
+test('board: sameFlow reconhece cabos paralelos e encadeados do mesmo tipo', () => {
+  const list = [
+    { id: 'a', type: 'hdmi', from: { uid: 'cam' }, to: { uid: 'switcher' } },
+    { id: 'b', type: 'HDMI', from: { uid: 'cam' }, to: { uid: 'monitor' } },
+    { id: 'c', type: 'sdi', from: { uid: 'cam' }, to: { uid: 'monitor' } },
+    { id: 'd', type: 'hdmi', from: { uid: 'switcher' }, to: { uid: 'internet' } }
+  ];
+  assert.equal(sameFlow('a', 'b', list), true, 'paralelos do mesmo device');
+  assert.equal(sameFlow(list[0], list[3], list), true, 'encadeados');
+  assert.equal(sameFlow('a', 'c', list), false, 'tipo diferente');
+  assert.equal(sameFlow('a', 'a', list), false);
+  assert.equal(sameFlow('a', 'zzz', list), false);
+  assert.deepEqual(list.map((c) => c.id), ['a', 'b', 'c', 'd'], 'lista não é alterada');
+});
+
+const boxPair = [
+  { id: 'a', x: 0, y: 0, w: 200, h: 100 },
+  { id: 'b', x: 400, y: 200, w: 200, h: 100 }
+];
+const routedCables = () => [
+  { id: 'k', type: 'hdmi', from: { uid: 'cam' }, to: { uid: 'mon' }, a: { x: 200, y: 50, side: 'right' }, b: { x: 400, y: 250, side: 'left' } },
+  { id: 'j', type: 'hdmi', from: { uid: 'cam' }, to: { uid: 'tv' }, a: { x: 200, y: 70, side: 'right' }, b: { x: 400, y: 270, side: 'left' } }
+];
+
+test('route: sem dobra e sem chicote a rota é exatamente a de antes', () => {
+  const routes = routeCables(boxPair, routedCables());
+  assert.deepEqual([...routes], [
+    ['k', [{ x: 200, y: 50 }, { x: 381, y: 50 }, { x: 381, y: 250 }, { x: 400, y: 250 }]],
+    ['j', [{ x: 200, y: 70 }, { x: 387, y: 70 }, { x: 387, y: 270 }, { x: 400, y: 270 }]]
+  ]);
+  assert.deepEqual(routedCables()[0], {
+    id: 'k', type: 'hdmi', from: { uid: 'cam' }, to: { uid: 'mon' },
+    a: { x: 200, y: 50, side: 'right' }, b: { x: 400, y: 250, side: 'left' }
+  });
+});
+
+test('route: dobra é atravessada com segmentos H/V e pontas intactas', () => {
+  const [first] = routedCables();
+  const routes = routeCables(boxPair, [{ ...first, bend: { x: 300, y: 150 } }]);
+  const pts = routes.get('k');
+  assert.deepEqual(pts[0], { x: 200, y: 50 });
+  assert.deepEqual(pts.at(-1), { x: 400, y: 250 });
+  assert.ok(pts.some((p) => p.x === 300 && p.y === 150), 'rota passa pela dobra');
+  for (let i = 1; i < pts.length; i++) {
+    assert.ok(pts[i].x === pts[i - 1].x || pts[i].y === pts[i - 1].y, 'segmento ortogonal');
+  }
+  assert.equal(typeof roundedPath(pts), 'string');
+
+  const multi = routeCables(boxPair, [{ ...first, bend: { points: [{ x: 260, y: 120 }, { x: 360, y: 180 }] } }]).get('k');
+  assert.ok(multi.some((p) => p.x === 260 && p.y === 120));
+  assert.ok(multi.some((p) => p.x === 360 && p.y === 180));
+  for (let i = 1; i < multi.length; i++) assert.ok(multi[i].x === multi[i - 1].x || multi[i].y === multi[i - 1].y);
+});
+
+test('route: chicote desloca o miolo, preserva endpoints, estado e dobras', () => {
+  const cables = routedCables();
+  const before = structuredClone(cables);
+  const routes = routeCables(boxPair, cables, { harness: true });
+  const shifted = routes.get('j'), baseline = routeCables(boxPair, cables).get('j');
+  assert.deepEqual(shifted[0], baseline[0], 'ponta de saída não muda');
+  assert.deepEqual(shifted.at(-1), { x: 400, y: 270 }, 'ponta de chegada não muda');
+  assert.notDeepEqual(shifted, baseline, 'chicote muda só o desenho');
+  assert.deepEqual(cables, before, 'nenhum campo de S.cables é alterado');
+
+  const bent = { ...cables[0], bend: { x: 300, y: 150 } };
+  const withHarness = routeCables(boxPair, [bent], { harness: true }).get('k');
+  assert.ok(withHarness.some((p) => p.x === 300 && p.y === 150), 'dobra não é deslocada pelo chicote');
 });

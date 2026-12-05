@@ -29,6 +29,61 @@ export function canConnect(cat, state, a, b) {
   return { ok: true, cable: { id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, from, to, type: pf.type } };
 }
 
+// Roteamento por canal do stagebox (issue #28). CONTRATO:
+//   channelMap(cat, state, boxUid) -> [{ from, to, input, output, sourceUid, targetUid }]
+//   `from`/`to` são os ÍNDICES REAIS das portas (in-xlr-3 -> from:3, out-xlr-2 -> to:2);
+//   `input`/`output` guardam os ids das portas e `sourceUid`/`targetUid` as pontas dos cabos.
+// O motor não tem memória de crosspoint interno: todo equipamento ativo repassa qualquer
+// entrada para qualquer saída. O mapa registra, portanto, a correspondência FÍSICA observável
+// nos cabos — toda entrada com cabo de sinal ligada a toda saída com cabo de sinal — sem
+// renumear portas e sem inventar canais que não estão cabo a cabo. Trocar um cabo de porta
+// muda o mapa; tirar o stagebox (ou passar uid inexistente) devolve [].
+// Check de fase (sem exigir mudança no catálogo):
+//   { type:'channel', role:'mic', via:'stagebox', from:3, to:2 }
+// O check passa quando existe esse par num stagebox ativo, a origem em `from` tem o `role`
+// pedido, está ativa, e o destino da saída `to` está ativo (com `reach:true`, até a internet).
+const portIndex = (id) => {
+  const match = String(id ?? '').match(/(\d+)$/);
+  return match ? Number(match[1]) : 1;
+};
+
+export function channelMap(cat, state, boxUid) {
+  if (!boxUid || !state || !Array.isArray(state.devices) || !Array.isArray(state.cables)) return [];
+  const box = state.devices.find((d) => d.uid === boxUid);
+  const boxDef = box && cat[box.type];
+  if (!boxDef || !(boxDef.roles || []).includes('stagebox')) return [];
+  const inputs = new Map(boxDef.ports.filter((p) => p.dir === 'in' && carriesSignal(p.type)).map((p) => [p.id, p]));
+  const outputs = new Map(boxDef.ports.filter((p) => p.dir === 'out' && carriesSignal(p.type)).map((p) => [p.id, p]));
+  if (!inputs.size || !outputs.size) return [];
+  const inCables = state.cables.filter((c) => carriesSignal(c.type) && c.to.uid === boxUid && inputs.has(c.to.port) && c.type === inputs.get(c.to.port).type);
+  const outCables = state.cables.filter((c) => carriesSignal(c.type) && c.from.uid === boxUid && outputs.has(c.from.port) && c.type === outputs.get(c.from.port).type);
+  const pairs = [];
+  for (const inc of inCables) {
+    for (const outc of outCables) {
+      pairs.push({
+        from: portIndex(inc.to.port), to: portIndex(outc.from.port),
+        input: inc.to.port, output: outc.from.port,
+        sourceUid: inc.from.uid, targetUid: outc.to.uid,
+      });
+    }
+  }
+  return pairs.sort((a, b) => a.from - b.from || a.to - b.to);
+}
+
+// Mesmo contrato usado por evaluate() e findProblem(); `active`/`air` são opcionais.
+export function channelOk(cat, state, check, active = computeActive(cat, state), air = onAir(cat, state, active)) {
+  if (!check || !Number.isFinite(check.from) || !Number.isFinite(check.to)) return false;
+  const via = check.via ?? 'stagebox';
+  const boxes = (check.boxUid
+    ? state.devices.filter((d) => d.uid === check.boxUid)
+    : state.devices.filter((d) => (cat[d.type]?.roles || []).includes(via) || d.type === via));
+  return boxes.some((box) => active.get(box.uid) && channelMap(cat, state, box.uid).some((p) =>
+    p.from === check.from && p.to === check.to &&
+    (check.role == null || (def(cat, state, p.sourceUid)?.roles || []).includes(check.role)) &&
+    active.get(p.sourceUid) && active.get(p.targetUid) &&
+    (check.reach !== true || air.has(p.targetUid))));
+}
+
 // Entrada alimentada por cabo vindo de um equipamento ativo.
 const powered = (state, active, uid, port) => {
   const c = state.cables.find(c => c.to.uid === uid && c.to.port === port);
@@ -188,7 +243,9 @@ export function reachedThrough(cat, state, role, via, active = computeActive(cat
 }
 
 // Avalia os requisitos de um briefing. Devolve { reqs:[{...req, ok, detail}], allOk, active, air }.
-export function evaluate(cat, state, briefing) {
+// `options.owned` (Set/array de uids ou ids de equipamentos próprios) é repassado ao bill no
+// check de verba; sem ele, o custo é 100% locado como sempre.
+export function evaluate(cat, state, briefing, options = {}) {
   const active = computeActive(cat, state), air = onAir(cat, state, active);
   let fed = null;
   const reqs = briefing.requirements.map(r => {
@@ -201,13 +258,14 @@ export function evaluate(cat, state, briefing) {
     else if (k.type === 'via') { const n = reachedVia(cat, state, k.role, k.cable, active).size; ok = n >= k.min; detail = `${Math.min(n, k.min)}/${k.min}`; }
     else if (k.type === 'shows') { const n = showing(cat, state, k.role, k.source, active).size; ok = n >= k.min; detail = `${Math.min(n, k.min)}/${k.min}`; }
     else if (k.type === 'through') { const n = reachedThrough(cat, state, k.role, k.via, active, air).size; ok = n >= k.min; detail = `${Math.min(n, k.min)}/${k.min}`; }
+    else if (k.type === 'channel') { ok = channelOk(cat, state, k, active, air); detail = ok ? `${k.from}→${k.to}` : 'sem rota de canal'; }
     else if (k.type === 'allActive') { const off = state.devices.filter(d => !active.get(d.uid)); ok = state.devices.length > 2 && off.length === 0; detail = off.length ? `${off.length} desligado(s)` : ''; }
     else if (k.type === 'monitor') {
       // role opcional (padrão 'monitor'): ex. 'screen' para o telão fixo do local (sem energia = já ativo).
       ok = withRole(cat, state, k.role ?? 'monitor').some(m => active.get(m.uid) && state.cables.some(c => c.to.uid === m.uid && carriesSignal(c.type) && air.has(c.from.uid) && def(cat, state, c.from.uid).roles.includes('mixer')));
     }
     else if (k.type === 'budget') {
-      const cost = bill(cat, state).total;
+      const cost = bill(cat, state, options).total;
       if (briefing.budget == null) { ok = true; detail = `${cost}`; }
       else { ok = state.devices.some(d => !cat[d.type].fixed) && cost <= briefing.budget; detail = `${cost}/${briefing.budget}`; }
     }
@@ -219,14 +277,34 @@ export function evaluate(cat, state, briefing) {
 // Cabos que carregam sinal até o ar (para a animação do teste).
 export const liveCables = (state, air) => state.cables.filter(c => carriesSignal(c.type) && air.has(c.from.uid) && air.has(c.to.uid));
 
-// Lista de cabos para levar e custo total.
-export function bill(cat, state) {
+// Lista de cabos para levar e custo total (issue #16).
+// `options.owned` aceita Set ou array de uids e/ou ids do catálogo. Equipamento próprio NÃO
+// paga diária: paga desgaste de 10% do preço (arredondado a centavos); locado paga o preço
+// cheio. `gear` permanece a soma dos itens locados, `wear` o desgaste e `ownedSavings` a
+// economia frente à locação; `total = gear + wear + cableCost`. Sem `owned`, o resultado é
+// byte a byte o de antes (mesmas chaves, mesmos números): nenhuma fase/career muda.
+export function bill(cat, state, options = {}) {
   const cables = {};
   for (const c of state.cables) if (PHYSICAL_CABLES.includes(c.type)) cables[c.type] = (cables[c.type] || 0) + 1;
-  const gear = state.devices.reduce((s, d) => s + cat[d.type].price, 0);
+  const rawOwned = options && options.owned;
+  const owned = rawOwned == null ? null
+    : new Set(rawOwned instanceof Set ? rawOwned : (Array.isArray(rawOwned) ? rawOwned : [rawOwned]));
+  let gear = 0, wear = 0, ownedSavings = 0;
+  const ownedItems = [];
+  for (const d of state.devices) {
+    const price = cat[d.type].price;
+    if (owned && (owned.has(d.uid) || owned.has(d.type))) {
+      const cost = Math.round(price * 10) / 100; // 10% do preço, sem erro de ponto flutuante.
+      wear += cost;
+      ownedSavings += price - cost;
+      ownedItems.push(d.uid);
+    } else gear += price;
+  }
   const cableCost = Object.entries(cables).reduce((s, [t, n]) => s + PORTS[t].cost * n, 0);
   const items = state.devices.filter(d => !cat[d.type].fixed).length;
-  return { cables, gear, cableCost, total: gear + cableCost, items };
+  const result = { cables, gear, cableCost, total: gear + wear + cableCost, items };
+  if (!owned) return result;
+  return { ...result, wear: Math.round(wear * 100) / 100, ownedSavings: Math.round(ownedSavings * 100) / 100, owned: ownedItems };
 }
 
 // Dificuldade reutilizável: devolve uma cópia do briefing com verba e critério de estrelas ajustados.
@@ -259,10 +337,10 @@ export function savedDifficulty(raw, ids = [], fallback = 'normal') {
 // onAir: todos os requisitos menos o de verba passam. 1 estrela: no ar. 2: no ar e dentro da verba.
 // 3: também eficiente (custo <= refCost * briefing.stars.efficiency e erros de conexão <= briefing.stars.mistakes,
 // tolerância padrão 0). Sem budget no briefing: withinBudget = true e profit = -cost.
-export function stars(cat, state, briefing, { refCost, mistakes = 0 } = {}) {
-  const { reqs } = evaluate(cat, state, briefing);
+export function stars(cat, state, briefing, { refCost, mistakes = 0, owned } = {}) {
+  const { reqs } = evaluate(cat, state, briefing, { owned });
   const onAir = reqs.filter(r => r.check.type !== 'budget').every(r => r.ok);
-  const cost = bill(cat, state).total;
+  const cost = bill(cat, state, { owned }).total;
   const budget = briefing.budget ?? null;
   const withinBudget = budget == null || cost <= budget;
   const factor = briefing.stars?.efficiency ?? 1.05;
@@ -328,9 +406,9 @@ export function applyResult(career, phaseId, result) {
 //  4. { kind:'budget', msg }               só a verba falhando
 // Valor na moeda do jogo, no mesmo formato da UI: "$ 1.234".
 const money = (n) => (n < 0 ? '- ' : '') + '$ ' + Math.abs(n).toLocaleString('pt-BR');
-const SIGNAL_CHECKS =new Set(['reach', 'via', 'through', 'fed', 'shows', 'monitor']);
-export function findProblem(cat, state, briefing) {
-  const ev = evaluate(cat, state, briefing);
+const SIGNAL_CHECKS =new Set(['reach', 'via', 'through', 'fed', 'shows', 'monitor', 'channel']);
+export function findProblem(cat, state, briefing, options = {}) {
+  const ev = evaluate(cat, state, briefing, options);
   if (ev.allOk) return null;
   const { active, air } = ev;
 
@@ -396,6 +474,10 @@ export function findProblem(cat, state, briefing) {
       const ok = showing(cat, state, role, k.source, active); hit = items.find(d => !ok.has(d.uid)); msg = `${label}: esta tela não mostra a fonte certa.`;
     }
     else if (k.type === 'monitor') { hit = items[0]; msg = `${label}: esta tela não recebe a saída do corte no ar.`; }
+    else if (k.type === 'channel') {
+      hit = (k.role ? withRole(cat, state, k.role) : withRole(cat, state, k.via ?? 'stagebox'))[0];
+      msg = `${label}: o canal ${k.from}→${k.to} do stagebox não está roteado.`;
+    }
     // reach/via/through com o item fora do ar: o problema é "não chega"; aponta onde o sinal para.
     if (hit && ['reach', 'via', 'through'].includes(k.type) && !air.has(hit.uid)) { const p = stuck(hit.uid, label); if (p) return p; }
     if (hit) return signal(hit.uid, msg);
@@ -415,7 +497,7 @@ export function findProblem(cat, state, briefing) {
 
   const b = failing.find(r => r.check.type === 'budget');
   if (b) {
-    const cost = bill(cat, state).total;
+    const cost = bill(cat, state, options).total;
     const msg = briefing.budget != null && cost > briefing.budget
       ? `${b.label ?? b.id}: custo ${money(cost)} acima da verba de ${money(briefing.budget)}. Procure um caminho mais barato.`
       : `${b.label ?? b.id}: monte o setup para calcular o custo.`;
