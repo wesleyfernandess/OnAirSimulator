@@ -10,7 +10,7 @@
   "session": 25,
   "currentTask": null,
   "nextTask": null,
-  "lastCommit": "5bf3898",
+  "lastCommit": "96444b7",
   "lastStableCommit": "9ffc33c",
   "tests": {
     "node": "732/732",
@@ -21,7 +21,7 @@
     "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
   ],
   "notes": "Homologação consolidada com marco P1: produção integrada de futebol/futsal com 17 etapas executáveis, sem declarar integração externa real. 61 fases, 420 itens, 732 testes e 830 verificações. Dependências externas permanecem bloqueadas.",
-  "updatedAt": "2026-12-05T20:35:15.585Z",
+  "updatedAt": "2026-12-05T20:36:02.817Z",
   "autonomy": {
     "supervisorTest": "PASS real OpenCode em 2026-12-05 12:21 (P2-006; limite de passos, trabalho concluído manualmente)",
     "executor": "OpenCode real; Claude Code com auth inválida",
