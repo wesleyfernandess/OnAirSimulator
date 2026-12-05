@@ -1,10 +1,10 @@
 {
   "project": "OnAirSimulator",
   "portal": "Homologacao",
-  "generatedAt": "2026-12-05T04:03:43.900Z",
+  "generatedAt": "2026-12-05T04:04:38.890Z",
   "branch": "eddy/homologacao-expansao",
-  "commit": "54c4e03",
-  "commitDate": "2026-12-05T01:03:02-03:00",
+  "commit": "db27f79",
+  "commitDate": "2026-12-05T01:04:01-03:00",
   "baseline": "a1bfbaa",
   "checkpoint": {
     "version": 1,
@@ -38,7 +38,7 @@
   },
   "backlog": {
     "version": 1,
-    "updatedAt": "2026-12-05T01:02:41.5902654-03:00",
+    "updatedAt": "2026-12-05T01:04:38.2483880-03:00",
     "tasks": [
       {
         "id": "AUTO-001",
@@ -173,7 +173,7 @@
           "src/data/roles.js",
           "tests/catalog.test.mjs"
         ],
-        "acceptance": "Cada item tem funcao distinta, portas validas, icone existente e teste.",
+        "acceptance": "Nesta sessao, adicionar no maximo 5 equipamentos funcionais, sem duplicar funcao existente; portas validas, icone existente, teste e commit local.",
         "evidence": []
       },
       {
@@ -5150,7 +5150,7 @@
     "pass": 95,
     "fail": 0,
     "command": "npm test",
-    "logTail": "  type: 'test'\n  ...\n1..95\n# tests 95\n# suites 0\n# pass 95\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 154.8694\n"
+    "logTail": "  type: 'test'\n  ...\n1..95\n# tests 95\n# suites 0\n# pass 95\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 154.485\n"
   },
   "browser": {
     "pass": 17,

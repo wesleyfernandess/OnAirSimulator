@@ -24,11 +24,14 @@ Você é uma sessão de desenvolvimento do OnAirSimulator na branch `eddy/homolo
 ## Regras
 
 - Uma unidade de trabalho por sessão. Se sobrar tempo, avance para a próxima tarefa desbloqueada.
+- Se a tarefa for P1-001, adicione **no máximo 5 equipamentos** nesta sessão, sem duplicar funções existentes.
 - Se uma tarefa estiver bloqueada, marque `BLOCKED` com motivo e escolha outra.
 - Não repita tarefas `VALIDATED`.
 - Não reescreva o motor sem contrato e testes.
 - Não invente equipamentos, fases, screenshots ou resultados.
 - Preserve IDs e saves.
+- Não apague arquivos nem rode `git reset --hard`, `git clean`, `git checkout --` ou force push.
+- Não altere a branch `feat/expansao-catalogo-fases` nem a `main`.
 - Sem dependências novas sem justificativa.
 - Sem `--dangerously-skip-permissions`.
 - Se não houver tarefa desbloqueada, marque `done: true` no checkpoint e encerre.

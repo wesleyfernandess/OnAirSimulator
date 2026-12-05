@@ -1,6 +1,6 @@
 {
     "version":  1,
-    "updatedAt":  "2026-12-05T01:02:41.5902654-03:00",
+    "updatedAt":  "2026-12-05T01:04:38.2483880-03:00",
     "tasks":  [
                   {
                       "id":  "AUTO-001",
@@ -149,7 +149,7 @@
                                     "src/data/roles.js",
                                     "tests/catalog.test.mjs"
                                 ],
-                      "acceptance":  "Cada item tem funcao distinta, portas validas, icone existente e teste.",
+                      "acceptance":  "Nesta sessao, adicionar no maximo 5 equipamentos funcionais, sem duplicar funcao existente; portas validas, icone existente, teste e commit local.",
                       "evidence":  [
 
                                    ]
