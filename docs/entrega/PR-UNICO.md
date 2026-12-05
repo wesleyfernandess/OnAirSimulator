@@ -75,14 +75,14 @@ Este PR consolida a homologação da branch `eddy/homologacao-expansao` em uma �
 | SOS | 20 |
 | Certificações | 10 |
 | Testes Node | 348/348 |
-| QA navegador | 371/371 |
+| QA navegador | 373/373 |
 
 As metas de 60 fases e 420 itens foram atingidas e cobertas por testes de integridade, referências, alternativas e QA de navegador.
 
 ## Testes
 
 - `npm test`: 348/348.
-- QAs de navegador: carreira 36/36, operador 18/18, catálogo 22/22, campanha2 19/19, campanha3 18/18, jogo 18/18, portal 27/27, enciclopédia 28/28, academia 14/14, sandbox 12/12, SOS 14/14, esportes 8/8, certificações 7/7, inspector 20/20, recordes 24/24, monitoração 3/3, corte 6/6, bancada 34/34, operação 19/19, cronômetro/idioma 10/10, online visitante 14/14.
+- QAs de navegador: carreira 36/36, operador 18/18, catálogo 22/22, campanha2 19/19, campanha3 18/18, jogo 18/18, portal 27/27, enciclopédia 28/28, academia 14/14, sandbox 12/12, SOS 14/14, esportes 8/8, certificações 7/7, inspector 20/20, recordes 24/24, monitoração 3/3, corte 6/6, bancada 36/36, operação 19/19, cronômetro/idioma 10/10, online visitante 14/14.
 - Supabase local: RLS_OK com dois usuários/anon; OTP por código no Mailpit; `submit-run` validou a referência (3 estrelas) e rejeitou a bancada adulterada.
 - QA estático da documentação online: 100/100 (não substitui teste com Supabase real).
 - Resoluções 1440×900 e 390×844; sem erros de console.

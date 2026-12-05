@@ -90,7 +90,7 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 | Certificações internas | **10** |
 | Ícones | **191** |
 | Testes Node | **348/348** |
-| Verificações de navegador | **371/371** |
+| Verificações de navegador | **373/373** |
 
 As metas de **60 fases** e **420 itens** foram atingidas com referências, alternativas, testes de integridade e QA de navegador. O backlog em `homologacao/backlog.json` mantém o que ainda falta em operação integrada, avaliações de capítulo, online hospedado e conteúdo avançado.
 
@@ -105,7 +105,7 @@ As metas de **60 fases** e **420 itens** foram atingidas com referências, alter
 | QA campanha C1–C6 (`qa_campaign2.py`) | **19/19** |
 | QA jogo (`qa_lote1.py`) | **18/18** |
 | QA portal (`qa_portal.py`) | **27/27** |
-| QA bancada/erros (`qa_board.py`) | **34/34** |
+| QA bancada/erros (`qa_board.py`) | **36/36** |
 | QA operação (`qa_operacao.py`) | **19/19** |
 | QA cronômetro/idioma (`qa_timer_lang.py`) | **10/10** |
 | QA enciclopédia (`qa_encyclopedia.py`) | **28/28** |
