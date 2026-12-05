@@ -23,7 +23,7 @@
     [
       true,
       "estações: mediu quadros",
-      "182"
+      "181"
     ],
     [
       true,
@@ -55,9 +55,9 @@
       "size": "1440x900"
     },
     "estações": {
-      "frames": 182,
+      "frames": 181,
       "fps": 60,
-      "p95": 16.8,
+      "p95": 16.7,
       "heapMb": 10,
       "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
       "size": "1440x900"
