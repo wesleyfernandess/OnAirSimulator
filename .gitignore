@@ -11,6 +11,8 @@ tools/autonomy/state.json
 tools/autonomy/STOP
 tools/autonomy/.run-agent.ps1
 homologacao/.test/
+tests/e2e/__pycache__/
+**/__pycache__/
 homologacao/server.pid
 homologacao/server.port
 release-homologacao/

@@ -2,11 +2,11 @@
 import { PORTS } from '../data/ports.js';
 import { EQUIPMENT, CATALOG } from '../data/equipment.js';
 import { DEPARTMENTS } from '../data/taxonomy.js';
-import { BRIEFINGS, INTRO, OPERATOR, CAMPAIGN2, CAMPAIGN3, UPCOMING, DIFFICULTIES, DEFAULT_DIFFICULTY, CHAPTERS, ALL_PHASES, recommendedDifficulty } from '../data/briefings.js';
-import { roleFor, nextRoleHint, phaseUnlocked, missingRequirements } from '../data/career.js';
+import { BRIEFINGS, INTRO, OPERATOR, CAMPAIGN2, CAMPAIGN3, CAMPAIGN4, CAMPAIGN5, CAMPAIGN6, UPCOMING, DIFFICULTIES, DEFAULT_DIFFICULTY, CHAPTERS, ALL_PHASES, recommendedDifficulty } from '../data/briefings.js';
+import { roleFor, nextRoleHint, phaseUnlocked, missingRequirements, cutPassed } from '../data/career.js';
 import { certificationSummary } from '../data/certifications.js';
 import { REFERENCES, ALTERNATIVES } from '../data/solutions.js';
-import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
+import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty, sourcesOf } from '../engine/graph.js';
 import { exerciseById, exerciseIndex, nextExercise, freshAcademyState, evaluateAcademy } from '../data/academy.js';
 import { SANDBOX, freshSandboxState, evaluateSandbox } from '../data/sandbox.js';
 import { SOS, SOS_MODE, sosById, sosIndex, nextSos, freshSosState, evaluateSos } from '../data/sos.js';
@@ -31,6 +31,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const money = (n) => (n < 0 ? '-\u00a0' : '') + '$\u00a0' + Math.abs(n).toLocaleString('pt-BR');
 const SIM_URL = 'simulador-corte/index.html';
 const CAREER_KEY = 'onair-carreira-v1';
+const CUT_KEY = 'onair-corte-v1';
 const PHASE_KEY = 'onair-fase-atual';
 const benchKey = (id) => `onair-bancada-${id}`;
 const DEFAULT_VENUE = ['local-tomada', 'local-internet'];
@@ -62,6 +63,22 @@ const saveCareer = () => {
   try { localStorage.setItem(CAREER_KEY, JSON.stringify(C)); } catch {}
   if (syncOnline) syncEngine.queueSave();
 };
+// O simulador de corte grava o resultado no mesmo origin. A carreira só considera
+// aprovado quando houve 80%+ de acertos em pelo menos 8 comandos avaliados.
+const readCutResult = () => {
+  try {
+    const cut = JSON.parse(localStorage.getItem(CUT_KEY));
+    if (cut && Number(cut.bestPct) >= 80 && Number(cut.scored) >= 8) {
+      return { passed: true, bestPct: Number(cut.bestPct), scored: Number(cut.scored), hits: Number(cut.bestHits) || 0, at: cut.at || null };
+    }
+  } catch {}
+  return null;
+};
+const syncCut = () => {
+  const cut = readCutResult();
+  if (cut && (!C.cut || cut.bestPct > C.cut.bestPct)) { C = { ...C, cut }; saveCareer(); }
+};
+syncCut();
 const level = () => levelFor(C.xp).level;
 const unlocked = (b) => phaseUnlocked(C, b, level());
 // Próxima missão: primeira fase aberta ainda não jogada; senão, a primeira aberta.
@@ -71,6 +88,9 @@ const phaseLabel = (b) => b.chapter === 'Assistente de montagem'
   : b.chapter === 'Operador de montagem' ? `B${OPERATOR.indexOf(b) + 1}`
   : CAMPAIGN2.includes(b) ? `C${CAMPAIGN2.indexOf(b) + 1}`
   : CAMPAIGN3.includes(b) ? `C${CAMPAIGN2.length + CAMPAIGN3.indexOf(b) + 1}`
+  : CAMPAIGN4.includes(b) ? `C${CAMPAIGN2.length + CAMPAIGN3.length + CAMPAIGN4.indexOf(b) + 1}`
+  : CAMPAIGN5.includes(b) ? `C${CAMPAIGN2.length + CAMPAIGN3.length + CAMPAIGN4.length + CAMPAIGN5.indexOf(b) + 1}`
+  : CAMPAIGN6.includes(b) ? `C${CAMPAIGN2.length + CAMPAIGN3.length + CAMPAIGN4.length + CAMPAIGN5.length + CAMPAIGN6.indexOf(b) + 1}`
   : `F${BRIEFINGS.indexOf(b) + 1}`;
 const lockText = (b) => {
   const falta = missingRequirements(C, b);
@@ -295,6 +315,7 @@ function exitSos({ quiet = false } = {}) {
   if (!quiet) toast(`${F.title} na bancada.`);
 }
 function careerBtn() {
+  syncCut();
   const lv = levelFor(C.xp).level;
   const n = cardsOf(C);
   const role = roleFor(C, lv);
@@ -461,8 +482,9 @@ function nearSpot(x, y, h, skip) {
   return best || freeSpot(h, skip);
 }
 const estH = (type) => {
-  const ports = CATALOG[type].ports;
-  return 60 + Math.max(1, Math.max(ports.filter((p) => p.dir === 'in').length, ports.filter((p) => p.dir === 'out').length)) * 34;
+  const e = CATALOG[type], ports = e.ports;
+  const screen = (e.roles || []).some((r) => ['monitor', 'screen', 'return-tv'].includes(r));
+  return 60 + (screen ? 24 : 0) + Math.max(1, Math.max(ports.filter((p) => p.dir === 'in').length, ports.filter((p) => p.dir === 'out').length)) * 34;
 };
 // `at` = [x, y] na bancada (item arrastado do catálogo); sem `at`, procura o primeiro espaço livre visível.
 function addDevice(type, at) {
@@ -508,8 +530,16 @@ function render() {
     el.dataset.uid = d.uid; el.style.left = d.x + 'px'; el.style.top = d.y + 'px';
     const ins = e.ports.filter((p) => p.dir === 'in').map((p) => portHtml(d, p, conn)).join('');
     const outs = e.ports.filter((p) => p.dir === 'out').map((p) => portHtml(d, p, conn)).join('');
+    const screen = (e.roles || []).some((r) => ['monitor', 'screen', 'return-tv'].includes(r));
+    let sig = '';
+    if (screen) {
+      const src = [...sourcesOf(CATALOG, S, d.uid, ev.active)];
+      const names = src.map((u) => S.devices.find((x) => x.uid === u)).filter(Boolean).map((x) => CATALOG[x.type].name);
+      sig = `<div class="sig ${ev.active.get(d.uid) && names.length ? 'on' : 'off'}">${names.length ? `Sinal: ${esc(names.slice(0, 2).join(' + '))}` : 'Sem sinal'}</div>`;
+    }
     el.innerHTML = `<div class="hd">${art(e, 34)}<b>${esc(e.name)}</b><button class="info" data-inspect="${esc(d.uid)}" aria-label="Inspecionar ${esc(e.name)}" title="Inspecionar equipamento">i</button>${e.fixed ? '' : '<button class="x" aria-label="Remover">×</button>'}</div>`
       + (miss.length ? `<div class="warn">${esc(miss.join(' · '))}</div>` : '')
+      + sig
       + (e.ports.length ? `<div class="ports"><div class="col">${ins}</div><div class="col">${outs}</div></div>` : `<div class="note">${esc(e.desc)}</div>`);
     frag.append(el);
   }
@@ -1198,6 +1228,7 @@ function showResult(ev) {
 
 /* ---------- carreira: partes comuns (modal e tela de fases) ---------- */
 function careerTop(hid, kicker) {
+  syncCut();
   const { level, xpInLevel, xpForNext } = levelFor(C.xp);
   const role = roleFor(C, level), hint = nextRoleHint(C, level);
   const introN = INTRO.filter((p) => C.phases?.[p.id]).length;
@@ -1208,7 +1239,7 @@ function careerTop(hid, kicker) {
   const hintTxt = role === 'Assistente de montagem'
     ? `Primeiro dia: ${introN}/${INTRO.length} etapas. Conclua A8 · Avaliação do assistente para ser promovido a Operador de montagem.`
     : !hint ? 'Você está no cargo máximo da campanha.'
-    : `Próximo cargo: ${hint.role}.${missing.length ? ` Faltam: ${missing.join(', ')}.` : ''}${hint.levels > 0 ? ` Suba ${hint.levels} ${hint.levels === 1 ? 'nível' : 'níveis'}.` : ''}`;
+    : `Próximo cargo: ${hint.role}.${missing.length ? ` Faltam: ${missing.join(', ')}.` : ''}${hint.levels > 0 ? ` Suba ${hint.levels} ${hint.levels === 1 ? 'nível' : 'níveis'}.` : ''}${hint.cutRequired ? ' Faça o teste de corte com 80% de acertos em pelo menos 8 comandos.' : ''}`;
   return `<div class="cr-top"><p class="cl">${esc(role)}</p><h2 id="${hid}">${kicker}Nível ${level}</h2><div class="cash"><span>Caixa da produtora</span><b>${esc(money(C.money))}</b></div>
       <div class="bar" role="progressbar" aria-label="XP no nível" aria-valuemin="0" aria-valuemax="${xpForNext}" aria-valuenow="${xpInLevel}"><i style="width:${(xpInLevel / xpForNext) * 100}%"></i></div>
       <div class="xp">${xpInLevel} / ${xpForNext} XP para o nível ${level + 1}</div>
@@ -1216,6 +1247,13 @@ function careerTop(hid, kicker) {
       <div class="cr-cards"><span class="ci" role="img" aria-label="${esc(cardLabel(cardsOf(C)))} de ${MAX_CARDS}">${Array.from({ length: MAX_CARDS }, (_, i) => `<span class="${i < cardsOf(C) ? '' : 'off'}">${icon('helpCard', 22)}</span>`).join('')}</span>
       <b>${cardsOf(C)} de ${MAX_CARDS} cartas de ajuda</b><span>Ganhe 1 ao fechar uma fase com 3 estrelas pela primeira vez. A carta mostra o primeiro problema da montagem.</span></div></div>`;
 }
+const cutBox = () => {
+  const cut = C.cut;
+  if (cutPassed(C)) {
+    return `<p class="cr-next"><b>Teste de corte aprovado:</b> ${Number(cut.bestPct)}% de acertos em ${Number(cut.scored)} comandos. O cargo de Operador de corte está liberado.</p>`;
+  }
+  return `<p class="cr-next"><b>Teste de corte pendente:</b> o cargo de Operador de corte exige 80% de acertos em pelo menos 8 comandos no simulador. <a href="${SIM_URL}" target="_blank" rel="noopener">Abrir simulador de corte</a>.</p>`;
+};
 const plays = (p) => `${p.plays} ${p.plays === 1 ? 'partida' : 'partidas'}`;
 // Rodapé com "Recomeçar carreira" e confirmação na própria tela. `back` = botão de voltar (ou vazio).
 let confirmWipe = false;
@@ -1257,6 +1295,7 @@ function openCareer() {
   const certs = `<div class="certs"><div class="certs-h"><h3>Certificações internas</h3><span>${cs.earned}/${cs.total}</span></div>
     <ul>${cs.state.map((c) => `<li class="${c.earned ? 'ok' : ''}" title="${esc(c.desc)}"><b>${esc(c.name)}</b><span>${c.count}/${c.total}</span></li>`).join('')}</ul></div>`;
   $('careerBody').innerHTML = `<p class="cl">Carreira da produtora</p>${careerTop('cT', '')}
+    ${cutBox()}
     ${certs}
     <ul class="phases">${cards}</ul>
     ${wipeFoot('<button class="btn go" id="cClose">Voltar para a bancada</button><button class="btn" id="cFases">Fases</button><button class="btn" id="cRecords">Recordes</button>')}`;
@@ -1304,7 +1343,7 @@ function openFases() {
       .sort((a, b) => (a.minLevel ?? 1) - (b.minLevel ?? 1) || ALL_PHASES.indexOf(a) - ALL_PHASES.indexOf(b));
     return list.length ? `<li class="fchapter">${esc(ch)}</li>` + list.map(phaseCard).join('') : '';
   }).join('');
-  $('fasesBody').innerHTML = `<p class="cl">Carreira da produtora</p>${careerTop('fT', '')}
+  $('fasesBody').innerHTML = `<p class="cl">Carreira da produtora</p>${careerTop('fT', '')}${cutBox()}
     <h2 style="font-size:28px;margin:0 0 10px">Escolha a fase</h2>
     <ul class="fgrid">${chapters}${UPCOMING.length ? '<li class="fchapter">Próximas fases</li>' : ''}${UPCOMING.map(soonCard).join('')}</ul>
     <div class="fsim"><div><b>Simulador de corte</b><span>Treine o corte com o diretor dando os comandos.</span></div><a class="btn" href="${SIM_URL}" target="_blank" rel="noopener">Abrir simulador</a></div>

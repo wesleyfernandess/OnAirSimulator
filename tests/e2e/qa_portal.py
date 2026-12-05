@@ -43,6 +43,7 @@ with sync_playwright() as p:
     check('métrica de equipamentos', str(EQ) in metrics)
     check('métrica de fases', str(PHASES) in metrics)
     check('métrica de certificações', 'certificações' in metrics.lower())
+    check('métrica de portas do motor', 'portas' in metrics.lower())
     check(f'testes {TESTS}', TESTS in metrics)
     page.screenshot(path=os.path.join(OUT, 'portal-desktop.png'), full_page=True)
 

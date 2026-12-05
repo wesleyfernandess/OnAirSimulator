@@ -1,3 +1,7 @@
+import { REFERENCES_C4, ALTERNATIVES_C4 } from './solutions-campaign4.js';
+import { REFERENCES_C5, ALTERNATIVES_C5 } from './solutions-campaign5.js';
+import { REFERENCES_C6, ALTERNATIVES_C6 } from './solutions-campaign6.js';
+
 // Solução de referência da Fase 1. Usada nos testes e como "setup enxuto" de comparação.
 export function referenceF1() {
   const devices = [], cables = [];
@@ -2251,6 +2255,7 @@ Object.assign(REFERENCES, {
   'c4-show-acustico': referenceC4,
   'c5-podcast-plateia': referenceC5,
   'c6-treinamento-encoder': referenceC6,
+  ...REFERENCES_C4, ...REFERENCES_C5, ...REFERENCES_C6,
   'c7-telejornal-gc': referenceC7,
   'c8-festival-led': referenceC8,
   'c9-movel-esportiva': referenceC9,
@@ -2266,6 +2271,7 @@ Object.assign(ALTERNATIVES, {
   'c4-show-acustico': alternativeC4,
   'c5-podcast-plateia': alternativeC5,
   'c6-treinamento-encoder': alternativeC6,
+  ...ALTERNATIVES_C4, ...ALTERNATIVES_C5, ...ALTERNATIVES_C6,
   'c7-telejornal-gc': alternativeC7,
   'c8-festival-led': alternativeC8,
   'c9-movel-esportiva': alternativeC9,

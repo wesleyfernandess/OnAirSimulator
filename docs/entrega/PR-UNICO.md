@@ -16,14 +16,16 @@ Este PR consolida a homologação da branch `eddy/homologacao-expansao` em uma �
 - F1 só libera depois de B2.
 - IDs antigos e saves preservados; `f0-tutorial` continua válido como A1.
 - Dificuldade recomendada sobe com a campanha; treinamento fica travado.
-- **9 certificações internas** por competência, com progresso e badge na carreira.
+- **10 certificações internas** por competência, com progresso e badge na carreira.
 - Inspector técnico com portas, estado, conexões e ficha do modelo; painel de recordes com estrelas, fases, lucro, nível e certificações.
 
 ### 2. Campanha
 
-- **42 fases jogáveis**: 8 A + 2 B + 20 F + 12 C.
+- **60 fases jogáveis**: 8 A + 2 B + 20 F + 30 C (C1–C30).
 - C1–C6: e-sports, aula magna, feira, show acústico, podcast com plateia e treinamento com encoder.
-- C7–C12: telejornal com GC, festival com LED, unidade móvel, externa 4G, formatura com telão e podcast com IFB.
+- C7-C12: telejornal com GC, festival com LED, unidade móvel, externa 4G, formatura com telão e podcast com IFB.
+- C13-C30: documentário, cozinha, arena, congresso, casamento, comédia, telemedicina, aula remota, leilão, desfile, feira, Natal, campeonato, festival de inverno, ópera, eleição, formatura militar e final esportiva.
+- **Operador de corte por competência:** além das fases, exige 80% de acertos em 8+ comandos no simulador de corte.
 - Referência, alternativa, 3 estrelas, verba e `findProblem` nulo em todas.
 - Próxima missão destacada na tela de fases.
 - **Inspector técnico** e **painel de recordes** integrados.
@@ -31,10 +33,10 @@ Este PR consolida a homologação da branch `eddy/homologacao-expansao` em uma �
 ### 3. Catálogo e Equipe
 
 - Taxonomia em 12 departamentos, com categorias e subcategorias (`src/data/taxonomy.js`).
-- **167 itens**: 162 selecionáveis, 145 no catálogo de equipamentos, 17 profissionais e 5 fixos.
+- **420 itens**: 415 selecionáveis, 398 no catálogo de equipamentos, 17 profissionais e 5 fixos.
 - Aba **Equipe** separada dos equipamentos físicos.
 - Catálogo **contextual** em A1–A8/B1–B2; completo em produção, Sandbox, Academia e SOS.
-- 65 variantes funcionais novas em três rodadas e 10 funções profissionais novas.
+- 75 itens novos desde o catálogo original de 92 (45 nesta rodada) e 10 funções profissionais novas.
 - **24 tipos de porta**, com programa, controle, fibra, NDI, Dante, PoE, DMX, tally, intercom, genlock e timecode separados.
 - Enciclopédia com departamento, categoria, subcategoria, nível e capacidade.
 - Capacidades anunciadas são validadas por portas reais.
@@ -47,41 +49,40 @@ Este PR consolida a homologação da branch `eddy/homologacao-expansao` em uma �
 
 ### 5. Fundação online (Supabase)
 
-- Migrations versionadas, RLS, view pública de ranking e esqueletos de Edge Functions.
-- Serviços `client`, `auth`, `progress`, `storage`, `sync` e `rankings`, com fila/debounce, revisão otimista, migração explícita e fallback visitante.
-- UI de conta/OTP sem fingir login quando não configurado, status de sincronização e rankings com estado vazio.
-- **Não há projeto Supabase hospedado, SMTP ou credenciais neste PR.**
-- OTP público, sincronização real e ranking seguro não são declarados como validados; dependem de configuração externa e QA com dois usuários/navegadores.
+- Migrations/RLS, bundle do motor e `submit-run` validados no Supabase local; serviços, fallback visitante, UI e documentação.
+- RLS testada com dois usuários/anon; OTP por código testado no Mailpit; `submit-run` aceita a referência e rejeita a bancada adulterada.
+- **Não há projeto Supabase hospedado nem SMTP público neste PR.** XP/dinheiro/ranking oficiais e sync entre dispositivos seguem pendentes.
 
 ## Números reais
 
 | Item | Quantidade |
 |---|---|
-| Itens | 167 |
+| Itens | 420 |
 | Selecionáveis | 162 |
-| Catálogo de equipamentos | 145 |
+| Catálogo de equipamentos | 398 |
 | Profissionais | 17 |
 | Departamentos | 12 |
-| Fases | 42 |
+| Fases | 60 |
 | Academia | 20 |
 | SOS | 20 |
 | Certificações | 9 |
-| Testes Node | 214/214 |
-| QA navegador | 294/294 |
+| Testes Node | 246/246 |
+| QA navegador | 304/304 |
 
-A meta de ~60 fases e ~400 itens **não foi atingida**; o backlog contém as tarefas concretas para continuar.
+As metas de 60 fases e 420 itens foram atingidas e cobertas por testes de integridade, referências, alternativas e QA de navegador.
 
 ## Testes
 
-- `npm test`: 214/214.
-- QAs de navegador: carreira 36/36, operador 18/18, catálogo 22/22, campanha2 19/19, campanha3 18/18, jogo 18/18, portal 21/21, enciclopédia 28/28, academia 14/14, sandbox 12/12, SOS 14/14, esportes 8/8, certificações 7/7, inspector 20/20, recordes 24/24, online visitante 14/14.
+- `npm test`: 246/246.
+- QAs de navegador: carreira 36/36, operador 18/18, catálogo 22/22, campanha2 19/19, campanha3 18/18, jogo 18/18, portal 23/23, enciclopédia 28/28, academia 14/14, sandbox 12/12, SOS 14/14, esportes 8/8, certificações 7/7, inspector 20/20, recordes 24/24, monitoração 3/3, corte 6/6, online visitante 14/14.
+- Supabase local: RLS_OK com dois usuários/anon; OTP por código no Mailpit; `submit-run` validou a referência (3 estrelas) e rejeitou a bancada adulterada.
 - QA estático da documentação online: 100/100 (não substitui teste com Supabase real).
 - Resoluções 1440×900 e 390×844; sem erros de console.
 
 ## O que NÃO está incluído
 
-- ~60 fases (existem 42).
-- ~420 itens (existem 167).
+- Avaliações de capítulo e operação integrada (corte/GC/replay/áudio/PTZ na mesma sessão).
+- Operação integrada de corte/GC/replay/áudio/PTZ na mesma sessão e avaliações de capítulo.
 - Inspector frontal/traseiro, planta 2D, ensaio, imprevistos operacionais e ciclo completo.
 - Integração real montagem × operação (corte, GC, replay, áudio, PTZ).
 - Editor de fases, contratos dinâmicos, patrimônio, turmas e multiplayer.
@@ -92,7 +93,7 @@ A meta de ~60 fases e ~400 itens **não foi atingida**; o backlog contém as tar
 
 1. Abra o jogo e jogue A1–A8; confira o instrutor, o erro e a promoção.
 2. Jogue B1 (local) e B2 (híbrida).
-3. Abra a tela de fases e confira as 42 fases, capítulos e próxima missão.
+3. Abra a tela de fases e confira as 60 fases, capítulos e próxima missão.
 4. Abra o catálogo, alterne Equipamentos/Equipe e veja o catálogo contextual em A1.
 5. Abra Academia (20), SOS (20), Sandbox e Enciclopédia.
 6. Abra o portal em `homologacao/index.html` e confira inventário, fases, testes e limites.

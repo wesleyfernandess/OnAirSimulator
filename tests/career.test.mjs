@@ -22,10 +22,14 @@ test('carreira: concluir as oito etapas promove a operador de montagem mesmo com
   assert.equal(roleFor(career(intro, 2), 1), 'Operador de montagem');
 });
 
-test('carreira: cargo operacional exige a fase de corte, não só XP', () => {
+test('carreira: cargo operacional exige fase e teste prático de corte, não só XP', () => {
   assert.equal(roleFor(career(intro, 2, 900), 3), 'Operador de montagem');
   assert.equal(roleFor(career([...intro, 'f1-forum'], 2, 900), 3), 'Operador de montagem');
-  assert.equal(roleFor(career([...intro, 'f1-forum', 'f6-futsal'], 2, 900), 3), 'Operador de corte');
+  // Montar as fases de corte não basta: sem o teste prático o cargo fica travado.
+  assert.equal(roleFor(career([...intro, 'f1-forum', 'f6-futsal'], 2, 900), 3), 'Operador de montagem');
+  assert.equal(roleFor(career([...intro, 'f1-forum', 'f6-futsal'], 2, 900), 10), 'Operador de montagem');
+  const comTeste = { ...career([...intro, 'f1-forum', 'f6-futsal'], 2, 900), cut: { passed: true, bestPct: 90, scored: 12 } };
+  assert.equal(roleFor(comTeste, 3), 'Operador de corte');
 });
 
 test('carreira antiga (version 1) preserva o cargo por tutorial/nível', () => {
@@ -78,4 +82,5 @@ test('carreira: próximo cargo informa etapas e níveis que faltam', () => {
   const pronto = nextRoleHint(career(intro, 2, 900), 3);
   assert.equal(pronto.role, 'Operador de corte');
   assert.deepEqual(pronto.missing, ['f1-forum', 'f6-futsal']);
+  assert.equal(pronto.cutRequired, true);
 });

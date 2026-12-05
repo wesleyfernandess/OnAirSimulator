@@ -3,9 +3,9 @@
 // Os módulos abaixo são cópias byte a byte de src/ (ver manifest.json).
 
 export const BUNDLE_VERSION = "1.0.0";
-export const BUNDLE_SHA256 = "84deb5322170f86442b5af8fdad70e8b8a0f50901ce9426ff67ee9ba783e366e";
-export const CATALOG_SHA256 = "6b587c7c76d0753ceff26af01bbd38487e0743e7eedf234b03e6d5751f111779";
-export const PHASES_SHA256 = "9c6a7c2e90a5221979378621d1f68eb78ae7260ee2ffbc1d0e64d4033ce39b24";
+export const BUNDLE_SHA256 = "4578a34904cf0b7ad586ae375dd7f426a270a2053fb4ecf962455f71c4ab5afb";
+export const CATALOG_SHA256 = "0baf60160f4e7de2297f95d610456c2e7044d5b27828056935f241edf26e3a0f";
+export const PHASES_SHA256 = "74d9fba791df5fbe8a401906cf2f795c4b79879185248154215adfaa7702b25c";
 
 export { PORTS } from './data/ports.js';
 export { CATALOG } from './data/equipment.js';

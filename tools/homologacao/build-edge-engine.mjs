@@ -44,9 +44,18 @@ const MODULES = [
   { source: 'src/data/sports.js', dest: 'data/sports.js' },
   { source: 'src/data/campaign2.js', dest: 'data/campaign2.js' },
   { source: 'src/data/campaign3.js', dest: 'data/campaign3.js' },
+  { source: 'src/data/campaign4.js', dest: 'data/campaign4.js' },
+  { source: 'src/data/campaign5.js', dest: 'data/campaign5.js' },
+  { source: 'src/data/campaign6.js', dest: 'data/campaign6.js' },
   { source: 'src/data/briefings.js', dest: 'data/briefings.js' },
   { source: 'src/data/solutions.js', dest: 'data/solutions.js' },
+  { source: 'src/data/solutions-campaign4.js', dest: 'data/solutions-campaign4.js' },
+  { source: 'src/data/solutions-campaign5.js', dest: 'data/solutions-campaign5.js' },
+  { source: 'src/data/solutions-campaign6.js', dest: 'data/solutions-campaign6.js' },
   { source: 'src/data/equipment.js', dest: 'data/equipment.js' },
+  { source: 'src/data/equipment-extra-a.js', dest: 'data/equipment-extra-a.js' },
+  { source: 'src/data/equipment-extra-b.js', dest: 'data/equipment-extra-b.js' },
+  { source: 'src/data/equipment-extra-c.js', dest: 'data/equipment-extra-c.js' },
   { source: 'src/engine/graph.js', dest: 'engine/graph.js' },
 ];
 
@@ -56,6 +65,9 @@ const PHASE_MODULES = [
   'data/sports.js',
   'data/campaign2.js',
   'data/campaign3.js',
+  'data/campaign4.js',
+  'data/campaign5.js',
+  'data/campaign6.js',
   'data/briefings.js',
 ];
 

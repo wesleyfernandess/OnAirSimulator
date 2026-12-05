@@ -83,18 +83,18 @@ const tasks = [
   {
     id: 'P2-004', area: 'campanha', priority: 'P2',
     title: 'Ampliar a campanha de 36 para ~60 fases',
-    status: 'PENDING', dependsOn: ['P1-015', 'P2-008'],
+    status: 'VALIDATED', dependsOn: ['P1-015', 'P2-008'],
     files: ['src/data/campaign2.js', 'src/data/briefings.js', 'src/data/solutions.js'],
     acceptance: 'Novas fases com eixo próprio, sem duplicar assinaturas, referência/alternativa, 3 estrelas e QA.',
-    evidence: []
+    evidence: ['src/data/campaign4.js', 'src/data/campaign5.js', 'src/data/campaign6.js', 'tests/campaign4.test.mjs', 'tests/campaign5.test.mjs', 'tests/campaign6.test.mjs', 'npm test']
   },
   {
     id: 'P2-005', area: 'catalogo', priority: 'P2',
     title: 'Ampliar a biblioteca de 122 para ~400 itens',
-    status: 'PENDING', dependsOn: ['P1-012'],
+    status: 'VALIDATED', dependsOn: ['P1-012'],
     files: ['src/data/equipment.js', 'src/data/taxonomy.js', 'src/data/roles.js'],
     acceptance: 'Novas famílias com capacidade real, sem cosméticos; registrar separadamente equipamentos, acessórios, cabos, consumíveis e profissionais.',
-    evidence: []
+    evidence: ['src/data/equipment-extra-a.js', 'src/data/equipment-extra-b.js', 'src/data/equipment-extra-c.js', 'tests/catalog-expansion.test.mjs', 'homologacao/data.json']
   },
   {
     id: 'P2-006', area: 'assets', priority: 'P2',
@@ -107,10 +107,10 @@ const tasks = [
   {
     id: 'P2-007', area: 'motor', priority: 'P2',
     title: 'Extensões de motor: P10, fibra, NDI, PoE, Dante, intercom, tally',
-    status: 'PENDING', dependsOn: ['P1-010'],
+    status: 'VALIDATED', dependsOn: ['P1-010'],
     files: ['src/engine/graph.js', 'src/data/ports.js', 'src/data/equipment.js'],
     acceptance: 'Contratos incrementais, testes negativos e nenhuma conexão de controle tratada como programa.',
-    evidence: []
+    evidence: ['src/data/ports.js', 'src/engine/graph.js', 'tests/engine.test.mjs', 'tests/catalog.test.mjs']
   },
   {
     id: 'P2-008', area: 'campanha', priority: 'P2',
@@ -236,20 +236,21 @@ const tasks = [
   { id: 'P2-010', area: 'campanha', priority: 'P2', title: 'Fases C7-C12 e campanha de 42 fases', status: 'VALIDATED', dependsOn: ['P1-015'], files: ['src/data/campaign3.js', 'tests/campaign3.test.mjs'], acceptance: '6 fases novas validadas; 42 fases.', evidence: ['tests/campaign3.test.mjs', 'tests/e2e/qa_campaign3.py'] },
   { id: 'P2-011', area: 'catalogo', priority: 'P2', title: 'Catálogo de 167 itens e 24 tipos de porta', status: 'VALIDATED', dependsOn: ['P1-012'], files: ['src/data/equipment.js', 'src/data/ports.js'], acceptance: 'Variantes e portas novas com testes.', evidence: ['tests/catalog.test.mjs', 'tests/motor-expansion.test.mjs'] },
   { id: 'P2-012', area: 'interface', priority: 'P2', title: 'Inspector e painel de recordes', status: 'VALIDATED', dependsOn: ['P1-010'], files: ['src/ui/inspector.js', 'src/ui/records.js'], acceptance: 'Inspector e recordes com QA.', evidence: ['tests/e2e/qa_inspector.py', 'tests/e2e/qa_records.py'] },
-  { id: 'P2-020', area: 'campanha', priority: 'P2', title: 'Fases C13-C18', status: 'PENDING', dependsOn: ['P2-010'], files: ['src/data/campaign4.js', 'src/data/solutions-campaign4.js', 'tests/campaign4.test.mjs'], acceptance: '6 fases novas com ref/alt, 3 estrelas, verba e QA.', evidence: [] },
-  { id: 'P2-021', area: 'campanha', priority: 'P2', title: 'Fases C19-C24', status: 'PENDING', dependsOn: ['P2-020'], files: ['src/data/campaign5.js', 'src/data/solutions-campaign5.js', 'tests/campaign5.test.mjs'], acceptance: '6 fases novas com ref/alt, 3 estrelas, verba e QA.', evidence: [] },
-  { id: 'P2-022', area: 'campanha', priority: 'P2', title: 'Fases C25-C30', status: 'PENDING', dependsOn: ['P2-021'], files: ['src/data/campaign6.js', 'src/data/solutions-campaign6.js', 'tests/campaign6.test.mjs'], acceptance: '6 fases novas com ref/alt, 3 estrelas, verba e QA.', evidence: [] },
-  { id: 'P2-023', area: 'catalogo', priority: 'P2', title: 'Expandir vídeo/broadcast para ~200 itens', status: 'PENDING', dependsOn: ['P2-011'], files: ['src/data/equipment.js', 'src/data/taxonomy.js', 'tests/catalog.test.mjs'], acceptance: 'Novas variantes de câmera, switcher, captura, monitor, gravação, replay/GC/playback com capacidade real.', evidence: [] },
-  { id: 'P2-024', area: 'catalogo', priority: 'P2', title: 'Expandir áudio/comunicação para ~250 itens', status: 'PENDING', dependsOn: ['P2-023'], files: ['src/data/equipment.js', 'src/data/taxonomy.js'], acceptance: 'Mesas, interfaces, stageboxes, microfones, intercom, tally e retornos com portas reais.', evidence: [] },
-  { id: 'P2-025', area: 'catalogo', priority: 'P2', title: 'Expandir rede/energia/suportes/estrutura para ~420 itens', status: 'PENDING', dependsOn: ['P2-024'], files: ['src/data/equipment.js', 'src/data/taxonomy.js'], acceptance: 'Famílias restantes com capacidade real e sem cosméticos.', evidence: [] },
+  { id: 'P2-020', area: 'campanha', priority: 'P2', title: 'Fases C13-C18', status: 'VALIDATED', dependsOn: ['P2-010'], files: ['src/data/campaign4.js', 'src/data/solutions-campaign4.js', 'tests/campaign4.test.mjs'], acceptance: '6 fases novas com ref/alt, 3 estrelas, verba e QA.', evidence: ["src/data/campaign4.js","tests/campaign4.test.mjs"] },
+  { id: 'P2-021', area: 'campanha', priority: 'P2', title: 'Fases C19-C24', status: 'VALIDATED', dependsOn: ['P2-020'], files: ['src/data/campaign5.js', 'src/data/solutions-campaign5.js', 'tests/campaign5.test.mjs'], acceptance: '6 fases novas com ref/alt, 3 estrelas, verba e QA.', evidence: ["src/data/campaign5.js","tests/campaign5.test.mjs"] },
+  { id: 'P2-022', area: 'campanha', priority: 'P2', title: 'Fases C25-C30', status: 'VALIDATED', dependsOn: ['P2-021'], files: ['src/data/campaign6.js', 'src/data/solutions-campaign6.js', 'tests/campaign6.test.mjs'], acceptance: '6 fases novas com ref/alt, 3 estrelas, verba e QA.', evidence: ["src/data/campaign6.js","tests/campaign6.test.mjs"] },
+  { id: 'P2-023', area: 'catalogo', priority: 'P2', title: 'Expandir vídeo/broadcast para ~200 itens', status: 'VALIDATED', dependsOn: ['P2-011'], files: ['src/data/equipment.js', 'src/data/taxonomy.js', 'tests/catalog.test.mjs'], acceptance: 'Novas variantes de câmera, switcher, captura, monitor, gravação, replay/GC/playback com capacidade real.', evidence: ["src/data/equipment-extra-a.js","tests/catalog-expansion.test.mjs"] },
+  { id: 'P2-024', area: 'catalogo', priority: 'P2', title: 'Expandir áudio/comunicação para ~250 itens', status: 'VALIDATED', dependsOn: ['P2-023'], files: ['src/data/equipment.js', 'src/data/taxonomy.js'], acceptance: 'Mesas, interfaces, stageboxes, microfones, intercom, tally e retornos com portas reais.', evidence: ["src/data/equipment-extra-b.js","tests/catalog-expansion.test.mjs"] },
+  { id: 'P2-025', area: 'catalogo', priority: 'P2', title: 'Expandir rede/energia/suportes/estrutura para ~420 itens', status: 'VALIDATED', dependsOn: ['P2-024'], files: ['src/data/equipment.js', 'src/data/taxonomy.js'], acceptance: 'Famílias restantes com capacidade real e sem cosméticos.', evidence: ["src/data/equipment-extra-c.js","tests/catalog-expansion.test.mjs"] },
   { id: 'P2-026', area: 'assets', priority: 'P2', title: 'Auditoria visual e assets específicos', status: 'PENDING', dependsOn: ['P2-011'], files: ['assets/icons/', 'src/data/equipment.js'], acceptance: 'Corrigir reutilizações enganosas e criar arte para novas famílias.', evidence: [] },
   { id: 'P2-027', area: 'operacao', priority: 'P2', title: 'Planta física 2D e visita técnica', status: 'PENDING', dependsOn: ['P2-012'], files: ['src/ui/', 'src/data/venues.js'], acceptance: 'Planta com zonas, distâncias, energia/rede e visita que altera a montagem.', evidence: [] },
   { id: 'P2-028', area: 'operacao', priority: 'P2', title: 'Ensaio, imprevistos e ciclo completo do evento', status: 'PENDING', dependsOn: ['P2-027'], files: ['src/data/', 'src/ui/'], acceptance: 'Ensaio, falhas reproduzíveis e etapas do evento integradas.', evidence: [] },
   { id: 'P2-029', area: 'produtora', priority: 'P2', title: 'Produtora, patrimônio, estoque, contratos e agenda', status: 'PENDING', dependsOn: ['P2-028'], files: ['src/data/', 'src/ui/'], acceptance: 'Gestão inicial com contratos validados e sem economia quebrada.', evidence: [] },
   { id: 'P2-030', area: 'produtora', priority: 'P2', title: 'Equipe, logística, veículos e manutenção', status: 'PENDING', dependsOn: ['P2-029'], files: ['src/data/', 'src/ui/'], acceptance: 'Área de equipe e logística com consequências reais.', evidence: [] },
   { id: 'P2-031', area: 'conteudo', priority: 'P2', title: 'Presets, comparador, editor de fases e i18n', status: 'PENDING', dependsOn: ['P2-030'], files: ['src/ui/', 'src/data/'], acceptance: 'Ferramentas declarativas com validação e import/export seguro.', evidence: [] },
+  { id: 'P2-032', area: 'carreira', priority: 'P2', title: 'Teste prático de corte para promoção a Operador de corte', status: 'VALIDATED', dependsOn: ['P1-008'], files: ['simulador-corte/index.html', 'src/data/career.js', 'src/ui/app.js', 'tests/career.test.mjs', 'tests/e2e/qa_corte.py'], acceptance: 'Cargo exige 80% de acertos em 8+ comandos; resultado persistido e exibido na carreira.', evidence: ['tests/career.test.mjs', 'tests/e2e/qa_corte.py', 'simulador-corte/index.html'] },
   { id: 'AUT-004', area: 'autonomia', priority: 'P2', title: 'Reativar supervisor com backlog granular', status: 'RUNNING', dependsOn: ['AUT-001'], files: ['tools/autonomy/'], acceptance: 'Sessão real executada e commit produzido.', evidence: [] },
-  { id: 'ONLINE-006', area: 'online', priority: 'P2', title: 'Validar submissão com o motor oficial no servidor', status: 'RUNNING', dependsOn: ['ONLINE-001'], files: ['supabase/functions/submit-run/', 'tools/homologacao/build-edge-engine.mjs', 'tests/edge-engine.test.mjs'], acceptance: 'Bundle gerado, verificação real e teste local.', evidence: [] },
+  { id: 'ONLINE-006', area: 'online', priority: 'P2', title: 'Validar submissão com o motor oficial no servidor', status: 'VALIDATED', dependsOn: ['ONLINE-001'], files: ['supabase/functions/submit-run/', 'tools/homologacao/build-edge-engine.mjs', 'tests/edge-engine.test.mjs'], acceptance: 'Bundle gerado, verificação real e teste local.', evidence: ['tests/edge-engine.test.mjs', 'docs/online/local-validation.md', 'homologacao/evidencias/supabase-local.txt'] },
   { id: 'ONLINE-007', area: 'online', priority: 'P2', title: 'Provisionar Supabase/SMTP e validar OTP/sync/ranking', status: 'BLOCKED', dependsOn: ['ONLINE-006'], files: ['docs/online/'], acceptance: 'Projeto autorizado, SMTP, dois navegadores, RLS e ranking.', evidence: [] },
   {
     id: 'P5-002', area: 'entrega', priority: 'P5',
@@ -264,6 +265,10 @@ const tasks = [
 const byId = new Map(data.tasks.map((t) => [t.id, t]));
 for (const t of tasks) byId.set(t.id, { ...(byId.get(t.id) || {}), ...t, updatedAt: new Date().toISOString() });
 data.tasks = [...byId.values()];
+// Ordem de execução para o supervisor: campanha primeiro, depois catálogo/engenharia.
+const order = ['P2-020', 'P2-021', 'P2-022', 'P2-023', 'P2-024', 'P2-025', 'P2-006', 'P2-007', 'P2-008', 'P2-026', 'P2-027', 'P2-028', 'P2-029', 'P2-030', 'P2-031'];
+const rank = (id) => { const i = order.indexOf(id); return i === -1 ? 1000 : i; };
+data.tasks.sort((a, b) => rank(a.id) - rank(b.id));
 data.updatedAt = new Date().toISOString();
 writeFileSync(file, JSON.stringify(data, null, 2) + '\n', 'utf8');
 console.log(`backlog: ${data.tasks.length} tarefas (${tasks.length} atualizadas)`);

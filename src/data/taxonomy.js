@@ -294,14 +294,20 @@ export function classify(e) {
     }
   } else if (e.cat === 'Rede') {
     department = 'rede';
-    if (id === 'roteador' || id.startsWith('switch-rede')) { category = 'switches'; sub = id === 'roteador' ? 'Roteador' : 'Switch'; }
-    else if (id === 'modem-4g' || id === 'modem-bonding') { category = 'redundancia'; sub = id === 'modem-bonding' ? 'Bonding' : 'Modem'; }
+    if (id.startsWith('roteador') || id.startsWith('switch-rede')) { category = 'switches'; sub = id.startsWith('roteador') ? 'Roteador' : 'Switch'; }
+    else if (id.startsWith('modem-')) { category = 'redundancia'; sub = id.includes('bonding') ? 'Bonding' : 'Modem'; }
     else if (id.startsWith('decoder-')) { category = 'encoders'; sub = 'Decoder'; }
+    else if (id.startsWith('encoder-')) { category = 'encoders'; sub = 'Encoder'; }
+    else if (id.startsWith('access-point')) { category = 'semfio-rede'; sub = 'Access point'; }
+    else if (id.startsWith('conversor-fibra')) { category = 'fibra'; sub = 'Conversor de mídia'; }
   } else if (e.cat === 'Energia') {
     department = 'energia';
     if (id.startsWith('regua')) { category = 'distribuicao-eletrica'; sub = 'Régua'; }
+    else if (id.startsWith('extensao')) { category = 'distribuicao-eletrica'; sub = 'Extensão'; }
     else if (id.startsWith('nobreak')) { category = 'nobreaks'; sub = 'Nobreak'; }
     else if (id === 'pilhas') { category = 'baterias'; sub = 'Pilhas'; }
+    else if (id.startsWith('carregador')) { category = 'carregadores'; sub = 'Carregador'; }
+    else if (id.startsWith('fonte-')) { category = 'fontes'; sub = 'Fonte AC/DC'; }
     else if (id.startsWith('gerador')) { category = 'geradores'; sub = 'Gerador'; }
   } else if (e.cat === 'Suporte e equipe') {
     if (id === 'tripe' || id === 'tripe-pesado' || id === 'pedestal' || id === 'monope') {

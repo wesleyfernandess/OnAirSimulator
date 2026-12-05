@@ -14,7 +14,7 @@ Estados: **Implementado**, **Parcial**, **Fundação**, **Bloqueado**, **Pendent
 | CAR-05 | Promoção para Operador de montagem por competência | Implementado | `src/data/career.js` | — |
 | CAR-06 | B1 gravação local e B2 reunião híbrida | Implementado | `src/data/operator.js`, QA 18/18 | — |
 | CAR-07 | F1 só depois de B2 | Implementado | `requires` em `f1-forum` | — |
-| CAR-08 | Operador de corte não por XP de montagem | Parcial | cargo exige fases, mas não avaliação operacional real | Criar avaliação prática de corte (P4-001) |
+| CAR-08 | Operador de corte não por XP de montagem | Implementado | cargo exige fases + teste prático no simulador (80% em 8+ comandos), persistido em `onair-corte-v1` | Validar em navegador no QA da carreira |
 | CAR-09 | Cargos seguintes por competência | Parcial | `CAREER_ROLES` com fases, mas ainda há nível | Revisar requisitos por certificação |
 | CAR-10 | Certificações internas | Implementado | `src/data/certifications.js`, QA 7/7 | — |
 | CAR-11 | Saves antigos preservados | Implementado | version 1/2, testes de carreira | — |
@@ -24,7 +24,7 @@ Estados: **Implementado**, **Parcial**, **Fundação**, **Bloqueado**, **Pendent
 
 | ID | Requisito | Estado | Evidência | Próxima ação |
 |---|---|---|---|---|
-| CAM-01 | ~60 fases | Parcial (42) | C1–C12 + F1–F20 + A/B | Adicionar C13–C30 |
+| CAM-01 | ~60 fases | Implementado (60) | A/B + F1-F20 + C1-C30, com referência e testes | Manter evidências de QA por capítulo |
 | CAM-02 | Capítulos e progressão visual | Implementado | `CHAPTERS`, tela de fases | — |
 | CAM-03 | Próxima missão recomendada | Implementado | `app.js` | — |
 | CAM-04 | Dificuldade progressiva | Implementado | `recommendedDifficulty` | — |
@@ -38,10 +38,10 @@ Estados: **Implementado**, **Parcial**, **Fundação**, **Bloqueado**, **Pendent
 | ID | Requisito | Estado | Evidência | Próxima ação |
 |---|---|---|---|---|
 | CAT-01 | Taxonomia 12 departamentos | Implementado | `src/data/taxonomy.js` | — |
-| CAT-02 | Categorias/subcategorias/tags | Implementado | 167 itens classificados | — |
+| CAT-02 | Categorias/subcategorias/tags | Implementado | 420 itens classificados | - |
 | CAT-03 | Aba Equipe separada | Implementado | `src/ui/app.js`, QA catálogo | — |
 | CAT-04 | Catálogo contextual | Implementado | A/B, QA catálogo | — |
-| CAT-05 | ~420 itens | Parcial (167) | `equipment.js` | Adicionar ~253 itens |
+| CAT-05 | ~420 itens | Implementado (420) | `equipment.js` + `equipment-extra-a/b/c.js`, teste de expansão | Revisar balanceamento de preços em playtest |
 | CAT-06 | Variantes funcionais | Parcial (53 novas) | testes de capacidade | Continuar famílias |
 | CAT-07 | Níveis tecnológicos | Implementado | `tier` | — |
 | CAT-08 | Equipamentos por cargo | Pendente | catálogo ainda global fora de A/B | Implementar unlock por cargo |
@@ -76,19 +76,19 @@ Estados: **Implementado**, **Parcial**, **Fundação**, **Bloqueado**, **Pendent
 
 | ID | Requisito | Estado | Evidência | Próxima ação |
 |---|---|---|---|---|
-| MOT-01 | Separar programa e controle | Parcial | 11 tipos; controle ainda não modelado | Adicionar tipos de controle e exclusão do programa |
+| MOT-01 | Separar programa e controle | Implementado | 24 tipos; `CONTROL`/`carriesProgram`, `tests/motor-expansion` | — |
 | MOT-02 | Roteamento interno | Pendente | — | Modelar matriz/crosspoint |
-| MOT-03 | Áudio P10 | Pendente | — | Tipo de porta e testes |
-| MOT-04 | Áudio amplificado | Pendente | — | Speakon/banana |
-| MOT-05 | Intercom/tally | Pendente | — | Portas e roles |
+| MOT-03 | Áudio P10 | Parcial | portas P10 + DI box | Operação de ganho/fader |
+| MOT-04 | Áudio amplificado | Parcial | Speakon + caixa passiva | Semântica de potência/impedância |
+| MOT-05 | Intercom/tally | Parcial | portas, central, luz de tally | Operação e tally por câmera |
 | MOT-06 | Comprimento de cabo | Pendente | — | Limites por tecnologia |
-| MOT-07 | Fibra | Pendente | — | Tipo e conversores |
-| MOT-08 | PoE | Pendente | — | Porta/injetor |
-| MOT-09 | NDI/Dante | Pendente | — | Protocolos e capacidades |
-| MOT-10 | DMX | Pendente | — | Controle de iluminação |
-| MOT-11 | Alimentação alternativa/redundância | Pendente | — | Nobreak/gerador com semântica |
-| MOT-12 | Genlock/timecode | Pendente | — | Sincronismo |
-| MOT-13 | Testes negativos de controle | Pendente | — | Garantir que controle não vira programa |
+| MOT-07 | Fibra | Parcial | portas + conversores | Testar distância real e redundância |
+| MOT-08 | PoE | Parcial | porta + injetor | Negociação PoE real |
+| MOT-09 | NDI/Dante | Parcial | tipos de porta e fluxo | Descoberta/relógio/capacidade |
+| MOT-10 | DMX | Parcial | controlador + dimmer | Cenas e canais |
+| MOT-11 | Alimentação alternativa/redundância | Parcial | nobreak/gerador | Failover e autonomia |
+| MOT-12 | Genlock/timecode | Parcial | portas + gerador | Sincronismo operacional |
+| MOT-13 | Testes negativos de controle | Implementado | `tests/motor-expansion.test.mjs` | — |
 
 ## F. Online/Supabase
 
@@ -120,6 +120,6 @@ Estados: **Implementado**, **Parcial**, **Fundação**, **Bloqueado**, **Pendent
 
 ## Leitura honesta
 
-O jogo já é uma entrega grande e jogável (42 fases, 167 itens, 20 Academia, 20 SOS, inspector,
-recordes e 9 certificações), mas **não** é a plataforma completa de ~60 fases, ~420 itens,
-operação integrada e Supabase hospedado. As linhas **Pendente/Bloqueado** são o escopo real restante.
+O jogo já é uma entrega grande e jogável (60 fases, 420 itens, 20 Academia, 20 SOS, inspector,
+recordes e 10 certificações), mas **não** é a plataforma completa: operação integrada, avaliações de capítulo,
+online hospedado e conteúdo avançado seguem no backlog. As linhas **Pendente/Bloqueado** são o escopo real restante.

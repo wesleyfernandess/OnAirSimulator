@@ -92,8 +92,11 @@ import { OPERATOR } from './operator.js';
 import { SPORTS } from './sports.js';
 import { CAMPAIGN2 } from './campaign2.js';
 import { CAMPAIGN3 } from './campaign3.js';
+import { CAMPAIGN4 } from './campaign4.js';
+import { CAMPAIGN5 } from './campaign5.js';
+import { CAMPAIGN6 } from './campaign6.js';
 
-export { INTRO, OPERATOR, CAMPAIGN2, CAMPAIGN3 };
+export { INTRO, OPERATOR, CAMPAIGN2, CAMPAIGN3, CAMPAIGN4, CAMPAIGN5, CAMPAIGN6 };
 export const TUTORIAL = INTRO[0];
 
 export const BRIEFINGS = [
@@ -772,7 +775,7 @@ export const BRIEFINGS = [
 
 // Ordem da campanha: primeiro o capítulo do assistente, depois as fases de produção.
 // IDs antigos continuam intactos; a numeração visível (A1..A8, F1..F20) é derivada daqui.
-export const ALL_PHASES = [...INTRO, ...OPERATOR, ...BRIEFINGS, ...CAMPAIGN2, ...CAMPAIGN3];
+export const ALL_PHASES = [...INTRO, ...OPERATOR, ...BRIEFINGS, ...CAMPAIGN2, ...CAMPAIGN3, ...CAMPAIGN4, ...CAMPAIGN5, ...CAMPAIGN6];
 
 export const UPCOMING = [];
 

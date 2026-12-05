@@ -22,12 +22,13 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 - **B1 · Gravando um podcast**: produção local sem internet; ensina distribuidor, monitor, gravador de vídeo e gravador de áudio.
 - **B2 · Reunião híbrida**: câmera e microfone no computador, TV da sala, monitor do operador e transmissão.
 - B1/B2 são fases guiadas, com dificuldade Fácil e instrutor.
-- **Certificações internas:** 9 competências (montagem básica, operador, fundamentos de live, áudio, vídeo broadcast, esportes, redundância, produções profissionais e broadcast avançado), com progresso e badge na carreira.
+- **Certificações internas:** 10 competências (montagem básica, operador, fundamentos de live, áudio, vídeo broadcast, esportes, redundância, produções profissionais, broadcast avançado e temporada completa), com progresso e badge na carreira.
 
 ### Campanha maior e mais bem organizada
 
-- **42 fases jogáveis**: 8 do primeiro dia + 2 de operador + 20 de produção + 12 novas C1–C12.
-- Novas fases: e-sports, aula magna, feira, show acústico, podcast com plateia, treinamento com encoder, telejornal com GC, festival com LED, unidade móvel, externa 4G, formatura com telão e podcast com IFB.
+- **60 fases jogáveis**: 8 do primeiro dia + 2 de operador + 20 de produção + 30 de campanha (C1–C30).
+- Campanha C1–C12: e-sports, aula magna, feira, show acústico, podcast com plateia, treinamento com encoder, telejornal com GC, festival com LED, unidade móvel, externa 4G, formatura com telão e podcast com IFB.
+- Campanha C13–C30: documentário em campo, cozinha ao vivo, arena de e-sports, congresso híbrido, casamento externo, comédia, telemedicina, aula remota, leilão de arte, desfile, feira agro, culto de Natal, final de campeonato, festival de inverno, ópera com legendas, apuração eleitoral, formatura militar e final esportiva.
 - **Inspector técnico** por equipamento: portas agrupadas, estado ativo/inativo, conexões e ficha do modelo.
 - **Recordes e certificações:** estrelas, fases, lucro, nível, certificações e próximos marcos.
 - Próxima missão destacada na tela de fases.
@@ -37,11 +38,11 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 ### Catálogo profissional
 
 - Fonte única de taxonomia em `src/data/taxonomy.js`: **12 departamentos**, categorias e subcategorias.
-- **167 itens**: 162 selecionáveis, 145 no catálogo de equipamentos, 17 profissionais e 5 fixos do local.
+- **420 itens**: 415 selecionáveis, 398 no catálogo de equipamentos, 17 profissionais e 5 fixos do local.
 - Todos os itens recebem `department`, `category`, `subcategory`, `kind`, `tier`, `capacity`, `rank` e `tags`.
 - Aba **Equipe** separada da bancada física.
 - Catálogo **contextual** em A1–A8 e B1–B2: só mostra o que a fase pode usar. Sandbox, Academia, SOS e fases de produção mantêm o catálogo completo.
-- 65 variantes funcionais novas em três rodadas (switchers HDMI/SDI de 12/16/24, capturas 2/8, distribuidores 1×2/1×8/1×16, mesa 48/64 canais, switches 16/24/48, nobreak, gerador, projetor, LED, processadora, suportes etc.).
+- **253 itens novos** em três módulos (`equipment-extra-a/b/c.js`): câmeras, lentes, switchers, gravadores, conversores, monitores, projetores e computadores; microfones, mesas, stageboxes, caixas, retornos, switches, modems, nobreaks e geradores; tripés, gimbais, racks, trusses, softboxes, PARs, moving heads, controladores DMX e telas.
 - **24 tipos de porta**, separando programa de controle: P10, Speakon, fibra, NDI, Dante, PoE, DMX, tally, intercom, genlock, timecode, Thunderbolt e USB-C.
 - 10 funções profissionais novas na aba Equipe.
 - A enciclopédia exibe departamento, categoria, subcategoria, nível e capacidade.
@@ -59,42 +60,43 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 - Migrations versionadas, RLS, view pública de ranking e esqueletos de Edge Functions.
 - Serviços `client`, `auth`, `progress`, `storage`, `sync` e `rankings`, com fila/debounce, revisão otimista, migração explícita e fallback visitante.
 - UI de conta/OTP (sem fingir login quando não configurado), aviso de visitante, status de sincronização e rankings com estado vazio.
-- **Não há projeto Supabase hospedado, SMTP ou credenciais nesta entrega.** Login público, envio real de e-mail, sincronização entre dispositivos e ranking seguro não são declarados como validados.
+- **Supabase local validado:** migrations aplicadas, RLS com dois usuários/anon, OTP por código no Mailpit e `submit-run` com o motor oficial (referência `verified:true`; adulterada `rejected`).
+- **Não há projeto Supabase hospedado nem SMTP público.** OTP público, sincronização entre dispositivos, XP/dinheiro/ranking oficiais e deploy de produção permanecem pendentes.
 - Detalhes em `docs/online/` e `supabase/`.
 
 ## 2. Números reais
 
 | Item | Quantidade |
 |---|---|
-| Equipamentos/itens | **167** |
-| Selecionáveis | **162** |
-| Catálogo de equipamentos (sem equipe) | **145** |
+| Equipamentos/itens | **420** |
+| Selecionáveis | **415** |
+| Catálogo de equipamentos (sem equipe) | **398** |
 | Profissionais | **17** |
 | Departamentos | **12** |
-| Fases jogáveis | **42** |
+| Fases jogáveis | **60** |
 | Fases do primeiro dia | **8** |
 | Fases de operador | **2** |
-| Fases de produção | **32** |
+| Fases de produção | **50** |
 | Exercícios da Academia | **20** |
 | Chamados SOS | **20** |
-| Certificações internas | **9** |
+| Certificações internas | **10** |
 | Ícones | **191** |
-| Testes Node | **214/214** |
-| Verificações de navegador | **294/294** |
+| Testes Node | **246/246** |
+| Verificações de navegador | **304/304** |
 
-A meta de ~60 fases e ~400 itens **não foi atingida**; o relatório não infla esses números. O backlog em `homologacao/backlog.json` contém as tarefas concretas para continuar.
+As metas de **60 fases** e **420 itens** foram atingidas com referências, alternativas, testes de integridade e QA de navegador. O backlog em `homologacao/backlog.json` mantém o que ainda falta em operação integrada, avaliações de capítulo, online hospedado e conteúdo avançado.
 
 ## 3. Testes executados
 
 | Teste | Resultado |
 |---|---|
-| `npm test` | **214/214** |
+| `npm test` | **246/246** |
 | QA carreira inicial (`qa_carreira_inicial.py`) | **36/36** |
 | QA operador (`qa_operador.py`) | **18/18** |
 | QA catálogo (`qa_catalogo.py`) | **22/22** |
 | QA campanha C1–C6 (`qa_campaign2.py`) | **19/19** |
 | QA jogo (`qa_lote1.py`) | **18/18** |
-| QA portal (`qa_portal.py`) | **21/21** |
+| QA portal (`qa_portal.py`) | **23/23** |
 | QA enciclopédia (`qa_encyclopedia.py`) | **28/28** |
 | QA Academia (`qa_academy.py`) | **14/14** |
 | QA Sandbox (`qa_sandbox.py`) | **12/12** |
@@ -105,7 +107,12 @@ A meta de ~60 fases e ~400 itens **não foi atingida**; o relatório não infla 
 | QA inspector (`qa_inspector.py`) | **20/20** |
 | QA recordes (`qa_records.py`) | **24/24** |
 | QA online visitante (`qa_online.py`) | **14/14** |
-| QA documentos online (`qa_online_docs.py`) | **100/100** (estático, sem Supabase real) |
+| QA documentos online (`qa_online_docs.py`) | **100/100** (estático) |
+| QA monitoração (`qa_monitor.py`) | **3/3** |
+| QA teste de corte (`qa_corte.py`) | **6/6** |
+| RLS local Supabase (`supabase/tests/rls.sql`) | **RLS_OK** (2 usuários + anon) |
+| OTP local Supabase | **VERIFY_OK** (código no Mailpit) |
+| `start-run`/`submit-run` local | **verified:true** na referência; **rejected** na adulterada |
 
 Resoluções verificadas: 1440×900 e 390×844. Sem erros de console.
 
@@ -121,8 +128,7 @@ Resoluções verificadas: 1440×900 e 390×844. Sem erros de console.
 
 ## 5. O que ainda NÃO foi entregue
 
-- Campanha de ~60 fases (existem 42).
-- Biblioteca de ~420 itens (existem 167).
+- Avaliações de capítulo e operação integrada (corte/GC/replay/áudio/PTZ na mesma sessão).
 - Inspector frontal/traseiro, planta física 2D, ensaio, imprevistos operacionais e ciclo completo de produção.
 - Integração real montagem × operação (corte, GC, replay, áudio, PTZ).
 - Editor de fases, contratos dinâmicos, patrimônio, turmas e multiplayer.

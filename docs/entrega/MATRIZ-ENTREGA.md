@@ -12,7 +12,7 @@ Atualizado em 2026-12-05. Esta matriz evita confundir implementação, fundaçã
 | Campanha F1–F20 | Implementado e jogável | `src/data/briefings.js` |
 | Campanha C1–C6 | Implementado e jogável | `src/data/campaign2.js`, `qa_campaign2.py` |
 | Campanha C7–C12 | Implementado e jogável | `src/data/campaign3.js`, `qa_campaign3.py` |
-| Catálogo de 167 itens | Implementado (122 + 45 variantes) | `src/data/equipment.js` |
+| Catálogo de 420 itens | Implementado (167 + 253 em três lotes) | `src/data/equipment.js`, `equipment-extra-a/b/c.js` |
 | Taxonomia 12 departamentos | Implementado | `src/data/taxonomy.js` |
 | Aba Equipe | Implementado | `src/ui/app.js`, `qa_catalogo.py` |
 | Catálogo contextual | Implementado em A1–A8/B1–B2 | `src/ui/app.js`, `qa_catalogo.py` |
@@ -35,8 +35,8 @@ Atualizado em 2026-12-05. Esta matriz evita confundir implementação, fundaçã
 | Integração montagem × operação | Bloqueada por contrato | P4-001 |
 | Editor de fases | Não implementado | backlog |
 | Patrimônio/contratos/turmas/multiplayer | Não implementado | backlog |
-| ~60 fases | Parcial (42) | `homologacao/checkpoint.json` |
-| ~420 itens | Parcial (167) | `homologacao/checkpoint.json` |
+| 60 fases | Implementado | `homologacao/checkpoint.json`, testes |
+| 420 itens | Implementado | `homologacao/checkpoint.json`, `catalog-expansion.test.mjs` |
 | Vídeos/capas | Não produzidos | backlog |
 
 ## Regra de leitura

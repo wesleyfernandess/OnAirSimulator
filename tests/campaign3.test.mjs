@@ -76,7 +76,9 @@ test('campanha 3: ALL_PHASES preserva a ordem e termina no lote', () => {
   assert.deepEqual(ALL_PHASES.slice(start, start + BRIEFINGS.length).map((b) => b.id), BRIEFINGS.map((b) => b.id));
   const afterBriefings = ALL_PHASES.slice(start + BRIEFINGS.length);
   assert.deepEqual(afterBriefings.slice(0, CAMPAIGN2.length).map((b) => b.id), CAMPAIGN2.map((b) => b.id));
-  assert.deepEqual(afterBriefings.slice(CAMPAIGN2.length).map((b) => b.id), CAMPAIGN3.map((b) => b.id));
+  const afterCampaign2 = afterBriefings.slice(CAMPAIGN2.length);
+  assert.deepEqual(afterCampaign2.slice(0, CAMPAIGN3.length).map((b) => b.id), CAMPAIGN3.map((b) => b.id));
+  assert.ok(afterCampaign2.length >= CAMPAIGN3.length, 'campanha 3 não pode desaparecer');
 });
 
 test('campanha 3: referência e alternativa usam equipamentos reais e passam em tudo', () => {

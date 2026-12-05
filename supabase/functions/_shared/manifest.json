@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T14:49:02.961Z",
+  "generated_at": "2026-12-05T15:15:18.874Z",
   "generator": "tools/homologacao/build-edge-engine.mjs",
   "bundle": "onair-edge-engine",
   "bundle_version": "1.0.0",
@@ -13,8 +13,8 @@
     },
     "data/taxonomy.js": {
       "source": "src/data/taxonomy.js",
-      "sha256": "f028a0ddba860b4eb9c31b0e7718ed71deb2a4fa3b1c6d6be439be30866964d3",
-      "bytes": 19732
+      "sha256": "91c4570fcec79cf053afb8a3bfb969e8ccd3df9f8fc484b72428c10a4cd4315f",
+      "bytes": 20284
     },
     "data/roles.js": {
       "source": "src/data/roles.js",
@@ -46,20 +46,65 @@
       "sha256": "ef7140ff929e66632fea7c989906dc613894c9b69a8a6e4efd97872caba0d4df",
       "bytes": 32372
     },
+    "data/campaign4.js": {
+      "source": "src/data/campaign4.js",
+      "sha256": "d6d204ab06dc90e2326d461e5f63b3391dafe284eac72bb232ee850078cd9995",
+      "bytes": 38420
+    },
+    "data/campaign5.js": {
+      "source": "src/data/campaign5.js",
+      "sha256": "273bea43e7e5a88fe2aa84ea47550cc75e498d7056f6ba9f2459b9dfc1a26843",
+      "bytes": 35683
+    },
+    "data/campaign6.js": {
+      "source": "src/data/campaign6.js",
+      "sha256": "167d32ce4776e9df080f5f708560ff65840f19a96e654f427713a23d7d4b8037",
+      "bytes": 41951
+    },
     "data/briefings.js": {
       "source": "src/data/briefings.js",
-      "sha256": "867a54079e9af459616c32953e650000e049dfead2ef25269345bbe6fa760e5e",
-      "bytes": 83855
+      "sha256": "81caec27be64e38b69c064336805a2b7051c3d3de8380b88d84150262b5335f8",
+      "bytes": 84065
     },
     "data/solutions.js": {
       "source": "src/data/solutions.js",
-      "sha256": "5a8fc072046eb5ce680ca53f7b6d40802bc0b8011c24360658eeef9440e57309",
-      "bytes": 137004
+      "sha256": "022567680fc07117073f3c4f28f2033531a5a4d1fc318b3dd8da5c92b4bfeb0f",
+      "bytes": 137354
+    },
+    "data/solutions-campaign4.js": {
+      "source": "src/data/solutions-campaign4.js",
+      "sha256": "f70d2be87838703889946591fbb766c0e07294dea23dd62c674dccfb5538445b",
+      "bytes": 36081
+    },
+    "data/solutions-campaign5.js": {
+      "source": "src/data/solutions-campaign5.js",
+      "sha256": "8bc57233ad08050742a7a796384eda1cc523367e065e6cbd304086dbf3d8b1c1",
+      "bytes": 28260
+    },
+    "data/solutions-campaign6.js": {
+      "source": "src/data/solutions-campaign6.js",
+      "sha256": "e05291fa6243f7c7fd19f4e7467d5c6d1f3a09581640b5550dda9fa035d1af6e",
+      "bytes": 39968
     },
     "data/equipment.js": {
       "source": "src/data/equipment.js",
-      "sha256": "6b587c7c76d0753ceff26af01bbd38487e0743e7eedf234b03e6d5751f111779",
-      "bytes": 55983
+      "sha256": "0baf60160f4e7de2297f95d610456c2e7044d5b27828056935f241edf26e3a0f",
+      "bytes": 56439
+    },
+    "data/equipment-extra-a.js": {
+      "source": "src/data/equipment-extra-a.js",
+      "sha256": "3cd20a0d0e8cd99b952d77d0c93ddb51fb8adca821bcad215abf2595af7a80c6",
+      "bytes": 29987
+    },
+    "data/equipment-extra-b.js": {
+      "source": "src/data/equipment-extra-b.js",
+      "sha256": "0bcdc60a659968aeef073dd2366cee10857d4f07f85eb16cb87e7fc138258c4d",
+      "bytes": 29920
+    },
+    "data/equipment-extra-c.js": {
+      "source": "src/data/equipment-extra-c.js",
+      "sha256": "c6c20a7ba79f137599f5c88ecd6e3efc7c12f363c5d0846e8a13b61e8ac33312",
+      "bytes": 25565
     },
     "engine/graph.js": {
       "source": "src/engine/graph.js",
@@ -89,9 +134,9 @@
     "applyResult"
   ],
   "hashes": {
-    "catalog": "6b587c7c76d0753ceff26af01bbd38487e0743e7eedf234b03e6d5751f111779",
-    "phases": "9c6a7c2e90a5221979378621d1f68eb78ae7260ee2ffbc1d0e64d4033ce39b24",
+    "catalog": "0baf60160f4e7de2297f95d610456c2e7044d5b27828056935f241edf26e3a0f",
+    "phases": "74d9fba791df5fbe8a401906cf2f795c4b79879185248154215adfaa7702b25c",
     "engine": "71e72fd7851aafe023b1f511d94e2ea733745019bee87be646b98a8671e477fe",
-    "bundle": "84deb5322170f86442b5af8fdad70e8b8a0f50901ce9426ff67ee9ba783e366e"
+    "bundle": "4578a34904cf0b7ad586ae375dd7f426a270a2053fb4ecf962455f71c4ab5afb"
   }
 }

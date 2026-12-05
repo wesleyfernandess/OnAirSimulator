@@ -288,8 +288,19 @@ function miss(){const c=cur;cur=null;c.fix(S);if(c.t==='fault')frt.push(+$('pace
 function start(){preload();Object.assign(S,{pgm:5,pvw:4,dsk:false,ftb:true,trans:null,lastT:'cut',fault:{}});script=SCRIPT();idx=0;count=0;gen.last=null;pend=null;hits=scored=errs=0;rts=[];frt=[];
  $('log').innerHTML='';run=true;$('go').textContent='Parar';$('go').classList.add('stop');$('res').classList.remove('show');stats();next()}
 function stop(){run=false;cur=null;clearTimeout(timer);try{speechSynthesis.cancel()}catch{}S.fault={};$('go').textContent='Começar';$('go').classList.remove('stop');$('cue').classList.remove('alarm')}
-function finish(){stop();const pct=scored?Math.round(hits/scored*100):0;$('rPct').textContent=pct+'%';
+function finish(){stop();const pct=scored?Math.round(hits/scored*100):0;
+ try{
+  const k='onair-corte-v1',prev=JSON.parse(localStorage.getItem(k)||'null')||{};
+  const qualified=scored>=8;
+  const bestPct=qualified?Math.max(Number(prev.bestPct)||0,pct):(Number(prev.bestPct)||0);
+  const bestHits=qualified&&pct>=bestPct?hits:(Number(prev.bestHits)||0);
+  const bestScored=qualified&&pct>=bestPct?scored:(Number(prev.scored)||0);
+  const passed=!!prev.passed||(qualified&&pct>=80);
+  localStorage.setItem(k,JSON.stringify({version:1,bestPct,bestHits,scored:bestScored,lastPct:pct,passed,attempts:(Number(prev.attempts)||0)+1,at:new Date().toISOString()}));
+ }catch{}
+ $('rPct').textContent=pct+'%';
  $('rTxt').textContent=pct>=95&&!errs?'Programa limpo. Pode assumir a mesa.':pct>=80?'Bom programa, alguns tropeços.':pct>=60?'Deu pra ir ao ar, mas o diretor ficou nervoso.':'Treina mais um pouco antes do ao vivo.';
+ try{if(scored<8)$('rTxt').textContent+=' O teste de cargo exige pelo menos 8 comandos avaliados.';else if(pct>=80)$('rTxt').textContent+=' Resultado registrado para a carreira.';}catch{}
  $('rRt').textContent=rts.length?avg(rts).toFixed(2)+'s':'–';$('rErr').textContent=errs;$('rF').textContent=frt.length?avg(frt).toFixed(2)+'s':'–';$('res').classList.add('show');$('cue').textContent='Fim do programa.'}
 $('go').onclick=()=>run?stop():start();$('again').onclick=start;
 

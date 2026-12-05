@@ -1,5 +1,8 @@
 import { PORTS } from './ports.js';
 import { classify } from './taxonomy.js';
+import { EXTRA_EQUIPMENT_A } from './equipment-extra-a.js';
+import { EXTRA_EQUIPMENT_B } from './equipment-extra-b.js';
+import { EXTRA_EQUIPMENT_C } from './equipment-extra-c.js';
 
 // Gera portas: P('in','sdi',4) => 4 entradas SDI. req = obrigatória para o equipamento funcionar.
 const P = (dir, type, n = 1, req = false) =>
@@ -430,7 +433,13 @@ export const EQUIPMENT = [
   { id: 'local-mesa-pa', cat: 'Local', icon: 'mixer', img: 'audio/mesa-digital-16ch', name: 'Mesa de som do PA (técnico da igreja)', price: 0, roles: ['mic', 'pa-feed'], fixed: true,
     desc: 'Operada pelo técnico de som da igreja, que já microfonou banda e pastor. Peça uma mixagem numa saída auxiliar (XLR) em vez de microfonar tudo de novo.', ports: P('out', 'xlr', 2) },
   { id: 'local-telao', cat: 'Local', icon: 'monitor', img: 'hdmi/monitor-hdmi-4k', name: 'Telão da igreja', price: 0, roles: ['screen'], fixed: true,
-    desc: 'Projetor/TV do local, com entrada HDMI. Mostra o que chegar nela: o programa do corte ou as letras da projeção, conforme o briefing.', ports: P('in', 'hdmi') }
+    desc: 'Projetor/TV do local, com entrada HDMI. Mostra o que chegar nela: o programa do corte ou as letras da projeção, conforme o briefing.', ports: P('in', 'hdmi') },
+
+  // Lotes de expansão do catálogo (253 itens): vídeo/computadores, áudio/rede/energia e
+  // suportes/iluminação/projeção. Mantidos em módulos próprios para revisão e diff menores.
+  ...EXTRA_EQUIPMENT_A,
+  ...EXTRA_EQUIPMENT_B,
+  ...EXTRA_EQUIPMENT_C,
 ];
 
 export const CATALOG = Object.fromEntries(EQUIPMENT.map(e => [e.id, e]));

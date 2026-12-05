@@ -46,6 +46,15 @@ export const CAREER_ROLES = [
 const done = (career, id) => !!career?.phases?.[id];
 export const introDone = (career) => INTRO_IDS.every((id) => done(career, id));
 
+// Operador de corte não é promovido só por montar bancada: precisa passar no teste
+// prático do simulador de corte (80% de acertos, no mínimo 8 comandos avaliados).
+export const CUT_PASS_PCT = 80;
+export const CUT_MIN_SCORED = 8;
+export const cutPassed = (career) =>
+  career?.cut?.passed === true &&
+  Number(career?.cut?.bestPct) >= CUT_PASS_PCT &&
+  Number(career?.cut?.scored) >= CUT_MIN_SCORED;
+
 // Carreira antiga: mantém a promoção por tutorial/nível para não rebaixar saves existentes.
 // Carreira nova (version 2) só sobe quando o jogador concluiu a etapa correspondente.
 const isLegacy = (career) => (career?.version ?? 1) < 2;
@@ -60,6 +69,9 @@ export function roleFor(career, level = 1) {
   } else if (base) {
     idx = 1;
   }
+
+  // Sem o teste prático de corte, o jogador para em Operador de montagem.
+  if (!legacy && !cutPassed(career)) return CAREER_ROLES[idx].name;
 
   for (let i = 2; i < CAREER_ROLES.length; i++) {
     const role = CAREER_ROLES[i];
@@ -96,5 +108,6 @@ export function nextRoleHint(career, level = 1) {
   if (!role) return null;
   const missing = role.requires.filter((id) => !done(career, id));
   const levels = Math.max(0, role.minLevel - level);
-  return { role: role.name, missing, levels };
+  const cutRequired = role.name === 'Operador de corte' && !isLegacy(career) && !cutPassed(career);
+  return { role: role.name, missing, levels, cutRequired };
 }
