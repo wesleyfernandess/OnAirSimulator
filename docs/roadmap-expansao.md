@@ -25,7 +25,9 @@ Este roadmap organiza o caminho até **137 equipamentos** e **30 fases** sem tra
 
 As quantidades são metas de conteúdo, não obrigação de inflar. Item que o motor não consegue representar sem ensinar errado fica fora do catálogo ou entra como abstração didática explicitamente documentada.
 
-## Lote 2 — Áudio, comunicação e retorno (15 equipamentos, 5 fases)
+## Lote 2 — Áudio, comunicação e retorno (15 candidatos, 5 fases)
+
+**Meta de 15 equipamentos, mas a quantidade final depende da triagem:** 6 são implementáveis sem mudar o motor; os demais exigem decisão do Wesley sobre P10, alto-falante, snake digital ou canal de controle. Não será inflado com itens decorativos.
 
 ### Fases
 
