@@ -74,10 +74,62 @@ export const DIFFICULTIES = [
   }
 ];
 
+export const CHAPTERS = [
+  'Fundamentos',
+  'Pequenas produções',
+  'Eventos sociais e corporativos',
+  'Música e entretenimento',
+  'Esportes',
+  'Televisão',
+];
+
+// Primeiro dia: tutorial curto, guiado e sem equipe paga. A pessoa entra como assistente,
+// aprende energia, HDMI, captura USB, monitor e rede, e ao concluir é promovida a operador.
+export const TUTORIAL = {
+  id: 'f0-tutorial',
+  title: 'Tutorial · Primeiro dia como assistente',
+  tutorial: true,
+  client: 'Sua produtora · primeiro dia',
+  minLevel: 1,
+  budget: 1200,
+  stars: { efficiency: 1.15, mistakes: 3 },
+  summary: 'Você entrou como assistente de montagem. Antes do primeiro evento, o operador pediu uma bancada simples: uma câmera, um computador, um monitor e internet. Sem equipamento sobrando e sem pressa.',
+  rundown: [
+    ['09:00', 'Chegada', 'O operador explica a bancada e pede para você montar o caminho da câmera até a internet.'],
+    ['09:10', 'Montagem', 'Câmera no tripé, energia, HDMI, captura USB, computador e monitor.'],
+    ['09:30', 'Teste', 'Você confere o sinal e mostra que a imagem chega na internet.'],
+    ['09:40', 'Promoção', 'Primeiro dia concluído: agora você é operador de montagem.']
+  ],
+  notes: [
+    'Este é o tutorial: o checklist e as dicas explicam cada passo. Não há operador, cartas ou verba apertada.',
+    'A câmera precisa de energia. O computador precisa de energia. O monitor também.',
+    'A câmera só tem HDMI; o computador não tem entrada HDMI. Use a captura HDMI → USB.',
+    'A internet é o destino final: o cabo de rede do computador precisa chegar nela.',
+    'Ao concluir, a carreira promove você de assistente para operador de montagem.'
+  ],
+  coach: [
+    'Adicione uma câmera, um tripé e um monitor do catálogo.',
+    'Ligue a câmera, o computador e o monitor na tomada do local.',
+    'Ligue o HDMI da câmera na entrada HDMI da captura USB.',
+    'Ligue a captura USB numa entrada USB do computador.',
+    'Ligue o HDMI do computador na entrada do monitor.',
+    'Ligue o RJ45 do computador na internet e clique em Testar transmissão.'
+  ],
+  requirements: [
+    { id: 'cam', label: 'Câmera ligada e chegando no ar', check: { type: 'reach', role: 'camera', min: 1 }, hint: 'Câmera → captura USB → computador → internet. Comece pela energia.' },
+    { id: 'mixer', label: 'Computador de corte no ar', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'O computador junta a câmera e manda o programa para a internet.' },
+    { id: 'monitor', label: 'Monitor mostrando o programa', check: { type: 'monitor' }, hint: 'Ligue uma saída HDMI do computador na entrada do monitor.' },
+    { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Câmera, computador e monitor precisam de energia. A tomada do local tem 3 saídas.' },
+    { id: 'tripe', label: 'Tripé na câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'A câmera não fica na mão no primeiro dia: use um tripé.' },
+    { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'O tutorial tem verba curta: não adicione equipamento que não está no checklist.' }
+  ]
+};
+
 export const BRIEFINGS = [
   {
     id: 'f1-forum',
     title: 'Fase 1 · Fórum com palestra',
+    chapter: 'Fundamentos',
     client: 'Associação Comercial da cidade',
     minLevel: 1,
     budget: 4000,
@@ -114,6 +166,7 @@ export const BRIEFINGS = [
   {
     id: 'f2-podcast',
     title: 'Fase 2 · Podcast com 2 câmeras',
+    chapter: 'Pequenas produções',
     client: 'Canal de entrevistas (podcast semanal)',
     minLevel: 2,
     budget: 2700,
@@ -150,6 +203,7 @@ export const BRIEFINGS = [
   {
     id: 'f3-culto',
     title: 'Fase 3 · Culto com banda',
+    chapter: 'Música e entretenimento',
     client: 'Igreja Batista do bairro (equipe de mídia)',
     minLevel: 3,
     budget: 3000,
@@ -191,6 +245,7 @@ export const BRIEFINGS = [
   {
     id: 'f4-culto-completo',
     title: 'Fase 4 · Culto com estrutura completa',
+    chapter: 'Música e entretenimento',
     client: 'Igreja Batista do bairro (a própria equipe de mídia)',
     minLevel: 4,
     budget: 4750,
@@ -238,6 +293,7 @@ export const BRIEFINGS = [
   {
     id: 'f5-show',
     title: 'Fase 5 · Show com câmeras longe da house mix',
+    chapter: 'Música e entretenimento',
     client: 'Produtora do festival (palco principal)',
     minLevel: 5,
     budget: 5000,
@@ -280,9 +336,10 @@ export const BRIEFINGS = [
   {
     id: 'f6-futsal',
     title: 'Fase 6 · Final de futsal no ginásio',
+    chapter: 'Esportes',
     client: 'Liga regional de futsal',
     minLevel: 6,
-    budget: 6000,
+    budget: 5500,
     stars: { efficiency: 1.05, mistakes: 1 },
     venue: ['local-tomada', 'local-tomada-palco', 'local-internet'],
     summary: 'Final do campeonato regional de futsal, transmitida ao vivo para a internet. São 3 câmeras, narração, som da torcida e replay do lance. O ginásio tem internet cabeada perto da mesa de arbitragem e tomadas nas laterais.',
@@ -321,9 +378,10 @@ export const BRIEFINGS = [
   {
     id: 'f7-webinar',
     title: 'Fase 7 · Webinar corporativo',
+    chapter: 'Fundamentos',
     client: 'Empresa de tecnologia (área de RH)',
     minLevel: 7,
-    budget: 2000,
+    budget: 1800,
     stars: { efficiency: 1.05, mistakes: 2 },
     summary: 'Webinar de 1 hora para 300 funcionários, transmitido pela internet. Uma apresentadora fala ao microfone, um notebook passa os slides e uma câmera mostra o estúdio. Produção pequena, verba apertada e nenhum espaço para equipamento sobrando.',
     rundown: [
@@ -355,9 +413,10 @@ export const BRIEFINGS = [
   {
     id: 'f8-camara',
     title: 'Fase 8 · Sessão da Câmara Municipal',
+    chapter: 'Pequenas produções',
     client: 'Câmara Municipal',
     minLevel: 8,
-    budget: 3800,
+    budget: 3200,
     stars: { efficiency: 1.05, mistakes: 1 },
     summary: 'Sessão ordinária de 3 horas, transmitida ao vivo pelo site da Câmara. Duas câmeras cobrem a mesa e o plenário, quatro microfones captam os vereadores e o presidente, e a sessão precisa ficar gravada para a ata.',
     rundown: [
@@ -392,6 +451,7 @@ export const BRIEFINGS = [
   {
     id: 'f9-telejornal',
     title: 'Fase 9 · Telejornal ao vivo',
+    chapter: 'Televisão',
     client: 'Emissora de TV local',
     minLevel: 9,
     budget: 6500,
@@ -435,9 +495,10 @@ export const BRIEFINGS = [
   {
     id: 'f10-debate',
     title: 'Fase 10 · Debate eleitoral',
+    chapter: 'Televisão',
     client: 'Emissora de TV (coordenação de eleições)',
     minLevel: 10,
-    budget: 7000,
+    budget: 6300,
     stars: { efficiency: 1.05, mistakes: 0 },
     venue: ['local-tomada', 'local-tomada-palco', 'local-internet'],
     summary: 'Debate eleitoral de 2 horas, ao vivo, com 4 candidatos no estúdio. Cada candidato tem microfone e retorno de fone, o programa vai para a internet por um encoder separado e uma TV de retorno mostra o que está no ar.',
@@ -477,6 +538,7 @@ export const BRIEFINGS = [
   {
     id: 'f11-formatura',
     title: 'Fase 11 · Formatura no teatro',
+    chapter: 'Eventos sociais e corporativos',
     client: 'Faculdade São Rafael · cerimônia de colação de grau',
     minLevel: 11,
     budget: 4950,
@@ -520,6 +582,7 @@ export const BRIEFINGS = [
   {
     id: 'f12-leilao',
     title: 'Fase 12 · Leilão ao vivo',
+    chapter: 'Pequenas produções',
     client: 'Leiloeira Regional · leilão de gado e máquinas',
     minLevel: 12,
     budget: 5400,
@@ -564,6 +627,7 @@ export const BRIEFINGS = [
   {
     id: 'f13-casamento',
     title: 'Fase 13 · Casamento no jardim',
+    chapter: 'Eventos sociais e corporativos',
     client: 'Família Almeida · cerimônia de casamento',
     minLevel: 13,
     budget: 4700,
@@ -608,6 +672,7 @@ export const BRIEFINGS = [
   {
     id: 'f14-entrevista',
     title: 'Fase 14 · Entrevista de estúdio',
+    chapter: 'Fundamentos',
     client: 'Canal de notícias · entrevista de estúdio',
     minLevel: 14,
     budget: 5200,
@@ -647,9 +712,10 @@ export const BRIEFINGS = [
   {
     id: 'f15-podcast-4',
     title: 'Fase 15 · Podcast com quatro participantes',
+    chapter: 'Pequenas produções',
     client: 'Rede PodCasters · gravação semanal',
     minLevel: 15,
-    budget: 5600,
+    budget: 5000,
     stars: { efficiency: 1.05, mistakes: 0 },
     venue: ['local-tomada', 'local-internet'],
     summary: 'Podcast semanal de 1h30 com quatro pessoas em volta da mesa. Cada participante tem o próprio microfone e o próprio retorno de fone; a conversa é cortada por duas câmeras e gravada em áudio separada da live, para o arquivo do programa.',
@@ -687,6 +753,7 @@ export const BRIEFINGS = [
   {
     id: 'f16-congresso',
     title: 'Fase 16 · Congresso com múltiplos retornos',
+    chapter: 'Eventos sociais e corporativos',
     client: 'Instituto Horizonte · congresso anual',
     minLevel: 16,
     budget: 7200,
@@ -732,4 +799,6 @@ export const BRIEFINGS = [
 
 // Todas as fases do roadmap de expansão (lote 2) estão implementadas até a F16.
 // A lista fica vazia até o contrato do próximo lote; o portal mostra só fases jogáveis.
+export const ALL_PHASES = [TUTORIAL, ...BRIEFINGS];
+
 export const UPCOMING = [];

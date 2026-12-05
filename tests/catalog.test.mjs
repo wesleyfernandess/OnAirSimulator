@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { CATALOG, CATEGORIES, EQUIPMENT } from '../src/data/equipment.js';
 import { ROLES } from '../src/data/roles.js';
-import { BRIEFINGS, UPCOMING } from '../src/data/briefings.js';
+import { BRIEFINGS, UPCOMING, CHAPTERS, TUTORIAL, ALL_PHASES } from '../src/data/briefings.js';
 import { REFERENCES, ALTERNATIVES } from '../src/data/solutions.js';
 import { PORTS } from '../src/data/ports.js';
 import { bill, evaluate, stars, findProblem, canConnect, computeActive, fedFromMics, missing, onAir } from '../src/engine/graph.js';
@@ -126,6 +126,7 @@ test('fases: ids únicos, progressão de nível e conteúdo obrigatório', () =>
     assert.ok(!ids.has(b.id), `fase repetida: ${b.id}`);
     ids.add(b.id);
     assert.ok(b.title && b.client && b.summary, `${b.id}: título/cliente/resumo ausente`);
+    assert.ok(CHAPTERS.includes(b.chapter), `${b.id}: capítulo inválido (${b.chapter})`);
     assert.ok(Array.isArray(b.rundown) && b.rundown.length >= 4, `${b.id}: roteiro curto`);
     assert.ok(Array.isArray(b.notes) && b.notes.length >= 3, `${b.id}: notas de local insuficientes`);
     assert.ok(Number.isInteger(b.minLevel) && b.minLevel >= 1, `${b.id}: minLevel inválido`);
@@ -135,6 +136,15 @@ test('fases: ids únicos, progressão de nível e conteúdo obrigatório', () =>
   assert.equal(BRIEFINGS[0].minLevel, 1, 'a primeira fase precisa liberar no nível 1');
   for (const id of OLD_PHASES) assert.ok(ids.has(id), `fase antiga ausente (save quebraria): ${id}`);
   assert.ok(BRIEFINGS.length >= 10, 'campanha abaixo da meta do lote');
+});
+
+test('capítulos: ordem única, todos usados e toda fase classificada', () => {
+  assert.ok(CHAPTERS.length >= 5, 'campanha precisa de pelo menos cinco capítulos');
+  assert.equal(new Set(CHAPTERS).size, CHAPTERS.length, 'capítulo repetido');
+  for (const ch of CHAPTERS) {
+    assert.ok(BRIEFINGS.some((b) => b.chapter === ch), `capítulo vazio: ${ch}`);
+  }
+  for (const b of BRIEFINGS) assert.ok(CHAPTERS.includes(b.chapter), `${b.id}: capítulo fora da lista`);
 });
 
 test('fases: requisitos válidos, com dica e ids únicos', () => {
@@ -178,11 +188,29 @@ test('fases: toda referência existe, usa equipamentos/portas reais e passa em t
   }
 });
 
+test('tutorial: primeira fase é simples, guiada e tem referência/alternativa', () => {
+  assert.equal(TUTORIAL.id, 'f0-tutorial');
+  assert.equal(TUTORIAL.tutorial, true);
+  assert.ok(TUTORIAL.coach.length >= 5, 'tutorial precisa de passo a passo');
+  assert.ok(TUTORIAL.requirements.some((r) => r.check.type === 'budget'));
+  for (const [tag, fn] of [['ref', REFERENCES[TUTORIAL.id]], ['alt', ALTERNATIVES[TUTORIAL.id]]]) {
+    assert.equal(typeof fn, 'function', `tutorial sem ${tag}`);
+    const state = fn();
+    assertMount(state, `tutorial-${tag}`);
+    const ev = evaluate(CATALOG, state, TUTORIAL);
+    for (const r of ev.reqs) assert.ok(r.ok, `tutorial/${tag}: falhou ${r.label}`);
+    const cost = bill(CATALOG, state).total;
+    assert.ok(cost <= TUTORIAL.budget, `tutorial/${tag}: custo ${cost} acima da verba`);
+    assert.equal(stars(CATALOG, state, TUTORIAL, { refCost: cost, mistakes: 0 }).stars, 3);
+    assert.equal(findProblem(CATALOG, state, TUTORIAL), null);
+  }
+});
+
 test('fases: montagem alternativa cumpre tudo, cabe na verba e não é cópia da referência', () => {
   const ids = Object.keys(ALTERNATIVES);
   assert.ok(ids.length > 0, 'nenhuma montagem alternativa registrada');
   for (const id of ids) {
-    const b = BRIEFINGS.find((x) => x.id === id);
+    const b = ALL_PHASES.find((x) => x.id === id);
     assert.ok(b, `${id}: alternativa de fase inexistente`);
     const state = ALTERNATIVES[id]();
     assert.ok(state.devices.length > 0, `${id}: alternativa vazia`);

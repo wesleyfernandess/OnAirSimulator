@@ -773,7 +773,33 @@ export function alternativeF16() {
   return { devices, cables };
 }
 
+// Tutorial: uma câmera, captura USB, computador, monitor e internet. Sem equipe paga.
+export function referenceTutorial() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), net = add('local-internet');
+  const pc = add('pc'); link(tomada, 'out-ac-1', pc, 'in-ac-1', 'ac');
+  const cam = add('cam-fixa'); link(tomada, 'out-ac-2', cam, 'in-ac-1', 'ac');
+  const cap = add('cap-usb'); link(cam, 'out-hdmi-1', cap, 'in-hdmi-1', 'hdmi'); link(cap, 'out-usb-1', pc, 'in-usb-1', 'usb');
+  const mon = add('monitor'); link(tomada, 'out-ac-3', mon, 'in-ac-1', 'ac'); link(pc, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
+  link(pc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  add('tripe');
+  return { devices, cables };
+}
+
+// Alternativa do tutorial com mesa de corte HDMI, sem computador.
+export function alternativeTutorial() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), net = add('local-internet');
+  const sw = add('switcher'); link(tomada, 'out-ac-1', sw, 'in-ac-1', 'ac');
+  const cam = add('cam-fixa'); link(tomada, 'out-ac-2', cam, 'in-ac-1', 'ac'); link(cam, 'out-hdmi-1', sw, 'in-hdmi-1', 'hdmi');
+  const mon = add('monitor'); link(tomada, 'out-ac-3', mon, 'in-ac-1', 'ac'); link(sw, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
+  link(sw, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  add('tripe');
+  return { devices, cables };
+}
+
 export const REFERENCES = {
+  'f0-tutorial': referenceTutorial,
   'f1-forum': referenceF1, 'f2-podcast': referenceF2, 'f3-culto': referenceF3, 'f4-culto-completo': referenceF4,
   'f5-show': referenceF5, 'f6-futsal': referenceF6, 'f7-webinar': referenceF7, 'f8-camara': referenceF8,
   'f9-telejornal': referenceF9, 'f10-debate': referenceF10, 'f11-formatura': referenceF11,
@@ -784,6 +810,7 @@ export const REFERENCES = {
 // Montagem alternativa por fase: outro caminho que também cumpre todos os requisitos e cabe na verba.
 // Serve para provar que a fase não está presa a um único equipamento (testado em tests/catalog.test.mjs).
 export const ALTERNATIVES = {
+  'f0-tutorial': alternativeTutorial,
   'f11-formatura': alternativeF11, 'f12-leilao': alternativeF12, 'f13-casamento': alternativeF13,
   'f14-entrevista': alternativeF14, 'f15-podcast-4': alternativeF15, 'f16-congresso': alternativeF16,
 };

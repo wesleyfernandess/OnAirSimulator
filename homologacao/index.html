@@ -254,7 +254,7 @@ function renderEquipment() {
 
 function renderPhases() {
   const d = state.data;
-  $('#phaseGrid').innerHTML = d.phases.map((p) => `
+  const card = (p) => `
     <article class="phase">
       <div class="row"><span class="tag">Nível ${esc(p.minLevel)}</span><span class="tag ${p.referenceOk ? 'ok' : 'bad'}">${p.referenceOk ? 'referência ok' : 'referência falha'}</span><span class="tag ${p.stars === 3 ? 'ok' : 'warn'}">${esc(p.stars ?? '—')}★</span></div>
       <h3>${esc(p.title)}</h3>
@@ -262,7 +262,11 @@ function renderPhases() {
       <p class="small" style="color:#c6ccd5">${esc(p.summary)}</p>
       <div class="row"><span>Verba <b>${money(p.budget)}</b></span><span>Referência <b>${money(p.referenceCost)}</b></span><span>${p.reqCount} requisitos</span></div>
       <details><summary>Ver requisitos</summary><ul>${p.requirements.map((r) => `<li><b>${esc(r.label)}</b> <span class="muted">(${esc(r.type)})</span><br><span class="muted">${esc(r.hint)}</span></li>`).join('')}</ul></details>
-    </article>`).join('');
+    </article>`;
+  $('#phaseGrid').innerHTML = d.chapters.map((ch) => {
+    const list = d.phases.filter((p) => p.chapter === ch);
+    return list.length ? `<h3 class="chapter">${esc(ch)}</h3><div class="phasegrid">${list.map(card).join('')}</div>` : '';
+  }).join('');
 }
 
 function renderTests() {

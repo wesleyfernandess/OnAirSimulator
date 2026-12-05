@@ -5,7 +5,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { EQUIPMENT, CATALOG, CATEGORIES } from '../../src/data/equipment.js';
-import { BRIEFINGS } from '../../src/data/briefings.js';
+import { BRIEFINGS, CHAPTERS, TUTORIAL } from '../../src/data/briefings.js';
 import { REFERENCES } from '../../src/data/solutions.js';
 import { PORTS } from '../../src/data/ports.js';
 import { ROLES } from '../../src/data/roles.js';
@@ -50,14 +50,14 @@ const equipment = EQUIPMENT.map((e) => ({
   iconOk: e.img ? iconSet.has(e.img) && existsSync(join(root, `assets/icons/${e.img}.webp`)) : false,
 }));
 
-const phases = BRIEFINGS.map((b) => {
+const phases = [TUTORIAL, ...BRIEFINGS].map((b) => {
   const refFn = REFERENCES[b.id];
   const state = refFn ? refFn() : null;
   const cost = state ? bill(CATALOG, state).total : null;
   const ev = state ? evaluate(CATALOG, state, b) : null;
   const starResult = state && ev ? stars(CATALOG, state, b, { refCost: cost, mistakes: 0 }) : null;
   return {
-    id: b.id, title: b.title, client: b.client, minLevel: b.minLevel, budget: b.budget,
+    id: b.id, title: b.title, client: b.client, chapter: b.chapter || 'Tutorial', minLevel: b.minLevel, budget: b.budget,
     summary: b.summary, reqCount: b.requirements.length, referenceCost: cost,
     referenceOk: ev ? ev.allOk : false, stars: starResult ? starResult.stars : null,
     requirements: b.requirements.map((r) => ({ id: r.id, label: r.label, type: r.check.type, hint: r.hint })),
@@ -89,13 +89,14 @@ const data = {
     selectable: EQUIPMENT.filter((e) => !e.fixed).length,
     fixed: EQUIPMENT.filter((e) => e.fixed).length,
     categories: CATEGORIES.length,
-    phases: BRIEFINGS.length,
+    phases: BRIEFINGS.length + 1,
     roles: Object.keys(ROLES).length,
     icons: allIcons.length,
     referencedIcons: equipment.filter((e) => e.img).length,
     missingIcons: equipment.filter((e) => e.img && !e.iconOk).length,
   },
   categories: CATEGORIES,
+  chapters: ['Tutorial', ...CHAPTERS],
   ports: Object.fromEntries(Object.entries(PORTS).map(([k, v]) => [k, { label: v.label, color: v.color, cost: v.cost, desc: v.desc }])),
   equipment,
   phases,

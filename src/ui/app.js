@@ -1,7 +1,8 @@
 // Interface: catálogo, bancada (cards + cabos SVG), checklist, briefing e teste.
 import { PORTS } from '../data/ports.js';
 import { EQUIPMENT, CATALOG, CATEGORIES } from '../data/equipment.js';
-import { BRIEFINGS, UPCOMING, DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/briefings.js';
+import { BRIEFINGS, UPCOMING, DIFFICULTIES, DEFAULT_DIFFICULTY, CHAPTERS, TUTORIAL, ALL_PHASES } from '../data/briefings.js';
+import { roleFor } from '../data/career.js';
 import { REFERENCES } from '../data/solutions.js';
 import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
 import { exerciseById, exerciseIndex, nextExercise, freshAcademyState, evaluateAcademy } from '../data/academy.js';
@@ -257,8 +258,10 @@ function exitSos({ quiet = false } = {}) {
 function careerBtn() {
   const lv = levelFor(C.xp).level;
   const n = cardsOf(C);
+  const role = roleFor(C, lv);
   $('bCareer').innerHTML = `Nv <b>${lv}</b><span class="cdc" title="Cartas de ajuda">${icon('helpCard', 18)}<b>${n}</b></span><span class="cm"> · ${esc(money(C.money))}</span>`;
-  $('bCareer').setAttribute('aria-label', `Carreira: nível ${lv}, ${money(C.money)} em caixa, ${cardLabel(n)}`);
+  $('bCareer').setAttribute('aria-label', `Carreira: ${role}, nível ${lv}, ${money(C.money)} em caixa, ${cardLabel(n)}`);
+  $('bCareer').title = role;
 }
 const cardLabel = (n) => `${n} ${n === 1 ? 'carta' : 'cartas'} de ajuda`;
 const starRow = (n, size, cls = 'stars') => `<div class="${cls}" role="img" aria-label="${n} de 3 estrelas">${[1, 2, 3].map((i) => starIcon(i <= n, size)).join('')}</div>`;
@@ -293,7 +296,7 @@ function phaseHeader() {
   const d = diffDef();
   $('phase').innerHTML = `${esc(F.title)} <b class="dchip">${esc(d.name)}</b>`;
   if ($('bDiff')) $('bDiff').value = D;
-  $('phaseNo').textContent = `F${BRIEFINGS.indexOf(F) + 1}`;
+  $('phaseNo').textContent = F.tutorial ? 'TUT' : `F${BRIEFINGS.indexOf(F) + 1}`;
   $('bFases').setAttribute('aria-label', `Fases (atual: ${F.title}, dificuldade ${d.name})`);
   $('bFases').title = `Escolher fase (dificuldade atual: ${d.name})`;
 }
@@ -852,9 +855,10 @@ function toast(msg, action, fn, isErr, ms) {
 /* ---------- briefing ---------- */
 function openBrief() {
   $('briefBody').innerHTML = `<p class="cl">${esc(F.client)}</p><h2 id="bT">${esc(F.title)}</h2>
-  <p class="small">Dificuldade: <b>${esc(diffDef().name)}</b> — ${esc(diffDef().summary)}</p>
+  <p class="small">${F.tutorial ? 'Tutorial guiado · primeiro dia como assistente' : `Dificuldade: <b>${esc(diffDef().name)}</b> — ${esc(diffDef().summary)}`}</p>
   ${P.budget != null ? `<div class="verba"><b>Verba disponível: ${esc(money(P.budget))}</b><span>O que sobrar é o lucro da sua produtora</span></div>` : ''}
   <p>${esc(F.summary)}</p>
+  ${F.coach ? `<div class="note"><b>Passo a passo do primeiro dia</b><ol>${F.coach.map((c) => `<li>${esc(c)}</li>`).join('')}</ol></div>` : ''}
   <ul class="run">${F.rundown.map(([t, a, b]) => `<li><time>${t}</time><div><b>${esc(a)}</b><span>${esc(b)}</span></div></li>`).join('')}</ul>
   <ul class="notes">${F.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
   <div class="acts"><button class="btn go" id="bStart">${seen ? 'Voltar para a bancada' : 'Começar a montagem'}</button></div>`;
@@ -989,11 +993,14 @@ function showResult(ev) {
   const st = stars(CATALOG, S, P, { refCost: REF?.total, mistakes: n });
   if (st.stars > 0) {
     const before = levelFor(C.xp).level, prevBest = C.phases?.[F.id]?.bestStars || 0;
+    const roleBefore = roleFor(C, before);
     // Carreira usa a verba Normal: trocar de dificuldade muda o desafio, não o caixa.
     const careerProfit = st.onAir && F.budget != null ? F.budget - st.cost : st.profit;
     const { career, gained } = applyResult(C, F.id, { stars: st.stars, onAir: st.onAir, profit: careerProfit });
     C = career; saveCareer(); careerBtn(); cardUI();
     const after = levelFor(C.xp).level;
+    const roleAfter = roleFor(C, after);
+    const promotion = roleAfter !== roleBefore ? `<div class="lvlup">Promovido a ${esc(roleAfter)}!</div>` : '';
     const factor = P.stars?.efficiency ?? 1.05;
     const effWhy = [];
     if (REF && b.total > REF.total * factor) effWhy.push(`Setup ${money(b.total - REF.total)} acima da referência`);
@@ -1018,6 +1025,7 @@ function showResult(ev) {
     <ul class="why">${rows.map(([ok, t, d]) => `<li class="${ok ? 'ok' : ''}">${ok ? icon('check', 22) : starIcon(false, 22)}<div><b>${esc(t)}</b><span>${esc(d)}</span></div></li>`).join('')}</ul>
     ${mistBlock(overMist)}
     ${after > before ? `<div class="lvlup">Subiu para o nível ${after}!</div>` : ''}
+    ${promotion}
     ${freed.length ? `<p><b>Fase liberada:</b> ${esc(freed.map((x) => x.title).join(', '))}</p>` : ''}
     ${parts.length ? `<div class="gain">${esc(parts.join(' · '))}</div>` : (cardWon ? '' : '<p class="gain none">Nada novo: faça melhor que seu recorde para ganhar mais.</p>')}
     ${cardWon}
@@ -1044,7 +1052,7 @@ function showResult(ev) {
 /* ---------- carreira: partes comuns (modal e tela de fases) ---------- */
 function careerTop(hid, kicker) {
   const { level, xpInLevel, xpForNext } = levelFor(C.xp);
-  return `<div class="cr-top"><h2 id="${hid}">${kicker}Nível ${level}</h2><div class="cash"><span>Caixa da produtora</span><b>${esc(money(C.money))}</b></div>
+  return `<div class="cr-top"><p class="cl">${esc(roleFor(C, level))}</p><h2 id="${hid}">${kicker}Nível ${level}</h2><div class="cash"><span>Caixa da produtora</span><b>${esc(money(C.money))}</b></div>
       <div class="bar" role="progressbar" aria-label="XP no nível" aria-valuemin="0" aria-valuemax="${xpForNext}" aria-valuenow="${xpInLevel}"><i style="width:${(xpInLevel / xpForNext) * 100}%"></i></div>
       <div class="xp">${xpInLevel} / ${xpForNext} XP para o nível ${level + 1}</div>
       <div class="cr-cards"><span class="ci" role="img" aria-label="${esc(cardLabel(cardsOf(C)))} de ${MAX_CARDS}">${Array.from({ length: MAX_CARDS }, (_, i) => `<span class="${i < cardsOf(C) ? '' : 'off'}">${icon('helpCard', 22)}</span>`).join('')}</span>
@@ -1124,9 +1132,13 @@ function soonCard(u) {
 }
 function openFases() {
   ['brief', 'result', 'career'].forEach((m) => $(m).classList.remove('show'));
+  const chapters = CHAPTERS.map((ch) => {
+    const list = BRIEFINGS.filter((b) => b.chapter === ch);
+    return list.length ? `<li class="fchapter">${esc(ch)}</li>` + list.map(phaseCard).join('') : '';
+  }).join('');
   $('fasesBody').innerHTML = `<p class="cl">Carreira da produtora</p>${careerTop('fT', '')}
     <h2 style="font-size:28px;margin:0 0 10px">Escolha a fase</h2>
-    <ul class="fgrid">${BRIEFINGS.map(phaseCard).join('')}${UPCOMING.map(soonCard).join('')}</ul>
+    <ul class="fgrid"><li class="fchapter">Comece por aqui</li>${phaseCard(TUTORIAL)}${chapters}${UPCOMING.length ? '<li class="fchapter">Próximas fases</li>' : ''}${UPCOMING.map(soonCard).join('')}</ul>
     <div class="fsim"><div><b>Simulador de corte</b><span>Treine o corte com o diretor dando os comandos.</span></div><a class="btn" href="${SIM_URL}" target="_blank" rel="noopener">Abrir simulador</a></div>
     ${wipeFoot(chosen ? '<button class="btn" id="fClose">Voltar para a bancada</button>' : '')}`;
   const wasOpen = $('fases').classList.contains('show');
@@ -1151,7 +1163,7 @@ $('bFases').onclick = openFases;
 
 // Troca de fase: salva a bancada atual e carrega a da fase escolhida (briefing, verba, checklist, referência).
 function loadPhase(id, { brief = true } = {}) {
-  const b = BRIEFINGS.find((x) => x.id === id);
+  const b = ALL_PHASES.find((x) => x.id === id);
   if (!b || !unlocked(b)) return;
   if (SO) exitSos({ quiet: true });
   if (A) exitAcademy({ quiet: true });
