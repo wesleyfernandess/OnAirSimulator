@@ -1,6 +1,6 @@
 // Motor de sinal: funções puras, sem DOM. Testado em tests/engine.test.mjs.
 // state = { devices: [{ uid, type, x, y }], cables: [{ id, from:{uid,port}, to:{uid,port}, type }] }
-import { PORTS, PHYSICAL_CABLES, carriesProgram } from '../data/ports.js';
+import { PORTS, PHYSICAL_CABLES, carriesSignal } from '../data/ports.js';
 
 export const def = (cat, state, uid) => cat[state.devices.find(d => d.uid === uid)?.type];
 export const portOf = (cat, state, ref) => def(cat, state, ref.uid)?.ports.find(p => p.id === ref.port);
@@ -19,6 +19,8 @@ export function canConnect(cat, state, a, b) {
     if (pf.type === 'hdmi' && pt.type === 'sdi') msg += ' Use um conversor HDMI → SDI.';
     if (pf.type === 'hdmi' && pt.type === 'usb') msg += ' Use uma captura HDMI → USB entre os dois.';
     if (pf.type === 'sdi' && pt.type === 'hdmi') msg += ' Use um conversor SDI → HDMI.';
+    if (pf.type === 'poe' || pt.type === 'poe') msg += ' PoE alimenta o equipamento; não é um cabo de programa.';
+    if (pf.type === 'ctrl' || pt.type === 'ctrl') msg += ' Controle PTZ vai em porta de controle, separada do vídeo.';
     if (pt.type === 'fone') msg += ' Fone só liga na saída de um amplificador de fones. Mande uma saída XLR da mesa de som para o amplificador.';
     if (pf.type === 'fone') msg += ' A saída de fone vai direto num fone de ouvido.';
     return { ok: false, reason: 'type', msg };
@@ -27,8 +29,16 @@ export function canConnect(cat, state, a, b) {
   return { ok: true, cable: { id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, from, to, type: pf.type } };
 }
 
+// Entrada alimentada por cabo vindo de um equipamento ativo.
+const powered = (state, active, uid, port) => {
+  const c = state.cables.find(c => c.to.uid === uid && c.to.port === port);
+  return Boolean(c && active.get(c.from.uid));
+};
+
 // Quais equipamentos estão funcionando: toda entrada obrigatória (energia, pilha, lente)
 // precisa de cabo vindo de um equipamento que também funciona. Ponto fixo iterativo.
+// `altReq` declara grupos de fontes alternativas: para cada grupo, PELO MENOS UMA entrada
+// listada precisa estar alimentada. Ex.: câmera PTZ aceita AC ou PoE (`[['in-ac-1','in-poe-1']]`).
 export function computeActive(cat, state) {
   const active = new Map(state.devices.map(d => [d.uid, false]));
   let changed = true;
@@ -36,30 +46,45 @@ export function computeActive(cat, state) {
     changed = false;
     for (const d of state.devices) {
       if (active.get(d.uid)) continue;
-      const ok = cat[d.type].ports.filter(p => p.dir === 'in' && p.req).every(p => {
-        const c = state.cables.find(c => c.to.uid === d.uid && c.to.port === p.id);
-        return c && active.get(c.from.uid);
-      });
-      if (ok) { active.set(d.uid, true); changed = true; }
+      const def = cat[d.type];
+      const reqOk = def.ports.filter(p => p.dir === 'in' && p.req)
+        .every(p => powered(state, active, d.uid, p.id));
+      const altOk = (def.altReq || []).every(group =>
+        !Array.isArray(group) || group.length === 0 || group.some(port => powered(state, active, d.uid, port)));
+      if (reqOk && altOk) { active.set(d.uid, true); changed = true; }
     }
   }
   return active;
 }
 
+const missingPort = (p) => ({ ac: 'Sem energia', pilha: 'Sem pilhas', lente: 'Sem lente', poe: 'Sem PoE', phantom: 'Sem phantom power' }[p.type] || `Falta ${PORTS[p.type].label}`);
+const missingGroup = (def, group) => {
+  const ports = group.map(id => def.ports.find(p => p.id === id)).filter(Boolean);
+  const types = new Set(ports.map(p => p.type));
+  if (types.size === 1) return missingPort(ports[0]);
+  if (types.has('ac') && types.has('poe')) return 'Sem energia (AC ou PoE)';
+  return `Falta ${[...types].map(t => PORTS[t]?.label ?? t).join(' ou ')}`;
+};
+
 // O que falta para um equipamento funcionar (para mostrar no card).
 export function missing(cat, state, uid, active) {
   const d = state.devices.find(d => d.uid === uid);
-  return cat[d.type].ports.filter(p => p.dir === 'in' && p.req).filter(p => {
-    const c = state.cables.find(c => c.to.uid === uid && c.to.port === p.id);
-    return !c || !active.get(c.from.uid);
-  }).map(p => ({ ac: 'Sem energia', pilha: 'Sem pilhas', lente: 'Sem lente' }[p.type] || `Falta ${PORTS[p.type].label}`));
+  const def = cat[d.type];
+  const faltando = def.ports.filter(p => p.dir === 'in' && p.req)
+    .filter(p => !powered(state, active, uid, p.id))
+    .map(missingPort);
+  for (const group of def.altReq || []) {
+    if (!Array.isArray(group) || group.length === 0) continue;
+    if (!group.some(port => powered(state, active, uid, port))) faltando.push(missingGroup(def, group));
+  }
+  return faltando;
 }
 
 // Conjunto de equipamentos cujo sinal chega na internet passando só por equipamentos funcionando.
 export function onAir(cat, state, active = computeActive(cat, state)) {
   const rev = new Map();
   for (const c of state.cables) {
-    if (!carriesProgram(c.type)) continue;
+    if (!carriesSignal(c.type)) continue;
     if (!rev.has(c.to.uid)) rev.set(c.to.uid, []);
     rev.get(c.to.uid).push(c.from.uid);
   }
@@ -74,17 +99,20 @@ export function onAir(cat, state, active = computeActive(cat, state)) {
 
 const withRole = (cat, state, role) => state.devices.filter(d => cat[d.type].roles.includes(role));
 
-// Conjunto de equipamentos ativos que recebem sinal (cabos não utilitários, só por equipamentos ativos)
-// vindo de algum microfone ativo (role 'mic'). Usado no check 'fed' (ex.: retorno de fone).
-export function fedFromMics(cat, state, active = computeActive(cat, state)) {
+// Conjunto de equipamentos ativos que recebem sinal (cabos de programa, só por equipamentos ativos)
+// vindo de equipamentos com um dos roles de origem. Usado no check 'fed' (ex.: retorno de fone).
+// `fedFromMics` mantém o contrato antigo (origem role 'mic'); `fedFromRoles` permite validar
+// outras origens de áudio, como um instrumento P10 que entra na DI.
+export function fedFromRoles(cat, state, roles, active = computeActive(cat, state)) {
   const fwd = new Map();
   for (const c of state.cables) {
-    if (!carriesProgram(c.type)) continue;
+    if (!carriesSignal(c.type)) continue;
     if (!fwd.has(c.from.uid)) fwd.set(c.from.uid, []);
     fwd.get(c.from.uid).push(c.to.uid);
   }
-  const mics = withRole(cat, state, 'mic').filter(d => active.get(d.uid)).map(d => d.uid);
-  const seen = new Set(mics), fed = new Set(), queue = [...mics];
+  const list = Array.isArray(roles) ? roles : [roles];
+  const sources = state.devices.filter(d => list.some(r => cat[d.type].roles.includes(r)) && active.get(d.uid)).map(d => d.uid);
+  const seen = new Set(sources), fed = new Set(), queue = [...sources];
   while (queue.length) {
     const u = queue.shift();
     for (const down of fwd.get(u) || []) if (!seen.has(down) && active.get(down)) { seen.add(down); fed.add(down); queue.push(down); }
@@ -92,13 +120,16 @@ export function fedFromMics(cat, state, active = computeActive(cat, state)) {
   return fed;
 }
 
+export const fedFromMics = (cat, state, active = computeActive(cat, state)) =>
+  fedFromRoles(cat, state, ['mic'], active);
+
 // Equipamentos com o role dado, ativos, cujo sinal chega na internet passando por pelo menos um cabo do tipo
 // `cable` (ex.: câmera HDMI -> conversor -> cabo SDI -> captura conta para 'sdi'). Busca no grafo de sinal
 // (cabos não utilitários, só equipamentos ativos) com estado (equipamento, já passou pelo cabo?).
 export function reachedVia(cat, state, role, cable, active = computeActive(cat, state)) {
   const fwd = new Map();
   for (const c of state.cables) {
-    if (!carriesProgram(c.type)) continue;
+    if (!carriesSignal(c.type)) continue;
     if (!fwd.has(c.from.uid)) fwd.set(c.from.uid, []);
     fwd.get(c.from.uid).push(c);
   }
@@ -132,7 +163,7 @@ export function sourcesOf(cat, state, uid, active = computeActive(cat, state)) {
   while (queue.length) {
     const u = queue.shift();
     for (const c of state.cables) {
-      if (c.to.uid !== u || !carriesProgram(c.type) || seen.has(c.from.uid)) continue;
+      if (c.to.uid !== u || !carriesSignal(c.type) || seen.has(c.from.uid)) continue;
       const up = c.from.uid; seen.add(up);
       if (!active.get(up)) continue;
       const upDef = def(cat, state, up);
@@ -173,7 +204,7 @@ export function evaluate(cat, state, briefing) {
     else if (k.type === 'allActive') { const off = state.devices.filter(d => !active.get(d.uid)); ok = state.devices.length > 2 && off.length === 0; detail = off.length ? `${off.length} desligado(s)` : ''; }
     else if (k.type === 'monitor') {
       // role opcional (padrão 'monitor'): ex. 'screen' para o telão fixo do local (sem energia = já ativo).
-      ok = withRole(cat, state, k.role ?? 'monitor').some(m => active.get(m.uid) && state.cables.some(c => c.to.uid === m.uid && carriesProgram(c.type) && air.has(c.from.uid) && def(cat, state, c.from.uid).roles.includes('mixer')));
+      ok = withRole(cat, state, k.role ?? 'monitor').some(m => active.get(m.uid) && state.cables.some(c => c.to.uid === m.uid && carriesSignal(c.type) && air.has(c.from.uid) && def(cat, state, c.from.uid).roles.includes('mixer')));
     }
     else if (k.type === 'budget') {
       const cost = bill(cat, state).total;
@@ -186,7 +217,7 @@ export function evaluate(cat, state, briefing) {
 }
 
 // Cabos que carregam sinal até o ar (para a animação do teste).
-export const liveCables = (state, air) => state.cables.filter(c => carriesProgram(c.type) && air.has(c.from.uid) && air.has(c.to.uid));
+export const liveCables = (state, air) => state.cables.filter(c => carriesSignal(c.type) && air.has(c.from.uid) && air.has(c.to.uid));
 
 // Lista de cabos para levar e custo total.
 export function bill(cat, state) {
@@ -305,15 +336,18 @@ export function findProblem(cat, state, briefing) {
 
   for (const d of state.devices) {
     if (active.get(d.uid)) continue;
-    const fedBy = (p) => state.cables.find(c => c.to.uid === d.uid && c.to.port === p.id);
-    const port = cat[d.type].ports.find(p => p.dir === 'in' && p.req && !active.get(fedBy(p)?.from.uid));
+    const def = cat[d.type];
+    const reqPort = def.ports.find(p => p.dir === 'in' && p.req && !powered(state, active, d.uid, p.id));
+    const altPort = (def.altReq || [])
+      .filter(group => Array.isArray(group) && group.length)
+      .find(group => !group.some(id => powered(state, active, d.uid, id)))?.[0];
     const msg = missing(cat, state, d.uid, active)[0] || 'Equipamento desligado';
-    return { kind: 'inactive', uid: d.uid, port: port?.id, msg };
+    return { kind: 'inactive', uid: d.uid, port: reqPort?.id || altPort, msg };
   }
 
   const failing = ev.reqs.filter(r => !r.ok);
   const freePort = (uid) => {
-    const sig = cat[state.devices.find(d => d.uid === uid).type].ports.filter(p => carriesProgram(p.type) && !used(state, { uid, port: p.id }));
+    const sig = cat[state.devices.find(d => d.uid === uid).type].ports.filter(p => carriesSignal(p.type) && !used(state, { uid, port: p.id }));
     return (sig.find(p => p.dir === 'out') || sig.find(p => p.dir === 'in'))?.id;
   };
   const signal = (uid, msg) => { const port = freePort(uid); return port ? { kind: 'signal', uid, port, msg } : { kind: 'signal', uid, msg }; };
@@ -325,9 +359,9 @@ export function findProblem(cat, state, briefing) {
   // e aponta o equipamento mais adiante que ainda repassa sinal (tem saída de sinal; telas sem saída são ramos mortos).
   // port: saída de sinal livre, preferindo um tipo aceito pela internet e nunca um tipo que ele já manda por outro cabo.
   const stuck = (uid, label) => {
-    const outs = (u) => state.cables.filter(c => c.from.uid === u && carriesProgram(c.type));
+    const outs = (u) => state.cables.filter(c => c.from.uid === u && carriesSignal(c.type));
     if (!outs(uid).length) return null;
-    const passes = (u) => def(cat, state, u)?.ports.some(p => p.dir === 'out' && carriesProgram(p.type));
+    const passes = (u) => def(cat, state, u)?.ports.some(p => p.dir === 'out' && carriesSignal(p.type));
     const seen = new Set([uid]), queue = [uid];
     let last = uid;
     while (queue.length) {
@@ -337,7 +371,7 @@ export function findProblem(cat, state, briefing) {
     }
     if (last === uid) return null;
     const sent = new Set(outs(last).map(c => c.type));
-    const free = def(cat, state, last).ports.filter(p => p.dir === 'out' && carriesProgram(p.type) && !sent.has(p.type) && !used(state, { uid: last, port: p.id }));
+    const free = def(cat, state, last).ports.filter(p => p.dir === 'out' && carriesSignal(p.type) && !sent.has(p.type) && !used(state, { uid: last, port: p.id }));
     const port = (free.find(p => netTypes.has(p.type)) || free[0])?.id;
     const name = def(cat, state, last).name ?? state.devices.find(d => d.uid === last).type;
     const msg = `${label}: o sinal chega até aqui (${name}), mas não segue para a internet.`;

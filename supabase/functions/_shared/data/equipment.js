@@ -66,12 +66,13 @@ export const EQUIPMENT = [
   { id: 'pilhas', cat: 'Áudio', icon: 'battery', img: 'energia/pilhas-aa', name: 'Pilhas AA (par)', price: 10, roles: [],
     desc: 'Um par por microfone sem fio. Leve reserva.', ports: P('out', 'pilha') },
   { id: 'interface', cat: 'Áudio', icon: 'iface', img: 'audio/interface-audio', name: 'Interface de áudio 4 canais', price: 120, roles: [],
-    desc: 'Recebe até 4 microfones (XLR) e entrega tudo no computador por USB.', ports: [...P('in', 'xlr', 4), ...P('out', 'usb'), ...AC] },
+    desc: 'Recebe até 4 microfones (XLR), fornece phantom power para condensadores e entrega tudo no computador por USB.', ports: [...P('in', 'xlr', 4), ...P('out', 'phantom', 2), ...P('out', 'usb'), ...AC] },
   { id: 'mesa-som', cat: 'Áudio', icon: 'mixer', img: 'audio/mesa-analogica', name: 'Mesa de som 8 canais', price: 200, roles: ['audio-mixer'],
-    desc: 'Mixa até 8 entradas. A saída master leva a mixagem de programa (PGM) para o corte; a auxiliar manda o retorno para os fones ou o palco.',
+    desc: 'Mixa até 8 entradas. A saída master leva a mixagem de programa (PGM) para o corte; a auxiliar manda o retorno para os fones ou o palco. Também fornece phantom power para microfones condensadores.',
     ports: [...P('in', 'xlr', 8),
       { id: 'out-xlr-1', dir: 'out', type: 'xlr', req: false, label: 'Master PGM' },
       { id: 'out-xlr-2', dir: 'out', type: 'xlr', req: false, label: 'Aux (retorno)' },
+      ...P('out', 'phantom', 2),
       ...P('out', 'usb'), ...AC] },
   { id: 'amp-fone', cat: 'Áudio', icon: 'iface', img: 'audio/interface-audio', name: 'Amplificador de fones (4 saídas)', price: 60, roles: [],
     desc: 'Recebe a saída da mesa de som (XLR) e distribui o retorno para até 4 fones, cada um com volume próprio.', ports: [...P('in', 'xlr'), ...P('out', 'fone', 4), ...AC] },
@@ -119,7 +120,8 @@ export const EQUIPMENT = [
   { id: 'servidor-playback', cat: 'Vídeo', icon: 'pc', img: 'tv/servidor-playout', name: 'Servidor de playback', price: 400, roles: ['playback'],
     desc: 'Roda vinhetas, vídeos e cartelas sem travar no meio do programa. Tem duas saídas HDMI; a rede de controle não carrega programa.', ports: [...P('out', 'hdmi', 2), ...AC] },
   { id: 'switcher-sdi', cat: 'Vídeo', icon: 'switcher', img: 'video/switcher-profissional-sdi', name: 'Mesa de corte 8× SDI', price: 700, roles: ['mixer'],
-    desc: 'Corta até 8 fontes SDI e recebe áudio XLR. É o padrão de broadcast para câmeras longe da régie.', ports: [...P('in', 'sdi', 8), ...P('out', 'sdi', 2), ...P('in', 'xlr', 2), ...P('out', 'rj45'), ...AC] },
+    desc: 'Corta até 8 fontes SDI e recebe áudio XLR. É o padrão de broadcast para câmeras longe da régie. Também envia controle PTZ para as câmeras robóticas.',
+    ports: [...P('in', 'sdi', 8), ...P('out', 'sdi', 2), ...P('in', 'xlr', 2), ...P('out', 'rj45'), ...P('out', 'ctrl'), ...AC] },
   { id: 'switcher-hdmi-8', cat: 'Vídeo', icon: 'switcher', img: 'tv/switcher-hdmi', name: 'Mesa de corte 8× HDMI', price: 480, roles: ['mixer'],
     desc: 'Corta até 8 fontes HDMI de perto. Para câmera longe, continue usando SDI ou conversor.', ports: [...P('in', 'hdmi', 8), ...P('out', 'hdmi', 2), ...P('in', 'xlr', 2), ...P('out', 'rj45'), ...AC] },
   { id: 'switcher-hibrido', cat: 'Vídeo', icon: 'switcher', img: 'video/switcher-profissional-sdi', name: 'Mesa de corte híbrida', price: 900, roles: ['mixer'],
@@ -221,7 +223,7 @@ export const EQUIPMENT = [
   { id: 'ifb-tx', cat: 'Áudio', icon: 'receiver', img: 'sem-fio/central-intercom-sem-fio', name: 'Estação transmissora IFB', price: 240, roles: ['ifb-tx'],
     desc: 'Leva o programa e o talkback por rádio até o ponto de ouvido de quem apresenta. Recebe o programa e a fala do operador em XLR e transmite por RF.', ports: [...P('in', 'xlr', 2), ...P('out', 'rf'), ...AC] },
   { id: 'ifb-rx', cat: 'Áudio', icon: 'receiver', img: 'sem-fio/beltpack-intercom', name: 'Receptor IFB de cinto', price: 120, roles: ['headphone'],
-    desc: 'Recebe o retorno IFB por rádio e toca no fone de ouvido do apresentador. Trabalha a pilha e precisa estar pareado com a estação IFB.', ports: [...P('in', 'rf'), ...P('in', 'pilha', 1, true), ...P('out', 'fone')] },
+    desc: 'Beltpack de cinto que recebe o retorno IFB por rádio e toca no fone do apresentador. Também aceita o canal da central de intercom; trabalha a pilha e precisa estar pareado com a estação IFB.', ports: [...P('in', 'rf'), ...P('in', 'intercom'), ...P('in', 'pilha', 1, true), ...P('out', 'fone')] },
   { id: 'amp-fone-rack', cat: 'Áudio', icon: 'iface', img: 'audio/amplificador', name: 'Amplificador de fones de rack (8 saídas)', price: 140, roles: [],
     desc: 'Versão de rack com duas entradas e oito saídas de fone, para dar retorno a uma equipe maior. O amplificador de 4 saídas continua no catálogo para montagens pequenas.', ports: [...P('in', 'xlr', 2), ...P('out', 'fone', 8), ...AC] },
 
@@ -441,6 +443,41 @@ export const EQUIPMENT = [
   ...EXTRA_EQUIPMENT_B,
   ...EXTRA_EQUIPMENT_C,
 ];
+
+// Ajustes de contrato nos itens que já existem nos módulos de expansão. Não criamos IDs novos
+// porque o catálogo é fechado em 420 itens (tests/catalog-expansion.test.mjs). A mutação é feita
+// no próprio objeto do lote para que CATALOG, enciclopédia e testes vejam o mesmo item.
+const CONTRACT_PATCHES = {
+  // PTZ NDI/PoE: duas saídas SDI, HDMI, NDI, AC ou PoE e controle separado do vídeo.
+  'cam-ptz-ndi': {
+    name: 'Câmera PTZ 20x NDI',
+    price: 450,
+    desc: 'PTZ 20x com duas saídas SDI, HDMI e NDI. Pode ser alimentada por AC ou por PoE; o controle de pan/tilt/zoom vai numa porta separada, que não carrega vídeo. Para usar NDI, leve o fluxo a um decoder NDI.',
+    ports: [
+      ...P('out', 'sdi', 2), ...P('out', 'hdmi'), ...P('out', 'ndi'),
+      ...P('in', 'ac'), ...P('in', 'poe'), ...P('in', 'ctrl'),
+    ],
+    altReq: [['in-ac-1', 'in-poe-1']],
+  },
+  // Condensador de palco: o phantom é obrigatório, mas fica fora de `req` para o catálogo
+  // continuar aceitando apenas ac/pilha/lente como requisito utilitário. O grupo de `altReq`
+  // com uma única porta equivale a "precisa desta alimentação".
+  'mic-condensador-palco': {
+    desc: 'Condensador de palco para voz e instrumentos acústicos, com mais detalhe que um dinâmico. Precisa de phantom power de 48 V vindo da mesa ou da interface.',
+    ports: [...P('out', 'xlr'), ...P('in', 'phantom')],
+    altReq: [['in-phantom-1']],
+  },
+  // Headset de reportagem também é ponto de intercom: recebe o canal da central no fone
+  // e continua podendo mandar o microfone por XLR para a mesa/IFB.
+  'fone-broadcast': {
+    desc: 'Headset de reportagem com fone e microfone boom. O fone recebe retorno ou intercom; o microfone sai em XLR para a mesa ou o IFB. Intercom é comunicação da equipe, não é áudio de programa.',
+    ports: [...P('in', 'fone'), ...P('out', 'xlr'), ...P('in', 'intercom')],
+  },
+};
+for (const e of EQUIPMENT) {
+  const patch = CONTRACT_PATCHES[e.id];
+  if (patch) Object.assign(e, patch);
+}
 
 export const CATALOG = Object.fromEntries(EQUIPMENT.map(e => [e.id, e]));
 

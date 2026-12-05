@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T15:15:18.874Z",
+  "generated_at": "2026-12-05T15:42:34.769Z",
   "generator": "tools/homologacao/build-edge-engine.mjs",
   "bundle": "onair-edge-engine",
   "bundle_version": "1.0.0",
@@ -8,8 +8,8 @@
   "modules": {
     "data/ports.js": {
       "source": "src/data/ports.js",
-      "sha256": "a01275f68ff9fecca56c984a42b80cd75855831f56f3a55d421a95c4a3e50757",
-      "bytes": 5078
+      "sha256": "5589e79d2faa3c6108fd43ab50401f3d22d98f8506220ffd2a148a61d8be1f6a",
+      "bytes": 6041
     },
     "data/taxonomy.js": {
       "source": "src/data/taxonomy.js",
@@ -88,8 +88,8 @@
     },
     "data/equipment.js": {
       "source": "src/data/equipment.js",
-      "sha256": "0baf60160f4e7de2297f95d610456c2e7044d5b27828056935f241edf26e3a0f",
-      "bytes": 56439
+      "sha256": "8527f4f3bdbbb8423225db8608ec854fc940db3f076a4913981b171f1779a1fe",
+      "bytes": 58825
     },
     "data/equipment-extra-a.js": {
       "source": "src/data/equipment-extra-a.js",
@@ -108,8 +108,8 @@
     },
     "engine/graph.js": {
       "source": "src/engine/graph.js",
-      "sha256": "71e72fd7851aafe023b1f511d94e2ea733745019bee87be646b98a8671e477fe",
-      "bytes": 24870
+      "sha256": "d6d0279eb1714c08146f362f19ac992eacda688897eeb0473dde9ff946726ca0",
+      "bytes": 26843
     }
   },
   "exports": [
@@ -134,9 +134,9 @@
     "applyResult"
   ],
   "hashes": {
-    "catalog": "0baf60160f4e7de2297f95d610456c2e7044d5b27828056935f241edf26e3a0f",
+    "catalog": "8527f4f3bdbbb8423225db8608ec854fc940db3f076a4913981b171f1779a1fe",
     "phases": "74d9fba791df5fbe8a401906cf2f795c4b79879185248154215adfaa7702b25c",
-    "engine": "71e72fd7851aafe023b1f511d94e2ea733745019bee87be646b98a8671e477fe",
-    "bundle": "4578a34904cf0b7ad586ae375dd7f426a270a2053fb4ecf962455f71c4ab5afb"
+    "engine": "d6d0279eb1714c08146f362f19ac992eacda688897eeb0473dde9ff946726ca0",
+    "bundle": "2b3d4926f27acb97c0c37e67abb9a04bee07d7282bbf451b2dd873d354ff11ca"
   }
 }

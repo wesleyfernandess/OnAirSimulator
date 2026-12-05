@@ -17,7 +17,9 @@ export const PORTS = {
   fiber: { label: 'Fibra',   color: '#49d6ff', cable: 'Cabo de fibra óptica', cost: 30, desc: 'Vídeo e dados a longas distâncias, imune a interferência elétrica. Precisa de conversores nas pontas.' },
   ndi:   { label: 'NDI',     color: '#7ee787', cable: 'Fluxo NDI (rede)',     cost: 0,  desc: 'Vídeo por rede IP. Não é um cabo HDMI disfarçado: precisa de rede e equipamentos NDI.' },
   dante: { label: 'Dante',   color: '#c792ea', cable: 'Fluxo Dante (rede)',   cost: 0,  desc: 'Áudio digital por rede IP. O relógio e a descoberta fazem parte do protocolo.' },
-  poe:   { label: 'PoE',     color: '#2fcf63', cable: 'Rede PoE',             cost: 6,  desc: 'Ethernet com alimentação pelo cabo. Nem todo equipamento de rede aceita PoE.' },
+  poe:   { label: 'PoE',     color: '#2fcf63', cable: 'Rede PoE',             cost: 6,  desc: 'Ethernet com alimentação pelo cabo. Alimenta a câmera, mas não substitui um caminho de vídeo de programa.' },
+  phantom: { label: 'Phantom 48 V', color: '#f2cc60', cable: 'Alimentação phantom (48 V)', cost: 0, desc: 'Alimentação de 48 V para microfone condensador. Na prática vai pelo próprio XLR; aqui é uma porta separada para o motor cobrar a fonte.' },
+  ctrl:  { label: 'Controle', color: '#8b949e', cable: 'Cabo de controle PTZ',  cost: 5,  desc: 'Comanda pan, tilt, zoom e presets da câmera. Controle não transporta vídeo nem áudio de programa.' },
   dmx:   { label: 'DMX',     color: '#ffd166', cable: 'Cabo DMX',             cost: 5,  desc: 'Controle de iluminação. Não carrega vídeo nem áudio de programa.' },
   tally: { label: 'Tally',   color: '#ff5c5c', cable: 'Cabo de tally',        cost: 5,  desc: 'Sinal de controle que acende a luz vermelha da câmera. Não é programa.' },
   intercom: { label: 'Intercom', color: '#9ad0ff', cable: 'Cabo de intercom', cost: 8, desc: 'Comunicação da equipe. Não entra no programa nem no ranking de áudio.' },
@@ -28,9 +30,14 @@ export const PORTS = {
 };
 
 // Tipos que não carregam sinal de programa: só "habilitam" o equipamento.
-export const UTILITY = new Set(['ac', 'pilha', 'lente']);
+export const UTILITY = new Set(['ac', 'pilha', 'lente', 'phantom']);
 // Controle/comunicação/sincronismo: não são programa, mesmo sendo cabo de sinal.
-export const CONTROL = new Set(['dmx', 'tally', 'intercom', 'genlock', 'timecode']);
+export const CONTROL = new Set(['dmx', 'tally', 'intercom', 'genlock', 'timecode', 'ctrl']);
+// PoE leva dados e energia no mesmo cabo, mas é uma alimentação: não é caminho de programa.
+// `carriesProgram('poe')` continua true por compatibilidade com o contrato histórico do catálogo
+// (tests/motor-expansion.test.mjs); o motor usa `carriesSignal` para nunca rotear PoE como vídeo.
+export const POWER = new Set(['poe', 'phantom']);
 export const carriesProgram = (type) => !UTILITY.has(type) && !CONTROL.has(type);
+export const carriesSignal = (type) => carriesProgram(type) && !POWER.has(type);
 // Tipos que viram item na lista de cabos para levar.
-export const PHYSICAL_CABLES = ['sdi', 'hdmi', 'xlr', 'usb', 'rj45', 'ac', 'fone', 'p10', 'speakon', 'fiber', 'ndi', 'dante', 'poe', 'dmx', 'tally', 'intercom', 'genlock', 'timecode', 'thunderbolt', 'usbc'];
+export const PHYSICAL_CABLES = ['sdi', 'hdmi', 'xlr', 'usb', 'rj45', 'ac', 'fone', 'p10', 'speakon', 'fiber', 'ndi', 'dante', 'poe', 'phantom', 'ctrl', 'dmx', 'tally', 'intercom', 'genlock', 'timecode', 'thunderbolt', 'usbc'];
