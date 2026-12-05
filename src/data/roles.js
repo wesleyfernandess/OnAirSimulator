@@ -1,0 +1,52 @@
+// Dicionário canônico de roles usados por equipamentos e briefings.
+// Role não é um tipo de porta: é o "papel" do equipamento no jogo (ex.: camera, mixer, mic).
+// Fases usam roles nos checks reach/via/fed/count/perRole/shows/through/monitor.
+// Ao criar um role novo, documente aqui e use o mesmo nome em equipment.js e briefings.js.
+export const ROLES = {
+  // Vídeo
+  camera: 'Capta imagem para a produção.',
+  'camera-mirrorless': 'Câmera de lente cambiável, geralmente com HDMI.',
+  'camera-cinema': 'Câmera de cinema, com lente cambiável e saídas profissionais.',
+  'camera-broadcast': 'Câmera de ombro para ENG/broadcast.',
+  'camera-ptz': 'Câmera robótica com pan, tilt e zoom.',
+  'camera-pov': 'Câmera compacta para ângulo alternativo.',
+  'camera-operator': 'Pessoa que opera a câmera.',
+  mixer: 'Corta e junta fontes de vídeo; é o centro da régie.',
+  monitor: 'Tela de operação, multiview ou retorno de programa.',
+  recorder: 'Grava o programa ou as câmeras em arquivo.',
+  playback: 'Roda vinhetas, vídeos e cartelas.',
+  graphics: 'Gerador de caracteres (GC): nomes, cargos e placas.',
+  replay: 'Servidor que grava e reproduz lances em slow motion.',
+  prompter: 'Teleprompter que mostra o texto para quem apresenta.',
+  encoder: 'Transforma o programa em sinal de transmissão.',
+  internet: 'Ponto de saída para a transmissão ao vivo.',
+  'return-tv': 'TV de retorno que mostra o programa para o palco.',
+  screen: 'Tela do local que mostra o programa ou a projeção.',
+  projection: 'Computador que gera letras e avisos para o telão.',
+  slides: 'Computador ou notebook que passa slides.',
+  // Áudio
+  mic: 'Qualquer microfone que capta voz ou ambiente.',
+  'mic-wired': 'Microfone com cabo XLR.',
+  'mic-wireless': 'Microfone sem fio, com transmissor e receptor.',
+  'mic-lapel': 'Microfone de lapela preso na roupa.',
+  'mic-headset': 'Microfone headset preso na cabeça.',
+  'mic-shotgun': 'Microfone direcional para uma fonte específica.',
+  'mic-podium': 'Microfone fixo de púlpito.',
+  'mic-bodypack': 'Transmissor de cinto para lapela ou headset.',
+  'mic-ambient': 'Microfone que capta plateia, torcida ou ambiente.',
+  'mic-stand': 'Pedestal ou tripé de microfone.',
+  'audio-mixer': 'Mesa que mixa e ajusta os canais de áudio.',
+  'audio-tech': 'Pessoa que opera o áudio no dia.',
+  headphone: 'Fone de retorno para quem está no palco ou na mesa.',
+  'iem-tx': 'Transmissor de retorno in-ear.',
+  'pa-feed': 'Saída de áudio já mixada pela mesa do PA do local.',
+  'pa-speaker': 'Caixa de som do PA para a plateia.',
+  'stage-monitor': 'Caixa de retorno virada para o artista.',
+  // Estrutura, operação e suporte
+  tripod: 'Tripé, pedestal, monopé ou gimbal que sustenta a câmera.',
+  operator: 'Pessoa que opera o corte no dia.',
+  'operator-replay': 'Pessoa que opera o replay.',
+  'operator-gc': 'Pessoa que opera o gerador de caracteres.',
+  'video-tech': 'Técnico de vídeo, cabos, conversores e monitoração.',
+  coordinator: 'Coordenador técnico da produção.',
+};

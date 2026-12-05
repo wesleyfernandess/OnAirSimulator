@@ -1,0 +1,191 @@
+// Integridade do catálogo, dos roles e das fases. Roda junto com npm test.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { CATALOG, CATEGORIES, EQUIPMENT } from '../src/data/equipment.js';
+import { ROLES } from '../src/data/roles.js';
+import { BRIEFINGS, UPCOMING } from '../src/data/briefings.js';
+import { REFERENCES } from '../src/data/solutions.js';
+import { PORTS } from '../src/data/ports.js';
+import { bill, evaluate, stars, findProblem, canConnect } from '../src/engine/graph.js';
+
+const iconIndex = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/icons/index.json', import.meta.url)), 'utf8'));
+const iconPaths = new Set(Object.entries(iconIndex).flatMap(([cat, names]) => names.map((name) => `${cat}/${name}`)));
+const CHECK_TYPES = new Set(['reach', 'count', 'perRole', 'fed', 'via', 'shows', 'through', 'monitor', 'budget', 'allActive']);
+const OLD_PHASES = ['f1-forum', 'f2-podcast', 'f3-culto', 'f4-culto-completo'];
+
+test('catálogo: ids únicos e categorias válidas', () => {
+  const ids = new Set();
+  for (const e of EQUIPMENT) {
+    assert.ok(!ids.has(e.id), `id repetido: ${e.id}`);
+    ids.add(e.id);
+    assert.ok(CATEGORIES.includes(e.cat) || e.cat === 'Local', `${e.id}: categoria inválida (${e.cat})`);
+  }
+});
+
+test('catálogo: contrato mínimo de cada equipamento', () => {
+  for (const e of EQUIPMENT) {
+    assert.match(e.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/, `${e.id}: id fora do kebab-case`);
+    assert.ok(e.name && e.name.trim(), `${e.id}: sem nome`);
+    assert.ok(e.desc && e.desc.trim(), `${e.id}: sem descrição didática`);
+    assert.ok(Number.isFinite(e.price) && e.price >= 0, `${e.id}: preço inválido`);
+    assert.ok(Array.isArray(e.roles), `${e.id}: roles precisa ser array`);
+    assert.ok(Array.isArray(e.ports), `${e.id}: ports precisa ser array`);
+    assert.equal(new Set(e.roles).size, e.roles.length, `${e.id}: role repetido`);
+  }
+});
+
+test('catálogo: portas existentes, direções válidas e ids únicos por equipamento', () => {
+  for (const e of EQUIPMENT) {
+    const ids = new Set();
+    for (const p of e.ports) {
+      assert.ok(PORTS[p.type], `${e.id}: tipo de porta inexistente (${p.type})`);
+      assert.ok(['in', 'out'].includes(p.dir), `${e.id}/${p.id}: direção inválida`);
+      assert.ok(!ids.has(p.id), `${e.id}: porta repetida (${p.id})`);
+      ids.add(p.id);
+      if (p.req) assert.equal(p.dir, 'in', `${e.id}/${p.id}: só entrada pode ser obrigatória`);
+      if (p.req) assert.ok(['ac', 'pilha', 'lente'].includes(p.type), `${e.id}/${p.id}: requisito utilitário inesperado`);
+    }
+  }
+});
+
+test('catálogo: todo role usado está documentado em roles.js', () => {
+  for (const e of EQUIPMENT) {
+    for (const r of e.roles) {
+      assert.ok(ROLES[r], `${e.id}: role não documentado (${r})`);
+    }
+  }
+});
+
+test('catálogo: ícones declarados existem no índice e no disco', () => {
+  for (const e of EQUIPMENT) {
+    if (!e.img) continue;
+    assert.ok(iconPaths.has(e.img), `${e.id}: img fora do index.json (${e.img})`);
+    const file = fileURLToPath(new URL(`../assets/icons/${e.img}.webp`, import.meta.url));
+    assert.doesNotThrow(() => readFileSync(file), `${e.id}: arquivo de ícone ausente (${e.img}.webp)`);
+  }
+});
+
+test('catálogo: equipamentos fixos existem e são usados apenas como venue', () => {
+  const fixed = new Set(EQUIPMENT.filter((e) => e.fixed).map((e) => e.id));
+  for (const id of ['local-tomada', 'local-internet']) assert.ok(fixed.has(id), `fixo ausente: ${id}`);
+  for (const b of BRIEFINGS) {
+    for (const id of b.venue || ['local-tomada', 'local-internet']) {
+      assert.ok(CATALOG[id], `${b.id}: venue inexistente (${id})`);
+      assert.ok(fixed.has(id), `${b.id}: venue não é fixo (${id})`);
+    }
+  }
+});
+
+test('catálogo: base expandida sem perder os equipamentos antigos', () => {
+  for (const id of ['cam-fixa', 'cam-mirrorless', 'switcher', 'pc', 'mic-sf', 'mesa-som', 'regua', 'operador']) {
+    assert.ok(CATALOG[id], `equipamento antigo ausente: ${id}`);
+  }
+  assert.ok(EQUIPMENT.filter((e) => !e.fixed).length >= 75, 'catálogo selecionável abaixo da meta do lote');
+});
+
+test('fases: ids únicos, progressão de nível e conteúdo obrigatório', () => {
+  const ids = new Set();
+  let lastLevel = 0;
+  for (const b of BRIEFINGS) {
+    assert.ok(!ids.has(b.id), `fase repetida: ${b.id}`);
+    ids.add(b.id);
+    assert.ok(b.title && b.client && b.summary, `${b.id}: título/cliente/resumo ausente`);
+    assert.ok(Array.isArray(b.rundown) && b.rundown.length >= 4, `${b.id}: roteiro curto`);
+    assert.ok(Array.isArray(b.notes) && b.notes.length >= 3, `${b.id}: notas de local insuficientes`);
+    assert.ok(Number.isInteger(b.minLevel) && b.minLevel >= 1, `${b.id}: minLevel inválido`);
+    assert.ok(b.minLevel >= lastLevel, `${b.id}: progressão de nível regrediu`);
+    lastLevel = b.minLevel;
+  }
+  assert.equal(BRIEFINGS[0].minLevel, 1, 'a primeira fase precisa liberar no nível 1');
+  for (const id of OLD_PHASES) assert.ok(ids.has(id), `fase antiga ausente (save quebraria): ${id}`);
+  assert.ok(BRIEFINGS.length >= 10, 'campanha abaixo da meta do lote');
+});
+
+test('fases: requisitos válidos, com dica e ids únicos', () => {
+  for (const b of BRIEFINGS) {
+    const ids = new Set();
+    assert.ok(Array.isArray(b.requirements) && b.requirements.length > 0, `${b.id}: sem requisitos`);
+    for (const r of b.requirements) {
+      assert.ok(r.id && !ids.has(r.id), `${b.id}: requisito repetido (${r.id})`);
+      ids.add(r.id);
+      assert.ok(r.label && r.label.trim(), `${b.id}/${r.id}: sem label`);
+      assert.ok(r.hint && r.hint.trim(), `${b.id}/${r.id}: sem dica`);
+      assert.ok(CHECK_TYPES.has(r.check?.type), `${b.id}/${r.id}: check inválido (${r.check?.type})`);
+      if (['reach', 'count', 'perRole', 'fed', 'via', 'shows', 'through'].includes(r.check.type)) {
+        assert.ok(r.check.role, `${b.id}/${r.id}: check ${r.check.type} sem role`);
+      }
+      if (r.check.type === 'perRole') assert.ok(r.check.per, `${b.id}/${r.id}: perRole sem per`);
+      if (r.check.type === 'via') assert.ok(PORTS[r.check.cable], `${b.id}/${r.id}: cabo inválido`);
+      if (r.check.type === 'through') assert.ok(r.check.via, `${b.id}/${r.id}: through sem via`);
+      if (r.check.type === 'shows') assert.ok(r.check.source, `${b.id}/${r.id}: shows sem source`);
+    }
+  }
+});
+
+test('fases: toda referência existe, usa equipamentos/portas reais e passa em tudo', () => {
+  for (const b of BRIEFINGS) {
+    const ref = REFERENCES[b.id];
+    assert.equal(typeof ref, 'function', `${b.id}: sem solução de referência`);
+    const state = ref();
+    assert.ok(state.devices.length > 0, `${b.id}: referência vazia`);
+    const byUid = new Map(state.devices.map((d) => [d.uid, d]));
+    for (const d of state.devices) assert.ok(CATALOG[d.type], `${b.id}: equipamento inexistente (${d.type})`);
+    for (const c of state.cables) {
+      const from = byUid.get(c.from.uid), to = byUid.get(c.to.uid);
+      assert.ok(from && to, `${b.id}/${c.id}: cabo aponta para equipamento inexistente`);
+      const pf = CATALOG[from.type].ports.find((p) => p.id === c.from.port);
+      const pt = CATALOG[to.type].ports.find((p) => p.id === c.to.port);
+      assert.ok(pf, `${b.id}/${c.id}: porta de origem inexistente`);
+      assert.ok(pt, `${b.id}/${c.id}: porta de destino inexistente`);
+      assert.equal(pf.dir, 'out', `${b.id}/${c.id}: origem não é saída`);
+      assert.equal(pt.dir, 'in', `${b.id}/${c.id}: destino não é entrada`);
+      assert.equal(pf.type, pt.type, `${b.id}/${c.id}: tipos diferentes`);
+      assert.equal(c.type, pf.type, `${b.id}/${c.id}: tipo do cabo não bate com a porta`);
+    }
+    const ev = evaluate(CATALOG, state, b);
+    for (const r of ev.reqs) assert.ok(r.ok, `${b.id}: falhou ${r.label} (${r.detail})`);
+    const custo = bill(CATALOG, state).total;
+    assert.ok(custo <= b.budget, `${b.id}: referência custa ${custo}, acima da verba ${b.budget}`);
+    assert.equal(stars(CATALOG, state, b, { refCost: custo, mistakes: 0 }).stars, 3, `${b.id}: referência não tira 3 estrelas`);
+    assert.equal(findProblem(CATALOG, state, b), null, `${b.id}: findProblem aponta erro na referência`);
+  }
+});
+
+test('fases: UPCOMING não duplica fase implementada', () => {
+  const implementadas = new Set(BRIEFINGS.map((b) => b.id));
+  for (const u of UPCOMING) {
+    assert.ok(!implementadas.has(u.id), `${u.id}: fase já implementada ainda está em UPCOMING`);
+    assert.ok(Number.isInteger(u.minLevel) && u.minLevel >= 1, `${u.id}: minLevel inválido`);
+  }
+});
+
+test('negativo: conexão errada e saída com saída são recusadas', () => {
+  const state = { devices: [{ uid: 'cam#1', type: 'cam-fixa' }, { uid: 'cam#2', type: 'cam-fixa' }, { uid: 'cap#1', type: 'cap-sdi' }], cables: [] };
+  const tipo = canConnect(CATALOG, state, { uid: 'cam#1', port: 'out-hdmi-1' }, { uid: 'cap#1', port: 'in-sdi-1' });
+  assert.equal(tipo.ok, false);
+  assert.equal(tipo.reason, 'type');
+  const dir = canConnect(CATALOG, state, { uid: 'cam#1', port: 'out-hdmi-1' }, { uid: 'cam#2', port: 'out-sdi-1' });
+  assert.equal(dir.ok, false);
+  assert.equal(dir.reason, 'dir');
+});
+
+test('negativo: sem caminho para a internet a fase não passa', () => {
+  const b = BRIEFINGS.find((x) => x.id === 'f7-webinar');
+  const state = REFERENCES[b.id]();
+  const net = state.devices.find((d) => CATALOG[d.type].roles.includes('internet'));
+  state.cables = state.cables.filter((c) => c.to.uid !== net.uid);
+  const ev = evaluate(CATALOG, state, b);
+  assert.equal(ev.allOk, false);
+});
+
+test('negativo: sem o monitor o requisito de multiview não passa', () => {
+  const b = BRIEFINGS.find((x) => x.id === 'f7-webinar');
+  const state = REFERENCES[b.id]();
+  const mon = state.devices.find((d) => d.type === 'monitor');
+  state.devices = state.devices.filter((d) => d.uid !== mon.uid);
+  state.cables = state.cables.filter((c) => c.from.uid !== mon.uid && c.to.uid !== mon.uid);
+  const req = evaluate(CATALOG, state, b).reqs.find((r) => r.check.type === 'monitor');
+  assert.equal(req.ok, false);
+});
