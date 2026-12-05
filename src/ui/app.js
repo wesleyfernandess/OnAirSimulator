@@ -2,8 +2,9 @@
 import { PORTS } from '../data/ports.js';
 import { EQUIPMENT, CATALOG } from '../data/equipment.js';
 import { DEPARTMENTS } from '../data/taxonomy.js';
-import { BRIEFINGS, INTRO, OPERATOR, CAMPAIGN2, UPCOMING, DIFFICULTIES, DEFAULT_DIFFICULTY, CHAPTERS, ALL_PHASES, recommendedDifficulty } from '../data/briefings.js';
+import { BRIEFINGS, INTRO, OPERATOR, CAMPAIGN2, CAMPAIGN3, UPCOMING, DIFFICULTIES, DEFAULT_DIFFICULTY, CHAPTERS, ALL_PHASES, recommendedDifficulty } from '../data/briefings.js';
 import { roleFor, nextRoleHint, phaseUnlocked, missingRequirements } from '../data/career.js';
+import { certificationSummary } from '../data/certifications.js';
 import { REFERENCES, ALTERNATIVES } from '../data/solutions.js';
 import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
 import { exerciseById, exerciseIndex, nextExercise, freshAcademyState, evaluateAcademy } from '../data/academy.js';
@@ -12,6 +13,8 @@ import { SOS, SOS_MODE, sosById, sosIndex, nextSos, freshSosState, evaluateSos }
 import { icon, starIcon } from './icons.js';
 import { openEncyclopedia, closeEncyclopedia, encyclopediaOpen } from './encyclopedia.js';
 import { openAuth } from './online.js';
+import { openInspector } from './inspector.js';
+import { openRecords } from './records.js';
 import { getSyncEngine } from '../services/sync.js';
 import { openAcademy, closeAcademy, academyOpen, recordAttempt, recordSuccess } from './academy.js';
 import { openSandbox, closeSandbox, sandboxOpen } from './sandbox.js';
@@ -67,6 +70,7 @@ const phaseLabel = (b) => b.chapter === 'Assistente de montagem'
   ? `A${INTRO.indexOf(b) + 1}`
   : b.chapter === 'Operador de montagem' ? `B${OPERATOR.indexOf(b) + 1}`
   : CAMPAIGN2.includes(b) ? `C${CAMPAIGN2.indexOf(b) + 1}`
+  : CAMPAIGN3.includes(b) ? `C${CAMPAIGN2.length + CAMPAIGN3.indexOf(b) + 1}`
   : `F${BRIEFINGS.indexOf(b) + 1}`;
 const lockText = (b) => {
   const falta = missingRequirements(C, b);
@@ -147,6 +151,8 @@ function loadBench() {
   P = phaseNow();
 }
 loadBench();
+// Inspector usa o estado vivo da bancada, sem duplicar uma fonte de verdade.
+if (typeof window !== 'undefined') window.OnAirBench = { get state() { return S; } };
 if (F.intro) D = DEFAULT_DIFFICULTY;
 else if (F.guided) D = recommendedDifficulty(F);
 P = phaseNow();
@@ -502,7 +508,7 @@ function render() {
     el.dataset.uid = d.uid; el.style.left = d.x + 'px'; el.style.top = d.y + 'px';
     const ins = e.ports.filter((p) => p.dir === 'in').map((p) => portHtml(d, p, conn)).join('');
     const outs = e.ports.filter((p) => p.dir === 'out').map((p) => portHtml(d, p, conn)).join('');
-    el.innerHTML = `<div class="hd">${art(e, 34)}<b>${esc(e.name)}</b>${e.fixed ? '' : '<button class="x" aria-label="Remover">×</button>'}</div>`
+    el.innerHTML = `<div class="hd">${art(e, 34)}<b>${esc(e.name)}</b><button class="info" data-inspect="${esc(d.uid)}" aria-label="Inspecionar ${esc(e.name)}" title="Inspecionar equipamento">i</button>${e.fixed ? '' : '<button class="x" aria-label="Remover">×</button>'}</div>`
       + (miss.length ? `<div class="warn">${esc(miss.join(' · '))}</div>` : '')
       + (e.ports.length ? `<div class="ports"><div class="col">${ins}</div><div class="col">${outs}</div></div>` : `<div class="note">${esc(e.desc)}</div>`);
     frag.append(el);
@@ -814,6 +820,7 @@ function tryConnect(a, b) {
   S.cables.push(r.cable); clearTest(); render();
 }
 board.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('[data-inspect]')) return;
   const x = e.target.closest('.x');
   if (x) return;
   const port = e.target.closest('.port');
@@ -866,6 +873,14 @@ addEventListener('pointerup', (e) => {
   else markCompat(null);
 });
 board.addEventListener('click', (e) => {
+  const info = e.target.closest('[data-inspect]');
+  if (info) {
+    const uid = info.dataset.inspect;
+    const dev = S.devices.find((d) => d.uid === uid);
+    if (!dev) return;
+    openInspector({ type: dev.type, uid });
+    return;
+  }
   const x = e.target.closest('.x');
   if (x) { removeDevice(x.closest('.dev').dataset.uid); return; }
   const p = e.target.closest('path[data-cable]');
@@ -1238,14 +1253,19 @@ function openCareer() {
         : `<span class="tag">${icon('lock', 18)}Nível ${esc(u.minLevel)}</span>`}
         <span>${open ? 'Você já tem nível. A fase chega numa próxima versão.' : `Libera no nível ${esc(u.minLevel)}`}</span></li>`;
     }).join('');
+  const cs = certificationSummary(C);
+  const certs = `<div class="certs"><div class="certs-h"><h3>Certificações internas</h3><span>${cs.earned}/${cs.total}</span></div>
+    <ul>${cs.state.map((c) => `<li class="${c.earned ? 'ok' : ''}" title="${esc(c.desc)}"><b>${esc(c.name)}</b><span>${c.count}/${c.total}</span></li>`).join('')}</ul></div>`;
   $('careerBody').innerHTML = `<p class="cl">Carreira da produtora</p>${careerTop('cT', '')}
+    ${certs}
     <ul class="phases">${cards}</ul>
-    ${wipeFoot('<button class="btn go" id="cClose">Voltar para a bancada</button><button class="btn" id="cFases">Fases</button>')}`;
+    ${wipeFoot('<button class="btn go" id="cClose">Voltar para a bancada</button><button class="btn" id="cFases">Fases</button><button class="btn" id="cRecords">Recordes</button>')}`;
   showModal('career');
   bindWipe(openCareer);
   if (!confirmWipe) {
     $('cClose').onclick = closeCareer;
     $('cFases').onclick = () => { confirmWipe = false; $('career').classList.remove('show'); openFases(); };
+    if ($('cRecords')) $('cRecords').onclick = () => openRecords({ career: C, phases: ALL_PHASES, certifications: certificationSummary(C).state });
     if (!document.activeElement || !$('career').contains(document.activeElement)) $('cClose').focus();
   }
 }
