@@ -81,6 +81,7 @@ export function closeEvent(finance, options = {}) {
   const opts = options && typeof options === 'object' ? options : {};
   const addons = positive(opts.addons);
   const extraCosts = positive(opts.extraCosts);
+  const eventId = normalizeEventId(opts.eventId) ?? f.eventId;
 
   const expenses = {
     ownWear: ownWear(f.ownValue),
@@ -112,7 +113,7 @@ export function closeEvent(finance, options = {}) {
   ];
 
   return {
-    eventId: f.eventId,
+    eventId,
     revenue,
     expenses,
     totalExpenses,

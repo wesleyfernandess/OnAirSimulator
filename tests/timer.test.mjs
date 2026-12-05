@@ -8,6 +8,7 @@ import {
   pauseTimer,
   resumeTimer,
   stopTimer,
+  snapshotTimer,
   resetTimer,
   elapsed,
   formatDuration,
@@ -74,6 +75,17 @@ test('cronômetro: operações não mutam o estado recebido', () => {
   stopTimer(timer, 9000);
 
   assert.equal(JSON.stringify(timer), snapshot);
+});
+
+test('cronômetro: snapshot consolida o elapsed sem parar o relógio', () => {
+  const running = startTimer(newTimer(), 1000);
+  const snapshot = snapshotTimer(running, 6000);
+
+  assert.equal(snapshot.elapsedMs, 5000);
+  assert.equal(snapshot.running, true);
+  assert.equal(snapshot.startedAt, 6000);
+  assert.equal(elapsed(snapshot, 8000), 7000, 'o trecho já salvo não pode ser contado de novo');
+  assert.equal(elapsed(running, 6000), 5000, 'snapshot não muta o original');
 });
 
 test('cronômetro: reload restaura o elapsed salvo e continua de onde parou', () => {
@@ -148,6 +160,9 @@ test('cronômetro: recorde não muta a entrada e ignora valores inválidos', () 
   );
   assert.equal(bestTime(messy, 'f1-forum'), 80000);
   assert.deepEqual(messy.phases['f1-forum'].history, [80000, 120000], 'histórico antigo é normalizado');
+
+  const direct = recordTime({ 'f1-forum': { bestMs: 5000, history: [] } }, 'f1-forum', 4000);
+  assert.equal(bestTime(direct, 'f1-forum'), 4000, 'aceita recorde antigo sem o envelope phases');
 });
 
 test('cronômetro: bônus de XP é conservador, limitado e não pune tempo lento', () => {

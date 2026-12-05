@@ -61,6 +61,11 @@ test('eventos: createDay começa com satisfação 80, log vazio e agenda ordenad
   assert.deepEqual(day.log, []);
   assert.equal(day.agenda.length, EVENT_TEMPLATES.length);
   assert.equal(new Set(day.agenda.map((event) => event.id)).size, day.agenda.length);
+  assert.deepEqual(
+    new Set(day.agenda.map((event) => event.templateId)),
+    new Set(EVENT_TEMPLATES.map((template) => template.id)),
+    'a janela padrão comporta todos os templates',
+  );
 
   for (const event of day.agenda) {
     assert.equal(event.status, 'pending');

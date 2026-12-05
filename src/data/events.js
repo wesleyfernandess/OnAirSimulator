@@ -26,6 +26,7 @@
 
 export const EVENTS_VERSION = 1;
 export const DEFAULT_DURATION_MIN = 600;
+// 80 é um começo neutro-positivo: sobra margem para errar e ainda dá para recuperar com boas escolhas.
 export const INITIAL_SATISFACTION = 80;
 export const INITIAL_TEAM_SATISFACTION = 80;
 export const SATISFACTION_MIN = 0;
@@ -297,12 +298,14 @@ function makeRandom(seed) {
 }
 
 function copyOptions(options) {
-  return (Array.isArray(options) ? options : []).map((choice) => ({
-    id: choice.id,
-    label: choice.label,
-    hint: choice.hint,
-    effect: effectOf(choice.effect),
-  }));
+  return (Array.isArray(options) ? options : [])
+    .filter((choice) => choice && typeof choice.id === 'string')
+    .map((choice) => ({
+      id: choice.id,
+      label: choice.label,
+      hint: choice.hint,
+      effect: effectOf(choice.effect),
+    }));
 }
 
 // Redistribui os templates de forma determinística e ordena por horário.
@@ -445,13 +448,14 @@ export function addExtra(day, amount) {
 // os contadores e os totais ficam no mesmo objeto para evitar recomputar na UI.
 export function daySummary(day) {
   const base = normalizeDay(day);
-  const resolved = base.agenda.filter((event) => event && event.status === 'resolved');
-  const pending = base.agenda.filter((event) => !event || event.status !== 'resolved');
+  const events = base.agenda.filter((event) => event && typeof event === 'object');
+  const resolved = events.filter((event) => event.status === 'resolved');
+  const pending = events.filter((event) => event.status !== 'resolved');
 
   return {
     phaseId: base.phaseId,
     durationMin: base.durationMin,
-    total: base.agenda.length,
+    total: events.length,
     resolvedCount: resolved.length,
     pendingCount: pending.length,
     satisfaction: base.satisfaction,
@@ -468,7 +472,7 @@ export function daySummary(day) {
       title: event.title,
       atMin: event.atMin,
       choiceId: event.choiceId,
-      label: event.options?.find((choice) => choice.id === event.choiceId)?.label ?? '',
+      label: event.options?.find((choice) => choice && choice.id === event.choiceId)?.label ?? '',
       effect: effectOf(event.effect),
       resolvedAtMin: event.resolvedAtMin,
     })),

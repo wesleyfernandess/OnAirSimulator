@@ -11,7 +11,7 @@
 //    A pausa padrão conta como oculta (aba escondida); use `pauseTimer(timer, now, false)`
 //    para uma pausa intencional (briefing/carreira) que não deve entrar nesse relatório.
 //  - Persistir um cronômetro rodando guarda `startedAt` absoluto. Para o reload não somar o tempo
-//    com a página fechada, pause antes de salvar (o chamador faz isso ao esconder/descarregar a aba).
+//    com a página fechada, pause antes de salvar ou use `snapshotTimer` (mantém rodando e move a âncora).
 //
 // Recordes ficam em um objeto separado da carreira:
 //  { version: 1, phases: { [phaseId]: { bestMs, history: [maisRecentPrimeiro] } } }
@@ -85,6 +85,15 @@ export function resumeTimer(timer, now = 0) {
   return { ...base, running: true, startedAt: stamp(now) };
 }
 
+// Prepara um cronômetro rodando para ser salvo sem parar o relógio:
+// consolida o trecho andado em `elapsedMs` e move a âncora para `now`.
+// Sem isso, atualizar `elapsedMs` por fora e manter `startedAt` antigo soma o trecho duas vezes.
+export function snapshotTimer(timer, now = 0) {
+  const base = normalizeTimer(timer);
+  if (!base.running) return base;
+  return { ...base, elapsedMs: elapsed(base, now), startedAt: stamp(now) };
+}
+
 // Fim da montagem: mesmo congelamento da pausa, sem contar como tempo oculto.
 export function stopTimer(timer, now = 0) {
   return pauseTimer(timer, now, false);
@@ -114,8 +123,8 @@ export function formatDuration(value) {
 // Melhor tempo da fase, ou null quando a fase ainda não tem recorde.
 export function bestTime(record, phaseId) {
   if (typeof phaseId !== 'string' || phaseId === '') return null;
-  const best = record?.phases?.[phaseId]?.bestMs;
-  return duration(best);
+  const entry = record?.phases?.[phaseId] ?? record?.[phaseId];
+  return duration(entry?.bestMs);
 }
 
 // Registra uma tentativa sem mutar o recorde recebido.
@@ -127,7 +136,8 @@ export function recordTime(record, phaseId, value) {
   const time = duration(value);
   if (time === null) return base;
 
-  const entry = base.phases?.[phaseId] || {};
+  const phases = base.phases && typeof base.phases === 'object' ? base.phases : {};
+  const entry = phases[phaseId] || base[phaseId] || {};
   const previousBest = duration(entry.bestMs);
   const bestMs = previousBest === null ? time : Math.min(previousBest, time);
   const previousHistory = Array.isArray(entry.history)
@@ -139,7 +149,7 @@ export function recordTime(record, phaseId, value) {
     ...base,
     version: TIMER_VERSION,
     phases: {
-      ...(base.phases || {}),
+      ...phases,
       [phaseId]: { ...entry, bestMs, history },
     },
   };

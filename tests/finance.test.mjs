@@ -53,6 +53,7 @@ test('finanças: createFinance normaliza valores e aceita eventId', () => {
   const withId = createFinance({ fee: 100, eventId: 'f1-forum-01' });
   assert.equal(withId.eventId, 'f1-forum-01');
   assert.equal(createFinance({ fee: NaN, teamCost: 'x' }).fee, 0);
+  assert.equal(closeEvent(createFinance({ fee: 100 }), { eventId: 'via-close' }).eventId, 'via-close');
 });
 
 test('finanças: próprio paga 10% de desgaste e locado paga a diária', () => {
