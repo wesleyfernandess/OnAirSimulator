@@ -80,6 +80,15 @@ with sync_playwright() as p:
     check('referência validada', 'referência ok' in phases.lower())
     page.screenshot(path=os.path.join(OUT, 'portal-fases.png'), full_page=True)
 
+    page.click('button[data-tab="issues"]')
+    page.wait_for_timeout(500)
+    issues = page.inner_text('#issuesBody')
+    check('aba issues oficiais abre', page.is_visible('#issuesBody') and 'Issues oficiais' in page.inner_text('#tab-issues'))
+    check('matriz mostra as 12 issues', all(f'#{n}' in issues for n in range(2, 29) if n in [2,4,5,10,12,16,17,20,22,23,26,28]))
+    check('issue PTZ/NDI/PoE aparece', '#22' in issues and 'PTZ' in issues)
+    check('link da issue oficial existe', page.locator('#issuesBody a[href*="github.com/wesleyfernandess/OnAirSimulator/issues/"]').count() >= 12)
+    page.screenshot(path=os.path.join(OUT, 'portal-issues.png'), full_page=True)
+
     page.click('button[data-tab="tests"]')
     page.wait_for_timeout(400)
     check('aba testes mostra node', str(DATA['tests']['pass']) in page.inner_text('#nodeTests'))

@@ -19,6 +19,7 @@
     <button data-tab="overview" class="active">Visão geral</button>
     <button data-tab="equipment">Equipamentos</button>
     <button data-tab="phases">Fases</button>
+    <button data-tab="issues">Issues oficiais</button>
     <button data-tab="tests">Testes</button>
     <button data-tab="dev">Desenvolvimento</button>
     <button data-tab="review">Revisão do Eddy</button>
@@ -100,6 +101,12 @@
     <h2>Fases</h2>
     <p class="lead">Fases existentes com verba, custo da referência, requisitos e status da solução de referência. O número de estrelas é calculado pelo motor, não escrito à mão.</p>
     <div class="phasegrid" id="phaseGrid"></div>
+  </section>
+
+  <section id="tab-issues" hidden>
+    <h2>Issues oficiais do GitHub</h2>
+    <p class="lead">As 12 issues abertas do OnAirSimulator e o estado real na branch de homologação. “Parcial” significa que existe código/teste, mas o critério completo da issue ainda não foi atendido. Nenhuma issue foi atribuída ou encerrada por esta entrega.</p>
+    <div id="issuesBody"><p class="muted">Carregando issues...</p></div>
   </section>
 
   <section id="tab-tests" hidden>
@@ -350,6 +357,28 @@ function renderReview() {
   sync();
 }
 
+async function renderIssues() {
+  const body = $('#issuesBody');
+  try {
+    const r = await fetch('issues.json');
+    if (!r.ok) throw new Error(`issues.json: HTTP ${r.status}`);
+    const data = await r.json();
+    const label = { partial: 'Parcial na homologação', validated: 'Validado na homologação', done: 'Aprovado', pending: 'Pendente' };
+    body.innerHTML = `<div class="grid2">${data.issues.map((i) => `
+      <article class="panel">
+        <div class="row"><h3>#${i.number} · ${esc(i.title)}</h3><span class="tag ${i.status === 'validated' ? 'ok' : i.status === 'partial' ? 'warn' : ''}">${esc(label[i.status] || i.status)}</span></div>
+        <p class="small muted">Autor: ${esc(i.author)} · tarefa local: <span class="mono">${esc(i.task)}</span></p>
+        <p class="small"><b>Pedido original:</b> ${esc(i.request)}</p>
+        <p class="small"><b>Já existe:</b> ${esc(i.done)}</p>
+        <p class="small"><b>Ainda falta:</b> ${esc(i.pending)}</p>
+        <p><a class="btn" href="${esc(data.repository)}/issues/${i.number}" target="_blank" rel="noopener">Abrir issue #${i.number}</a></p>
+      </article>`).join('')}</div>
+      <p class="small muted">Matriz completa: <a href="../docs/planejamento/github-issues-matrix.md" target="_blank" rel="noopener">docs/planejamento/github-issues-matrix.md</a> · PR único: <a href="${esc(data.repository)}/pull/${data.pr}" target="_blank" rel="noopener">#${data.pr}</a></p>`;
+  } catch (err) {
+    body.innerHTML = `<div class="panel"><p>Não foi possível carregar issues.json: ${esc(err.message)}</p></div>`;
+  }
+}
+
 fetch('data.json')
   .then((r) => { if (!r.ok) throw new Error(`data.json: HTTP ${r.status}`); return r.json(); })
   .then((d) => {
@@ -361,11 +390,12 @@ fetch('data.json')
     renderOverview(d);
     renderEquipment();
     renderPhases();
+    renderIssues();
     renderTests();
     renderDev();
     renderReview();
     const initial = (location.hash || '#overview').slice(1);
-    showTab(['overview', 'equipment', 'phases', 'tests', 'dev', 'review'].includes(initial) ? initial : 'overview');
+    showTab(['overview', 'equipment', 'phases', 'issues', 'tests', 'dev', 'review'].includes(initial) ? initial : 'overview');
   })
   .catch((err) => {
     document.querySelector('main').innerHTML = `<div class="panel"><h2>Não foi possível carregar data.json</h2><p class="small">${esc(err.message)}</p><p class="small muted">Rode <span class="mono">node tools/homologacao/build-data.mjs</span> na raiz do repositório e recarregue.</p></div>`;

@@ -1,0 +1,127 @@
+{
+  "updatedAt": "2026-12-05",
+  "repository": "https://github.com/wesleyfernandess/OnAirSimulator",
+  "pr": 30,
+  "issues": [
+    {
+      "number": 2,
+      "title": "Visual da bancada",
+      "author": "wesleyfernandess",
+      "status": "partial",
+      "task": "ISS-002",
+      "request": "Zonas, cards compactos, portas em abas, cabos ortogonais, filtros e mobile.",
+      "done": "Motor e bancada existentes; base para zonas e filtros.",
+      "pending": "Acabamento visual completo e QA comparativo antes/depois."
+    },
+    {
+      "number": 4,
+      "title": "Ensaio e realismo",
+      "author": "wesleyfernandess",
+      "status": "partial",
+      "task": "ISS-004",
+      "request": "Ensaio, falhas, distância, phantom, PoE, redundância.",
+      "done": "Tipos de porta, fibra, NDI, PoE e testes de caminho.",
+      "pending": "Relógio de ensaio, falhas temporizadas e contingência automática."
+    },
+    {
+      "number": 5,
+      "title": "Operação integrada",
+      "author": "wesleyfernandess",
+      "status": "partial",
+      "task": "ISS-005",
+      "request": "Cortar o que foi montado, com fontes reais do setup.",
+      "done": "Página de operação com multiview, preview, program, CUT e comandos do rundown derivados da bancada; QA 18/18.",
+      "pending": "GC, replay, áudio e PTZ na mesma sessão; resultado operacional na carreira."
+    },
+    {
+      "number": 10,
+      "title": "Tradução PT/EN/ES",
+      "author": "wesleyfernandess",
+      "status": "partial",
+      "task": "ISS-010",
+      "request": "Seletor, detecção, persistência e textos traduzidos.",
+      "done": "Infraestrutura PT/EN/ES, detecção, fallback, persistência, 190 chaves e 12 equipamentos traduzidos.",
+      "pending": "Seletor integrado ao app e tradução integral de 420 itens, 60 fases, Academia e telas dinâmicas."
+    },
+    {
+      "number": 12,
+      "title": "Cronômetro de montagem",
+      "author": "wesleyfernandess",
+      "status": "partial",
+      "task": "ISS-012",
+      "request": "Tempo no cabeçalho, pausa, persistência e recorde.",
+      "done": "Módulo de cronômetro com pausa, retomada, reload, reset e melhor tempo; camada de UI criada.",
+      "pending": "Integração no cabeçalho e exibição no resultado."
+    },
+    {
+      "number": 16,
+      "title": "Economia da produtora",
+      "author": "wesleyfernandess",
+      "status": "partial",
+      "task": "ISS-016",
+      "request": "Próprio x locado, desgaste, custos e fechamento.",
+      "done": "Fechamento financeiro, desgaste, margem, compra e idempotência com testes.",
+      "pending": "Loja/inventário visual e transações oficiais no backend."
+    },
+    {
+      "number": 17,
+      "title": "Dia do evento",
+      "author": "wesleyfernandess",
+      "status": "partial",
+      "task": "ISS-017",
+      "request": "Agenda, relógio, pedidos, prazos e satisfação.",
+      "done": "Banco de 12 acontecimentos, agenda, escolhas, satisfação e resumo com testes.",
+      "pending": "Relógio visual e integração na bancada."
+    },
+    {
+      "number": 20,
+      "title": "Erros e dicas",
+      "author": "Pedrok12",
+      "status": "partial",
+      "task": "ISS-020",
+      "request": "Explicar o erro e dar dicas progressivas.",
+      "done": "Mensagens de erro detalhadas e dicas na bancada.",
+      "pending": "Histórico persistente e QA do relato original."
+    },
+    {
+      "number": 22,
+      "title": "Câmera PTZ NDI/PoE",
+      "author": "Pedrok12",
+      "status": "partial",
+      "task": "ISS-022",
+      "request": "PTZ com AC/PoE, 2 SDI, HDMI, NDI e controle.",
+      "done": "Câmera PTZ NDI com AC/PoE alternativo, 2 SDI, HDMI, NDI e controle separado; testes positivos/negativos.",
+      "pending": "Exercício de Academia e fase dedicada."
+    },
+    {
+      "number": 23,
+      "title": "Acabamento da bancada",
+      "author": "wesleyfernandess",
+      "status": "partial",
+      "task": "ISS-023",
+      "request": "Pontos de dobra, chicotes, snap, alinhar e Organizar.",
+      "done": "Organizar, snap, filtros de cabo, zonas e selo de acabamento integrados.",
+      "pending": "Pontos de dobra arrastáveis e chicotes."
+    },
+    {
+      "number": 26,
+      "title": "Expansão lote 1",
+      "author": "eddysangalli",
+      "status": "validated",
+      "task": "ISS-026",
+      "request": "45 itens e F5-F10 com testes.",
+      "done": "Lote 1 e campanha completa validados na homologação.",
+      "pending": "Aprovação do Wesley e integração à main."
+    },
+    {
+      "number": 28,
+      "title": "Áudio profissional",
+      "author": "eddysangalli",
+      "status": "partial",
+      "task": "ISS-028",
+      "request": "P10, DI, stagebox, PA, IFB, intercom e tally.",
+      "done": "Contratos de P10, phantom, amplificação e comunicação.",
+      "pending": "Roteamento por canal e validação de decisões estruturais com o Wesley."
+    }
+  ]
+}
