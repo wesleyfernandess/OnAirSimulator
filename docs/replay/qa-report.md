@@ -1,6 +1,6 @@
 # Relatório de QA — frente de replay
 
-Data: 2026-12-05. Branch `eddy/simulacao-replay`, base `6051510`, commits de entrega `3befe73` (replay), `42de9fb` (produção integrada) e `81c87cb` (adaptadores mock). Nenhuma alteração na `main`, nenhum merge e nenhum PR concorrente.
+Data: 2026-12-05. Branch `eddy/simulacao-replay`, base `6051510`, commits de entrega `3befe73` (replay), `42de9fb` (produção integrada), `81c87cb` (adaptadores mock) e `6cd397b` (identidade visual canônica). Nenhuma alteração na `main`, nenhum merge e nenhum PR concorrente.
 
 ## Testes automatizados
 
