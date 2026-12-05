@@ -113,7 +113,7 @@ export const EQUIPMENT = [
   { id: 'gravador-sdi', cat: 'Vídeo', icon: 'card', img: 'video/gravador-video', name: 'Gravador SDI/HDMI', price: 180, roles: ['recorder'],
     desc: 'Grava o programa em cartão ou SSD. Fica fora do caminho da live: se a transmissão cair, a gravação continua.', ports: [...P('in', 'sdi'), ...P('in', 'hdmi'), ...AC] },
   { id: 'servidor-playback', cat: 'Vídeo', icon: 'pc', img: 'tv/servidor-playout', name: 'Servidor de playback', price: 400, roles: ['playback'],
-    desc: 'Roda vinhetas, vídeos e cartelas sem travar no meio do programa. Tem duas saídas HDMI e rede para controle.', ports: [...P('out', 'hdmi', 2), ...P('out', 'rj45'), ...AC] },
+    desc: 'Roda vinhetas, vídeos e cartelas sem travar no meio do programa. Tem duas saídas HDMI; a rede de controle não carrega programa.', ports: [...P('out', 'hdmi', 2), ...AC] },
   { id: 'switcher-sdi', cat: 'Vídeo', icon: 'switcher', img: 'video/switcher-profissional-sdi', name: 'Mesa de corte 8× SDI', price: 700, roles: ['mixer'],
     desc: 'Corta até 8 fontes SDI e recebe áudio XLR. É o padrão de broadcast para câmeras longe da régie.', ports: [...P('in', 'sdi', 8), ...P('out', 'sdi', 2), ...P('in', 'xlr', 2), ...P('out', 'rj45'), ...AC] },
   { id: 'switcher-hdmi-8', cat: 'Vídeo', icon: 'switcher', img: 'tv/switcher-hdmi', name: 'Mesa de corte 8× HDMI', price: 480, roles: ['mixer'],

@@ -180,6 +180,30 @@ test('negativo: sem caminho para a internet a fase não passa', () => {
   assert.equal(ev.allOk, false);
 });
 
+test('abstração: switcher com encoder integrado não substitui encoder separado', () => {
+  const state = {
+    devices: [
+      { uid: 'sw', type: 'switcher-encoder' }, { uid: 'cam', type: 'cam-fixa' },
+      { uid: 'net', type: 'local-internet' }, { uid: 'ac', type: 'local-tomada' },
+    ],
+    cables: [
+      { id: 'a1', from: { uid: 'ac', port: 'out-ac-1' }, to: { uid: 'sw', port: 'in-ac-1' }, type: 'ac' },
+      { id: 'a2', from: { uid: 'ac', port: 'out-ac-2' }, to: { uid: 'cam', port: 'in-ac-1' }, type: 'ac' },
+      { id: 'v1', from: { uid: 'cam', port: 'out-hdmi-1' }, to: { uid: 'sw', port: 'in-hdmi-1' }, type: 'hdmi' },
+      { id: 'n1', from: { uid: 'sw', port: 'out-rj45-1' }, to: { uid: 'net', port: 'in-rj45-1' }, type: 'rj45' },
+    ],
+  };
+  const b = BRIEFINGS.find((x) => x.id === 'f9-telejornal');
+  const req = evaluate(CATALOG, state, b).reqs.find((r) => r.check.type === 'through');
+  assert.equal(req.ok, false, 'switcher com encoder integrado não pode contar como encoder separado');
+});
+
+test('abstração: playback, PTZ e GC não têm porta de programa em rede', () => {
+  for (const id of ['servidor-playback', 'cam-ptz', 'gerador-caracteres']) {
+    assert.ok(CATALOG[id].ports.every((p) => p.type !== 'rj45'), `${id}: RJ45 indevido para programa`);
+  }
+});
+
 test('negativo: sem o monitor o requisito de multiview não passa', () => {
   const b = BRIEFINGS.find((x) => x.id === 'f7-webinar');
   const state = REFERENCES[b.id]();
