@@ -158,13 +158,16 @@ def without(st, pred):
     s = json.loads(json.dumps(st)); s['cables'] = [c for c in s['cables'] if not pred(c)]; return s
 
 
+import re as _re, pathlib as _pl
+_b = (_pl.Path(__file__).resolve().parents[2] / 'src/data/briefings.js').read_text()
+NCARDS = len(set(_re.findall(r"id: '(f\d+-[a-z0-9-]+)'", _b)))  # fases jogáveis + em breve
 with sync_playwright() as pw:
     br = pw.chromium.launch()
 
     # ---------- 1. tela de fases com nível 3: F4 trancada ----------
     ctx, p = new_page(br, 1440, 900, ls={'onair-carreira-v1': career(500)})
     cards = p.locator('#fasesBody .fcard')
-    check('1. nível 3: tela de fases com 5 cards', cards.count() == 5, cards.count())
+    check(f'1. nível 3: tela de fases com {NCARDS} cards', cards.count() == NCARDS, cards.count())
     t4 = cards.nth(3).inner_text().replace('\n', ' | ')
     check('1. nível 3: F4 trancada ("Libera no nível 4")', 'Libera no nível 4' in t4 and p.locator(f'[data-play="{PID}"]').count() == 0, t4)
     p.screenshot(path=OUT + '01-fases-nivel3-1440.png')
@@ -174,7 +177,7 @@ with sync_playwright() as pw:
     ctx, p = new_page(br, 1440, 900, ls={'onair-carreira-v1': career(750)})
     cards = p.locator('#fasesBody .fcard'); n = cards.count()
     txt = [cards.nth(i).inner_text().replace('\n', ' | ') for i in range(n)]
-    check('2. nível 4: 5 cards (4 fases + Fase 5)', n == 5, n)
+    check(f'2. nível 4: {NCARDS} cards (fases + em breve)', n == NCARDS, n)
     check('2. F4 liberada com botão Jogar', p.locator(f'[data-play="{PID}"]').count() == 1, txt[3] if n > 3 else '')
     check('2. card F4 mostra verba 4.750', '4.750' in (txt[3] if n > 3 else ''), txt[3] if n > 3 else '')
     check('2. Fase 5 "Libera no nível 5" (nível 4 ainda não tem)', n > 4 and 'Show' in txt[4] and 'nível 5' in txt[4], txt[4] if n > 4 else '')
@@ -281,7 +284,7 @@ with sync_playwright() as pw:
 
     # ---------- 7. celular 390x844 ----------
     ctx, p = new_page(br, 390, 844, ls={'onair-carreira-v1': career(750)})
-    cards = p.locator('#fasesBody .fcard'); check('7. celular: 5 cards na tela de fases', cards.count() == 5, cards.count())
+    cards = p.locator('#fasesBody .fcard'); check(f'7. celular: {NCARDS} cards na tela de fases', cards.count() == NCARDS, cards.count())
     o = overflow(p, '#fases'); check('7. celular: tela de fases sem estouro horizontal', not o['items'] and o['sw'] <= o['cw'], o)
     p.screenshot(path=OUT + '20-m-fases-topo.png')
     p.screenshot(path=OUT + '21-m-fases-full.png', full_page=True)

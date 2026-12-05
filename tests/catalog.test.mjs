@@ -11,6 +11,10 @@ import { BRIEFINGS } from '../src/data/briefings.js';
 import { PORTS, UTILITY, CONTROL, carriesProgram, PHYSICAL_CABLES } from '../src/data/ports.js';
 import { DEPARTMENTS, departmentById, categoryById } from '../src/data/taxonomy.js';
 import { bill, canConnect, computeActive, fedFromMics, missing, onAir } from '../src/engine/graph.js';
+import { LANGS, tx } from '../src/i18n/i18n.js';
+
+// Texto de dados no idioma base (pt), venha como string ou { pt, en, es }.
+const pt = (v) => tx(v, 'pt');
 
 const iconIndex = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/icons/index.json', import.meta.url)), 'utf8'));
 const iconPaths = new Set(Object.entries(iconIndex).flatMap(([cat, names]) => names.map((name) => `${cat}/${name}`)));
@@ -30,8 +34,8 @@ test('catálogo: ids únicos e categorias válidas', () => {
 test('catálogo: contrato mínimo de cada equipamento', () => {
   for (const e of EQUIPMENT) {
     assert.match(e.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/, `${e.id}: id fora do kebab-case`);
-    assert.ok(e.name && e.name.trim(), `${e.id}: sem nome`);
-    assert.ok(e.desc && e.desc.trim(), `${e.id}: sem descrição didática`);
+    assert.ok(pt(e.name).trim(), `${e.id}: sem nome`);
+    assert.ok(pt(e.desc).trim(), `${e.id}: sem descrição didática`);
     assert.ok(Number.isFinite(e.price) && e.price >= 0, `${e.id}: preço inválido`);
     assert.ok(Array.isArray(e.roles), `${e.id}: roles precisa ser array`);
     assert.ok(Array.isArray(e.ports), `${e.id}: ports precisa ser array`);
@@ -92,7 +96,7 @@ test('catálogo: taxonomia hierárquica válida em todos os itens', () => {
     assert.ok(d, `${e.id}: departamento inválido (${e.department})`);
     const c = categoryById(e.department, e.category);
     assert.ok(c, `${e.id}: categoria inválida (${e.department}/${e.category})`);
-    assert.ok(c.subcategories.includes(e.subcategory), `${e.id}: subcategoria inválida (${e.subcategory})`);
+    assert.ok(c.subcategories.includes(e.subcategory), `${e.id}: subcategoria inválida (${pt(e.subcategory)})`);
     assert.ok(['equipment', 'professional', 'support', 'consumable', 'fixed'].includes(e.kind), `${e.id}: kind inválido`);
     assert.ok(['Básico', 'Intermediário', 'Profissional', 'Avançado', 'Broadcast', 'Infraestrutura'].includes(e.tier), `${e.id}: tier inválido`);
     assert.ok(Array.isArray(e.tags) && e.tags.length > 0, `${e.id}: sem tags`);
@@ -181,19 +185,19 @@ test('catálogo: lote de variantes funcionais chega a 150 selecionáveis, com ta
   assert.equal(CATALOG['decoder-hdmi'].department, 'rede');
   assert.equal(CATALOG['decoder-hdmi'].category, 'encoders');
   assert.equal(CATALOG['modem-bonding'].category, 'redundancia');
-  assert.equal(CATALOG['modem-bonding'].subcategory, 'Bonding');
-  assert.equal(CATALOG['di-passivo'].subcategory, 'DI');
-  assert.equal(CATALOG['splitter-mic-3'].subcategory, 'Splitter');
-  assert.equal(CATALOG['stagebox-16'].subcategory, 'Stagebox');
-  assert.equal(CATALOG['amp-palco'].subcategory, 'Amplificador');
-  assert.equal(CATALOG['caixa-ativa-12'].subcategory, 'Caixa ativa');
+  assert.equal(pt(CATALOG['modem-bonding'].subcategory), 'Bonding');
+  assert.equal(pt(CATALOG['di-passivo'].subcategory), 'DI');
+  assert.equal(pt(CATALOG['splitter-mic-3'].subcategory), 'Splitter');
+  assert.equal(pt(CATALOG['stagebox-16'].subcategory), 'Stagebox');
+  assert.equal(pt(CATALOG['amp-palco'].subcategory), 'Amplificador');
+  assert.equal(pt(CATALOG['caixa-ativa-12'].subcategory), 'Caixa ativa');
   assert.equal(CATALOG['monitor-4k'].category, 'monitoracao');
   assert.equal(CATALOG['tripe-pesado'].kind, 'support');
   assert.equal(CATALOG['rack-24u'].department, 'estrutura');
   assert.equal(CATALOG['truss-3m'].category, 'truss');
-  assert.equal(CATALOG['regua-8'].capacity, '8 tomadas');
-  assert.equal(CATALOG['nobreak-2kva'].capacity, '6 tomadas');
-  assert.equal(CATALOG['gerador-8'].capacity, '8 tomadas');
+  assert.equal(pt(CATALOG['regua-8'].capacity), '8 tomadas');
+  assert.equal(pt(CATALOG['nobreak-2kva'].capacity), '6 tomadas');
+  assert.equal(pt(CATALOG['gerador-8'].capacity), '8 tomadas');
   for (const id of novos) assert.notEqual(CATALOG[id].kind, 'professional', `${id}: variante não é profissional`);
 
   // Nenhum item novo repete a assinatura de portas de outro equipamento (itens sem sinal, como suportes, ficam fora).
@@ -240,7 +244,7 @@ test('catálogo: itens da main continuam com id, role e portas que as fases e os
     'operador', 'cinegrafista', 'tecnico-audio', 'local-tomada', 'local-tomada-palco', 'local-internet', 'local-mesa-pa', 'local-telao'];
   assert.deepEqual(legado.filter((id) => !CATALOG[id]), [], 'equipamento antigo sumiu');
   assert.ok(CATALOG['mesa-som'].roles.includes('audio-mixer'));
-  assert.deepEqual(CATALOG['mesa-som'].ports.filter((p) => p.dir === 'out' && p.type === 'xlr').map((p) => p.label), ['Master PGM', 'Aux (retorno)']);
+  assert.deepEqual(CATALOG['mesa-som'].ports.filter((p) => p.dir === 'out' && p.type === 'xlr').map((p) => pt(p.label)), ['Master PGM', 'Aux (retorno)']);
   assert.ok(CATALOG['pc-encoder'].roles.includes('encoder'));
   assert.deepEqual(CATALOG['pc-projecao'].roles, ['projection', 'slides']);
   assert.ok(CATALOG['tv-retorno'].roles.includes('return-tv'));
@@ -516,4 +520,52 @@ test('lote de variantes funcionais: stagebox 16, splitter 1→3, decoder e bondi
   wire(bonding, { uid: 'sw', port: 'out-rj45-1' }, { uid: 'modem', port: 'in-rj45-1' });
   assert.ok(onAir(CATALOG, bonding).has('sw'), 'o programa precisa chegar na internet pelo modem de bonding');
   assert.ok(CATALOG['modem-bonding'].roles.includes('internet'), 'bonding é uma saída de internet');
+});
+
+// Idiomas (docs/contratos/i18n.md, Etapa 2): todo texto visível do catálogo, das portas e da taxonomia
+// vem em { pt, en, es } preenchidos. IDs, roles, `cat` e `tier` são chaves internas e ficam de fora.
+const TRES = ['pt', 'en', 'es'];
+const textoCompleto = (v, onde) => {
+  assert.ok(v && typeof v === 'object', `${onde}: precisa ser { pt, en, es } (veio ${JSON.stringify(v)})`);
+  for (const c of TRES) assert.ok(typeof v[c] === 'string' && v[c].trim(), `${onde}: falta ${c}`);
+  for (const c of Object.keys(v)) assert.ok(LANGS.some((l) => l.code === c), `${onde}: idioma fora de LANGS (${c})`);
+  for (const c of TRES) assert.ok(!/r[ée]gie/i.test(v[c]), `${onde}: "régie" em ${c}`);
+};
+
+test('idiomas: catálogo, portas e taxonomia têm pt, en e es em todo texto visível', () => {
+  let n = 0;
+  const check = (v, onde) => { textoCompleto(v, onde); n++; };
+  for (const e of EQUIPMENT) {
+    check(e.name, `${e.id}.name`);
+    check(e.desc, `${e.id}.desc`);
+    check(e.subcategory, `${e.id}.subcategory`);
+    if (e.capacity != null) check(e.capacity, `${e.id}.capacity`);
+    for (const p of e.ports) check(p.label, `${e.id}/${p.id}.label`);
+  }
+  for (const [k, p] of Object.entries(PORTS)) for (const f of ['label', 'cable', 'desc']) check(p[f], `PORTS.${k}.${f}`);
+  for (const d of DEPARTMENTS) {
+    check(d.name, `${d.id}.name`);
+    for (const c of d.categories) {
+      check(c.name, `${d.id}/${c.id}.name`);
+      for (const s of c.subcategories) check(s, `${d.id}/${c.id}.subcategories`);
+    }
+  }
+  assert.ok(n > 1000, `poucos textos conferidos (${n}): o teste perdeu algum campo?`);
+});
+
+test('idiomas: textos do catálogo viram pt dentro de strings (mensagens do motor) e a busca acha pelo pt e pelo en', () => {
+  const cam = CATALOG['cam-fixa'];
+  assert.equal(`${cam.name}`, 'Câmera de lente fixa');
+  assert.equal(String(PORTS.rj45.label), 'Rede');
+  assert.equal(`${CATALOG['mesa-som'].ports.find((p) => p.id === 'out-xlr-2').label}`, 'Aux (retorno)');
+  assert.equal(tx(CATALOG['switcher'].name, 'en'), 'Switcher 4× HDMI');
+  assert.equal(tx(CATALOG['cap-sdi'].ports.find((p) => p.id === 'in-sdi-3').label, 'es'), 'SDI 3');
+  assert.equal(tx(CATALOG['mesa-som'].ports.find((p) => p.id === 'in-ac-1').label, 'en'), 'Power');
+  assert.equal(tx(CATALOG['cam-fixa'].capacity, 'en'), '0 inputs · 2 outputs');
+  // toString não vaza para JSON nem para as chaves do objeto.
+  assert.deepEqual(Object.keys(cam.name).sort(), ['en', 'es', 'pt']);
+  assert.ok(!JSON.stringify(cam.name).includes('toString'));
+  for (const e of EQUIPMENT) {
+    for (const c of TRES) assert.ok(e.tags.includes(e.name[c]), `${e.id}: tags sem o nome em ${c} (busca)`);
+  }
 });

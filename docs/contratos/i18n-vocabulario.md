@@ -61,3 +61,31 @@ deve seguir a mesma tabela. Onde houver dúvida, a coluna **Nota** explica a esc
 | roteiro (do simulador) | rundown | guion | |
 | ritmo (Treino, Normal, Ao vivo) | pace (Practice, Normal, Live) | ritmo (Práctica, Normal, En vivo) | |
 | ao vivo | live | en vivo | |
+
+## Termos da Etapa 2 (fases e catálogo)
+
+**es = espanhol latino-americano** (computadora, notebook, celular; não "ordenador", "portátil", "móvil").
+O catálogo é a referência: fases e equipamentos usam os mesmos termos.
+
+| pt | en | es | Nota |
+|---|---|---|---|
+| telão | big screen | pantalla gigante | |
+| TV de retorno | confidence monitor (TV) | TV de retorno | Retorno de vídeo no chão do palco. |
+| monitor de palco (caixa de retorno) | stage monitor (wedge) | monitor de piso | Retorno de áudio, não confundir com a TV de retorno. |
+| retorno (fone) / saída auxiliar | monitor mix / aux | retorno / salida auxiliar | |
+| vinheta | bumper | cortinilla | |
+| cartela | title card | placa | |
+| GC (na fase/catálogo) | CG / lower third | GC / rótulo | Na UI do simulador de corte continua "lower third (GC)". |
+| régua (de tomadas) | power strip | regleta | |
+| nobreak | UPS | UPS | |
+| multicabo (snake) | snake | multipar (snake) | |
+| mesa do PA | PA console | consola del PA | |
+| computador | computer | computadora | |
+| notebook | laptop | notebook | |
+| celular | phone | celular | |
+| microfone de lapela | lavalier mic | micrófono de solapa | |
+| microfone headset | headset mic | micrófono de diadema | |
+| microfone de púlpito (gooseneck) | gooseneck mic | micrófono de atril | |
+| microfone shotgun | shotgun mic | micrófono cañón | |
+| pedestal (de microfone) | mic stand | pie de micrófono | |
+| slides | slides | diapositivas | |

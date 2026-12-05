@@ -7,7 +7,8 @@ import { REFERENCES } from '../data/solutions.js';
 import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
 import { icon, starIcon } from './icons.js';
 import { routeCables, roundedPath } from './route.js';
-import { t, tn, tx, num, lang, langDef, applyI18n, langSelect, fromBase } from '../i18n/i18n.js';
+import { t, tn, tx, num, lang, langDef, applyI18n, langSelect, BASE_LANG } from '../i18n/i18n.js';
+import { engText, dataText } from './engmsg.js';
 
 // Ícone ilustrado quando existe; senão, o ícone de traço.
 const art = (e, size) => e.img
@@ -22,8 +23,9 @@ const money = (n) => (n < 0 ? '-\u00a0' : '') + '$\u00a0' + num(Math.abs(n));
 const tH = (key, html) => esc(t(key)).replace(/\{(\w+)\}/g, (m, k) => (k in html ? html[k] : m));
 
 // Avisos que vêm do motor em pt (canConnect, missing, findProblem, detalhe do checklist): traduzidos pelos moldes
-// eng.* de strings.js (fromBase em i18n.js). Sem molde que bata, fica o texto original.
-const engMsg = (msg) => fromBase(msg, 'eng.');
+// eng.* de strings.js, com nomes de equipamento, portas, cabos e rótulos de requisito embutidos trocados pelo
+// idioma atual (engmsg.js; os rótulos da fase em jogo têm prioridade). Sem molde que bata, fica o texto original.
+const engMsg = (msg) => engText(msg, lang(), F);
 const SIM_URL = 'simulador-corte/index.html';
 const CAREER_KEY = 'onair-carreira-v1';
 const PHASE_KEY = 'onair-fase-atual';
@@ -135,8 +137,10 @@ const GEAR = EQUIPMENT.filter((e) => !e.fixed && e.kind !== 'professional');
 const TEAM = EQUIPMENT.filter((e) => !e.fixed && e.kind === 'professional');
 // Texto de busca de cada item no idioma atual (refeito ao trocar de idioma).
 let HAY;
-const buildHay = () => { HAY = new Map(EQUIPMENT.map((e) => [e.id, norm([e.name, e.desc, e.subcategory, departmentById(e.department)?.name,
-  categoryById(e.department, e.category)?.name, ...(e.tags || []), ...e.ports.map((p) => PORTS[p.type]?.label)].filter(Boolean).map((v) => tx(v)).join(' '))])); };
+// Acha pelo idioma atual e pelo de origem (BASE_LANG, pt: língua do público principal); as tags já trazem todos.
+const buildHay = () => { HAY = new Map(EQUIPMENT.map((e) => [e.id, norm([e.name, e.desc, e.subcategory, e.capacity, departmentById(e.department)?.name,
+  categoryById(e.department, e.category)?.name, ...(e.tags || []), ...e.ports.flatMap((p) => [p.label, PORTS[p.type]?.label, PORTS[p.type]?.cable])]
+  .filter(Boolean).flatMap((v) => [...new Set([tx(v), tx(v, BASE_LANG)])]).join(' '))])); };
 buildHay();
 const mobileCat = matchMedia('(max-width:1000px)');
 let CV = { view: 'equip', q: '', open: new Set(['video']), dept: 'video' };
@@ -149,7 +153,7 @@ const saveCat = () => { try { localStorage.setItem(CAT_KEY, JSON.stringify({ ope
 const matches = (list, q) => { const words = norm(q).split(/\s+/).filter(Boolean); return words.length ? list.filter((e) => words.every((w) => HAY.get(e.id).includes(w))) : list; };
 const itemHtml = (e) => {
   // Capacidade só quando diz algo (ex. "4 entradas · 1 saída", "8 tomadas"); "0 entradas" é ruído.
-  const cap = e.kind === 'equipment' && e.capacity && !/\b0 (entradas|saídas)/.test(e.capacity) ? e.capacity : '';
+  const cap = e.kind === 'equipment' && e.capacity && !/\b0 (entradas|saídas)/.test(tx(e.capacity, BASE_LANG)) ? e.capacity : '';
   const meta = [tx(e.subcategory), tx(cap)].filter(Boolean).join(' · ');
   return `<button class="item" data-add="${esc(e.id)}">${art(e, 56)}<b>${esc(tx(e.name))} <em>${esc(money(e.price))}</em></b><span>${esc(tx(e.desc))}</span>${meta ? `<small>${esc(meta)}</small>` : ''}</button>`;
 };
@@ -425,7 +429,7 @@ const mistCount = (n, tol) => tn('mist.count', tol, { m: num(n) });
 // Lista do histórico (mais recente primeiro). Bancadas antigas podem ter erros contados sem detalhe.
 function mistList() {
   const log = S.mistakeLog || [], n = S.mistakes || 0;
-  const items = log.slice().reverse().map((m) => `<li><b>${esc(tx(m.from.name))} (${esc(tx(m.from.port))}) → ${esc(tx(m.to.name))} (${esc(tx(m.to.port))})</b>${esc(engMsg(m.msg))}</li>`).join('');
+  const items = log.slice().reverse().map((m) => `<li><b>${esc(dataText(m.from.name))} (${esc(dataText(m.from.port))}) → ${esc(dataText(m.to.name))} (${esc(dataText(m.to.port))})</b>${esc(engMsg(m.msg))}</li>`).join('');
   const extra = n > log.length ? `<p class="mlog-note">${esc(tn('mist.older', n - log.length))}</p>` : '';
   return (items ? `<ul class="mlog">${items}</ul>` : '') + extra;
 }
@@ -707,7 +711,7 @@ function startCatDrag() {
   cdrag.live = true;
   const g = document.createElement('div');
   g.className = 'dev ghost'; g.setAttribute('aria-hidden', 'true');
-  g.innerHTML = `<div class="hd">${art(e, 34)}<b>${esc(e.name)}</b></div>`;
+  g.innerHTML = `<div class="hd">${art(e, 34)}<b>${esc(tx(e.name))}</b></div>`;
   const o = document.createElement('div');
   o.className = 'drop'; o.hidden = true; o.style.height = estH(cdrag.type) + 'px';
   document.body.append(g); board.append(o);
