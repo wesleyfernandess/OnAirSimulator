@@ -373,17 +373,18 @@ button:focus-visible, select:focus-visible, a:focus-visible {
 }
 .tile-device {
   position: absolute;
-  top: 30px;
+  top: 28px;
   left: 7px;
   z-index: 2;
   max-width: calc(100% - 14px);
   overflow: hidden;
-  color: #c3cad4;
-  font: 500 10px/1.15 Barlow, sans-serif;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: #000000a8;
+  color: #d3dae3;
+  font: 500 10px/1.2 Barlow, sans-serif;
   text-overflow: ellipsis;
   white-space: nowrap;
-  text-shadow: 0 1px 3px #000;
-  opacity: .82;
   pointer-events: none;
 }
 .tile-ns {

@@ -303,6 +303,9 @@ function init() {
     el.mv.innerHTML = '';
     sources.forEach((source, index) => {
       const tile = document.createElement('button');
+      // O nome do equipamento só entra quando ajuda a diferenciar fontes do mesmo tipo.
+      const sameKind = new Set(sources.filter((s) => s.kind === source.kind).map((s) => s.deviceName));
+      const showDevice = sameKind.size > 1;
       tile.type = 'button';
       tile.className = 'tile';
       tile.dataset.id = source.id;
@@ -310,7 +313,7 @@ function init() {
       if (!source.available) tile.classList.add('off');
       if (source.live) tile.classList.add('live');
       tile.setAttribute('aria-pressed', 'false');
-      tile.setAttribute('aria-label', `${source.label} (${SOURCE_KIND_LABEL[source.kind] || source.kind})${source.available ? '' : ', sem sinal'}`);
+      tile.setAttribute('aria-label', `${source.label} — ${source.deviceName} (${SOURCE_KIND_LABEL[source.kind] || source.kind})${source.available ? '' : ', sem sinal'}`);
       if (!source.available) tile.title = `${source.deviceName} — ${source.reason || 'sem sinal'}`;
       tile.innerHTML = `
         <canvas width="320" height="180" aria-hidden="true"></canvas>
@@ -321,7 +324,7 @@ function init() {
           <span class="sk">${index < 9 ? index + 1 : ''}</span>
         </span>
         <span class="tile-label">${esc(source.label)}</span>
-        <span class="tile-device">${esc(source.deviceName)}</span>
+        ${showDevice ? `<span class="tile-device">${esc(source.deviceName)}</span>` : ''}
         ${source.available ? '' : '<span class="tile-ns">SEM SINAL</span>'}
       `;
       tile.addEventListener('click', (event) => {
@@ -331,7 +334,8 @@ function init() {
         if (source.available && event.detail > 0 && !el.cut.disabled) el.cut.focus({ preventScroll: true });
       });
       el.mv.append(tile);
-      paint(tile.querySelector('canvas'), source);
+      // O tile já tem a faixa "SEM SINAL" no DOM; o canvas só recebe o sombreado.
+      paint(tile.querySelector('canvas'), source, false);
     });
     renderTiles();
   }
@@ -562,7 +566,7 @@ function init() {
     return Math.abs(value);
   };
 
-  function paint(canvas, source) {
+  function paint(canvas, source, showText = true) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const w = canvas.width, h = canvas.height;
@@ -592,13 +596,15 @@ function init() {
         ctx.stroke();
       }
       ctx.restore();
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#ec3b32';
-      ctx.font = `700 ${Math.round(h * 0.12)}px "Barlow Condensed", sans-serif`;
-      ctx.fillText('SEM SINAL', w / 2, h * 0.51);
-      ctx.fillStyle = '#f2c9c6';
-      ctx.font = `500 ${Math.round(h * 0.052)}px Barlow, sans-serif`;
-      ctx.fillText(source.reason || 'Sem energia ou conexão', w / 2, h * 0.60);
+      if (showText) {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ec3b32';
+        ctx.font = `700 ${Math.round(h * 0.12)}px "Barlow Condensed", sans-serif`;
+        ctx.fillText('SEM SINAL', w / 2, h * 0.51);
+        ctx.fillStyle = '#f2c9c6';
+        ctx.font = `500 ${Math.round(h * 0.052)}px Barlow, sans-serif`;
+        ctx.fillText(source.reason || 'Sem energia ou conexão', w / 2, h * 0.60);
+      }
     }
   }
 
