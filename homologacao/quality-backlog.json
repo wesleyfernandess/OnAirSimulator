@@ -1,0 +1,494 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-05T20:48:25.940Z",
+  "tasks": [
+    {
+      "id": "Q0-001",
+      "area": "auditoria",
+      "priority": "P0",
+      "title": "Auditoria técnica independente e findings",
+      "status": "RUNNING",
+      "owner": "orquestrador",
+      "dependsOn": [],
+      "files": [
+        "docs/auditoria/technical-audit.md",
+        "docs/auditoria/findings.json"
+      ],
+      "acceptance": "Achados classificados com ID, severidade, arquivo, linha, evidência, reprodução, correção, teste e dependência.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.939Z"
+    },
+    {
+      "id": "Q0-002",
+      "area": "auditoria",
+      "priority": "P0",
+      "title": "Baseline visual antes das mudanças",
+      "status": "VALIDATED",
+      "owner": "orquestrador",
+      "dependsOn": [],
+      "files": [
+        "homologacao/evidencias/antes/"
+      ],
+      "acceptance": "Home, fases e bancada em desktop 1440x900 e mobile 390x844.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.940Z"
+    },
+    {
+      "id": "Q0-003",
+      "area": "auditoria",
+      "priority": "P0",
+      "title": "Atualizar referências de GitHub/main/PRs",
+      "status": "VALIDATED",
+      "owner": "orquestrador",
+      "dependsOn": [],
+      "files": [
+        "docs/auditoria/technical-audit.md"
+      ],
+      "acceptance": "main e8646d1→8523b0b; PR #30 f500764; PR #33 debdcff; PRs #31/#34/#35/#36/#37/#38 incorporados.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.940Z"
+    },
+    {
+      "id": "Q1-001",
+      "area": "seguranca",
+      "priority": "P1",
+      "title": "Serialização de recompensas para usuário recém-criado",
+      "status": "PENDING",
+      "owner": "agente-a",
+      "dependsOn": [
+        "Q0-001"
+      ],
+      "files": [
+        "supabase/migrations/"
+      ],
+      "acceptance": "Garante linha de carreira antes do lock; teste concorrente real com dois run_ids.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.940Z"
+    },
+    {
+      "id": "Q1-002",
+      "area": "seguranca",
+      "priority": "P1",
+      "title": "Versões competitivas sem hash não entram no ranking",
+      "status": "PENDING",
+      "owner": "agente-a",
+      "dependsOn": [
+        "Q0-001"
+      ],
+      "files": [
+        "supabase/functions/submit-run/",
+        "supabase/migrations/"
+      ],
+      "acceptance": "start-run vincula difficulty/mode/version/hash; submit-run rejeita ausência.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.940Z"
+    },
+    {
+      "id": "Q1-003",
+      "area": "seguranca",
+      "priority": "P1",
+      "title": "Chave de ranking por versão/fase/dificuldade/modo/temporada",
+      "status": "PENDING",
+      "owner": "agente-a",
+      "dependsOn": [
+        "Q0-001"
+      ],
+      "files": [
+        "supabase/migrations/"
+      ],
+      "acceptance": "Unicidade e consultas separam categories incompatíveis.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.940Z"
+    },
+    {
+      "id": "Q1-004",
+      "area": "seguranca",
+      "priority": "P1",
+      "title": "Integrar saves.js versionado ao carregador principal",
+      "status": "PENDING",
+      "owner": "agente-a",
+      "dependsOn": [
+        "Q0-001"
+      ],
+      "files": [
+        "src/ui/app.js",
+        "src/data/saves.js"
+      ],
+      "acceptance": "Save antigo/corrompido migrado com backup; teste de rollback.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.940Z"
+    },
+    {
+      "id": "Q1-005",
+      "area": "seguranca",
+      "priority": "P1",
+      "title": "Isolamento de chaves onair-* entre contas",
+      "status": "PENDING",
+      "owner": "agente-a",
+      "dependsOn": [
+        "Q0-001",
+        "Q1-004"
+      ],
+      "files": [
+        "src/services/",
+        "docs/auditoria/technical-audit.md"
+      ],
+      "acceptance": "Inventário classificado; conta A não contamina B; saves antigos preservados.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.940Z"
+    },
+    {
+      "id": "Q1-006",
+      "area": "seguranca",
+      "priority": "P1",
+      "title": "Auditoria e teste de XSS em dados importados",
+      "status": "PENDING",
+      "owner": "agente-a",
+      "dependsOn": [
+        "Q0-001"
+      ],
+      "files": [
+        "tests/security/"
+      ],
+      "acceptance": "Entrada malformada exibida como texto; teste de regressão local.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.940Z"
+    },
+    {
+      "id": "Q1-007",
+      "area": "seguranca",
+      "priority": "P2",
+      "title": "CORS e privilégios de Edge Functions",
+      "status": "PENDING",
+      "owner": "agente-a",
+      "dependsOn": [
+        "Q0-001"
+      ],
+      "files": [
+        "supabase/functions/"
+      ],
+      "acceptance": "Origens explícitas quando aplicável; menor privilégio preservado.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.940Z"
+    },
+    {
+      "id": "Q2-001",
+      "area": "ui",
+      "priority": "P2",
+      "title": "Design system canônico (tokens CSS)",
+      "status": "PENDING",
+      "owner": "agente-c",
+      "dependsOn": [
+        "Q0-001"
+      ],
+      "files": [
+        "src/ui/tokens.css",
+        "index.html"
+      ],
+      "acceptance": "Tokens de cor, tipografia, espaçamento, foco e estados; sem valores divergentes repetidos.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.940Z"
+    },
+    {
+      "id": "Q2-002",
+      "area": "ui",
+      "priority": "P2",
+      "title": "Home de primeira impressão",
+      "status": "PENDING",
+      "owner": "agente-c",
+      "dependsOn": [
+        "Q2-001"
+      ],
+      "files": [
+        "src/ui/home.js",
+        "index.html"
+      ],
+      "acceptance": "Proposta clara, começo evidente, progresses reveals, sem login obrigatório.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.940Z"
+    },
+    {
+      "id": "Q2-003",
+      "area": "ui",
+      "priority": "P2",
+      "title": "Demonstração pública ?demo=production",
+      "status": "PENDING",
+      "owner": "agente-c",
+      "dependsOn": [
+        "Q2-002"
+      ],
+      "files": [
+        "src/ui/home.js"
+      ],
+      "acceptance": "Modo rotulado como demonstração, sem recompensa competitiva.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.940Z"
+    },
+    {
+      "id": "Q3-001",
+      "area": "ui",
+      "priority": "P3",
+      "title": "Bancada premium: cards, portas, inspector, monitor",
+      "status": "PENDING",
+      "owner": "agente-c",
+      "dependsOn": [
+        "Q2-001"
+      ],
+      "files": [
+        "src/ui/app.js",
+        "src/ui/inspector.js",
+        "src/ui/signal-monitor.js"
+      ],
+      "acceptance": "Hierarquia e densidade mantidas; nenhum controle inoperante.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.940Z"
+    },
+    {
+      "id": "Q3-002",
+      "area": "acessibilidade",
+      "priority": "P3",
+      "title": "WCAG 2.2 AA em fluxos relevantes",
+      "status": "PENDING",
+      "owner": "agente-c",
+      "dependsOn": [
+        "Q2-001"
+      ],
+      "files": [
+        "src/ui/"
+      ],
+      "acceptance": "Foco visível, labels, Escape, alternativa textual e alvos 44px.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.940Z"
+    },
+    {
+      "id": "Q4-001",
+      "area": "motor",
+      "priority": "P4",
+      "title": "Separar alimentação/controle de programa em carriesProgram",
+      "status": "PENDING",
+      "owner": "agente-b",
+      "dependsOn": [
+        "Q0-001"
+      ],
+      "files": [
+        "src/data/ports.js",
+        "src/engine/graph.js"
+      ],
+      "acceptance": "Nenhum consumidor trata PoE/AC/controle como caminho de programa; testes negativos.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.940Z"
+    },
+    {
+      "id": "Q4-002",
+      "area": "motor",
+      "priority": "P4",
+      "title": "Invariantes formais do motor e fuzzing",
+      "status": "PENDING",
+      "owner": "agente-b",
+      "dependsOn": [
+        "Q4-001"
+      ],
+      "files": [
+        "tests/engine-invariants.test.mjs"
+      ],
+      "acceptance": "15 invariantes, 100 grafos generativos sem resultado impossível.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.940Z"
+    },
+    {
+      "id": "Q4-003",
+      "area": "game",
+      "priority": "P4",
+      "title": "Auditoria das 61 fases e recompensas justas",
+      "status": "PENDING",
+      "owner": "agente-b",
+      "dependsOn": [
+        "Q4-002"
+      ],
+      "files": [
+        "docs/auditoria/technical-audit.md"
+      ],
+      "acceptance": "Referência e alternativa solucionáveis; 3 estrelas tecnicamente aceitáveis.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.940Z"
+    },
+    {
+      "id": "Q5-001",
+      "area": "integracao",
+      "priority": "P5",
+      "title": "Comparador com soluções reais",
+      "status": "PENDING",
+      "owner": "agente-e",
+      "dependsOn": [
+        "Q0-001"
+      ],
+      "files": [
+        "src/ui/extras.js",
+        "src/ui/comparator.js"
+      ],
+      "acceptance": "getSolutions real; sem revelar resposta competitiva fora das regras de ajuda.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.940Z"
+    },
+    {
+      "id": "Q5-002",
+      "area": "integracao",
+      "priority": "P5",
+      "title": "Editor com onTest funcional",
+      "status": "PENDING",
+      "owner": "agente-e",
+      "dependsOn": [
+        "Q0-001"
+      ],
+      "files": [
+        "src/ui/extras.js",
+        "src/ui/editor.js"
+      ],
+      "acceptance": "Criar→validar→testar a bancada real sem XP oficial.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.940Z"
+    },
+    {
+      "id": "Q5-003",
+      "area": "integracao",
+      "priority": "P5",
+      "title": "Evidências automáticas no ciclo de produção",
+      "status": "PENDING",
+      "owner": "agente-e",
+      "dependsOn": [
+        "Q5-001",
+        "Q5-002"
+      ],
+      "files": [
+        "src/data/event-cycle.js",
+        "src/data/production-flow.js"
+      ],
+      "acceptance": "Montagem/ensaio/operação validados por estado real, não texto manual.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.940Z"
+    },
+    {
+      "id": "Q5-004",
+      "area": "integracao",
+      "priority": "P5",
+      "title": "Produção jogável passo a passo",
+      "status": "PENDING",
+      "owner": "agente-d",
+      "dependsOn": [
+        "Q5-003"
+      ],
+      "files": [
+        "src/ui/production-flow.js",
+        "src/data/production-flow.js"
+      ],
+      "acceptance": "Jogador executa 17 etapas com consequências; QA por cliques, sem estado injetado.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.940Z"
+    },
+    {
+      "id": "Q6-001",
+      "area": "operacao",
+      "priority": "P6",
+      "title": "Uma única partida para câmeras/replay/GC",
+      "status": "BLOCKED",
+      "owner": "agente-d",
+      "dependsOn": [
+        "Q0-001"
+      ],
+      "files": [
+        "src/data/sports-adapter.js"
+      ],
+      "acceptance": "Replay consome partida real do PR #33; depende de autorização para incorporar.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.940Z"
+    },
+    {
+      "id": "Q6-002",
+      "area": "operacao",
+      "priority": "P6",
+      "title": "Fontes derivadas da montagem real",
+      "status": "PENDING",
+      "owner": "agente-d",
+      "dependsOn": [
+        "Q5-004"
+      ],
+      "files": [
+        "src/ui/operation-stations.js"
+      ],
+      "acceptance": "N câmeras montadas ⇒ N fontes; perda de energia falha a fonte.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.940Z"
+    },
+    {
+      "id": "Q7-001",
+      "area": "integracoes",
+      "priority": "P7",
+      "title": "Gateway local desativado por padrão e loopback",
+      "status": "PENDING",
+      "owner": "agente-d",
+      "dependsOn": [
+        "Q0-001"
+      ],
+      "files": [
+        "src/integrations/"
+      ],
+      "acceptance": "Ameaça/transporte/permissões documentados; nenhuma conexão real não autorizada.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.940Z"
+    },
+    {
+      "id": "Q8-001",
+      "area": "plataforma",
+      "priority": "P8",
+      "title": "Unificar i18n homologação x PR #38",
+      "status": "PENDING",
+      "owner": "agente-c",
+      "dependsOn": [
+        "Q0-001"
+      ],
+      "files": [
+        "src/i18n/",
+        "index.html"
+      ],
+      "acceptance": "Um contrato canônico, fallback e cobertura PT/EN/ES.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.940Z"
+    },
+    {
+      "id": "Q8-002",
+      "area": "plataforma",
+      "priority": "P8",
+      "title": "Avaliações e desbloqueios na progressão real",
+      "status": "PENDING",
+      "owner": "agente-e",
+      "dependsOn": [
+        "Q5-003"
+      ],
+      "files": [
+        "src/ui/app.js",
+        "src/data/assessments.js"
+      ],
+      "acceptance": "Promoção altera role/treinamentos/equipamentos; saves preservados.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.940Z"
+    },
+    {
+      "id": "Q9-001",
+      "area": "entrega",
+      "priority": "P9",
+      "title": "QA visual, responsividade ampliada e relatório final",
+      "status": "PENDING",
+      "owner": "agente-e",
+      "dependsOn": [
+        "Q2-001",
+        "Q5-004"
+      ],
+      "files": [
+        "docs/entrega/"
+      ],
+      "acceptance": "11 resoluções, baseline/depois, limitações claras, PR #30 atualizado sem merge.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T20:48:25.940Z"
+    }
+  ]
+}
