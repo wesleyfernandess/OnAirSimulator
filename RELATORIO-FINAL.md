@@ -141,9 +141,9 @@ release-homologacao/OnAirSimulator-Homologacao.zip
 
 ## 7. Estado dos PRs e da main
 
-- PR #27: aberto, intacto, sem merge.
+- PR #27: fechado como substituído pelo PR #30; sem merge.
 - PR #29: fechado sem merge.
-- A entrega consolidada será preparada em **um único PR** contra a main, sem merge.
+- **PR #30:** único PR aberto, consolidado contra a `main`, sem merge.
 - Nenhuma alteração foi feita na `main` ou no site oficial.
 
 ## 8. Próximo passo

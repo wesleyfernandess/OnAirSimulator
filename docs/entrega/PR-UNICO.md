@@ -94,7 +94,14 @@ A meta de ~60 fases e ~400 itens **não foi atingida**; o backlog contém as tar
 
 ## Relação com PRs anteriores
 
-- PR #27: aberto, preservado como histórico. Esta entrega contém o trabalho dele e o substitui como proposta consolidada.
-- PR #29: fechado sem merge. O conteúdo foi incorporado e evoluído aqui.
+- PR #27: **fechado** como substituído por este PR #30, sem merge. O histórico e os commits foram preservados.
+- PR #29: **fechado** sem merge. O conteúdo foi incorporado e evoluído aqui.
+- PR #30: único PR aberto desta entrega consolidada.
 
 Não fazer merge. A aprovação final é do Wesley.
+
+## Pacote local
+
+O ZIP de homologação é gerado localmente em `release-homologacao/OnAirSimulator-Homologacao.zip`
+(15,9 MB, 425 entradas) e não é versionado. Ele inclui jogo, portal, docs, testes, migrations,
+Edge Functions, serviços e relatório; não inclui credenciais, `server.port`, logs ou estado local do Supabase.
