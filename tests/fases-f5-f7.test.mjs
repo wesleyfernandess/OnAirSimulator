@@ -33,7 +33,7 @@ test('fases 5–7: requisitos só com checks, roles e cabos que existem no motor
     for (const v of b.venue ?? []) assert.ok(CATALOG[v]?.fixed, `${id}: venue ${v} não é equipamento fixo`);
     for (const r of b.requirements) {
       assert.ok(!seen.has(r.id), `${id}: requisito repetido ${r.id}`); seen.add(r.id);
-      assert.ok(r.label?.trim() && r.hint?.trim(), `${id}/${r.id}: sem label ou dica`);
+      assert.ok(r.label?.pt?.trim() && r.hint?.pt?.trim(), `${id}/${r.id}: sem label ou dica`);
       assert.ok(CHECK_TYPES.has(r.check.type), `${id}/${r.id}: check ${r.check.type}`);
       for (const role of [r.check.role, r.check.per, r.check.via, r.check.source].filter(Boolean)) {
         assert.ok(roles.has(role), `${id}/${r.id}: nenhum equipamento tem o role ${role}`);
@@ -49,7 +49,7 @@ test('fases 5–7: textos sem "régie", sem valor fixo de verba e em $', () => {
     const text = JSON.stringify([b.title, b.client, b.summary, b.rundown, b.notes, b.requirements.map((r) => [r.label, r.hint])]);
     assert.ok(!/r[ée]gie/i.test(text), `${id}: use "house mix"`);
     assert.ok(!/(R\$|\$\s?\d)/.test(text), `${id}: valor fixo de verba no texto`);
-    assert.ok(b.notes.some((n) => n.includes('a verba do briefing')), `${id}: nota de verba`);
+    assert.ok(b.notes.some((n) => n.pt.includes('a verba do briefing')), `${id}: nota de verba`);
   }
 });
 

@@ -262,3 +262,60 @@ test('avisos do motor: en/es traduzem tudo o que o motor gera (canConnect, missi
   }
   assert.deepEqual(bad, []);
 });
+
+/* ---------- dados embutidos nos avisos do motor (nomes, portas, cabos, rótulos de requisito) ---------- */
+// O motor escreve em pt com pedaços de dados também em pt; a UI (src/ui/engmsg.js) troca o molde e cada pedaço.
+// Para cada aviso gerado pelos cenários (canConnect entre todos os tipos, missing, findProblem e detalhe com a
+// referência de cada fase sem um cabo), a versão en/es não pode conter o pt de nenhum dado cuja tradução difere.
+test('avisos do motor: en/es sem nome de equipamento, porta, cabo ou rótulo de requisito em pt', async () => {
+  const { engText, dataText } = await import('../src/ui/engmsg.js');
+  const { CATALOG, EQUIPMENT } = await import('../src/data/equipment.js');
+  const { BRIEFINGS, DIFFICULTIES } = await import('../src/data/briefings.js');
+  const { REFERENCES } = await import('../src/data/solutions.js');
+  const { PORTS } = await import('../src/data/ports.js');
+  const { canConnect, missing, computeActive, findProblem, evaluate } = await import('../src/engine/graph.js');
+  // Dados que o motor pode embutir.
+  const data = [...BRIEFINGS.flatMap((b) => b.requirements.map((r) => r.label)), ...EQUIPMENT.flatMap((e) => [e.name, ...e.ports.map((p) => p.label)]),
+    ...Object.values(PORTS).flatMap((p) => [p.label, p.cable]), ...DIFFICULTIES.map((d) => d.name)].filter((v) => v && typeof v === 'object');
+  const msgs = new Map(); // mensagem → fase (contexto dos rótulos)
+  const add = (m, b = null) => { if (m && !msgs.has(m)) msgs.set(m, b); };
+  const sample = new Map();
+  for (const e of EQUIPMENT) for (const p of e.ports) if (!sample.has(`${p.type}|${p.dir}`)) sample.set(`${p.type}|${p.dir}`, [e.id, p.id]);
+  for (const [ta, pa] of sample.values()) for (const [tb, pb] of sample.values()) {
+    add(canConnect(CATALOG, { devices: [{ uid: 'a', type: ta }, { uid: 'b', type: tb }], cables: [] }, { uid: 'a', port: pa }, { uid: 'b', port: pb }).msg);
+  }
+  for (const e of EQUIPMENT) { const s = { devices: [{ uid: 'x', type: e.id }], cables: [] }; for (const m of missing(CATALOG, s, 'x', computeActive(CATALOG, s))) add(m); }
+  let withData = 0;
+  for (const b of BRIEFINGS) {
+    const ref = REFERENCES[b.id]?.(); if (!ref) continue;
+    const states = [{ devices: [], cables: [] }, ...ref.cables.map((c) => ({ ...ref, cables: ref.cables.filter((k) => k !== c) })),
+      ...ref.devices.filter((d) => !CATALOG[d.type].fixed).map((d) => ({ devices: ref.devices.filter((x) => x !== d), cables: ref.cables.filter((c) => c.from.uid !== d.uid && c.to.uid !== d.uid) }))];
+    for (const s of states) {
+      const p = findProblem(CATALOG, s, b); if (p && p.kind !== 'budget') add(p.msg, b);
+      for (const r of evaluate(CATALOG, s, b).reqs) if (r.detail && !/^[\d/]+$/.test(r.detail)) add(r.detail, b);
+    }
+  }
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const bad = [];
+  for (const [m, b] of msgs) {
+    if (data.some((v) => m.includes(v.pt))) withData++;
+    for (const code of CODES.filter((c) => c !== BASE_LANG)) {
+      const out = engText(m, code, b);
+      for (const v of data) {
+        const tr = tx(v, code);
+        if (tr === v.pt || tr.includes(v.pt)) continue;
+        if (new RegExp(`(^|[^\\p{L}])${esc(v.pt)}(?![\\p{L}])`, 'u').test(out)) bad.push(`${code}: "${v.pt}" em: ${out}`);
+      }
+      // O rótulo do requisito na frente vira o rótulo traduzido da fase (carta de ajuda e checklist).
+      const r = b?.requirements.find((q) => m.startsWith(`${q.label.pt}:`));
+      if (r) assert.ok(out.startsWith(`${tx(r.label, code)}:`), `${code}: rótulo não traduzido: ${out}`);
+    }
+  }
+  assert.ok(withData > 20, `poucos avisos com dados embutidos (${withData})`);
+  assert.deepEqual([...new Set(bad)], []);
+  // Save antigo do histórico de erros (nome e porta gravados como string pt) e objeto novo.
+  const cam = EQUIPMENT.find((e) => e.name.en !== e.name.pt);
+  assert.equal(dataText(cam.name.pt, 'en'), cam.name.en);
+  assert.equal(dataText(cam.name, 'es'), cam.name.es);
+  assert.equal(dataText('desconhecido', 'en'), 'desconhecido');
+});

@@ -88,7 +88,9 @@ const molds = (prefix) => {
   }));
   return moldCache.get(prefix);
 };
-export function fromBase(msg, prefix, code = cur) {
+// `mapVar(nome, valor, code)` (opcional) traduz cada variável capturada antes de entrar na frase (ex. nome de
+// equipamento ou rótulo de requisito que o motor embutiu em pt); devolve o valor como veio quando não conhece.
+export function fromBase(msg, prefix, code = cur, mapVar) {
   if (msg == null) return '';
   if (code === BASE_LANG) return String(msg);
   const out = [], list = molds(prefix);
@@ -99,7 +101,7 @@ export function fromBase(msg, prefix, code = cur) {
     if (!hit) for (const e of list) { const m = e.head && rest.match(e.head); if (m) { hit = [e, m, rest.slice(m[0].length)]; break; } }
     if (!hit) { out.push(rest); break; }
     const [e, m, tail] = hit;
-    out.push(t(e.k, Object.fromEntries(e.vars.map((v, i) => [v, m[i + 1]])), code));
+    out.push(t(e.k, Object.fromEntries(e.vars.map((v, i) => [v, mapVar ? mapVar(v, m[i + 1], code) : m[i + 1]])), code));
     rest = tail;
   }
   return out.join(' ');

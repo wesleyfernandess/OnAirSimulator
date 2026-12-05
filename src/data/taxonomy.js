@@ -2,126 +2,166 @@
 // Departamentos e categorias são hierárquicos; cada equipamento recebe department/category/subcategory
 // no carregamento (equipment.js), sem alterar ID, portas, preço ou roles existentes.
 // Subcategorias vazias não precisam aparecer na interface.
+// Textos visíveis em { pt, en, es } (docs/contratos/i18n.md); a interface lê com tx().
+// classify() continua decidindo pela chave pt da subcategoria e devolve o objeto traduzido.
+import { ptText } from './ports.js';
+
+// Subcategorias por chave pt (a mesma subcategoria pode aparecer em mais de uma categoria).
+const SUB = Object.fromEntries([
+  ['Camcorder', 'Camcorder', 'Videocámara'], ['Mirrorless', 'Mirrorless', 'Mirrorless'], ['Cinema', 'Cinema', 'Cine'],
+  ['Broadcast', 'Broadcast', 'Broadcast'], ['PTZ', 'PTZ', 'PTZ'], ['POV', 'POV', 'POV'], ['Lentes', 'Lenses', 'Lentes'],
+  ['Compacto', 'Compact', 'Compacto'], ['Intermediário', 'Mid-range', 'Intermedio'], ['Profissional', 'Professional', 'Profesional'],
+  ['USB', 'USB', 'USB'], ['PCIe', 'PCIe', 'PCIe'], ['HDMI/SDI', 'HDMI/SDI', 'HDMI/SDI'], ['SDI/HDMI', 'SDI/HDMI', 'SDI/HDMI'],
+  ['Fibra', 'Fiber', 'Fibra'], ['Distribuidor', 'Splitter / DA', 'Distribuidor'], ['Matriz', 'Matrix', 'Matriz'],
+  ['Campo', 'Field', 'Campo'], ['Estúdio', 'Studio', 'Estudio'], ['Multiview', 'Multiview', 'Multivista'],
+  ['Gravador', 'Recorder', 'Grabador'], ['Servidor', 'Server', 'Servidor'],
+  ['Gerador de caracteres', 'Character generator', 'Generador de caracteres'], ['Teleprompter', 'Teleprompter', 'Teleprompter'],
+  ['Sincronismo', 'Sync', 'Sincronismo'], ['Outros', 'Other', 'Otros'],
+  ['Dinâmico', 'Dynamic', 'Dinámico'], ['Ambiente', 'Ambient', 'Ambiente'], ['Lapela', 'Lavalier', 'Solapa'],
+  ['Headset', 'Headset', 'Diadema'], ['Shotgun', 'Shotgun', 'Shotgun (cañón)'], ['Púlpito', 'Lectern', 'Atril'],
+  ['Transmissor', 'Transmitter', 'Transmisor'], ['Receptor', 'Receiver', 'Receptor'], ['Sistema', 'System', 'Sistema'],
+  ['Analógica', 'Analog', 'Analógica'], ['Digital', 'Digital', 'Digital'], ['Interface', 'Interface', 'Interfaz'],
+  ['Stagebox', 'Stagebox', 'Stagebox'], ['Splitter', 'Splitter', 'Splitter'], ['DI', 'DI', 'DI'],
+  ['Processador', 'Processor', 'Procesador'], ['Caixa ativa', 'Powered speaker', 'Caja activa'],
+  ['Caixa passiva', 'Passive speaker', 'Caja pasiva'], ['Subwoofer', 'Subwoofer', 'Subwoofer'],
+  ['Amplificador', 'Amplifier', 'Amplificador'], ['Monitor de palco', 'Stage monitor', 'Monitor de piso'],
+  ['In-ear', 'In-ear', 'In-ear'], ['Fone', 'Headphones', 'Auriculares'],
+  ['Amplificador de fones', 'Headphone amp', 'Amplificador de auriculares'],
+  ['Central', 'Base station', 'Central'], ['Beltpack', 'Beltpack', 'Beltpack'], ['Tally', 'Tally', 'Tally'],
+  ['Switcher', 'Switcher', 'Mezclador'], ['Replay', 'Replay', 'Replay'], ['GC', 'CG', 'GC'],
+  ['Produção', 'Production', 'Producción'], ['Projeção', 'Projection', 'Proyección'], ['Notebook', 'Laptop', 'Notebook'],
+  ['Workstation', 'Workstation', 'Estación de trabajo'], ['SSD', 'SSD', 'SSD'], ['Cartão', 'Memory card', 'Tarjeta'],
+  ['Thunderbolt', 'Thunderbolt', 'Thunderbolt'], ['Monitor', 'Monitor', 'Monitor'], ['Teclado', 'Keyboard', 'Teclado'],
+  ['Switch', 'Switch', 'Switch'], ['Roteador', 'Router', 'Router'], ['Local', 'Venue', 'Local'], ['PoE', 'PoE', 'PoE'],
+  ['Access point', 'Access point', 'Access point'], ['Encoder', 'Encoder', 'Encoder'], ['Decoder', 'Decoder', 'Decoder'],
+  ['Bonding', 'Bonding', 'Bonding'], ['SRT', 'SRT', 'SRT'], ['Conversor de mídia', 'Media converter', 'Conversor de medios'],
+  ['Modem', 'Modem', 'Módem'], ['Nobreak de rede', 'Network UPS', 'UPS de red'],
+  ['Projetor', 'Projector', 'Proyector'], ['TV', 'TV', 'TV'], ['Telão', 'Big screen', 'Pantalla gigante'],
+  ['Painel LED', 'LED wall', 'Pantalla LED'], ['Processadora', 'Processor', 'Procesador'],
+  ['Retorno de palco', 'Stage confidence monitor', 'Retorno de escenario'],
+  ['Softbox', 'Softbox', 'Softbox'], ['Painel', 'Panel', 'Panel'], ['PAR', 'PAR', 'PAR'], ['Moving head', 'Moving head', 'Cabeza móvil'],
+  ['Controlador', 'Controller', 'Controlador'], ['Dimmer', 'Dimmer', 'Dimmer'],
+  ['Régua', 'Power strip', 'Regleta'], ['Extensão', 'Extension cord', 'Extensión'], ['Fonte AC/DC', 'AC/DC power supply', 'Fuente AC/DC'],
+  ['Pilhas', 'Batteries', 'Pilas'], ['Bateria', 'Battery', 'Batería'], ['Carregador', 'Charger', 'Cargador'],
+  ['Nobreak', 'UPS', 'UPS'], ['Gerador', 'Generator', 'Generador'],
+  ['Tripé', 'Tripod', 'Trípode'], ['Pedestal', 'Pedestal', 'Pedestal'], ['Monopé', 'Monopod', 'Monopié'],
+  ['Suporte de monitor', 'Monitor stand', 'Soporte de monitor'], ['Gimbal', 'Gimbal', 'Gimbal'], ['Slider', 'Slider', 'Slider'],
+  ['Grua', 'Crane', 'Grúa'], ['Pedestal de microfone', 'Mic stand', 'Pie de micrófono'],
+  ['Rack', 'Rack', 'Rack'], ['Case', 'Case', 'Case'], ['Truss', 'Truss', 'Truss'], ['Clamp', 'Clamp', 'Abrazadera (clamp)'],
+  ['HDMI', 'HDMI', 'HDMI'], ['SDI', 'SDI', 'SDI'], ['XLR', 'XLR', 'XLR'], ['P10', 'P10', 'P10'], ['Ethernet', 'Ethernet', 'Ethernet'],
+  ['Força', 'Power', 'Alimentación'],
+  ['Assistente', 'Assistant', 'Asistente'], ['Montador', 'Rigger', 'Montador'], ['Cinegrafista', 'Camera operator', 'Camarógrafo'],
+  ['Operador PTZ', 'PTZ operator', 'Operador PTZ'], ['Técnico de vídeo', 'Video technician', 'Técnico de video'],
+  ['Técnico de áudio', 'Audio technician', 'Técnico de audio'], ['Técnico de iluminação', 'Lighting technician', 'Técnico de iluminación'],
+  ['Técnico de rede', 'Network technician', 'Técnico de red'], ['Técnico broadcast', 'Broadcast engineer', 'Técnico broadcast'],
+  ['Corte', 'Switching', 'Corte'], ['Streaming', 'Streaming', 'Streaming'], ['VT', 'VT', 'VT'],
+  ['Coordenador', 'Coordinator', 'Coordinador'], ['Produtor', 'Producer', 'Productor'], ['Diretor', 'Director', 'Director']
+].map(([pt, en, es]) => [pt, ptText({ pt, en, es })]));
+// Lista de subcategorias de uma categoria: chave pt de SUB, ou objeto próprio quando o texto muda naquela categoria.
+const subs = (...keys) => keys.map((k) => {
+  if (typeof k === 'object') return ptText(k);
+  if (!SUB[k]) throw new Error(`taxonomy: subcategoria sem tradução (${k})`);
+  return SUB[k];
+});
+const C = (id, pt, en, es, list) => ({ id, name: ptText({ pt, en, es }), subcategories: list });
+const D = (id, pt, en, es, categories) => ({ id, name: ptText({ pt, en, es }), categories });
+
 export const DEPARTMENTS = [
-  {
-    id: 'video', name: 'Vídeo e Broadcast', categories: [
-      { id: 'cameras', name: 'Câmeras', subcategories: ['Camcorder', 'Mirrorless', 'Cinema', 'Broadcast', 'PTZ', 'POV'] },
-      { id: 'optica', name: 'Lentes e óptica', subcategories: ['Lentes'] },
-      { id: 'switchers', name: 'Switchers', subcategories: ['Compacto', 'Intermediário', 'Profissional', 'Broadcast'] },
-      { id: 'captura', name: 'Captura de vídeo', subcategories: ['USB', 'PCIe'] },
-      { id: 'conversores', name: 'Conversores', subcategories: ['HDMI/SDI', 'SDI/HDMI', 'Fibra'] },
-      { id: 'distribuicao', name: 'Distribuição', subcategories: ['Distribuidor', 'Matriz'] },
-      { id: 'monitoracao', name: 'Monitoração', subcategories: ['Campo', 'Estúdio', 'Multiview'] },
-      { id: 'gravacao', name: 'Gravação', subcategories: ['Gravador'] },
-      { id: 'replay', name: 'Replay', subcategories: ['Servidor'] },
-      { id: 'graficos', name: 'GC e grafismo', subcategories: ['Gerador de caracteres'] },
-      { id: 'playback', name: 'Playback e playout', subcategories: ['Servidor'] },
-      { id: 'prompter', name: 'Teleprompter', subcategories: ['Teleprompter'] },
-      { id: 'engenharia', name: 'Engenharia broadcast', subcategories: ['Sincronismo', 'Outros'] }
-    ]
-  },
-  {
-    id: 'audio', name: 'Áudio e Sonorização', categories: [
-      { id: 'microfones', name: 'Microfones com fio', subcategories: ['Dinâmico', 'Ambiente', 'Lapela', 'Headset', 'Shotgun', 'Púlpito'] },
-      { id: 'semfio', name: 'Microfones sem fio', subcategories: ['Transmissor', 'Receptor', 'Sistema'] },
-      { id: 'mesas', name: 'Mesas de áudio', subcategories: ['Analógica', 'Digital'] },
-      { id: 'interfaces', name: 'Interfaces', subcategories: ['Interface'] },
-      { id: 'stageboxes', name: 'Stageboxes e distribuição', subcategories: ['Stagebox', 'Splitter', 'Distribuidor', 'DI'] },
-      { id: 'processamento', name: 'Processamento', subcategories: ['Processador'] },
-      { id: 'gravacao-audio', name: 'Gravação de áudio', subcategories: ['Gravador'] },
-      { id: 'sonorizacao', name: 'Sonorização', subcategories: ['Caixa ativa', 'Caixa passiva', 'Subwoofer', 'Amplificador'] },
-      { id: 'retorno', name: 'Retorno e monitoração', subcategories: ['Monitor de palco', 'In-ear', 'Fone', 'Amplificador de fones'] }
-    ]
-  },
-  {
-    id: 'comunicacao', name: 'Comunicação e Controle', categories: [
-      { id: 'ifb', name: 'IFB e talkback', subcategories: ['Transmissor', 'Receptor'] },
-      { id: 'intercom', name: 'Intercom', subcategories: ['Central', 'Beltpack', 'Headset'] },
-      { id: 'tally', name: 'Tally', subcategories: ['Tally'] },
-      { id: 'controle', name: 'Controladores', subcategories: ['PTZ', 'Switcher', 'Replay', 'GC'] }
-    ]
-  },
-  {
-    id: 'informatica', name: 'Informática', categories: [
-      { id: 'computadores', name: 'Computadores', subcategories: ['Produção', 'Projeção'] },
-      { id: 'notebooks', name: 'Notebooks', subcategories: ['Notebook'] },
-      { id: 'workstations', name: 'Workstations', subcategories: ['Workstation'] },
-      { id: 'armazenamento', name: 'Armazenamento', subcategories: ['SSD', 'Cartão'] },
-      { id: 'expansao', name: 'Expansão PCIe e Thunderbolt', subcategories: ['PCIe', 'Thunderbolt'] },
-      { id: 'perifericos', name: 'Periféricos', subcategories: ['Monitor', 'Teclado'] }
-    ]
-  },
-  {
-    id: 'rede', name: 'Rede e Transmissão', categories: [
-      { id: 'switches', name: 'Switches e roteadores', subcategories: ['Switch', 'Roteador', 'Local', 'PoE'] },
-      { id: 'semfio-rede', name: 'Rede sem fio', subcategories: ['Access point'] },
-      { id: 'encoders', name: 'Encoders e decoders', subcategories: ['Encoder', 'Decoder'] },
-      { id: 'contribuicao', name: 'Contribuição remota', subcategories: ['Bonding', 'SRT'] },
-      { id: 'fibra', name: 'Fibra óptica', subcategories: ['Conversor de mídia'] },
-      { id: 'redundancia', name: 'Redundância', subcategories: ['Modem', 'Bonding', 'Nobreak de rede'] }
-    ]
-  },
-  {
-    id: 'projecao', name: 'Projeção e Exibição', categories: [
-      { id: 'projetores', name: 'Projetores', subcategories: ['Projetor'] },
-      { id: 'telas', name: 'Telas e painéis', subcategories: ['TV', 'Telão', 'Painel LED'] },
-      { id: 'processamento-led', name: 'Processadoras LED', subcategories: ['Processadora'] },
-      { id: 'retornos', name: 'TVs de retorno', subcategories: ['Retorno de palco'] }
-    ]
-  },
-  {
-    id: 'iluminacao', name: 'Iluminação', categories: [
-      { id: 'estudio', name: 'Iluminação de estúdio', subcategories: ['Softbox', 'Painel'] },
-      { id: 'cenica', name: 'Iluminação cênica', subcategories: ['PAR', 'Moving head'] },
-      { id: 'controle-dmx', name: 'Controle DMX', subcategories: ['Controlador', 'Dimmer'] }
-    ]
-  },
-  {
-    id: 'energia', name: 'Energia', categories: [
-      { id: 'distribuicao-eletrica', name: 'Distribuição elétrica', subcategories: ['Régua', 'Extensão', 'Distribuidor', 'Local'] },
-      { id: 'fontes', name: 'Fontes', subcategories: ['Fonte AC/DC'] },
-      { id: 'baterias', name: 'Baterias e pilhas', subcategories: ['Pilhas', 'Bateria'] },
-      { id: 'carregadores', name: 'Carregadores', subcategories: ['Carregador'] },
-      { id: 'nobreaks', name: 'Nobreaks', subcategories: ['Nobreak'] },
-      { id: 'geradores', name: 'Geradores', subcategories: ['Gerador'] }
-    ]
-  },
-  {
-    id: 'suportes', name: 'Suportes e Movimentação', categories: [
-      { id: 'cameras', name: 'Tripés e pedestais', subcategories: ['Tripé', 'Pedestal', 'Monopé', 'Suporte de monitor'] },
-      { id: 'movimento', name: 'Movimento', subcategories: ['Gimbal', 'Slider', 'Grua'] },
-      { id: 'microfones', name: 'Suportes de microfone', subcategories: ['Pedestal de microfone'] }
-    ]
-  },
-  {
-    id: 'estrutura', name: 'Estrutura e Logística', categories: [
-      { id: 'racks', name: 'Racks', subcategories: ['Rack'] },
-      { id: 'cases', name: 'Cases e maletas', subcategories: ['Case'] },
-      { id: 'truss', name: 'Truss e fixação', subcategories: ['Truss', 'Clamp'] },
-      { id: 'infraestrutura', name: 'Infraestrutura fixa', subcategories: ['Local'] }
-    ]
-  },
-  {
-    id: 'cabos', name: 'Cabos e Conectores', categories: [
-      { id: 'video', name: 'Vídeo', subcategories: ['HDMI', 'SDI'] },
-      { id: 'audio', name: 'Áudio', subcategories: ['XLR', 'P10'] },
-      { id: 'rede', name: 'Rede', subcategories: ['Ethernet', 'Fibra'] },
-      { id: 'energia', name: 'Energia', subcategories: ['Força'] }
-    ]
-  },
-  {
-    id: 'equipe', name: 'Equipe profissional', categories: [
-      { id: 'montagem', name: 'Montagem', subcategories: ['Assistente', 'Montador'] },
-      { id: 'cameras', name: 'Câmeras', subcategories: ['Cinegrafista', 'Operador PTZ'] },
-      { id: 'video', name: 'Vídeo', subcategories: ['Técnico de vídeo'] },
-      { id: 'audio', name: 'Áudio', subcategories: ['Técnico de áudio'] },
-      { id: 'iluminacao', name: 'Iluminação', subcategories: ['Técnico de iluminação'] },
-      { id: 'rede', name: 'Rede', subcategories: ['Técnico de rede'] },
-      { id: 'broadcast', name: 'Broadcast', subcategories: ['Técnico broadcast'] },
-      { id: 'operacao', name: 'Operação', subcategories: ['Corte', 'Replay', 'GC', 'Streaming', 'VT'] },
-      { id: 'producao', name: 'Produção e direção', subcategories: ['Coordenador', 'Produtor', 'Diretor'] }
-    ]
-  }
+  D('video', 'Vídeo e Broadcast', 'Video and Broadcast', 'Video y Broadcast', [
+    C('cameras', 'Câmeras', 'Cameras', 'Cámaras', subs('Camcorder', 'Mirrorless', 'Cinema', 'Broadcast', 'PTZ', 'POV')),
+    C('optica', 'Lentes e óptica', 'Lenses and optics', 'Lentes y óptica', subs('Lentes')),
+    C('switchers', 'Switchers', 'Switchers', 'Mezcladores', subs('Compacto', 'Intermediário', 'Profissional', 'Broadcast')),
+    C('captura', 'Captura de vídeo', 'Video capture', 'Captura de video', subs('USB', 'PCIe')),
+    C('conversores', 'Conversores', 'Converters', 'Conversores', subs('HDMI/SDI', 'SDI/HDMI', 'Fibra')),
+    C('distribuicao', 'Distribuição', 'Distribution', 'Distribución', subs('Distribuidor', 'Matriz')),
+    C('monitoracao', 'Monitoração', 'Monitoring', 'Monitoreo', subs('Campo', 'Estúdio', 'Multiview')),
+    C('gravacao', 'Gravação', 'Recording', 'Grabación', subs('Gravador')),
+    C('replay', 'Replay', 'Replay', 'Replay', subs('Servidor')),
+    C('graficos', 'GC e grafismo', 'CG and graphics', 'GC y grafismo', subs('Gerador de caracteres')),
+    C('playback', 'Playback e playout', 'Playback and playout', 'Playback y playout', subs('Servidor')),
+    C('prompter', 'Teleprompter', 'Teleprompter', 'Teleprompter', subs('Teleprompter')),
+    C('engenharia', 'Engenharia broadcast', 'Broadcast engineering', 'Ingeniería broadcast', subs('Sincronismo', 'Outros'))
+  ]),
+  D('audio', 'Áudio e Sonorização', 'Audio and Sound Reinforcement', 'Audio y Sonorización', [
+    C('microfones', 'Microfones com fio', 'Wired microphones', 'Micrófonos con cable', subs('Dinâmico', 'Ambiente', 'Lapela', 'Headset', 'Shotgun', 'Púlpito')),
+    C('semfio', 'Microfones sem fio', 'Wireless microphones', 'Micrófonos inalámbricos', subs('Transmissor', 'Receptor', 'Sistema')),
+    C('mesas', 'Mesas de áudio', 'Audio mixers', 'Consolas de audio', subs('Analógica', 'Digital')),
+    C('interfaces', 'Interfaces', 'Interfaces', 'Interfaces', subs('Interface')),
+    C('stageboxes', 'Stageboxes e distribuição', 'Stageboxes and distribution', 'Stageboxes y distribución', subs('Stagebox', 'Splitter', { pt: 'Distribuidor', en: 'Audio DA', es: 'Distribuidor' }, 'DI')),
+    C('processamento', 'Processamento', 'Processing', 'Procesamiento', subs('Processador')),
+    C('gravacao-audio', 'Gravação de áudio', 'Audio recording', 'Grabación de audio', subs('Gravador')),
+    C('sonorizacao', 'Sonorização', 'PA and sound reinforcement', 'Sonorización', subs('Caixa ativa', 'Caixa passiva', 'Subwoofer', 'Amplificador')),
+    C('retorno', 'Retorno e monitoração', 'Monitors and foldback', 'Retorno y monitoreo', subs('Monitor de palco', 'In-ear', 'Fone', 'Amplificador de fones'))
+  ]),
+  D('comunicacao', 'Comunicação e Controle', 'Communication and Control', 'Comunicación y Control', [
+    C('ifb', 'IFB e talkback', 'IFB and talkback', 'IFB y talkback', subs('Transmissor', 'Receptor')),
+    C('intercom', 'Intercom', 'Intercom', 'Intercom', subs('Central', 'Beltpack', 'Headset')),
+    C('tally', 'Tally', 'Tally', 'Tally', subs('Tally')),
+    C('controle', 'Controladores', 'Controllers', 'Controladores', subs('PTZ', 'Switcher', 'Replay', 'GC'))
+  ]),
+  D('informatica', 'Informática', 'Computers', 'Informática', [
+    C('computadores', 'Computadores', 'Computers', 'Computadoras', subs('Produção', 'Projeção')),
+    C('notebooks', 'Notebooks', 'Laptops', 'Notebooks', subs('Notebook')),
+    C('workstations', 'Workstations', 'Workstations', 'Estaciones de trabajo', subs('Workstation')),
+    C('armazenamento', 'Armazenamento', 'Storage', 'Almacenamiento', subs('SSD', 'Cartão')),
+    C('expansao', 'Expansão PCIe e Thunderbolt', 'PCIe and Thunderbolt expansion', 'Expansión PCIe y Thunderbolt', subs('PCIe', 'Thunderbolt')),
+    C('perifericos', 'Periféricos', 'Peripherals', 'Periféricos', subs('Monitor', 'Teclado'))
+  ]),
+  D('rede', 'Rede e Transmissão', 'Network and Streaming', 'Red y Transmisión', [
+    C('switches', 'Switches e roteadores', 'Switches and routers', 'Switches y routers', subs('Switch', 'Roteador', 'Local', 'PoE')),
+    C('semfio-rede', 'Rede sem fio', 'Wireless network', 'Red inalámbrica', subs('Access point')),
+    C('encoders', 'Encoders e decoders', 'Encoders and decoders', 'Encoders y decoders', subs('Encoder', 'Decoder')),
+    C('contribuicao', 'Contribuição remota', 'Remote contribution', 'Contribución remota', subs('Bonding', 'SRT')),
+    C('fibra', 'Fibra óptica', 'Optical fiber', 'Fibra óptica', subs('Conversor de mídia')),
+    C('redundancia', 'Redundância', 'Redundancy', 'Redundancia', subs('Modem', 'Bonding', 'Nobreak de rede'))
+  ]),
+  D('projecao', 'Projeção e Exibição', 'Projection and Display', 'Proyección y Pantallas', [
+    C('projetores', 'Projetores', 'Projectors', 'Proyectores', subs('Projetor')),
+    C('telas', 'Telas e painéis', 'Screens and panels', 'Pantallas y paneles', subs('TV', 'Telão', 'Painel LED')),
+    C('processamento-led', 'Processadoras LED', 'LED processors', 'Procesadores LED', subs('Processadora')),
+    C('retornos', 'TVs de retorno', 'Confidence monitors', 'TVs de retorno', subs('Retorno de palco'))
+  ]),
+  D('iluminacao', 'Iluminação', 'Lighting', 'Iluminación', [
+    C('estudio', 'Iluminação de estúdio', 'Studio lighting', 'Iluminación de estudio', subs('Softbox', 'Painel')),
+    C('cenica', 'Iluminação cênica', 'Stage lighting', 'Iluminación escénica', subs('PAR', 'Moving head')),
+    C('controle-dmx', 'Controle DMX', 'DMX control', 'Control DMX', subs('Controlador', 'Dimmer'))
+  ]),
+  D('energia', 'Energia', 'Power', 'Energía', [
+    C('distribuicao-eletrica', 'Distribuição elétrica', 'Power distribution', 'Distribución eléctrica', subs('Régua', 'Extensão', { pt: 'Distribuidor', en: 'Power distro', es: 'Distribuidor' }, 'Local')),
+    C('fontes', 'Fontes', 'Power supplies', 'Fuentes de alimentación', subs('Fonte AC/DC')),
+    C('baterias', 'Baterias e pilhas', 'Batteries', 'Baterías y pilas', subs('Pilhas', 'Bateria')),
+    C('carregadores', 'Carregadores', 'Chargers', 'Cargadores', subs('Carregador')),
+    C('nobreaks', 'Nobreaks', 'UPS units', 'UPS', subs('Nobreak')),
+    C('geradores', 'Geradores', 'Generators', 'Generadores', subs('Gerador'))
+  ]),
+  D('suportes', 'Suportes e Movimentação', 'Supports and Camera Movement', 'Soportes y Movimiento', [
+    C('cameras', 'Tripés e pedestais', 'Tripods and pedestals', 'Trípodes y pedestales', subs('Tripé', 'Pedestal', 'Monopé', 'Suporte de monitor')),
+    C('movimento', 'Movimento', 'Camera movement', 'Movimiento de cámara', subs('Gimbal', 'Slider', 'Grua')),
+    C('microfones', 'Suportes de microfone', 'Microphone stands', 'Soportes de micrófono', subs('Pedestal de microfone'))
+  ]),
+  D('estrutura', 'Estrutura e Logística', 'Structure and Logistics', 'Estructura y Logística', [
+    C('racks', 'Racks', 'Racks', 'Racks', subs('Rack')),
+    C('cases', 'Cases e maletas', 'Road cases and bags', 'Cases y maletas', subs('Case')),
+    C('truss', 'Truss e fixação', 'Truss and rigging', 'Truss y fijación', subs('Truss', 'Clamp')),
+    C('infraestrutura', 'Infraestrutura fixa', 'Venue infrastructure', 'Infraestructura fija', subs('Local'))
+  ]),
+  D('cabos', 'Cabos e Conectores', 'Cables and Connectors', 'Cables y Conectores', [
+    C('video', 'Vídeo', 'Video', 'Video', subs('HDMI', 'SDI')),
+    C('audio', 'Áudio', 'Audio', 'Audio', subs('XLR', 'P10')),
+    C('rede', 'Rede', 'Network', 'Red', subs('Ethernet', 'Fibra')),
+    C('energia', 'Energia', 'Power', 'Energía', subs('Força'))
+  ]),
+  D('equipe', 'Equipe profissional', 'Professional crew', 'Personal profesional', [
+    C('montagem', 'Montagem', 'Setup', 'Montaje', subs('Assistente', 'Montador')),
+    C('cameras', 'Câmeras', 'Cameras', 'Cámaras', subs('Cinegrafista', 'Operador PTZ')),
+    C('video', 'Vídeo', 'Video', 'Video', subs('Técnico de vídeo')),
+    C('audio', 'Áudio', 'Audio', 'Audio', subs('Técnico de áudio')),
+    C('iluminacao', 'Iluminação', 'Lighting', 'Iluminación', subs('Técnico de iluminação')),
+    C('rede', 'Rede', 'Network', 'Red', subs('Técnico de rede')),
+    C('broadcast', 'Broadcast', 'Broadcast', 'Broadcast', subs('Técnico broadcast')),
+    C('operacao', 'Operação', 'Operation', 'Operación', subs('Corte', 'Replay', 'GC', 'Streaming', 'VT')),
+    C('producao', 'Produção e direção', 'Production and direction', 'Producción y dirección', subs('Coordenador', 'Produtor', 'Diretor'))
+  ])
 ];
 
 const byId = new Map(DEPARTMENTS.map((d) => [d.id, d]));
@@ -331,17 +371,30 @@ export function classify(e) {
   const signalPorts = (e.ports || []).filter((p) => !['ac', 'pilha', 'lente'].includes(p.type));
   const ins = signalPorts.filter((p) => p.dir === 'in').length;
   const outs = signalPorts.filter((p) => p.dir === 'out').length;
-  const capacity = kind === 'professional' ? 'Diária' : kind === 'support' ? 'Suporte'
-    : id === 'nobreak' ? '4 tomadas'
-    : id === 'regua-8' ? '8 tomadas'
-    : id === 'nobreak-2kva' ? '6 tomadas'
-    : id === 'gerador-8' ? '8 tomadas'
-    : ins || outs ? `${ins} entrada${ins === 1 ? '' : 's'} · ${outs} saída${outs === 1 ? '' : 's'}`
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const io = (lang, i1, iN, o1, oN) => [lang, `${plural(ins, i1, iN)} · ${plural(outs, o1, oN)}`];
+  const outlets = (n) => ({ pt: `${n} tomadas`, en: `${n} outlets`, es: `${n} tomas` });
+  const capacity = kind === 'professional' ? { pt: 'Diária', en: 'Daily rate', es: 'Tarifa diaria' }
+    : kind === 'support' ? { pt: 'Suporte', en: 'Support', es: 'Soporte' }
+    : id === 'nobreak' ? outlets(4)
+    : id === 'regua-8' ? outlets(8)
+    : id === 'nobreak-2kva' ? outlets(6)
+    : id === 'gerador-8' ? outlets(8)
+    : ins || outs ? Object.fromEntries([
+      io('pt', 'entrada', 'entradas', 'saída', 'saídas'),
+      io('en', 'input', 'inputs', 'output', 'outputs'),
+      io('es', 'entrada', 'entradas', 'salida', 'salidas')])
     : null;
+  const cat = categoryById(department, category);
+  const subcategory = cat?.subcategories.find((s) => s.pt === sub) ?? ptText({ pt: sub, en: sub, es: sub });
+  // Busca do catálogo: além do idioma atual (a interface usa tx()), as tags levam os nomes em todos os idiomas,
+  // para achar "Mesa de corte" com o jogo em inglês e "switcher" em português.
+  const allLangs = (v) => (v && typeof v === 'object' ? Object.values(v) : [v]).filter(Boolean);
+  const words = [e.name, subcategory, cat?.name, departmentById(department)?.name].flatMap(allLangs);
   return {
-    department, category, subcategory: sub, kind, tier,
+    department, category, subcategory, kind, tier,
     rank: RANK[tier] ?? 1,
-    capacity,
-    tags: [...new Set([...(roles || []), e.cat, department, category, tier])]
+    capacity: ptText(capacity),
+    tags: [...new Set([...(roles || []), e.cat, department, category, tier, ...words])]
   };
 }

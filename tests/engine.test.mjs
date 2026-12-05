@@ -861,12 +861,12 @@ const diff = id => DIFF[id];
 
 test('dificuldades: três perfis fixos, ids únicos e resumo didático', () => {
   assert.deepEqual(DIFFICULTIES.map(d => d.id), ['facil', 'normal', 'profissional']);
-  assert.deepEqual(DIFFICULTIES.map(d => d.name), ['Fácil', 'Normal', 'Profissional']);
+  assert.deepEqual(DIFFICULTIES.map(d => d.name.pt), ['Fácil', 'Normal', 'Profissional']);
   assert.equal(DEFAULT_DIFFICULTY, 'normal');
   const ids = new Set(DIFFICULTIES.map(d => d.id));
   assert.equal(ids.size, DIFFICULTIES.length);
   for (const d of DIFFICULTIES) {
-    assert.ok(d.summary && d.summary.length > 10, `${d.id} sem resumo`);
+    assert.ok(d.summary?.pt && d.summary.pt.length > 10, `${d.id} sem resumo`);
     assert.equal(typeof d.hints, 'boolean', `${d.id} sem a flag de dicas`);
   }
   // Normal é neutra: não muda nada da fase.
@@ -884,7 +884,8 @@ test('applyDifficulty: verba arredondada, estrelas e erros ajustados, sem mutar 
   assert.equal(easy.budget, 4200, '4000 × 1,05 arredondado a $ 10');
   assert.equal(easy.stars.efficiency, 1.15);
   assert.equal(easy.stars.mistakes, 5);
-  assert.deepEqual(easy.difficulty, { id: 'facil', name: 'Fácil', summary: DIFF.facil.summary, hints: true });
+  assert.deepEqual(easy.difficulty, { id: 'facil', name: DIFF.facil.name, summary: DIFF.facil.summary, hints: true });
+  assert.equal(easy.difficulty.name.pt, 'Fácil');
   assert.deepEqual(b, snap, 'o briefing original não muda');
 
   const pro = applyDifficulty(b, DIFF.profissional);
