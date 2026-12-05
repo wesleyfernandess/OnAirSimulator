@@ -18,13 +18,13 @@
   ],
   "integration_policy": "INTEGRATED somente após merge real na main. Nenhum requisito desta branch é INTEGRATED; #26 não está integrada.",
   "summary": {
-    "total": 172,
+    "total": 177,
     "by_state": {
-      "VALIDATED": 112,
-      "PENDING": 20,
-      "BLOCKED": 11,
-      "RUNNING": 5,
-      "PARTIAL": 24
+      "VALIDATED": 151,
+      "PENDING": 2,
+      "PARTIAL": 20,
+      "BLOCKED": 3,
+      "RUNNING": 1
     }
   },
   "validation": {

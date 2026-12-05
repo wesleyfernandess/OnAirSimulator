@@ -10,7 +10,7 @@ Estados exatos: `PLANNED` · `PENDING` · `RUNNING` · `IMPLEMENTED` · `VALIDAT
 - A auditoria Git (`git branch -a --contains 6d403d6` e `bfd8946`) confirma que os commits da homologação não estão na `main`; #26 não foi integrada.
 - `VALIDATED` = código + teste/evidência na homologação; não implica deploy, conta hospedada ou aprovação final.
 
-## Resumo (172 requisitos)
+## Resumo (177 registros)
 
 | Estado | Quantidade |
 |---|---:|

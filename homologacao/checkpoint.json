@@ -7,9 +7,9 @@
   "prUrl": "https://github.com/wesleyfernandess/OnAirSimulator/pull/30",
   "status": "READY_FOR_REVIEW",
   "done": false,
-  "session": 23,
-  "currentTask": "P8-004",
-  "nextTask": "P8-004",
+  "session": 24,
+  "currentTask": null,
+  "nextTask": null,
   "lastCommit": "5bf3898",
   "lastStableCommit": "9ffc33c",
   "tests": {
@@ -20,13 +20,13 @@
     "Claude Code CLI sem autenticação válida neste ambiente (Invalid API key). Executor real: OpenCode.",
     "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
   ],
-  "notes": "Entrega total do escopo local autorizado no PR #30: 61 fases, 420 itens, 26 portas, 21 exercícios, 10 certificações, formação com slides/quiz/coach, Modo Livre sem pontuação, operação por níveis, produtora completa, planta 2D/visita/docs/presets/comparador, editor declarativo, integrações preparadas, replay host, Supabase local seguro, 651 testes e 751 verificações. Dependências externas (projeto Supabase hospedado, SMTP, software real vMix/OBS e aprovação/merge) seguem bloqueadas e documentadas.",
-  "updatedAt": "2026-12-05T19:42:18.255Z",
+  "notes": "Entrega consolidada no PR #30. Supervisor real executou em 16:52 e encontrou backlog duplicado, portal desatualizado e checkpoint obsoleto; itens corrigidos na sequência. Escopo local autorizado fechado; dependências externas (Supabase hospedado, vMix/OBS reais, demais esportes, playtest humano e merge) permanecem bloqueadas/documentadas.",
+  "updatedAt": "2026-12-05T19:57:31.252Z",
   "autonomy": {
     "supervisorTest": "PASS real OpenCode em 2026-12-05 12:21 (P2-006; limite de passos, trabalho concluído manualmente)",
     "executor": "OpenCode real; Claude Code com auth inválida",
     "supervisorActive": false,
-    "status": "CONFIG_READY_NOT_RUNNING",
+    "status": "REAL_SESSION_COMPLETED_STOPPED",
     "configReady": true,
     "processRunning": false,
     "windowMinutes": 15,
@@ -35,7 +35,9 @@
     "lastCheckedAt": "2026-12-05T19:33:34Z",
     "portal": "http://127.0.0.1:61951/homologacao/index.html",
     "evidence": "tools/autonomy/config.json (windowHours=0.25, maxSessions=1, sessionTimeoutMinutes=5); tools/autonomy/resume-prompt.md (backlog final); tools/autonomy/status.ps1 => PID file presente sem lock, running=False, ultimo exit=0; tests/event-cycle.test.mjs 29/29; tests/e2e/qa_ciclo.py 30/30",
-    "nextTask": "ONLINE-002"
+    "nextTask": "ONLINE-002",
+    "lastSession": "2026-12-05T16:52:37-03:00",
+    "lastSessionResult": "Sessão real executada; 726/726 testes e qa_ciclo 30/30; nenhuma edição; supervisor parado após -Once"
   },
   "package": "release-homologacao/OnAirSimulator-Homologacao.zip",
   "counts": {

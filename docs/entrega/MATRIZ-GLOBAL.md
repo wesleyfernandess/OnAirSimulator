@@ -123,3 +123,7 @@ Estados: **Implementado**, **Parcial**, **Fundação**, **Bloqueado**, **Pendent
 O jogo já é uma entrega grande e jogável (61 fases, 420 itens, 20 Academia, 20 SOS, inspector,
 recordes e 10 certificações), mas **não** é a plataforma completa: operação integrada, avaliações de capítulo,
 online hospedado e conteúdo avançado seguem no backlog. As linhas **Pendente/Bloqueado** são o escopo real restante.
+
+## Ledger canônico
+
+Este arquivo é um resumo histórico. O ledger canônico e reconcilado é `docs/planejamento/master-requirements.json` (+ `.md`), com 177 requisitos e estados atualizados. Em caso de divergência, prevalece o ledger.
