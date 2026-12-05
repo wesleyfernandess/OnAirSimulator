@@ -53,7 +53,7 @@ const unlocked = (b) => level() >= (b.minLevel ?? 1);
 /* ---------- fase atual e bancada da fase ---------- */
 let F = BRIEFINGS[0], REF = null, chosen = false;
 try {
-  const id = localStorage.getItem(PHASE_KEY), b = BRIEFINGS.find((x) => x.id === id);
+  const id = localStorage.getItem(PHASE_KEY), b = ALL_PHASES.find((x) => x.id === id);
   if (b && unlocked(b)) { F = b; chosen = true; }
 } catch {}
 const refBill = (b) => REFERENCES[b.id] ? bill(CATALOG, REFERENCES[b.id]()) : null;
@@ -117,6 +117,7 @@ function loadBench() {
   P = phaseNow();
 }
 loadBench();
+if (F.tutorial) D = DEFAULT_DIFFICULTY;
 P = phaseNow();
 // Bancada da campanha e bancada do exercício têm chaves separadas: praticar na Academia
 // nunca sobrescreve o save da fase, e a fase da carreira nunca vira treino.
@@ -292,10 +293,10 @@ function phaseHeader() {
     $('bFases').title = 'Sair da Academia e escolher uma fase';
     return;
   }
-  if ($('bDiff')) $('bDiff').disabled = false;
-  const d = diffDef();
+  if (F.tutorial) D = DEFAULT_DIFFICULTY;
+  if ($('bDiff')) { $('bDiff').disabled = !!F.tutorial; $('bDiff').value = D; }
+  const d = F.tutorial ? { name: 'Tutorial' } : diffDef();
   $('phase').innerHTML = `${esc(F.title)} <b class="dchip">${esc(d.name)}</b>`;
-  if ($('bDiff')) $('bDiff').value = D;
   $('phaseNo').textContent = F.tutorial ? 'TUT' : `F${BRIEFINGS.indexOf(F) + 1}`;
   $('bFases').setAttribute('aria-label', `Fases (atual: ${F.title}, dificuldade ${d.name})`);
   $('bFases').title = `Escolher fase (dificuldade atual: ${d.name})`;
@@ -338,7 +339,7 @@ $('legend').innerHTML = Object.entries(PORTS).map(([k, p]) => `<span style="--c:
 $('bDiff').innerHTML = DIFFICULTIES.map((d) => `<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('');
 $('bDiff').value = D;
 $('bDiff').addEventListener('change', (e) => {
-  if (A || SB) return;
+  if (A || SB || F.tutorial) return;
   D = e.target.value;
   P = phaseNow();
   save();
@@ -1072,7 +1073,7 @@ function bindWipe(reopen) {
     $('wYes').onclick = () => {
       confirmWipe = false; C = newCareer(); saveCareer(); careerBtn(); cardUI();
       // A fase atual pode ter trancado de novo: volta para a primeira liberada, sem abrir briefing.
-      if (!unlocked(F)) loadPhase(BRIEFINGS.find(unlocked).id, { brief: false });
+      if (!unlocked(F)) loadPhase(ALL_PHASES.find(unlocked).id, { brief: false });
       reopen(); toast('Carreira zerada. As bancadas continuam como estavam.');
     };
     $('wNo').focus();
@@ -1082,7 +1083,7 @@ function bindWipe(reopen) {
 /* ---------- carreira (modal) ---------- */
 function openCareer() {
   const lv = level();
-  const cards = BRIEFINGS.map((b) => {
+  const cards = ALL_PHASES.map((b) => {
     const p = C.phases?.[b.id], open = unlocked(b);
     return open
       ? `<li><b>${esc(b.title)}</b>${starRow(p?.bestStars || 0, 20, 'mini')}
@@ -1173,7 +1174,10 @@ function loadPhase(id, { brief = true } = {}) {
   try { localStorage.setItem(PHASE_KEY, F.id); } catch {}
   pending = null; drag = null; wire = null; tempSvg.innerHTML = '';
   $('toast').classList.remove('show');
-  loadBench(); flowing = new Set();
+  loadBench();
+  if (F.tutorial) D = DEFAULT_DIFFICULTY;
+  P = phaseNow();
+  flowing = new Set();
   phaseHeader(); render(); stage.scrollTo(0, 0);
   if (brief && !seen) openBrief();
   else if (brief) toast(`${F.title} na bancada.`);

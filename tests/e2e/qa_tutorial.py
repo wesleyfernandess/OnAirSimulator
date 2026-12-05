@@ -24,10 +24,10 @@ def check(name, cond, info=''):
     print(('OK    ' if cond else 'FALHA ') + name + (f'  [{info}]' if info else ''))
 
 
-def add(pg, term):
+def add(pg, term, item_id):
     pg.fill('#catQ', term)
     pg.wait_for_timeout(180)
-    pg.click('#cat .item')
+    pg.click(f'#cat .item[data-add="{item_id}"]')
     pg.wait_for_timeout(250)
     pg.fill('#catQ', '')
     pg.wait_for_timeout(120)
@@ -63,20 +63,28 @@ with sync_playwright() as p:
     page.wait_for_timeout(300)
     check('tutorial entra na bancada', 'Tutorial' in page.inner_text('#phase'))
     check('botão de teste está ativo', page.is_visible('#bTest'))
+    check('dificuldade travada no tutorial', page.eval_on_selector('#bDiff', 'el => el.disabled'))
 
-    add(page, 'Computador de produção')
-    add(page, 'lente fixa')
-    add(page, 'Captura USB')
-    add(page, 'Tripé de vídeo')
-    add(page, 'Monitor 24')
+    page.reload()
+    page.wait_for_timeout(500)
+    if page.locator('#brief.show').count():
+        page.evaluate("document.getElementById('bStart').click()")
+        page.wait_for_timeout(200)
+    check('tutorial retoma após recarregar', 'Tutorial' in page.inner_text('#phase'))
 
-    pair(page, '[data-uid="local-tomada#1"][data-port="out-ac-1"]', '[data-uid^="pc#"][data-port="in-ac-1"]')
-    pair(page, '[data-uid="local-tomada#1"][data-port="out-ac-2"]', '[data-uid^="cam-fixa#"][data-port="in-ac-1"]')
+    add(page, 'Computador de produção', 'pc')
+    add(page, 'lente fixa', 'cam-fixa')
+    add(page, 'Captura USB', 'cap-usb')
+    add(page, 'Tripé de vídeo', 'tripe')
+    add(page, 'Monitor 24', 'monitor')
+
+    pair(page, '[data-uid^="local-tomada#"][data-port="out-ac-1"]', '[data-uid^="pc#"][data-port="in-ac-1"]')
+    pair(page, '[data-uid^="local-tomada#"][data-port="out-ac-2"]', '[data-uid^="cam-fixa#"][data-port="in-ac-1"]')
     pair(page, '[data-uid^="cam-fixa#"][data-port="out-hdmi-1"]', '[data-uid^="cap-usb#"][data-port="in-hdmi-1"]')
     pair(page, '[data-uid^="cap-usb#"][data-port="out-usb-1"]', '[data-uid^="pc#"][data-port="in-usb-1"]')
     pair(page, '[data-uid^="pc#"][data-port="out-hdmi-1"]', '[data-uid^="monitor#"][data-port="in-hdmi-1"]')
-    pair(page, '[data-uid="local-tomada#1"][data-port="out-ac-3"]', '[data-uid^="monitor#"][data-port="in-ac-1"]')
-    pair(page, '[data-uid^="pc#"][data-port="out-rj45-1"]', '[data-uid="local-internet#2"][data-port="in-rj45-1"]')
+    pair(page, '[data-uid^="local-tomada#"][data-port="out-ac-3"]', '[data-uid^="monitor#"][data-port="in-ac-1"]')
+    pair(page, '[data-uid^="pc#"][data-port="out-rj45-1"]', '[data-uid^="local-internet#"][data-port="in-rj45-1"]')
 
     page.evaluate("document.getElementById('bTest').click()")
     page.wait_for_selector('#result.show')
@@ -91,6 +99,7 @@ with sync_playwright() as p:
     page.evaluate("document.getElementById('bCareer').click()")
     page.wait_for_selector('#career.show')
     check('carreira mostra Operador de montagem', 'Operador de montagem' in page.inner_text('#careerBody'))
+    check('tutorial aparece no progresso da carreira', 'Primeiro dia como assistente' in page.inner_text('#careerBody'))
     check('cabeçalho carrega o cargo', page.get_attribute('#bCareer', 'title') == 'Operador de montagem')
 
     check('sem erro de console/página', not CONSOLE, ' | '.join(CONSOLE[:3]))
