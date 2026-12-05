@@ -154,6 +154,23 @@ with sync_playwright() as p:
     mon = next(d for d in pos_after if d['type'] == 'monitor')
     check('zonas: palco à esquerda da saída', cam['x'] < mon['x'], f"cam={cam['x']} monitor={mon['x']}")
     check('Organizar não criou overflow no tabuleiro', all(0 <= d['x'] <= 1990 for d in pos_after))
+    # Seleção múltipla com Shift+clique e alinhamento à esquerda.
+    heads = page.locator('.dev .hd')
+    heads.nth(0).click(modifiers=['Shift'])
+    heads.nth(1).click(modifiers=['Shift'])
+    page.wait_for_timeout(200)
+    check('Shift+clique seleciona dois equipamentos', '2 selecionados' in page.inner_text('#selCount'), page.inner_text('#selCount'))
+    check('botões de alinhamento habilitam com seleção', page.is_enabled('#bAlignL') and page.is_enabled('#bDistX'))
+    page.click('#bAlignL')
+    page.wait_for_timeout(350)
+    selected_x = page.evaluate("""() => {
+      const ids = [...document.querySelectorAll('.dev.sel')].map(e => e.dataset.uid);
+      return ids.map(uid => window.OnAirBench.state.devices.find(d => d.uid === uid).x);
+    }""")
+    check('Alinhar à esquerda iguala o x dos selecionados', len(set(selected_x)) == 1, str(selected_x))
+    page.click('#bSelClear')
+    page.wait_for_timeout(150)
+    check('Limpar seleção zera a contagem', page.inner_text('#selCount') == '')
     page.evaluate('document.getElementById("stage").scrollTo(0, 0)')
     page.wait_for_timeout(250)
     page.screenshot(path=os.path.join(OUT, 'bancada-zonas.png'))

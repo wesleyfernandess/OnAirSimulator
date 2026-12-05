@@ -14,8 +14,10 @@ import { icon, starIcon } from './icons.js';
 import { openEncyclopedia, closeEncyclopedia, encyclopediaOpen } from './encyclopedia.js';
 import { openAuth } from './online.js';
 import { createAssemblyTimer, formatDuration } from './timer-ui.js';
+import { toggleSelection, alignSelection, distributeSelection } from './selection.js';
 import { eventFinance, financeHtml } from './finance-ui.js';
 import { initLanguage } from './lang-ui.js';
+import { localizePhase, loadLanguage, detectLanguage } from '../i18n/index.js';
 import { openInspector } from './inspector.js';
 import { openRecords } from './records.js';
 import { getSyncEngine } from '../services/sync.js';
@@ -24,6 +26,10 @@ import { openSandbox, closeSandbox, sandboxOpen } from './sandbox.js';
 import { openSos, closeSos, sosOpen, recordSosAttempt, recordSosSuccess } from './sos.js';
 import { routeCables, roundedPath } from './route.js';
 import { organizeLayout, layoutStats, snapPosition, filterCables } from './board.js';
+import { applySupabaseBoot } from '../config/supabase-boot.js';
+
+// Config pública do Supabase (se existir) antes de criar o engine de sync.
+applySupabaseBoot();
 
 // Ícone ilustrado quando existe; senão, o ícone de traço.
 const art = (e, size) => e.img
@@ -40,6 +46,7 @@ const OPERATION_URL = 'operacao/index.html';
 let montagem = null;
 let montagemActive = false;
 let lastAssemblyMs = null;
+let selected = new Set();
 const PHASE_KEY = 'onair-fase-atual';
 const benchKey = (id) => `onair-bancada-${id}`;
 const DEFAULT_VENUE = ['local-tomada', 'local-internet'];
@@ -110,10 +117,15 @@ const lockText = (b) => {
 };
 
 /* ---------- fase atual e bancada da fase ---------- */
-let F = ALL_PHASES[0], REF = null, chosen = false;
+const uiLang = () => {
+  try { return loadLanguage(localStorage) || detectLanguage(navigator.language); }
+  catch { return 'pt'; }
+};
+const lf = (b) => localizePhase(uiLang(), b);
+let F = lf(ALL_PHASES[0]), REF = null, chosen = false;
 try {
   const id = localStorage.getItem(PHASE_KEY), b = ALL_PHASES.find((x) => x.id === id);
-  if (b && unlocked(b)) { F = b; chosen = true; }
+  if (b && unlocked(b)) { F = lf(b); chosen = true; }
 } catch {}
 const refBill = (b) => REFERENCES[b.id] ? bill(CATALOG, REFERENCES[b.id]()) : null;
 REF = refBill(F);
@@ -639,6 +651,45 @@ function organizeBoard() {
   toast('Bancada organizada: palco à esquerda, régie no centro, saída à direita.');
 }
 $('bOrganize').onclick = organizeBoard;
+
+/* ---------- seleção múltipla, alinhar e distribuir (#23) ---------- */
+function paintSelection() {
+  board.querySelectorAll('.dev').forEach((el) => el.classList.toggle('sel', selected.has(el.dataset.uid)));
+  const n = selected.size;
+  const count = $('selCount');
+  if (count) count.textContent = n ? `${n} selecionado${n > 1 ? 's' : ''}` : '';
+  for (const id of ['bAlignL', 'bAlignC', 'bAlignR', 'bDistX', 'bSelClear']) {
+    const b = $(id);
+    if (b) b.disabled = n < 2;
+  }
+}
+function selectedLayout(fn) {
+  const sized = S.devices.map((d) => {
+    const el = board.querySelector(`.dev[data-uid="${CSS.escape(d.uid)}"]`);
+    return { ...d, w: el?.offsetWidth || 210, h: el?.offsetHeight || 160 };
+  });
+  const out = fn(sized);
+  const byUid = new Map(out.map((d) => [d.uid, d]));
+  for (const d of S.devices) {
+    const p = byUid.get(d.uid);
+    if (p) { d.x = p.x; d.y = p.y; }
+  }
+  clearTest(); render(); paintSelection(); save();
+  toast('Seleção alinhada. Cabos e conexões não mudaram.');
+}
+$('bAlignL') && ($('bAlignL').onclick = () => selectedLayout((ds) => alignSelection(ds, selected, 'left')));
+$('bAlignC') && ($('bAlignC').onclick = () => selectedLayout((ds) => alignSelection(ds, selected, 'center')));
+$('bAlignR') && ($('bAlignR').onclick = () => selectedLayout((ds) => alignSelection(ds, selected, 'right')));
+$('bDistX') && ($('bDistX').onclick = () => selectedLayout((ds) => distributeSelection(ds, selected, 'x')));
+$('bSelClear') && ($('bSelClear').onclick = () => { selected = new Set(); paintSelection(); });
+board.addEventListener('click', (e) => {
+  if (!e.shiftKey || e.target.closest('.port')) return;
+  const el = e.target.closest('.dev');
+  if (!el) return;
+  e.preventDefault(); e.stopPropagation();
+  selected = toggleSelection(selected, el.dataset.uid, { additive: true });
+  paintSelection();
+});
 
 function coachRoleOf(req) {
   const c = req.check;
@@ -1225,6 +1276,7 @@ function openBrief() {
 $('bBrief').onclick = openBrief;
 $('bReset').onclick = () => {
   const old = S; S = fresh(); clearTest();
+  selected = new Set();
   montagemActive = false; lastAssemblyMs = null; montagem?.reset();
   render();
   toast('Bancada zerada.', 'Desfazer', () => { S = old; render(); });
@@ -1480,7 +1532,8 @@ function bindWipe(reopen) {
 /* ---------- carreira (modal) ---------- */
 function openCareer() {
   const lv = level();
-  const cards = ALL_PHASES.map((b) => {
+  const cards = ALL_PHASES.map((raw) => {
+    const b = lf(raw);
     const p = C.phases?.[b.id], open = unlocked(b);
     return open
       ? `<li><b>${esc(b.title)}</b>${starRow(p?.bestStars || 0, 20, 'mini')}
@@ -1542,7 +1595,8 @@ function openFases() {
   ['brief', 'result', 'career'].forEach((m) => $(m).classList.remove('show'));
   const chapters = CHAPTERS.map((ch) => {
     const list = ALL_PHASES.filter((b) => b.chapter === ch)
-      .sort((a, b) => (a.minLevel ?? 1) - (b.minLevel ?? 1) || ALL_PHASES.indexOf(a) - ALL_PHASES.indexOf(b));
+      .sort((a, b) => (a.minLevel ?? 1) - (b.minLevel ?? 1) || ALL_PHASES.indexOf(a) - ALL_PHASES.indexOf(b))
+      .map(lf);
     return list.length ? `<li class="fchapter">${esc(ch)}</li>` + list.map(phaseCard).join('') : '';
   }).join('');
   $('fasesBody').innerHTML = `<p class="cl">Carreira da produtora</p>${careerTop('fT', '')}${cutBox()}
@@ -1580,7 +1634,7 @@ function loadPhase(id, { brief = true } = {}) {
   if (A) exitAcademy({ quiet: true });
   if (SB) exitSandbox({ quiet: true });
   if (chosen) save();
-  F = b; REF = refBill(F); chosen = true;
+  F = lf(b); REF = refBill(F); chosen = true;
   try { localStorage.setItem(PHASE_KEY, F.id); } catch {}
   pending = null; drag = null; wire = null; tempSvg.innerHTML = '';
   $('toast').classList.remove('show');
@@ -1693,6 +1747,17 @@ addEventListener('keydown', (e) => {
 addEventListener('resize', redrawSoon);
 
 initLanguage();
+// Troca de idioma re-renderiza a fase atual e a tela aberta, sem recarregar.
+document.addEventListener('onair:lang', () => {
+  const base = ALL_PHASES.find((x) => x.id === F.id);
+  if (!base) return;
+  F = lf(base);
+  REF = refBill(F);
+  phaseHeader();
+  render();
+  if ($('fases').classList.contains('show')) openFases();
+  else if ($('brief').classList.contains('show')) openBrief();
+});
 montagem = createAssemblyTimer({ phaseId: F.id });
 montagem.mount($('boardBar'));
 montagem.startTicking();

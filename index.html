@@ -220,6 +220,10 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 #boardBar .cablefilter button[aria-pressed="true"]{border-color:var(--amb);background:#2a2213;color:var(--amb)}
 #boardBar .finish{margin-left:auto;padding:7px 10px;border-radius:999px;border:1px solid #47505c;background:#15181d;color:#c3cad4;font:600 12px Barlow,sans-serif;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 #boardBar .finish[data-crossings="0"]{border-color:#2c6b45;color:var(--grn)}
+#boardBar .seltools{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+#boardBar .selcount{font:600 12px Barlow,sans-serif;color:var(--amb);min-width:0}
+#boardBar .btool:disabled{opacity:.42;cursor:not-allowed}
+.dev.sel{outline:3px solid var(--amb);outline-offset:2px;box-shadow:0 0 0 2px #0007}
 @media(max-width:520px){#boardBar{gap:4px;padding:5px 6px}#boardBar .btool{min-height:38px;padding:0 9px;font-size:14px}#boardBar .cablefilter button{min-height:38px;padding:0 8px;font-size:12px}#boardBar #finishBadge{margin-left:0;flex:1 1 auto;text-align:center;font-size:11.5px}}
 /* Zonas visuais: só rótulos e faixas discretas, sem bloquear o posicionamento livre. */
 #zones{position:absolute;inset:0;z-index:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));pointer-events:none}
@@ -263,6 +267,14 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
   <section id="stage" aria-label="Bancada de montagem">
     <div id="boardBar" role="toolbar" aria-label="Ferramentas da bancada">
       <button class="btool" id="bOrganize" type="button" aria-label="Organizar equipamentos por zona: palco à esquerda, régie no centro, saída à direita">Organizar</button>
+      <div class="seltools" role="group" aria-label="Seleção múltipla: Shift+clique nos equipamentos">
+        <button class="btool" id="bSelClear" type="button" disabled aria-label="Limpar seleção">Limpar</button>
+        <span class="selcount" id="selCount" aria-live="polite"></span>
+        <button class="btool" id="bAlignL" type="button" disabled aria-label="Alinhar selecionados à esquerda">Esq</button>
+        <button class="btool" id="bAlignC" type="button" disabled aria-label="Centralizar selecionados">Centro</button>
+        <button class="btool" id="bAlignR" type="button" disabled aria-label="Alinhar selecionados à direita">Dir</button>
+        <button class="btool" id="bDistX" type="button" disabled aria-label="Distribuir selecionados na horizontal">Distribuir</button>
+      </div>
       <div class="cablefilter" role="group" aria-label="Mostrar cabos por família">
         <button type="button" data-cable-filter="all" aria-pressed="true" aria-label="Mostrar todos os cabos">Todos</button>
         <button type="button" data-cable-filter="video" aria-pressed="false" aria-label="Mostrar somente cabos de vídeo">Vídeo</button>
@@ -635,6 +647,8 @@ html.sos #bBrief,html.sos .diffsel,html.sos .hcard,html.sos .money,html.sos #mis
 </div>
 <div id="toast" role="status"><span id="tMsg"></span><button id="tAct"></button></div>
 
+<script src="supabase-config.js"></script>
 <script type="module" src="src/ui/app.js"></script>
+<script type="module" src="src/ui/extras.js"></script>
 </body>
 </html>
