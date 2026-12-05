@@ -404,14 +404,160 @@ export function alternativeF11() {
   return { devices, cables };
 }
 
+// Fase 12: leilão ao vivo num salão pequeno. Conceito próprio: 2 sem fio (leiloeiro + mesa de apoio),
+// ambiente para os lances da plateia, PA para o salão ouvir e GC com lote/lance.
+// Vídeo: 2 câmeras HDMI perto da régie -> placa de captura; GC entra por captura USB. Programa -> internet.
+// Áudio: receptor de 4 canais -> mesa -> USB do corte; a outra saída da mesa alimenta a caixa ativa do PA.
+// Energia: 8 equipamentos + 2 réguas nas 3 tomadas do salão.
+export function referenceF12() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), net = add('local-internet');
+  const r1 = add('regua'), r2 = add('regua');
+  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac'); link(tomada, 'out-ac-2', r2, 'in-ac-1', 'ac');
+  const slots = [[tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`]), ...[1, 2, 3, 4].map(i => [r2, `out-ac-${i}`])];
+  const power = (uid) => { const [src, port] = slots.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
+
+  const pc = add('pc'); power(pc);
+  const cap = add('cap-hdmi'); link(cap, 'out-pcie-1', pc, 'in-pcie-1', 'pcie');
+  for (let i = 1; i <= 2; i++) { const c = add('cam-fixa'); power(c); link(c, 'out-hdmi-1', cap, `in-hdmi-${i}`, 'hdmi'); add('tripe'); }
+
+  const mesa = add('mesa-som'); power(mesa);
+  const rx = add('rx-4ch'); power(rx);
+  for (let i = 1; i <= 2; i++) {
+    const tx = add('mic-sf'), pil = add('pilhas');
+    link(pil, 'out-pilha-1', tx, 'in-pilha-1', 'pilha');
+    link(tx, 'out-rf-1', rx, `in-rf-${i}`, 'rf');
+    link(rx, `out-xlr-${i}`, mesa, `in-xlr-${i}`, 'xlr');
+  }
+  const amb = add('mic-amb'); link(amb, 'out-xlr-1', mesa, 'in-xlr-3', 'xlr');
+  link(mesa, 'out-usb-1', pc, 'in-usb-1', 'usb');
+  const caixa = add('caixa-ativa'); power(caixa); link(mesa, 'out-xlr-1', caixa, 'in-xlr-1', 'xlr');
+
+  const gc = add('gerador-caracteres'); power(gc);
+  const capGc = add('cap-usb'); link(gc, 'out-hdmi-1', capGc, 'in-hdmi-1', 'hdmi'); link(capGc, 'out-usb-1', pc, 'in-usb-2', 'usb');
+  const mon = add('monitor'); power(mon); link(pc, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
+  link(pc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  add('operador'); add('operador-gc'); add('tecnico-audio'); add('cinegrafista'); add('cinegrafista');
+  return { devices, cables };
+}
+
+// Alternativa da Fase 12: mesa de corte HDMI de hardware no lugar do computador + placa de captura.
+// As câmeras e o GC entram direto na mesa; o monitor usa a saída HDMI dela e a mesa transmite pela rede.
+// Áudio: dois receptores de 1 canal (em vez de um de 4); a mesa manda o master para o PA e o auxiliar para o corte.
+export function alternativeF12() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), net = add('local-internet');
+  const r1 = add('regua'), r2 = add('regua');
+  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac'); link(tomada, 'out-ac-2', r2, 'in-ac-1', 'ac');
+  const slots = [[tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`]), ...[1, 2, 3, 4].map(i => [r2, `out-ac-${i}`])];
+  const power = (uid) => { const [src, port] = slots.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
+
+  const sw = add('switcher-hdmi-8'); power(sw);
+  for (let i = 1; i <= 2; i++) { const c = add('cam-fixa'); power(c); link(c, 'out-hdmi-1', sw, `in-hdmi-${i}`, 'hdmi'); add('tripe'); }
+
+  const mesa = add('mesa-som'); power(mesa);
+  for (let i = 1; i <= 2; i++) {
+    const tx = add('mic-sf'), pil = add('pilhas'), rx = add('mic-rx'); power(rx);
+    link(pil, 'out-pilha-1', tx, 'in-pilha-1', 'pilha');
+    link(tx, 'out-rf-1', rx, 'in-rf-1', 'rf');
+    link(rx, 'out-xlr-1', mesa, `in-xlr-${i}`, 'xlr');
+  }
+  const amb = add('mic-amb'); link(amb, 'out-xlr-1', mesa, 'in-xlr-3', 'xlr');
+  const caixa = add('caixa-ativa'); power(caixa); link(mesa, 'out-xlr-1', caixa, 'in-xlr-1', 'xlr');
+  link(mesa, 'out-xlr-2', sw, 'in-xlr-1', 'xlr');
+
+  const gc = add('gerador-caracteres'); power(gc); link(gc, 'out-hdmi-1', sw, 'in-hdmi-3', 'hdmi');
+  const mon = add('monitor'); power(mon); link(sw, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
+  link(sw, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  add('operador'); add('operador-gc'); add('tecnico-audio'); add('cinegrafista'); add('cinegrafista');
+  return { devices, cables };
+}
+
+// Fase 13: casamento no jardim. Conceito próprio: lapela -> bodypack -> receptor de 4 canais,
+// mão do celebrante no mesmo receptor, ambiente para a plateia e gravador de áudio fora da live.
+// Vídeo: 2 câmeras HDMI perto da régie (uma mirrorless com lente) -> placa de captura; programa -> internet.
+// Energia: 7 equipamentos + 2 réguas nas 3 tomadas do local.
+export function referenceF13() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), net = add('local-internet');
+  const r1 = add('regua'), r2 = add('regua');
+  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac'); link(tomada, 'out-ac-2', r2, 'in-ac-1', 'ac');
+  const slots = [[tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`]), ...[1, 2, 3, 4].map(i => [r2, `out-ac-${i}`])];
+  const power = (uid) => { const [src, port] = slots.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
+
+  const pc = add('pc'); power(pc);
+  const cap = add('cap-hdmi'); link(cap, 'out-pcie-1', pc, 'in-pcie-1', 'pcie');
+  const camA = add('cam-fixa'); power(camA); link(camA, 'out-hdmi-1', cap, 'in-hdmi-1', 'hdmi'); add('tripe');
+  const camB = add('cam-mirrorless'); power(camB); link(camB, 'out-hdmi-1', cap, 'in-hdmi-2', 'hdmi'); add('tripe');
+  const lente = add('lente'); link(lente, 'out-lente-1', camB, 'in-lente-1', 'lente');
+
+  const mesa = add('mesa-som'); power(mesa);
+  const rx = add('rx-4ch'); power(rx);
+  const txH = add('mic-sf'), pilH = add('pilhas');
+  link(pilH, 'out-pilha-1', txH, 'in-pilha-1', 'pilha');
+  link(txH, 'out-rf-1', rx, 'in-rf-1', 'rf');
+  link(rx, 'out-xlr-1', mesa, 'in-xlr-1', 'xlr');
+  const lapel = add('mic-lapela'), bp = add('tx-bodypack'), pilB = add('pilhas');
+  link(lapel, 'out-xlr-1', bp, 'in-xlr-1', 'xlr');
+  link(pilB, 'out-pilha-1', bp, 'in-pilha-1', 'pilha');
+  link(bp, 'out-rf-1', rx, 'in-rf-2', 'rf');
+  link(rx, 'out-xlr-2', mesa, 'in-xlr-2', 'xlr');
+  const amb = add('mic-amb'); link(amb, 'out-xlr-1', mesa, 'in-xlr-3', 'xlr');
+  link(mesa, 'out-usb-1', pc, 'in-usb-1', 'usb');
+
+  const rec = add('gravador-audio'); power(rec); link(mesa, 'out-xlr-1', rec, 'in-xlr-1', 'xlr');
+  const mon = add('monitor'); power(mon); link(pc, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
+  link(pc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  add('operador'); add('cinegrafista'); add('cinegrafista'); add('tecnico-audio');
+  return { devices, cables };
+}
+
+// Alternativa da Fase 13: mesa de corte HDMI de hardware no lugar do computador + captura.
+// As câmeras entram direto na mesa e o monitor usa a saída HDMI dela; a mesa transmite pela rede.
+// Áudio: a mesa manda o master para o gravador e o auxiliar para o corte, sem precisar de distribuidor.
+export function alternativeF13() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), net = add('local-internet');
+  const r1 = add('regua'), r2 = add('regua');
+  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac'); link(tomada, 'out-ac-2', r2, 'in-ac-1', 'ac');
+  const slots = [[tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`]), ...[1, 2, 3, 4].map(i => [r2, `out-ac-${i}`])];
+  const power = (uid) => { const [src, port] = slots.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
+
+  const sw = add('switcher-hdmi-8'); power(sw);
+  const camA = add('cam-fixa'); power(camA); link(camA, 'out-hdmi-1', sw, 'in-hdmi-1', 'hdmi'); add('tripe');
+  const camB = add('cam-mirrorless'); power(camB); link(camB, 'out-hdmi-1', sw, 'in-hdmi-2', 'hdmi'); add('tripe');
+  const lente = add('lente'); link(lente, 'out-lente-1', camB, 'in-lente-1', 'lente');
+
+  const mesa = add('mesa-som'); power(mesa);
+  const rx = add('rx-4ch'); power(rx);
+  const txH = add('mic-sf'), pilH = add('pilhas');
+  link(pilH, 'out-pilha-1', txH, 'in-pilha-1', 'pilha');
+  link(txH, 'out-rf-1', rx, 'in-rf-1', 'rf');
+  link(rx, 'out-xlr-1', mesa, 'in-xlr-1', 'xlr');
+  const lapel = add('mic-lapela'), bp = add('tx-bodypack'), pilB = add('pilhas');
+  link(lapel, 'out-xlr-1', bp, 'in-xlr-1', 'xlr');
+  link(pilB, 'out-pilha-1', bp, 'in-pilha-1', 'pilha');
+  link(bp, 'out-rf-1', rx, 'in-rf-2', 'rf');
+  link(rx, 'out-xlr-2', mesa, 'in-xlr-2', 'xlr');
+  const amb = add('mic-amb'); link(amb, 'out-xlr-1', mesa, 'in-xlr-3', 'xlr');
+
+  const rec = add('gravador-audio'); power(rec); link(mesa, 'out-xlr-1', rec, 'in-xlr-1', 'xlr');
+  link(mesa, 'out-xlr-2', sw, 'in-xlr-1', 'xlr');
+  const mon = add('monitor'); power(mon); link(sw, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
+  link(sw, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  add('operador'); add('cinegrafista'); add('cinegrafista'); add('tecnico-audio');
+  return { devices, cables };
+}
+
 export const REFERENCES = {
   'f1-forum': referenceF1, 'f2-podcast': referenceF2, 'f3-culto': referenceF3, 'f4-culto-completo': referenceF4,
   'f5-show': referenceF5, 'f6-futsal': referenceF6, 'f7-webinar': referenceF7, 'f8-camara': referenceF8,
   'f9-telejornal': referenceF9, 'f10-debate': referenceF10, 'f11-formatura': referenceF11,
+  'f12-leilao': referenceF12, 'f13-casamento': referenceF13,
 };
 
 // Montagem alternativa por fase: outro caminho que também cumpre todos os requisitos e cabe na verba.
 // Serve para provar que a fase não está presa a um único equipamento (testado em tests/catalog.test.mjs).
 export const ALTERNATIVES = {
-  'f11-formatura': alternativeF11,
+  'f11-formatura': alternativeF11, 'f12-leilao': alternativeF12, 'f13-casamento': alternativeF13,
 };

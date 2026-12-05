@@ -227,6 +227,56 @@ test('fases: UPCOMING não duplica fase implementada', () => {
   }
 });
 
+test('lote P1-003: fase 12 tem conceito próprio (PA + GC + sem fio), sem virar um show', () => {
+  const b = BRIEFINGS.find((x) => x.id === 'f12-leilao');
+  assert.ok(b, 'a fase 12 precisa existir');
+  const checks = b.requirements.map((r) => `${r.check.type}:${r.check.role ?? ''}`);
+  assert.ok(checks.includes('reach:mic-wireless'), 'leilão usa microfone sem fio');
+  assert.ok(checks.includes('fed:pa-speaker'), 'o salão precisa ouvir pelo PA');
+  assert.ok(checks.includes('reach:graphics'), 'o GC mostra lote e lance');
+  assert.ok(!checks.includes('reach:return-tv'), 'TV de retorno é do show, não do leilão');
+  assert.ok(!checks.some((c) => c === 'via:camera'), 'salão pequeno não exige SDI');
+  assert.ok(CATALOG['caixa-ativa'].roles.includes('pa-speaker'), 'caixa ativa é o PA do salão');
+
+  const state = REFERENCES[b.id]();
+  const caixa = state.devices.find((d) => d.type === 'caixa-ativa');
+  assert.ok(caixa, 'a referência precisa de uma caixa ativa');
+  state.devices = state.devices.filter((d) => d.uid !== caixa.uid);
+  state.cables = state.cables.filter((c) => c.from.uid !== caixa.uid && c.to.uid !== caixa.uid);
+  assert.equal(evaluate(CATALOG, state, b).reqs.find((r) => r.id === 'pa').ok, false, 'sem a caixa o salão não ouve o leiloeiro');
+});
+
+test('lote P1-003: fase 13 usa bodypack para a lapela e grava áudio fora da live', () => {
+  const b = BRIEFINGS.find((x) => x.id === 'f13-casamento');
+  assert.ok(b, 'a fase 13 precisa existir');
+
+  const state = REFERENCES[b.id]();
+  const bp = state.devices.find((d) => d.type === 'tx-bodypack');
+  assert.ok(bp, 'a referência precisa de bodypack');
+  state.devices = state.devices.filter((d) => d.uid !== bp.uid);
+  state.cables = state.cables.filter((c) => c.from.uid !== bp.uid && c.to.uid !== bp.uid);
+  const ev = evaluate(CATALOG, state, b);
+  assert.equal(ev.reqs.find((r) => r.id === 'lapel').ok, false, 'sem bodypack a lapela não chega na mesa');
+  assert.equal(ev.reqs.find((r) => r.id === 'bodypack').ok, false, 'sem bodypack não há transmissor de cinto');
+  assert.notEqual(findProblem(CATALOG, state, b), null, 'a falta do bodypack precisa aparecer na carta de ajuda');
+
+  const full = REFERENCES[b.id]();
+  const rec = full.devices.find((d) => d.type === 'gravador-audio');
+  assert.ok(rec, 'a referência precisa do gravador de áudio');
+  full.devices = full.devices.filter((d) => d.uid !== rec.uid);
+  full.cables = full.cables.filter((c) => c.from.uid !== rec.uid && c.to.uid !== rec.uid);
+  assert.equal(evaluate(CATALOG, full, b).reqs.find((r) => r.id === 'rec-audio').ok, false, 'sem gravador não há gravação de conferência');
+});
+
+test('lote P1-003: alternativas de F12/F13 trocam o computador por mesa de corte de hardware', () => {
+  for (const id of ['f12-leilao', 'f13-casamento']) {
+    const types = new Set(ALTERNATIVES[id]().devices.map((d) => d.type));
+    assert.ok(types.has('switcher-hdmi-8'), `${id}: a alternativa precisa usar mesa de corte`);
+    assert.ok(!types.has('pc'), `${id}: a alternativa não repete o computador de corte`);
+    assert.ok(!types.has('cap-hdmi'), `${id}: a alternativa não repete a placa de captura PCIe`);
+  }
+});
+
 test('negativo: conexão errada e saída com saída são recusadas', () => {
   const state = { devices: [{ uid: 'cam#1', type: 'cam-fixa' }, { uid: 'cam#2', type: 'cam-fixa' }, { uid: 'cap#1', type: 'cap-sdi' }], cables: [] };
   const tipo = canConnect(CATALOG, state, { uid: 'cam#1', port: 'out-hdmi-1' }, { uid: 'cap#1', port: 'in-sdi-1' });

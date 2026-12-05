@@ -1,10 +1,10 @@
 {
   "project": "OnAirSimulator",
   "portal": "Homologacao",
-  "generatedAt": "2026-12-05T04:25:44.630Z",
+  "generatedAt": "2026-12-05T04:32:31.673Z",
   "branch": "eddy/homologacao-expansao",
-  "commit": "f2b4fca",
-  "commitDate": "2026-12-05T01:25:19-03:00",
+  "commit": "4fe1bb5",
+  "commitDate": "2026-12-05T01:25:44-03:00",
   "baseline": "a1bfbaa",
   "checkpoint": {
     "version": 1,
@@ -343,7 +343,7 @@
     "selectable": 82,
     "fixed": 5,
     "categories": 6,
-    "phases": 11,
+    "phases": 13,
     "roles": 44,
     "icons": 191,
     "referencedIcons": 86,
@@ -5478,14 +5478,222 @@
           "hint": "Você não paga pelos microfones do palco (o PA do teatro entrega) nem pelo telão. Gaste em câmeras SDI, gravação e equipe."
         }
       ]
+    },
+    {
+      "id": "f12-leilao",
+      "title": "Fase 12 · Leilão ao vivo",
+      "client": "Leiloeira Regional · leilão de gado e máquinas",
+      "minLevel": 12,
+      "budget": 5400,
+      "summary": "Leilão de 4 horas num salão com 80 compradores, transmitido para quem dá lance pela internet. O leiloeiro anda pelo salão com microfone sem fio, a mesa de apoio confere os lotes e o público precisa ouvir tudo pelas caixas do PA. O GC mostra o lote e o lance atual.",
+      "reqCount": 15,
+      "referenceCost": 5187,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "cams",
+          "label": "2 câmeras chegando no ar",
+          "type": "reach",
+          "hint": "Uma câmera no leiloeiro e outra na mesa de apoio. As duas entram no computador por HDMI."
+        },
+        {
+          "id": "wireless",
+          "label": "2 microfones sem fio no ar",
+          "type": "reach",
+          "hint": "Leiloeiro e mesa de apoio andam pelo salão. Cada transmissor precisa de pilha e de um canal no receptor."
+        },
+        {
+          "id": "amb",
+          "label": "Lances da plateia no ar",
+          "type": "reach",
+          "hint": "Microfone ambiente apontado para o salão: sem ele, quem assiste pela internet não ouve as respostas nem os aplausos."
+        },
+        {
+          "id": "mics",
+          "label": "3 fontes de áudio no ar",
+          "type": "reach",
+          "hint": "Dois sem fio + ambiente = três microfones chegando na transmissão."
+        },
+        {
+          "id": "pa",
+          "label": "Leiloeiro audível no PA do salão",
+          "type": "fed",
+          "hint": "A mesa de som tem duas saídas XLR: uma vai para o corte e a outra para a caixa ativa que o público escuta."
+        },
+        {
+          "id": "gc",
+          "label": "GC com lote e lance no ar",
+          "type": "reach",
+          "hint": "O gerador de caracteres é uma fonte HDMI: ligue a saída dele numa captura do computador de corte."
+        },
+        {
+          "id": "mixer",
+          "label": "Corte no computador ou mesa",
+          "type": "reach",
+          "hint": "Alguém precisa juntar as câmeras, o GC e o áudio e mandar para a internet."
+        },
+        {
+          "id": "mv",
+          "label": "Monitor para o operador",
+          "type": "monitor",
+          "hint": "Ligue um monitor numa saída do corte para acompanhar o que está no ar."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "PC, 2 câmeras, monitor, mesa, caixa, GC e receptor pedem energia. Use as 3 tomadas e duas réguas."
+        },
+        {
+          "id": "tripe",
+          "label": "Um tripé por câmera",
+          "type": "perRole",
+          "hint": "Duas câmeras, dois tripés."
+        },
+        {
+          "id": "op",
+          "label": "Operador de corte contratado",
+          "type": "count",
+          "hint": "Alguém precisa cortar entre leiloeiro, mesa e GC durante o pregão."
+        },
+        {
+          "id": "gc-op",
+          "label": "Operador de GC contratado",
+          "type": "count",
+          "hint": "O número do lote e o lance mudam a cada minuto: alguém precisa digitar ao vivo."
+        },
+        {
+          "id": "audio",
+          "label": "Técnico de áudio contratado",
+          "type": "count",
+          "hint": "Dois sem fio, ambiente, PA e transmissão: o áudio precisa de alguém dedicado."
+        },
+        {
+          "id": "crew",
+          "label": "2 cinegrafistas no salão",
+          "type": "count",
+          "hint": "Uma câmera no leiloeiro e outra na mesa de apoio: duas pessoas para acompanhar o pregão."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "O salão é pequeno: não gaste com SDI nem com equipamento de show. O dinheiro vai para o GC, o PA e a equipe."
+        }
+      ]
+    },
+    {
+      "id": "f13-casamento",
+      "title": "Fase 13 · Casamento no jardim",
+      "client": "Família Almeida · cerimônia de casamento",
+      "minLevel": 13,
+      "budget": 4700,
+      "summary": "Cerimônia de 1h30 num jardim, para 60 convidados e transmissão para a família que não pôde viajar. Dois noivos com lapela, celebrante com microfone de mão, aplausos da plateia e uma gravação em áudio dos votos separada da live.",
+      "reqCount": 15,
+      "referenceCost": 4400,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "cams",
+          "label": "2 câmeras chegando no ar",
+          "type": "reach",
+          "hint": "Uma câmera no fundo do jardim, pegando o corredor, e outra perto do altar. As duas entram no corte."
+        },
+        {
+          "id": "lapel",
+          "label": "Lapela dos noivos no ar",
+          "type": "reach",
+          "hint": "A lapela tem saída XLR, mas não transmite sozinha: ligue-a no bodypack de cinto."
+        },
+        {
+          "id": "bodypack",
+          "label": "Bodypack dos noivos pareado",
+          "type": "reach",
+          "hint": "O bodypack precisa de pilha e de um canal RF no receptor. É ele que leva a lapela até a mesa."
+        },
+        {
+          "id": "wireless",
+          "label": "2 canais sem fio no ar",
+          "type": "reach",
+          "hint": "O bodypack dos noivos e o microfone de mão do celebrante: dois transmissores, dois canais no receptor."
+        },
+        {
+          "id": "amb",
+          "label": "Aplausos da plateia no ar",
+          "type": "reach",
+          "hint": "Microfone ambiente apontado para os convidados. Sem ele, a live fica muda nas reações."
+        },
+        {
+          "id": "mics",
+          "label": "3 microfones no ar",
+          "type": "reach",
+          "hint": "Lapela dos noivos, mão do celebrante e ambiente: três fontes de áudio na mesa."
+        },
+        {
+          "id": "mixer",
+          "label": "Corte no computador ou mesa",
+          "type": "reach",
+          "hint": "O corte recebe as câmeras e o áudio e manda o programa para a internet."
+        },
+        {
+          "id": "rec-audio",
+          "label": "Gravação em áudio dos votos",
+          "type": "fed",
+          "hint": "O gravador de áudio precisa receber som que saiu de um microfone, passando pela mesa. Grave a mixagem da cerimônia, não uma câmera isolada."
+        },
+        {
+          "id": "mv",
+          "label": "Monitor para o operador",
+          "type": "monitor",
+          "hint": "Ligue um monitor numa saída do corte para acompanhar o enquadramento e o áudio."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "PC, 2 câmeras, monitor, mesa, receptor e gravador pedem energia. Use as 3 tomadas e duas réguas."
+        },
+        {
+          "id": "tripe",
+          "label": "Um tripé por câmera",
+          "type": "perRole",
+          "hint": "A cerimônia é longa: nenhuma câmera fica na mão."
+        },
+        {
+          "id": "op",
+          "label": "Operador de corte contratado",
+          "type": "count",
+          "hint": "Alguém precisa cortar entre corredor, altar e plateia durante a cerimônia."
+        },
+        {
+          "id": "crew",
+          "label": "2 cinegrafistas na cerimônia",
+          "type": "count",
+          "hint": "Com corredor e altar acontecendo ao mesmo tempo, duas pessoas operando evitam câmera parada."
+        },
+        {
+          "id": "audio",
+          "label": "Técnico de áudio contratado",
+          "type": "count",
+          "hint": "Lapela, bodypack, mão, ambiente e gravação: alguém precisa cuidar do áudio e conferir se a gravação está rodando."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "O jardim é pequeno: HDMI resolve o vídeo. O dinheiro vai para os transmissores, a gravação e a equipe."
+        }
+      ]
     }
   ],
   "tests": {
     "ok": true,
-    "pass": 102,
+    "pass": 105,
     "fail": 0,
     "command": "npm test",
-    "logTail": "  type: 'test'\n  ...\n1..102\n# tests 102\n# suites 0\n# pass 102\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 153.1687\n"
+    "logTail": "  type: 'test'\n  ...\n1..105\n# tests 105\n# suites 0\n# pass 105\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 152.681\n"
   },
   "browser": {
     "pass": 17,
