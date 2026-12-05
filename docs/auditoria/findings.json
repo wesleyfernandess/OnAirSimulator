@@ -10,14 +10,15 @@
       "file": "supabase/migrations/0001_initial.sql:261",
       "line": "261",
       "evidence": "PK da leaderboard ignora difficulty/version/mode",
-      "state": "OPEN",
+      "state": "FIXED",
       "impact": "Ranking entre dificuldades incompatíveis",
       "reproduction": "Ver technical-audit.md: A01",
       "fix": "Incluir colunas na PK e enviar season ativa",
       "test": "supabase/tests/rewards.sql",
       "dependsOn": [],
       "owner": "agente-a",
-      "order": 1
+      "order": 1,
+      "updatedAt": "2026-12-05T21:51:32.711Z"
     },
     {
       "id": "A02",
@@ -26,14 +27,15 @@
       "file": "supabase/functions/submit-run/index.ts:295",
       "line": "295",
       "evidence": "Submit não filtra mode; sandbox/academy/sos pontuam",
-      "state": "OPEN",
+      "state": "FIXED",
       "impact": "Recompensa indevida em modos de treino",
       "reproduction": "Ver technical-audit.md: A02",
       "fix": "Rejeitar mode !== campaign",
       "test": "tests/supabase-rewards.test.mjs",
       "dependsOn": [],
       "owner": "agente-a",
-      "order": 2
+      "order": 2,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "A03",
@@ -42,14 +44,15 @@
       "file": "supabase/migrations/0005_rewards_serialization.sql:62",
       "line": "62",
       "evidence": "FOR UPDATE sem linha garantida",
-      "state": "OPEN",
+      "state": "FIXED",
       "impact": "Perda de serialização no primeiro acesso",
       "reproduction": "Ver technical-audit.md: A03",
       "fix": "Upsert antes do lock ou advisory lock",
       "test": "supabase/tests/security.sql",
       "dependsOn": [],
       "owner": "agente-a",
-      "order": 3
+      "order": 3,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "A04",
@@ -58,14 +61,15 @@
       "file": "supabase/functions/_shared/verify.js",
       "line": null,
       "evidence": "Hashes nulos aceitos como legacy",
-      "state": "OPEN",
+      "state": "FIXED",
       "impact": "Resultados inconsistentes entre versões",
       "reproduction": "Ver technical-audit.md: A04",
       "fix": "Exigir hash em versões novas",
       "test": "supabase-security.test.mjs",
       "dependsOn": [],
       "owner": "agente-a",
-      "order": 4
+      "order": 4,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "A05",
@@ -81,7 +85,8 @@
       "test": "curl smoke",
       "dependsOn": [],
       "owner": "agente-a",
-      "order": 5
+      "order": 5,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "A06",
@@ -90,14 +95,15 @@
       "file": "src/ui/app.js:135",
       "line": "135",
       "evidence": "Save carregado sem migrateSave",
-      "state": "DECISION",
+      "state": "FIXED",
       "impact": "Tipos não normalizados",
       "reproduction": "Ver technical-audit.md: A06",
       "fix": "Chamar migrateSave no bootstrap",
       "test": "tests/saves.test.mjs",
       "dependsOn": [],
       "owner": "agente-a",
-      "order": 6
+      "order": 6,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "A07",
@@ -113,7 +119,8 @@
       "test": "tests/security-xss.test.mjs",
       "dependsOn": [],
       "owner": "agente-a",
-      "order": 7
+      "order": 7,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "A08",
@@ -122,14 +129,15 @@
       "file": "src/i18n/index.js:15",
       "line": "15",
       "evidence": "Dois repositórios de strings em paralelo",
-      "state": "DECISION",
+      "state": "PARTIAL",
       "impact": "Cobertura parcial em runtime",
       "reproduction": "Ver technical-audit.md: A08",
       "fix": "Unificar contrato oficial",
       "test": "tests/i18n-contract.test.mjs",
       "dependsOn": [],
       "owner": "agente-a",
-      "order": 8
+      "order": 8,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "A09",
@@ -145,7 +153,8 @@
       "test": "CI check",
       "dependsOn": [],
       "owner": "agente-a",
-      "order": 9
+      "order": 9,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "A10",
@@ -161,7 +170,8 @@
       "test": "git ls-files",
       "dependsOn": [],
       "owner": "agente-a",
-      "order": 10
+      "order": 10,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "B01",
@@ -170,14 +180,15 @@
       "file": "src/engine/graph.js:225",
       "line": "225",
       "evidence": "selectedInput casa porta antes de uid",
-      "state": "OPEN",
+      "state": "FIXED",
       "impact": "Monitor mostra fonte errada",
       "reproduction": "Ver technical-audit.md: B01",
       "fix": "Filtrar por uid primeiro",
       "test": "tests/engine-invariants.test.mjs",
       "dependsOn": [],
       "owner": "agente-b",
-      "order": 11
+      "order": 11,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "B02",
@@ -186,14 +197,15 @@
       "file": "src/data/solutions.js:1143,1208",
       "line": "1143,1208",
       "evidence": "Alternativas f18/f19 com porta duplicada",
-      "state": "OPEN",
+      "state": "FIXED",
       "impact": "Solução 3 estrelas impossível",
       "reproduction": "Ver technical-audit.md: B02",
       "fix": "Mover GC para entrada livre",
       "test": "tests/solutions-integrity.test.mjs",
       "dependsOn": [],
       "owner": "agente-b",
-      "order": 12
+      "order": 12,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "B03",
@@ -202,14 +214,15 @@
       "file": "src/data/sports.js:119",
       "line": "119",
       "evidence": "Modem 4G sem RJ45 conta como internet",
-      "state": "OPEN",
+      "state": "PARTIAL",
       "impact": "Redundância decorativa",
       "reproduction": "Ver technical-audit.md: B03",
       "fix": "Exigir sinal na fonte internet",
       "test": "tests/engine-invariants.test.mjs",
       "dependsOn": [],
       "owner": "agente-b",
-      "order": 13
+      "order": 13,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "B04",
@@ -218,14 +231,15 @@
       "file": "src/engine/graph.js:165",
       "line": "165",
       "evidence": "Rota program fantasma aceita",
-      "state": "OPEN",
+      "state": "FIXED",
       "impact": "Caminho real bloqueado",
       "reproduction": "Ver technical-audit.md: B04",
       "fix": "Validar refs",
       "test": "tests/engine-invariants.test.mjs",
       "dependsOn": [],
       "owner": "agente-b",
-      "order": 14
+      "order": 14,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "B05",
@@ -234,14 +248,15 @@
       "file": "src/engine/graph.js:183",
       "line": "183",
       "evidence": "matrixRoute ignorado por onAir",
-      "state": "OPEN",
+      "state": "PARTIAL",
       "impact": "Crosspoint cosmético",
       "reproduction": "Ver technical-audit.md: B05",
       "fix": "Respeitar matriz ou documentar",
       "test": "tests/engine-invariants.test.mjs",
       "dependsOn": [],
       "owner": "agente-b",
-      "order": 15
+      "order": 15,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "B06",
@@ -250,14 +265,15 @@
       "file": "src/engine/graph.js:283",
       "line": "283",
       "evidence": "Tipo desconhecido lança TypeError",
-      "state": "OPEN",
+      "state": "FIXED",
       "impact": "Import malformado quebra app",
       "reproduction": "Ver technical-audit.md: B06",
       "fix": "Fallback de catálogo",
       "test": "tests/engine-fuzz.test.mjs",
       "dependsOn": [],
       "owner": "agente-b",
-      "order": 16
+      "order": 16,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "B07",
@@ -266,14 +282,15 @@
       "file": "src/data/ports.js:40",
       "line": "40",
       "evidence": "carriesProgram(poe) legado true",
-      "state": "DECISION",
+      "state": "FIXED",
       "impact": "Risco semântico, zero consumidores",
       "reproduction": "Ver technical-audit.md: B07",
       "fix": "Tornar coerente com POWER",
       "test": "tests/motor-expansion.test.mjs",
       "dependsOn": [],
       "owner": "agente-b",
-      "order": 17
+      "order": 17,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "B08",
@@ -282,14 +299,15 @@
       "file": "src/data/unlocks.js",
       "line": null,
       "evidence": "Módulos sem consumidor na UI",
-      "state": "OPEN",
+      "state": "PARTIAL",
       "impact": "Progressão não chega ao jogador",
       "reproduction": "Ver technical-audit.md: B08",
       "fix": "Conectar unlocks/saves",
       "test": "tests/progression.test.mjs",
       "dependsOn": [],
       "owner": "agente-b",
-      "order": 18
+      "order": 18,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "C01",
@@ -298,14 +316,15 @@
       "file": "src/ui/app.js:1492",
       "line": "1492",
       "evidence": "Modais sem trap de foco",
-      "state": "OPEN",
+      "state": "FIXED",
       "impact": "Tab sai do modal",
       "reproduction": "Ver technical-audit.md: C01",
       "fix": "Trap + inert",
       "test": "tests/e2e/qa_acessibilidade.py",
       "dependsOn": [],
       "owner": "agente-c",
-      "order": 19
+      "order": 19,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "C02",
@@ -314,14 +333,15 @@
       "file": "src/ui/app.js:2005",
       "line": "2005",
       "evidence": "Escape não fecha briefing",
-      "state": "OPEN",
+      "state": "FIXED",
       "impact": "Diálogo preso",
       "reproduction": "Ver technical-audit.md: C02",
       "fix": "Escape consistente",
       "test": "tests/e2e/qa_acessibilidade.py",
       "dependsOn": [],
       "owner": "agente-c",
-      "order": 20
+      "order": 20,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "C03",
@@ -337,7 +357,8 @@
       "test": "tests/e2e/qa_acessibilidade.py",
       "dependsOn": [],
       "owner": "agente-c",
-      "order": 21
+      "order": 21,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "C04",
@@ -353,7 +374,8 @@
       "test": "axe smoke",
       "dependsOn": [],
       "owner": "agente-c",
-      "order": 22
+      "order": 22,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "C05",
@@ -362,14 +384,15 @@
       "file": "index.html:308",
       "line": "308",
       "evidence": "Checklist ok só por cor",
-      "state": "OPEN",
+      "state": "PARTIAL",
       "impact": "Daltonismo",
       "reproduction": "Ver technical-audit.md: C05",
       "fix": "Ícone + texto",
       "test": "forced-colors screenshot",
       "dependsOn": [],
       "owner": "agente-c",
-      "order": 23
+      "order": 23,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "C06",
@@ -378,14 +401,15 @@
       "file": "index.html:259",
       "line": "259",
       "evidence": "Porta conectada só por cor",
-      "state": "OPEN",
+      "state": "PARTIAL",
       "impact": "Estado não anunciado",
       "reproduction": "Ver technical-audit.md: C06",
       "fix": "aria-pressed",
       "test": "DOM snapshot",
       "dependsOn": [],
       "owner": "agente-c",
-      "order": 24
+      "order": 24,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "C07",
@@ -394,14 +418,15 @@
       "file": "index.html:247",
       "line": "247",
       "evidence": "Sinal/ar só por cor",
-      "state": "OPEN",
+      "state": "PARTIAL",
       "impact": "Estado não anunciado",
       "reproduction": "Ver technical-audit.md: C07",
       "fix": "Badge textual",
       "test": "forced-colors screenshot",
       "dependsOn": [],
       "owner": "agente-c",
-      "order": 25
+      "order": 25,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "C08",
@@ -410,14 +435,15 @@
       "file": "index.html vários",
       "line": null,
       "evidence": "Alvos 24-38px em 320px",
-      "state": "OPEN",
+      "state": "FIXED",
       "impact": "Toque difícil",
       "reproduction": "Ver technical-audit.md: C08",
       "fix": "Mínimo 44px",
       "test": "tests/e2e/qa_responsividade.py",
       "dependsOn": [],
       "owner": "agente-c",
-      "order": 26
+      "order": 26,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "C09",
@@ -426,14 +452,15 @@
       "file": "index.html:244",
       "line": "244",
       "evidence": "2,52:1 em estrela apagada",
-      "state": "OPEN",
+      "state": "PARTIAL",
       "impact": "AA não atendido",
       "reproduction": "Ver technical-audit.md: C09",
       "fix": "#9aa4b2",
       "test": "script de contraste",
       "dependsOn": [],
       "owner": "agente-c",
-      "order": 27
+      "order": 27,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "C10",
@@ -442,14 +469,15 @@
       "file": "index.html:85",
       "line": "85",
       "evidence": "Verba/lucro só por cor",
-      "state": "DECISION",
+      "state": "PARTIAL",
       "impact": "Interpretação ambígua",
       "reproduction": "Ver technical-audit.md: C10",
       "fix": "Texto +/-",
       "test": "teste de texto",
       "dependsOn": [],
       "owner": "agente-c",
-      "order": 28
+      "order": 28,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "C11",
@@ -458,14 +486,15 @@
       "file": "index.html:37 + signal-monitor.css:10",
       "line": "37 + signal-monitor.css:10",
       "evidence": "97 cores e 15 raios divergentes",
-      "state": "OPEN",
+      "state": "FIXED",
       "impact": "Inconsistência visual",
       "reproduction": "Ver technical-audit.md: C11",
       "fix": "Tokens semânticos",
       "test": "grep de tokens",
       "dependsOn": [],
       "owner": "agente-c",
-      "order": 29
+      "order": 29,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "C12",
@@ -481,7 +510,8 @@
       "test": "tests/e2e/qa_responsividade.py",
       "dependsOn": [],
       "owner": "agente-c",
-      "order": 30
+      "order": 30,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "C13",
@@ -490,14 +520,15 @@
       "file": "src/i18n/* vs origin/main",
       "line": null,
       "evidence": "APIs e storages concorrentes; 0 chaves comuns",
-      "state": "DECISION",
+      "state": "PARTIAL",
       "impact": "Dois sistemas",
       "reproduction": "Ver technical-audit.md: C13",
       "fix": "Adotar contrato oficial",
       "test": "npm test + smoke",
       "dependsOn": [],
       "owner": "agente-c",
-      "order": 31
+      "order": 31,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "D01",
@@ -506,14 +537,15 @@
       "file": "src/ui/extras.js:113",
       "line": "113",
       "evidence": "getSolutions vazio no comparador",
-      "state": "OPEN",
+      "state": "FIXED",
       "impact": "Recurso inútil",
       "reproduction": "Ver technical-audit.md: D01",
       "fix": "Passar REFERENCES e briefing",
       "test": "tests/planning.test.mjs",
       "dependsOn": [],
       "owner": "agente-e",
-      "order": 32
+      "order": 32,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "D02",
@@ -522,14 +554,15 @@
       "file": "src/ui/extras.js:114",
       "line": "114",
       "evidence": "Editor sem onTest",
-      "state": "OPEN",
+      "state": "FIXED",
       "impact": "Cenário não jogável",
       "reproduction": "Ver technical-audit.md: D02",
       "fix": "Evento onair:editor-test",
       "test": "tests/editor.test.mjs",
       "dependsOn": [],
       "owner": "agente-e",
-      "order": 33
+      "order": 33,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "D03",
@@ -538,14 +571,15 @@
       "file": "src/ui/replay-host.js:118",
       "line": "118",
       "evidence": "Host async sem destroy",
-      "state": "OPEN",
+      "state": "FIXED",
       "impact": "Render tardio",
       "reproduction": "Ver technical-audit.md: D03",
       "fix": "Adapter cancelável",
       "test": "tests/replay-host.test.mjs",
       "dependsOn": [],
       "owner": "agente-e",
-      "order": 34
+      "order": 34,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "D04",
@@ -554,14 +588,15 @@
       "file": "src/data/event-cycle.js:217",
       "line": "217",
       "evidence": "Evidência textual avança etapas",
-      "state": "OPEN",
+      "state": "FIXED",
       "impact": "Falso cumprimento",
       "reproduction": "Ver technical-audit.md: D04",
       "fix": "Política por etapa",
       "test": "tests/event-cycle.test.mjs",
       "dependsOn": [],
       "owner": "agente-e",
-      "order": 35
+      "order": 35,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "D05",
@@ -570,14 +605,15 @@
       "file": "src/ui/extras.js:118",
       "line": "118",
       "evidence": "Ciclo sem chapter/seed e sem remontagem",
-      "state": "OPEN",
+      "state": "FIXED",
       "impact": "Estado obsoleto",
       "reproduction": "Ver technical-audit.md: D05",
       "fix": "Passar contexto e remontar",
       "test": "tests/e2e/qa_ciclo.py",
       "dependsOn": [],
       "owner": "agente-e",
-      "order": 36
+      "order": 36,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "D06",
@@ -586,14 +622,15 @@
       "file": "src/data/production-flow.js:34",
       "line": "34",
       "evidence": "Demo com montagem pré-resolvida",
-      "state": "OPEN",
+      "state": "FIXED",
       "impact": "Não é experiência jogável",
       "reproduction": "Ver technical-audit.md: D06",
       "fix": "Marcar source demo; payloads reais",
       "test": "tests/production-flow.test.mjs",
       "dependsOn": [],
       "owner": "agente-e",
-      "order": 37
+      "order": 37,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "D07",
@@ -609,7 +646,8 @@
       "test": "tests/replay-contract.test.mjs",
       "dependsOn": [],
       "owner": "agente-e",
-      "order": 38
+      "order": 38,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     },
     {
       "id": "D08",
@@ -625,7 +663,9 @@
       "test": "tests/integrations.test.mjs",
       "dependsOn": [],
       "owner": "agente-e",
-      "order": 39
+      "order": 39,
+      "updatedAt": "2026-12-05T21:51:32.712Z"
     }
-  ]
+  ],
+  "updatedAt": "2026-12-05T21:51:32.712Z"
 }

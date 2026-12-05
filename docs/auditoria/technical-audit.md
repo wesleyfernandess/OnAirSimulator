@@ -81,7 +81,7 @@ Testes superficiais identificados: `editor.test.mjs:347-353`, `planning.test.mjs
 
 ## Estado dos achados nesta rodada
 
-Os IDs corrigidos nesta rodada recebem `state: "FIXED"` em `findings.json` com o teste de regressão correspondente. Os demais permanecem `OPEN`, `BLOCKED` ou `DECISION` — nenhum deles é declarado resolvido sem evidência.
+Corrigidos e verificados nesta rodada: A01, A02, A03, A04, A06, B01, B02, B04, B06, B07, C01, C02, C08, C11, C12, D01, D02, D03, D04, D05, D06. Parciais (documentados, não concluídos): A08, B03, B05, B08, C05, C06, C07, C09, C10, C13. Os demais permanecem OPEN/BLOCKED/DECISION. Nenhum achado externo foi declarado resolvido sem evidência.
 
 ## Priorização proposta ao Wesley (PRs menores)
 
@@ -91,3 +91,13 @@ Os IDs corrigidos nesta rodada recebem `state: "FIXED"` em `findings.json` com o
 4. UI: foco, Escape, alvos e tokens (C01–C12).
 5. Replay: ponte `/2` e oito câmeras após rebase do PR #33 (D07).
 6. i18n: adotar contrato da main e migrar o legado (A08, C13).
+
+## Evidência da rodada
+
+- `npm test`: 757/757.
+- QA de navegador: 950 verificações em 40 QAs, 0 falhas.
+- `qa_producao_jogavel.py`: 6/6 com 17 etapas concluídas por cliques.
+- `qa_acessibilidade.py`: 7/7; `qa_responsividade.py`: 99/99 em 11 resoluções × 3 idiomas.
+- `qa_integracao.py`: 8/8; `qa_ciclo.py`: 30/30.
+
+Limites que permanecem: PR #33 não mesclado; partida esportiva local sintética; vMix/OBS reais; Supabase hospedado; playtest humano; 30 minutos reais.

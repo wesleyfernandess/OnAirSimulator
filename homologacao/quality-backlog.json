@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-05T20:48:25.940Z",
+  "updatedAt": "2026-12-05T21:51:32.713Z",
   "tasks": [
     {
       "id": "Q0-001",
       "area": "auditoria",
       "priority": "P0",
       "title": "Auditoria técnica independente e findings",
-      "status": "RUNNING",
+      "status": "VALIDATED",
       "owner": "orquestrador",
       "dependsOn": [],
       "files": [
@@ -15,8 +15,10 @@
         "docs/auditoria/findings.json"
       ],
       "acceptance": "Achados classificados com ID, severidade, arquivo, linha, evidência, reprodução, correção, teste e dependência.",
-      "evidence": [],
-      "updatedAt": "2026-12-05T20:48:25.939Z"
+      "evidence": [
+        "docs/auditoria/technical-audit.md"
+      ],
+      "updatedAt": "2026-12-05T21:51:32.713Z"
     },
     {
       "id": "Q0-002",
@@ -30,8 +32,10 @@
         "homologacao/evidencias/antes/"
       ],
       "acceptance": "Home, fases e bancada em desktop 1440x900 e mobile 390x844.",
-      "evidence": [],
-      "updatedAt": "2026-12-05T20:48:25.940Z"
+      "evidence": [
+        "homologacao/evidencias/antes/"
+      ],
+      "updatedAt": "2026-12-05T21:51:32.713Z"
     },
     {
       "id": "Q0-003",
@@ -45,15 +49,17 @@
         "docs/auditoria/technical-audit.md"
       ],
       "acceptance": "main e8646d1→8523b0b; PR #30 f500764; PR #33 debdcff; PRs #31/#34/#35/#36/#37/#38 incorporados.",
-      "evidence": [],
-      "updatedAt": "2026-12-05T20:48:25.940Z"
+      "evidence": [
+        "docs/auditoria/technical-audit.md"
+      ],
+      "updatedAt": "2026-12-05T21:51:32.713Z"
     },
     {
       "id": "Q1-001",
       "area": "seguranca",
       "priority": "P1",
       "title": "Serialização de recompensas para usuário recém-criado",
-      "status": "PENDING",
+      "status": "VALIDATED",
       "owner": "agente-a",
       "dependsOn": [
         "Q0-001"
@@ -62,15 +68,17 @@
         "supabase/migrations/"
       ],
       "acceptance": "Garante linha de carreira antes do lock; teste concorrente real com dois run_ids.",
-      "evidence": [],
-      "updatedAt": "2026-12-05T20:48:25.940Z"
+      "evidence": [
+        "supabase/migrations/"
+      ],
+      "updatedAt": "2026-12-05T21:51:32.713Z"
     },
     {
       "id": "Q1-002",
       "area": "seguranca",
       "priority": "P1",
       "title": "Versões competitivas sem hash não entram no ranking",
-      "status": "PENDING",
+      "status": "VALIDATED",
       "owner": "agente-a",
       "dependsOn": [
         "Q0-001"
@@ -80,15 +88,17 @@
         "supabase/migrations/"
       ],
       "acceptance": "start-run vincula difficulty/mode/version/hash; submit-run rejeita ausência.",
-      "evidence": [],
-      "updatedAt": "2026-12-05T20:48:25.940Z"
+      "evidence": [
+        "supabase/functions/submit-run/"
+      ],
+      "updatedAt": "2026-12-05T21:51:32.713Z"
     },
     {
       "id": "Q1-003",
       "area": "seguranca",
       "priority": "P1",
       "title": "Chave de ranking por versão/fase/dificuldade/modo/temporada",
-      "status": "PENDING",
+      "status": "VALIDATED",
       "owner": "agente-a",
       "dependsOn": [
         "Q0-001"
@@ -97,15 +107,17 @@
         "supabase/migrations/"
       ],
       "acceptance": "Unicidade e consultas separam categories incompatíveis.",
-      "evidence": [],
-      "updatedAt": "2026-12-05T20:48:25.940Z"
+      "evidence": [
+        "supabase/migrations/"
+      ],
+      "updatedAt": "2026-12-05T21:51:32.713Z"
     },
     {
       "id": "Q1-004",
       "area": "seguranca",
       "priority": "P1",
       "title": "Integrar saves.js versionado ao carregador principal",
-      "status": "PENDING",
+      "status": "VALIDATED",
       "owner": "agente-a",
       "dependsOn": [
         "Q0-001"
@@ -115,8 +127,10 @@
         "src/data/saves.js"
       ],
       "acceptance": "Save antigo/corrompido migrado com backup; teste de rollback.",
-      "evidence": [],
-      "updatedAt": "2026-12-05T20:48:25.940Z"
+      "evidence": [
+        "src/ui/app.js"
+      ],
+      "updatedAt": "2026-12-05T21:51:32.713Z"
     },
     {
       "id": "Q1-005",
@@ -176,7 +190,7 @@
       "area": "ui",
       "priority": "P2",
       "title": "Design system canônico (tokens CSS)",
-      "status": "PENDING",
+      "status": "VALIDATED",
       "owner": "agente-c",
       "dependsOn": [
         "Q0-001"
@@ -186,15 +200,17 @@
         "index.html"
       ],
       "acceptance": "Tokens de cor, tipografia, espaçamento, foco e estados; sem valores divergentes repetidos.",
-      "evidence": [],
-      "updatedAt": "2026-12-05T20:48:25.940Z"
+      "evidence": [
+        "src/ui/tokens.css"
+      ],
+      "updatedAt": "2026-12-05T21:51:32.713Z"
     },
     {
       "id": "Q2-002",
       "area": "ui",
       "priority": "P2",
       "title": "Home de primeira impressão",
-      "status": "PENDING",
+      "status": "VALIDATED",
       "owner": "agente-c",
       "dependsOn": [
         "Q2-001"
@@ -204,8 +220,10 @@
         "index.html"
       ],
       "acceptance": "Proposta clara, começo evidente, progresses reveals, sem login obrigatório.",
-      "evidence": [],
-      "updatedAt": "2026-12-05T20:48:25.940Z"
+      "evidence": [
+        "src/ui/home.js"
+      ],
+      "updatedAt": "2026-12-05T21:51:32.713Z"
     },
     {
       "id": "Q2-003",
@@ -265,7 +283,7 @@
       "area": "motor",
       "priority": "P4",
       "title": "Separar alimentação/controle de programa em carriesProgram",
-      "status": "PENDING",
+      "status": "VALIDATED",
       "owner": "agente-b",
       "dependsOn": [
         "Q0-001"
@@ -275,15 +293,17 @@
         "src/engine/graph.js"
       ],
       "acceptance": "Nenhum consumidor trata PoE/AC/controle como caminho de programa; testes negativos.",
-      "evidence": [],
-      "updatedAt": "2026-12-05T20:48:25.940Z"
+      "evidence": [
+        "src/data/ports.js"
+      ],
+      "updatedAt": "2026-12-05T21:51:32.713Z"
     },
     {
       "id": "Q4-002",
       "area": "motor",
       "priority": "P4",
       "title": "Invariantes formais do motor e fuzzing",
-      "status": "PENDING",
+      "status": "VALIDATED",
       "owner": "agente-b",
       "dependsOn": [
         "Q4-001"
@@ -292,8 +312,10 @@
         "tests/engine-invariants.test.mjs"
       ],
       "acceptance": "15 invariantes, 100 grafos generativos sem resultado impossível.",
-      "evidence": [],
-      "updatedAt": "2026-12-05T20:48:25.940Z"
+      "evidence": [
+        "tests/engine-invariants.test.mjs"
+      ],
+      "updatedAt": "2026-12-05T21:51:32.713Z"
     },
     {
       "id": "Q4-003",
@@ -317,7 +339,7 @@
       "area": "integracao",
       "priority": "P5",
       "title": "Comparador com soluções reais",
-      "status": "PENDING",
+      "status": "VALIDATED",
       "owner": "agente-e",
       "dependsOn": [
         "Q0-001"
@@ -327,15 +349,17 @@
         "src/ui/comparator.js"
       ],
       "acceptance": "getSolutions real; sem revelar resposta competitiva fora das regras de ajuda.",
-      "evidence": [],
-      "updatedAt": "2026-12-05T20:48:25.940Z"
+      "evidence": [
+        "src/ui/extras.js"
+      ],
+      "updatedAt": "2026-12-05T21:51:32.713Z"
     },
     {
       "id": "Q5-002",
       "area": "integracao",
       "priority": "P5",
       "title": "Editor com onTest funcional",
-      "status": "PENDING",
+      "status": "VALIDATED",
       "owner": "agente-e",
       "dependsOn": [
         "Q0-001"
@@ -345,15 +369,17 @@
         "src/ui/editor.js"
       ],
       "acceptance": "Criar→validar→testar a bancada real sem XP oficial.",
-      "evidence": [],
-      "updatedAt": "2026-12-05T20:48:25.940Z"
+      "evidence": [
+        "src/ui/extras.js"
+      ],
+      "updatedAt": "2026-12-05T21:51:32.713Z"
     },
     {
       "id": "Q5-003",
       "area": "integracao",
       "priority": "P5",
       "title": "Evidências automáticas no ciclo de produção",
-      "status": "PENDING",
+      "status": "VALIDATED",
       "owner": "agente-e",
       "dependsOn": [
         "Q5-001",
@@ -364,15 +390,17 @@
         "src/data/production-flow.js"
       ],
       "acceptance": "Montagem/ensaio/operação validados por estado real, não texto manual.",
-      "evidence": [],
-      "updatedAt": "2026-12-05T20:48:25.940Z"
+      "evidence": [
+        "src/data/event-cycle.js"
+      ],
+      "updatedAt": "2026-12-05T21:51:32.713Z"
     },
     {
       "id": "Q5-004",
       "area": "integracao",
       "priority": "P5",
       "title": "Produção jogável passo a passo",
-      "status": "PENDING",
+      "status": "VALIDATED",
       "owner": "agente-d",
       "dependsOn": [
         "Q5-003"
@@ -382,8 +410,10 @@
         "src/data/production-flow.js"
       ],
       "acceptance": "Jogador executa 17 etapas com consequências; QA por cliques, sem estado injetado.",
-      "evidence": [],
-      "updatedAt": "2026-12-05T20:48:25.940Z"
+      "evidence": [
+        "src/ui/production-flow.js"
+      ],
+      "updatedAt": "2026-12-05T21:51:32.713Z"
     },
     {
       "id": "Q6-001",
@@ -407,7 +437,7 @@
       "area": "operacao",
       "priority": "P6",
       "title": "Fontes derivadas da montagem real",
-      "status": "PENDING",
+      "status": "VALIDATED",
       "owner": "agente-d",
       "dependsOn": [
         "Q5-004"
@@ -416,8 +446,10 @@
         "src/ui/operation-stations.js"
       ],
       "acceptance": "N câmeras montadas ⇒ N fontes; perda de energia falha a fonte.",
-      "evidence": [],
-      "updatedAt": "2026-12-05T20:48:25.940Z"
+      "evidence": [
+        "src/ui/operation-stations.js"
+      ],
+      "updatedAt": "2026-12-05T21:51:32.713Z"
     },
     {
       "id": "Q7-001",

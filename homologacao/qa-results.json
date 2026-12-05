@@ -1,7 +1,7 @@
 {
-  "pass": 830,
+  "pass": 950,
   "fail": 0,
-  "note": "37 QAs: 36 carreira inicial; 18 operador; 23 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 27 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte; 52 bancada; 47 operação; 12 cronômetro/idioma; 9 financeiro; 49 dia/loja; 6 ensaio; 49 formação; 49 estações; 41 gestão; 42 planejamento; 31 editor; 30 integrações; 19 replay host; 7 desempenho. Competências 13, capas 6, sinal visual 19, ciclo 30. Produção integrada 10.",
+  "note": "37 QAs: 36 carreira inicial; 18 operador; 23 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 27 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte; 52 bancada; 47 operação; 12 cronômetro/idioma; 9 financeiro; 49 dia/loja; 6 ensaio; 49 formação; 49 estações; 41 gestão; 42 planejamento; 31 editor; 30 integrações; 19 replay host; 7 desempenho. Competências 13, capas 6, sinal visual 19, ciclo 30. Produção integrada 10. Rodada qualidade: +40 QAs, 950 verificações.",
   "portal": {
     "pass": 27,
     "fail": 0
@@ -149,6 +149,22 @@
   },
   "producaoIntegrada": {
     "pass": 10,
+    "fail": 0
+  },
+  "producaoJogavel": {
+    "pass": 6,
+    "fail": 0
+  },
+  "acessibilidade": {
+    "pass": 7,
+    "fail": 0
+  },
+  "responsividade": {
+    "pass": 99,
+    "fail": 0
+  },
+  "integracao": {
+    "pass": 8,
     "fail": 0
   }
 }

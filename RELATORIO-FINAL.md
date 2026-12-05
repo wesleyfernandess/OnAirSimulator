@@ -70,6 +70,9 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 - **Ciclo do evento:** 17 etapas integráveis, do briefing ao fechamento financeiro; supervisor com config pronta.
 - **i18n contratual:** `strings.js` com pt/en/es lado a lado, `t()`/`tx()` e testes de chave, placeholder e vocabulário.
 - **Produção integrada:** demonstração real de futebol/futsal com 17 etapas, contrato → visita → patrimônio/equipe → transporte → montagem → ensaio → operação → replay → falhas → fechamento → avaliação; 10/10 no QA, sem declarar vMix/OBS reais.
+- **Produção jogável:** mesmo percurso executado pelo jogador, com ações reais e evidência `demo:false` — `qa_producao_jogavel.py` 6/6 e 17/17 etapas por cliques.
+- **Auditoria e segurança:** 39 achados classificados; recompensas serializadas por usuário, ranking separado por modo/dificuldade/versão, modos de treino sem recompensa, hashes obrigatórios em versões novas e saves migrados no bootstrap.
+- **Qualidade visual e acessibilidade:** design system com tokens, 11 resoluções × 3 idiomas sem overflow (99/99), foco preso em modais e alvos de toque ≥44px (7/7).
 - **House mix:** terminologia padronizada em toda a interface e nos dados editados.
 - **Planejamento:** planta 2D, visita técnica com consequências, documentação automática (SVG/JSON/CSV/HTML), 8 presets e comparador de soluções.
 - **Editor:** cenários declarativos validados, import/export JSON e treinamentos personalizados sem código arbitrário.
@@ -102,8 +105,8 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 | Chamados SOS | **20** |
 | Certificações internas | **10** |
 | Ícones | **191** |
-| Testes Node | **732/732** |
-| Verificações de navegador | **830/830** |
+| Testes Node | **757/757** |
+| Verificações de navegador | **950/950** |
 
 As metas de **61 fases** e **420 itens** foram atingidas com referências, alternativas, testes de integridade e QA de navegador. O backlog em `homologacao/backlog.json` mantém o que ainda falta em operação integrada, avaliações de capítulo, online hospedado e conteúdo avançado.
 
@@ -111,7 +114,7 @@ As metas de **61 fases** e **420 itens** foram atingidas com referências, alter
 
 | Teste | Resultado |
 |---|---|
-| `npm test` | **732/732** |
+| `npm test` | **757/757** |
 | QA carreira inicial (`qa_carreira_inicial.py`) | **36/36** |
 | QA operador (`qa_operador.py`) | **18/18** |
 | QA catálogo (`qa_catalogo.py`) | **23/23** |
