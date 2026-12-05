@@ -2,6 +2,7 @@
 Uso: python tests/e2e/qa_sandbox.py (lê homologacao/server.port) ou QA_PORT=<porta>."""
 import os, sys
 from playwright.sync_api import sync_playwright
+from _seed import seed_intro
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 PORT = os.environ.get('QA_PORT')
@@ -52,6 +53,7 @@ def add(pg, term):
 with sync_playwright() as p:
     browser = p.chromium.launch()
     page = browser.new_page(viewport={'width': 1440, 'height': 900})
+    seed_intro(page)
     page.on('console', lambda m: CONSOLE.append(m.text) if m.type == 'error' else None)
     page.on('pageerror', lambda e: CONSOLE.append(str(e)))
     page.goto(f'{BASE}/index.html')
@@ -91,6 +93,7 @@ with sync_playwright() as p:
     check('bancada do sandbox é salva à parte', page.evaluate("!!localStorage.getItem('onair-sandbox-bancada-v1')"))
 
     mobile = browser.new_page(viewport={'width': 390, 'height': 844})
+    seed_intro(mobile)
     mobile.on('console', lambda m: CONSOLE.append(m.text) if m.type == 'error' else None)
     mobile.on('pageerror', lambda e: CONSOLE.append(str(e)))
     mobile.goto(f'{BASE}/index.html')

@@ -17,7 +17,7 @@ Objetivo: substituir o começo “tutorial + Fórum” por uma sequência de 8 t
 
 | # | ID | Título | Conceito | Validação |
 |---|---|---|---|---|
-| 01 | `f0-tutorial` | Conhecendo a bancada | Câmera, monitor, energia e HDMI local | câmera ligada, monitor mostrando a câmera |
+| 01 | `f0-tutorial` | Conhecendo a bancada | Câmera, monitor, tripé e energia | câmera e monitor ativos, tripé na câmera |
 | 02 | `f0-02-energia` | Ligando a câmera | Entrada AC, saída da tomada | câmera ativa |
 | 03 | `f0-03-imagem` | Minha primeira imagem | HDMI câmera → monitor | `shows` monitor ← câmera |
 | 04 | `f0-04-audio` | Meu primeiro áudio | Microfone → mesa de som | `fed` mesa de som |
@@ -25,6 +25,18 @@ Objetivo: substituir o começo “tutorial + Fórum” por uma sequência de 8 t
 | 06 | `f0-06-captura` | Capturando a câmera | Captura HDMI → USB no computador | computador ativo e caminho da câmera |
 | 07 | `f0-07-transmissao` | Primeira transmissão | Computador → internet | `reach` câmera e mixer |
 | 08 | `f0-08-avaliacao` | Avaliação do assistente | Montagem simples completa | câmera, mixer, monitor, tripé, tudo ativo e verba |
+
+## Estado
+
+Implementado e validado em 2026-12-05. A1–A8 estão em `src/data/intro.js`; a promoção e o desbloqueio
+por competência ficam em `src/data/career.js`; o instrutor e o catálogo contextual ficam em `src/ui/app.js`.
+O QA `tests/e2e/qa_carreira_inicial.py` cobre 36 verificações, do primeiro passo à promoção.
+
+## Capítulo seguinte
+
+- **B1 · Gravando um podcast** (`b1-gravacao`): gravação local sem internet, distribuidor, monitor e dois gravadores.
+- **B2 · Reunião híbrida** (`b2-reuniao`): câmera e microfone no computador, TV da sala e transmissão.
+- F1 só libera depois de B2. B1/B2 estão em `src/data/operator.js` e no QA `tests/e2e/qa_operador.py`.
 
 ## Promoção
 
@@ -38,7 +50,7 @@ Objetivo: substituir o começo “tutorial + Fórum” por uma sequência de 8 t
 - Cartões A1–A8 na tela de fases.
 - Instrutor/coach contextual na primeira etapa, destacando catálogo, portas e erros.
 - Portal lista as 8 etapas e o estado de conclusão.
-- F1–F16 continuam visíveis nos capítulos seguintes.
+- F1–F20 e C1–C6 continuam visíveis nos capítulos seguintes.
 
 ## Critérios de aceite
 
@@ -51,7 +63,8 @@ Objetivo: substituir o começo “tutorial + Fórum” por uma sequência de 8 t
 
 ## Fora deste lote
 
-- 60 fases completas.
+- 60 fases completas (a campanha tem 36).
 - Novas capacidades de motor (P10, alto-falante, controle, Dante, NDI).
+- Inspector, planta física, ensaio e operação integrada.
 - Capas e vídeos.
-- PR para o Wesley: só depois da homologação do Eddy.
+- PR para o Wesley: só depois da homologação do Eddy, em um PR único consolidado.

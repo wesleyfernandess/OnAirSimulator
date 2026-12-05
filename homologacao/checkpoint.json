@@ -1,98 +1,136 @@
 {
-    "version":  1,
-    "project":  "OnAirSimulator",
-    "branch":  "eddy/homologacao-expansao",
-    "baseline":  "a1bfbaa",
-    "status":  "PAUSED",
-    "done":  false,
-    "session":  12,
-    "currentTask":  "P1-007",
-    "nextTask":  null,
-    "lastCommit":  "18dc049",
-    "lastStableCommit":  "18dc049",
-    "tests":  {
-                  "node":  "147/147",
-                  "browser":  "18/18 jogo; 28/28 enciclopedia; 12/12 academia; 12/12 sandbox; 13/13 SOS; 13/13 tutorial; 8/8 esportes; 17/17 portal"
-              },
-    "blockers":  [
-                     "Claude Code CLI sem autenticacao valida neste ambiente (Invalid API key). Usar perfil OpenCode."
-                 ],
-    "notes":  "Lote 2 concluido: tutorial/carreira/capitulos, fases 14-20, 92 equipamentos, 147/147 testes. Supervisor parado; PR #29 recolhido para nao entregar antes da hora. Proximo passo: revisar o lote completo e decidir extensoes de motor para 150-200/40-50.",
-    "updatedAt":  "2026-12-05T09:53:53.5238267-03:00",
-    "autonomy":  {
-                     "supervisorTest":  "PASS mock (2 sessoes) + PASS real OpenCode (2 sessoes)",
-                     "executor":  "OpenCode real; Claude Code com auth invalida",
-                     "supervisorActive":  false,
-                     "portal":  "http://127.0.0.1:61951/homologacao/index.html",
-                     "evidence":  "homologacao/evidencias/autonomy-test.json"
-                 },
-    "package":  "release-homologacao/OnAirSimulator-Homologacao.zip",
-    "counts":  {
-                   "equipment":  92,
-                   "selectable":  87,
-                   "phases":  20,
-                   "tutorial":  1,
-                   "cards":  21,
-                   "icons":  191
-               },
-    "difficulty":  {
-                       "profiles":  [
-                                        "facil",
-                                        "normal",
-                                        "profissional"
-                                    ],
-                       "default":  "normal",
-                       "selector":  "#bDiff"
-                   },
-    "encyclopedia":  {
-                         "status":  "ready",
-                         "entry":  "#bEncy",
-                         "tests":  "28/28"
-                     },
-    "academy":  {
-                    "status":  "ready",
-                    "entry":  "#bAcademy",
-                    "exercises":  6,
-                    "tests":  "12/12"
-                },
-    "sandbox":  {
-                    "status":  "ready",
-                    "entry":  "#bSandbox",
-                    "tests":  "12/12",
-                    "noCareer":  true
-                },
-    "sos":  {
-                "status":  "ready",
-                "entry":  "#bSos",
-                "challenges":  10,
-                "tests":  "13/13",
-                "noCareer":  true
-            },
-    "tutorial":  {
-                     "status":  "ready",
-                     "entry":  "Comece por aqui",
-                     "id":  "f0-tutorial",
-                     "tests":  "10/10"
-                 },
-    "career":  {
-                   "roles":  [
-                                 "Assistente de montagem",
-                                 "Operador de montagem",
-                                 "Operador de corte",
-                                 "Técnico de vídeo",
-                                 "Coordenador técnico",
-                                 "Diretor técnico"
-                             ],
-                   "promotionAfterTutorial":  "Operador de montagem"
-               },
-    "sports":  {
-                   "status":  "ready",
-                   "phases":  [
-                                  "f17-volei",
-                                  "f18-basquete",
-                                  "f19-futebol",
-                                  "f20-kart"
-                              ],
-                   "tests":  "8/8"
-               }
+  "version": 1,
+  "project": "OnAirSimulator",
+  "branch": "eddy/homologacao-expansao",
+  "baseline": "a1bfbaa",
+  "status": "PAUSED",
+  "done": false,
+  "session": 14,
+  "currentTask": "ONLINE-003",
+  "nextTask": "P5-002",
+  "lastCommit": "94a1443",
+  "lastStableCommit": "94a1443",
+  "tests": {
+    "node": "195/195",
+    "browser": "224/224 (36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 jogo; 21 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online)"
+  },
+  "blockers": [
+    "Claude Code CLI sem autenticação válida neste ambiente (Invalid API key). Executor real: OpenCode.",
+    "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
+  ],
+  "notes": "Sessão 14 consolidou carreira A1-A8, B1-B2, taxonomia de 12 departamentos, Equipe, catálogo contextual, C1-C6, Academia 20, SOS 20, 122 itens e a fundação online local (migrations/RLS/serviços/UI/fallback visitante). OTP público, SMTP, sync entre dois navegadores e ranking real continuam pendentes de projeto autorizado. Próximo passo: PR único consolidado e revisão do Eddy.",
+  "updatedAt": "2026-12-05T19:00:00.000Z",
+  "autonomy": {
+    "supervisorTest": "PASS mock (2 sessões) + PASS real OpenCode (2 sessões)",
+    "executor": "OpenCode real; Claude Code com auth inválida",
+    "supervisorActive": false,
+    "portal": "http://127.0.0.1:61951/homologacao/index.html",
+    "evidence": "homologacao/evidencias/autonomy-test.json",
+    "nextTask": "ONLINE-002"
+  },
+  "package": "release-homologacao/OnAirSimulator-Homologacao.zip",
+  "counts": {
+    "equipment": 122,
+    "selectable": 117,
+    "catalog": 100,
+    "professionals": 17,
+    "fixed": 5,
+    "departments": 12,
+    "phases": 36,
+    "intro": 8,
+    "operator": 2,
+    "production": 26,
+    "cards": 36,
+    "icons": 191
+  },
+  "difficulty": {
+    "profiles": ["facil", "normal", "profissional"],
+    "default": "normal",
+    "training": "travado no primeiro dia e nas fases guiadas",
+    "recommended": "fácil até nível 3; normal até 16; profissional a partir de 17",
+    "selector": "#bDiff"
+  },
+  "encyclopedia": {
+    "status": "ready",
+    "entry": "#bEncy",
+    "tests": "28/28",
+    "taxonomy": "department/category/subcategory/tier/capacity"
+  },
+  "academy": {
+    "status": "ready",
+    "entry": "#bAcademy",
+    "exercises": 20,
+    "tests": "14/14"
+  },
+  "sandbox": {
+    "status": "ready",
+    "entry": "#bSandbox",
+    "tests": "12/12",
+    "noCareer": true
+  },
+  "sos": {
+    "status": "ready",
+    "entry": "#bSos",
+    "challenges": 20,
+    "tests": "14/14",
+    "noCareer": true
+  },
+  "tutorial": {
+    "status": "ready",
+    "entry": "Assistente de montagem",
+    "id": "f0-tutorial",
+    "stages": 8,
+    "tests": "36/36",
+    "promotion": "A1-A8 concluídas promovem a Operador de montagem"
+  },
+  "career": {
+    "roles": [
+      "Assistente de montagem",
+      "Operador de montagem",
+      "Operador de corte",
+      "Técnico de vídeo",
+      "Coordenador técnico",
+      "Diretor técnico"
+    ],
+    "promotionAfterAssistant": "Operador de montagem",
+    "rule": "competência (A1-A8) + fases de cargo; XP é indicador, não substitui a avaliação"
+  },
+  "campaign": {
+    "chapters": [
+      "Assistente de montagem",
+      "Operador de montagem",
+      "Fundamentos",
+      "Pequenas produções",
+      "Eventos sociais e corporativos",
+      "Música e entretenimento",
+      "Esportes",
+      "Televisão"
+    ],
+    "newPhases": ["c1-esports", "c2-aula-magna", "c3-feira-negocios", "c4-show-acustico", "c5-podcast-plateia", "c6-treinamento-encoder"],
+    "localRecording": ["b1-gravacao"],
+    "tests": "195/195 unitárias + 224/224 navegador"
+  },
+  "catalog": {
+    "taxonomy": "src/data/taxonomy.js",
+    "departments": 12,
+    "teamTab": true,
+    "contextual": "A1-A8 e B1-B2",
+    "variants": [
+      "switcher-sdi-16", "cap-hdmi-8", "dist-hdmi-8", "mesa-digital-48", "switch-rede-16",
+      "nobreak", "projetor", "painel-led", "rack-12u", "case-rack",
+      "gerador", "dist-sdi-8", "cap-sdi-8", "switch-rede-24", "slider", "grua",
+      "suporte-monitor", "truss", "tela-projecao", "processadora-led"
+    ],
+    "professionals": 17,
+    "tests": "45/45 catálogo + 22/22 navegador"
+  },
+  "online": {
+    "status": "foundation-local",
+    "supabaseProject": null,
+    "otpPublic": false,
+    "syncValidated": false,
+    "rankingsLive": false,
+    "tests": "195/195 Node; 14/14 QA visitante; 100/100 docs estáticos",
+    "note": "Migrations/RLS/Edge Functions esqueleto, serviços auth/progress/storage/sync/rankings, UI e docs. Sem projeto hospedado, SMTP ou credenciais, login público, sync real e ranking seguro não são declarados."
+  }
 }

@@ -48,22 +48,25 @@
           <div id="readyList"></div>
         </div>
         <div class="panel">
-          <h2>Modos planejados</h2>
-          <p class="small muted">Só aparecem aqui sem botão de abrir enquanto não existir implementação real. A enciclopédia já tem uma versão parcial na aba Equipamentos.</p>
+          <h2>Modos e online</h2>
+          <p class="small muted">Só aparece sem botão de abrir o que ainda não tem implementação real. A fundação online preserva o modo visitante.</p>
           <div id="modesList"></div>
+          <p class="small muted" style="margin-top:10px">Online: fundação local de schema/RLS/serviços. OTP público, SMTP e sincronização real dependem de um projeto Supabase autorizado; nada disso é declarado como validado sem teste externo.</p>
         </div>
       </div>
       <div>
         <div class="panel">
           <h2>Como revisar</h2>
           <ol class="small" style="padding-left:18px;color:#c6ccd5">
-            <li>Abra o jogo e jogue a Fase 1 até o “No ar”.</li>
-            <li>Abra a aba Equipamentos e confira os 45 itens novos.</li>
-            <li>Abra a aba Fases e leia os briefings 5–10.</li>
-            <li>Teste em 390 px de largura.</li>
-            <li>Marque a checklist na aba Revisão do Eddy.</li>
+            <li>Abra o jogo: a carreira começa em A1 · Conhecendo a bancada.</li>
+            <li>Siga o instrutor, erre uma conexão de propósito e confira o feedback.</li>
+            <li>Conclua A1–A8 e veja a promoção para Operador de montagem.</li>
+            <li>Jogue B1 (gravação local, sem internet) e B2 (reunião híbrida).</li>
+            <li>Abra a aba Fases e confira o total real, a próxima missão destacada e as fases novas.</li>
+            <li>Teste o modo visitante e o aviso de que o online não está configurado.</li>
+            <li>Teste no desktop e em 390 px; marque a checklist na aba Revisão do Eddy.</li>
           </ol>
-          <div class="note"><b>Importante:</b> marcar a checklist local não é aprovar merge. O PR #27 continua separado e depende do Wesley.</div>
+          <div class="note"><b>Importante:</b> marcar a checklist local não é aprovar merge. O PR #27 continua separado e depende do Wesley. O PR #29 está fechado até a entrega consolidada.</div>
         </div>
         <div class="panel">
           <h2>Limites desta homologação</h2>
@@ -77,10 +80,19 @@
     <h2>Equipamentos</h2>
     <p class="lead">Galeria gerada de <span class="mono">src/data/equipment.js</span>. Os ícones vêm de <span class="mono">assets/icons/</span>; itens sem imagem usam o ícone de traço do jogo.</p>
     <div class="controls">
-      <input id="equipSearch" type="search" placeholder="Buscar por nome, descrição, role ou ID…" aria-label="Buscar equipamento">
-      <select id="equipCat" aria-label="Filtrar por categoria"><option value="all">Todas as categorias</option></select>
+      <input id="equipSearch" type="search" placeholder="Buscar por nome, descrição, departamento, categoria, role ou ID." aria-label="Buscar equipamento">
+      <select id="equipDept" aria-label="Filtrar por departamento"><option value="all">Todos os departamentos</option></select>
+      <select id="equipKind" aria-label="Filtrar por tipo">
+        <option value="all">Todos os tipos</option>
+        <option value="equipment">Equipamentos</option>
+        <option value="professional">Equipe profissional</option>
+        <option value="support">Suportes</option>
+        <option value="consumable">Consumíveis</option>
+        <option value="fixed">Infraestrutura fixa</option>
+      </select>
       <span class="tag" id="equipCount">—</span>
     </div>
+    <div id="equipSummary" class="small muted"></div>
     <div class="eqgrid" id="equipGrid"></div>
   </section>
 
@@ -158,7 +170,7 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = (n) => n == null ? '—' : '$ ' + Number(n).toLocaleString('pt-BR');
-const state = { data: null, q: '', cat: 'all' };
+const state = { data: null, q: '', dept: 'all', kind: 'all' };
 const reviewItems = [
   ['game', 'Abri o jogo e cheguei à bancada'],
   ['f1', 'Joguei a Fase 1 até o “No ar”'],
@@ -196,9 +208,10 @@ function renderOverview(d) {
     <span class="tag">${d.browser.pass != null ? `${esc(d.browser.pass)}/${esc(d.browser.pass + d.browser.fail)} browser` : 'browser não executado'}</span>`;
 
   $('#metrics').innerHTML = [
-    ['Equipamentos', d.counts.equipment, 'meta 150–200', Math.min(100, d.counts.equipment / 150 * 100)],
-    ['Selecionáveis', d.counts.selectable, 'catálogo da bancada', Math.min(100, d.counts.selectable / 150 * 100)],
-    ['Fases', d.counts.phases, 'meta 40–50', Math.min(100, d.counts.phases / 40 * 100)],
+    ['Equipamentos', d.counts.equipment, 'meta de biblioteca 400', Math.min(100, d.counts.equipment / 400 * 100)],
+    ['Selecionáveis', d.counts.catalog ?? d.counts.selectable, `bancada + ${d.counts.professionals} profissionais`, Math.min(100, d.counts.selectable / 400 * 100)],
+    ['Departamentos', d.counts.departments, `${d.counts.professionals} profissionais separados`, 100],
+    ['Fases', d.counts.phases, 'meta ~60', Math.min(100, d.counts.phases / 60 * 100)],
     ['Ícones', d.counts.icons, `${d.counts.missingIcons} sem arquivo`, 100],
     ['Testes Node', `${d.tests.pass}/${d.tests.pass + d.tests.fail}`, d.tests.fail === 0 ? 'verde' : 'falhando', d.tests.fail === 0 ? 100 : 30],
     ['Navegador', d.browser.pass != null ? `${d.browser.pass}/${d.browser.pass + d.browser.fail}` : '—', 'desktop + 390 px', d.browser.pass != null ? 100 : 0],
@@ -207,48 +220,66 @@ function renderOverview(d) {
 
   $('#readyList').innerHTML = `
     <ul class="small" style="padding-left:18px;color:#c6ccd5">
-      <li><b>${d.counts.equipment}</b> equipamentos cadastrados, <b>${d.counts.selectable}</b> selecionáveis.</li>
-      <li><b>${d.counts.phases}</b> fases com solução de referência validada pelo motor.</li>
+      <li><b>${d.counts.equipment}</b> itens cadastrados em <b>${d.counts.departments}</b> departamentos, <b>${d.counts.selectable}</b> selecionáveis e <b>${d.counts.professionals}</b> profissionais separados.</li>
+      <li><b>${d.counts.phases}</b> fases com solução de referência validada pelo motor: <b>${d.counts.intro}</b> do primeiro dia, <b>${d.counts.operator}</b> de operador e <b>${d.counts.production}</b> de produção.</li>
+      <li>Carreira inicial com instrutor contextual, erro sem punição permanente e promoção por competência na A8.</li>
+      <li>B1 gravação local sem internet e B2 reunião híbrida com tela na sala.</li>
       <li>Busca no catálogo, roles documentados e testes de integridade.</li>
       <li><b>Enciclopédia</b> integrada ao catálogo, com portas, cabos, papéis e glossário.</li>
-      <li>Três dificuldades com seletor na bancada e carreira protegida.</li>
+      <li>Dificuldade recomendada sobe com a campanha; treinamento e fases guiadas ficam travados.</li>
+      <li>Academia, Sandbox, SOS e portal de homologação funcionando.</li>
       <li>Supervisor de continuidade com lock, timeout e teste de duas sessões.</li>
       <li>Este portal gerado de <span class="mono">homologacao/data.json</span>.</li>
     </ul>`;
 
   $('#modesList').innerHTML = [
-    ['Enciclopédia', 'Pronto', 'Consulta integrada ao jogo: portas, cabos, papéis, glossário e busca. Abra o jogo e clique em Enciclopédia.', 'ok'],
-    ['Academia', 'Planejado', 'Exercícios curtos de conectores, energia, áudio e vídeo.', 'plan'],
-    ['Sandbox', 'Planejado', 'Montagem livre sem briefing e sem recompensa de campanha.', 'plan'],
-    ['SOS', 'Planejado', 'Diagnóstico de falhas reproduzíveis sobre uma produção montada.', 'plan'],
-    ['Operação integrada', 'Planejado', 'As fontes do corte virem do setup montado.', 'plan'],
+    ['Carreira inicial', 'Pronto', 'A1–A8 com instrutor, erros de treinamento e promoção para Operador de montagem.', 'ok'],
+    ['Enciclopédia', 'Pronto', 'Consulta integrada ao jogo: portas, cabos, papéis, glossário e busca.', 'ok'],
+    ['Academia', '20 exercícios', 'Treino curto de conectores, energia, áudio, vídeo e rede.', 'ok'],
+    ['Sandbox', 'Pronto', 'Montagem livre sem briefing e sem recompensa de campanha.', 'ok'],
+    ['SOS', '20 chamados', 'Diagnóstico de falhas reproduzíveis sobre uma produção montada.', 'ok'],
+    ['Operação integrada', 'Bloqueado', 'As fontes do corte virem do setup montado; depende do contrato do motor de corte.', 'bad'],
+    ['Online / Supabase', 'Fundação local', 'Schema, RLS, serviços e fallback visitante; OTP público e sync real dependem de projeto autorizado.', 'warn'],
   ].map(([name, status, desc, cls]) => `<div style="padding:9px 0;border-bottom:1px solid var(--line)"><b>${esc(name)}</b> <span class="tag ${cls}">${esc(status)}</span><div class="small muted">${esc(desc)}</div></div>`).join('');
 
   $('#limitsList').innerHTML = `
     <ul style="padding-left:18px;color:#c6ccd5">
-      <li>Não é a versão oficial nem substitui o PR #27.</li>
+      <li>Não é a versão oficial nem substitui o PR #27; o PR #29 está fechado.</li>
+      <li>A meta de ~60 fases não foi atingida: existem <b>${d.counts.phases}</b> fases jogáveis.</li>
+      <li>A meta de biblioteca de ~400 itens não foi atingida: existem <b>${d.counts.equipment}</b> itens, <b>${d.counts.selectable}</b> selecionáveis.</li>
+      <li>Academia e SOS têm 20 itens cada; a revisão de progressão e novos cenários continua no backlog.</li>
       <li>GC, replay, PTZ, matriz, in-ear e intercom usam abstrações documentadas.</li>
       <li>NDI, PoE, Dante, phantom, distância de cabo e redundância automática ainda não são simulados.</li>
-      <li>O portal mostra o estado real; modos sem implementação ficam marcados como planejados.</li>
+      <li>A integração montagem × operação está bloqueada pelo contrato do motor de corte.</li>
+      <li>O modo online está em fundação local: não há projeto Supabase hospedado, SMTP ou credenciais nesta entrega.</li>
+      <li>Login público, sincronização entre dois navegadores e ranking seguro só serão declarados após configuração e QA externos.</li>
     </ul>`;
 }
 
 function renderEquipment() {
   const d = state.data;
   const q = state.q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const dept = d.departments.find((x) => x.id === state.dept);
+  const catName = (dep, cat) => d.departments.find((x) => x.id === dep)?.categories.find((c) => c.id === cat)?.name || cat;
   const list = d.equipment.filter((e) => {
-    const hay = `${e.name} ${e.desc} ${e.cat} ${e.id} ${e.roles.join(' ')}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    return (state.cat === 'all' || e.cat === state.cat) && (!q || hay.includes(q));
+    const hay = `${e.name} ${e.desc} ${e.cat} ${e.department} ${e.category} ${e.subcategory} ${e.tier} ${e.id} ${e.roles.join(' ')}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return (state.dept === 'all' || e.department === state.dept)
+      && (state.kind === 'all' || e.kind === state.kind)
+      && (!q || hay.includes(q));
   });
   $('#equipCount').textContent = `${list.length} de ${d.counts.equipment}`;
+  $('#equipSummary').textContent = dept
+    ? `${dept.name} · ${dept.categories.length} categorias · ${dept.categories.map((c) => c.name).join(' · ')}`
+    : `${d.counts.departments} departamentos · ${d.counts.professionals} profissionais separados da bancada`;
   $('#equipGrid').innerHTML = list.map((e) => {
     const art = e.img && e.iconOk
       ? `<img src="../assets/icons/${esc(e.img)}.webp" alt="" loading="lazy" decoding="async">`
       : `<div class="ph">${e.img ? 'ícone ausente' : 'ícone de traço'}</div>`;
     const ports = e.ports.length
-      ? e.ports.map((p) => `<span class="chip ${p.dir}">${p.dir === 'in' ? 'IN' : 'OUT'} ${esc(p.type.toUpperCase())}${p.req ? ' · req' : ''}</span>`).join('')
+      ? e.ports.slice(0, 12).map((p) => `<span class="chip ${p.dir}">${p.dir === 'in' ? 'IN' : 'OUT'} ${esc(p.type.toUpperCase())}${p.req ? ' · req' : ''}</span>`).join('') + (e.ports.length > 12 ? `<span class="chip">+${e.ports.length - 12}</span>` : '')
       : '<span class="chip">sem portas</span>';
-    return `<article class="eq">${art}<div><h3>${esc(e.name)}</h3><div class="sub">${esc(e.cat)} · ${money(e.price)}${e.fixed ? ' · fixo do local' : ''}</div><p>${esc(e.desc)}</p><div class="chips">${ports}</div></div></article>`;
+    const tags = (e.tags || []).slice(0, 6).map((t) => `<span class="chip">${esc(t)}</span>`).join('');
+    return `<article class="eq">${art}<div><h3>${esc(e.name)}</h3><div class="sub">${esc(catName(e.department, e.category))} › ${esc(e.subcategory)} · <b>${esc(e.tier)}</b> · ${money(e.price)}${e.fixed ? ' · fixo do local' : ''}</div><p>${esc(e.desc)}</p><div class="chips"><span class="chip">${esc(e.kind)}</span>${e.capacity ? `<span class="chip">${esc(e.capacity)}</span>` : ''}${ports}</div><div class="chips">${tags}</div></div></article>`;
   }).join('') || '<p class="muted">Nenhum equipamento encontrado.</p>';
 }
 
@@ -256,7 +287,7 @@ function renderPhases() {
   const d = state.data;
   const card = (p) => `
     <article class="phase">
-      <div class="row"><span class="tag">Nível ${esc(p.minLevel)}</span><span class="tag ${p.referenceOk ? 'ok' : 'bad'}">${p.referenceOk ? 'referência ok' : 'referência falha'}</span><span class="tag ${p.stars === 3 ? 'ok' : 'warn'}">${esc(p.stars ?? '—')}★</span></div>
+      <div class="row"><span class="tag">Nível ${esc(p.minLevel)}</span><span class="tag">Rec. ${esc(p.recommended || 'normal')}</span><span class="tag ${p.referenceOk ? 'ok' : 'bad'}">${p.referenceOk ? 'referência ok' : 'referência falha'}</span><span class="tag ${p.stars === 3 ? 'ok' : 'warn'}">${esc(p.stars ?? '—')}★</span></div>
       <h3>${esc(p.title)}</h3>
       <span class="who">${esc(p.client)}</span>
       <p class="small" style="color:#c6ccd5">${esc(p.summary)}</p>
@@ -319,8 +350,10 @@ fetch('data.json')
   .then((r) => { if (!r.ok) throw new Error(`data.json: HTTP ${r.status}`); return r.json(); })
   .then((d) => {
     state.data = d;
-    const cats = ['all', ...d.categories];
-    $('#equipCat').innerHTML = cats.map((c) => `<option value="${esc(c)}">${c === 'all' ? 'Todas as categorias' : esc(c)}</option>`).join('');
+    $('#equipDept').innerHTML = ['all', ...d.departments.map((x) => x.id)].map((id) => {
+      const dep = d.departments.find((x) => x.id === id);
+      return `<option value="${esc(id)}">${id === 'all' ? 'Todos os departamentos' : esc(dep.name)}</option>`;
+    }).join('');
     renderOverview(d);
     renderEquipment();
     renderPhases();
@@ -336,7 +369,8 @@ fetch('data.json')
 
 document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
 $('#equipSearch').addEventListener('input', (e) => { state.q = e.target.value; renderEquipment(); });
-$('#equipCat').addEventListener('change', (e) => { state.cat = e.target.value; renderEquipment(); });
+$('#equipDept').addEventListener('change', (e) => { state.dept = e.target.value; renderEquipment(); });
+$('#equipKind').addEventListener('change', (e) => { state.kind = e.target.value; renderEquipment(); });
 window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id) showTab(id); });
 </script>
 </body>

@@ -1,38 +1,18 @@
 {
-    "pass":  17,
-    "fail":  0,
-    "note":  "Portal 17/17; jogo 18/18; enciclopedia 28/28; academia 12/12; sandbox 12/12; SOS 13/13; tutorial 13/13; esportes 8/8.",
-    "portal":  {
-                   "pass":  17,
-                   "fail":  0
-               },
-    "game":  {
-                 "pass":  18,
-                 "fail":  0
-             },
-    "encyclopedia":  {
-                         "pass":  28,
-                         "fail":  0
-                     },
-    "academy":  {
-                    "pass":  12,
-                    "fail":  0
-                },
-    "sandbox":  {
-                    "pass":  12,
-                    "fail":  0
-                },
-    "sos":  {
-                "pass":  13,
-                "fail":  0
-            },
-    "tutorial":  {
-                     "pass":  13,
-                     "fail":  0
-                 },
-    "sports":  {
-                   "pass":  8,
-                   "fail":  0
-               },
-    "date":  "2026-12-05T09:53:53.6965597-03:00"
+  "pass": 224,
+  "fail": 0,
+  "note": "12 QAs: 36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 jogo; 21 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online visitante.",
+  "portal": { "pass": 21, "fail": 0 },
+  "game": { "pass": 18, "fail": 0 },
+  "career": { "pass": 36, "fail": 0 },
+  "operator": { "pass": 18, "fail": 0 },
+  "catalog": { "pass": 22, "fail": 0 },
+  "campaign2": { "pass": 19, "fail": 0 },
+  "encyclopedia": { "pass": 28, "fail": 0 },
+  "academy": { "pass": 14, "fail": 0 },
+  "sandbox": { "pass": 12, "fail": 0 },
+  "sos": { "pass": 14, "fail": 0 },
+  "sports": { "pass": 8, "fail": 0 },
+  "online": { "pass": 14, "fail": 0 },
+  "date": "2026-12-05T19:00:00.000Z"
 }
