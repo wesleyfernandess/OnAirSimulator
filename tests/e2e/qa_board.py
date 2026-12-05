@@ -1,0 +1,273 @@
+"""QA de navegador da frente de interface da bancada (#2, #20, #23).
+
+Cobre: organizar por zonas, snap na grade, filtro visual de cabos, painel de conexão
+recusada com dica progressiva, últimos erros e layout de 390 px.
+
+Uso: python tests/e2e/qa_board.py (lê homologacao/server.port) ou QA_PORT=<porta>.
+Screenshots e results.json em $QA_OUT (padrão: <temp>/qa-board).
+"""
+import json
+import os
+import sys
+import tempfile
+
+from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, os.path.dirname(__file__))
+from _seed import seed_intro  # noqa: E402
+
+try:
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+except Exception:
+    pass
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+PORT = os.environ.get('QA_PORT')
+if not PORT:
+    f = os.path.join(ROOT, 'homologacao', 'server.port')
+    if os.path.exists(f):
+        PORT = open(f, encoding='utf-8').read().strip()
+if not PORT:
+    print('Defina QA_PORT ou inicie INICIAR-ONAIR-HOMOLOGACAO.ps1.')
+    sys.exit(2)
+
+BASE = f'http://127.0.0.1:{PORT}'
+OUT = os.environ.get('QA_OUT', os.path.join(tempfile.gettempdir(), 'qa-board'))
+os.makedirs(OUT, exist_ok=True)
+RESULTS, CONSOLE = [], []
+
+
+def check(name, cond, info=''):
+    RESULTS.append((bool(cond), name, info))
+    print(('OK    ' if cond else 'FALHA ') + name + (f'  [{info}]' if info else ''))
+
+
+def finish(browser=None):
+    if browser is not None:
+        browser.close()
+    falhas = [r for r in RESULTS if not r[0]]
+    summary = {
+        'suite': 'board',
+        'pass': len(RESULTS) - len(falhas),
+        'fail': len(falhas),
+        'checks': [{'ok': ok, 'name': name, 'info': info} for ok, name, info in RESULTS],
+        'console': CONSOLE,
+        'base': BASE,
+    }
+    with open(os.path.join(OUT, 'results.json'), 'w', encoding='utf-8') as fh:
+        json.dump(summary, fh, ensure_ascii=False, indent=2)
+    print(f'\n{summary["pass"]}/{len(RESULTS)} verificações OK; resultados em {OUT}')
+    raise SystemExit(1 if falhas else 0)
+
+
+def watch(page):
+    page.on('console', lambda m: CONSOLE.append(f'{page.url}: {m.text}') if m.type == 'error' else None)
+    page.on('pageerror', lambda e: CONSOLE.append(f'{page.url}: {e}'))
+
+
+def enter_bench(page):
+    """Semeia a carreira (via seed_intro), escolhe a F1 pelo fluxo real e começa."""
+    seed_intro(page)
+    page.goto(f'{BASE}/index.html')
+    page.wait_for_timeout(700)
+    if page.locator('#fases.show').count():
+        page.locator('[data-play="f1-forum"]').click()
+        page.wait_for_selector('#brief.show')
+        page.evaluate("document.getElementById('bStart').click()")
+        page.wait_for_timeout(450)
+    return page.inner_text('#phase')
+
+
+def add_device(page, query, type_id):
+    page.fill('#catQ', query)
+    page.wait_for_timeout(220)
+    item = page.locator(f'#cat .item[data-add="{type_id}"]')
+    if item.count() != 1:
+        raise AssertionError(f'catálogo não achou {type_id} para a busca {query!r}')
+    item.click()
+    page.wait_for_timeout(350)
+
+
+def uids(page):
+    return page.evaluate("Object.fromEntries(window.OnAirBench.state.devices.map(d => [d.type, d.uid]))")
+
+
+def tap_port(page, uid, port):
+    """Clique real na porta (pointerdown/up), limpando o toast que cobre o rodapé no celular."""
+    sel = f'.port[data-uid="{uid}"][data-port="{port}"]'
+    page.locator(sel).scroll_into_view_if_needed()
+    page.locator(sel).click()
+    page.wait_for_timeout(140)
+    page.evaluate("document.getElementById('toast').classList.remove('show')")
+
+
+def try_invalid(page, from_uid, from_port, to_uid, to_port):
+    tap_port(page, from_uid, from_port)
+    tap_port(page, to_uid, to_port)
+    page.wait_for_selector('#connPanel:not([hidden])')
+    page.wait_for_timeout(120)
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+
+    # ---------- desktop ----------
+    ctx = browser.new_context(viewport={'width': 1440, 'height': 900})
+    page = ctx.new_page()
+    watch(page)
+    phase = enter_bench(page)
+    check('F1 abre na bancada', 'Fórum' in phase or 'Forum' in phase, phase)
+
+    check('barra da bancada existe', page.locator('#boardBar').is_visible())
+    check('botão Organizar tem aria-label', 'Organizar' in (page.get_attribute('#bOrganize', 'aria-label') or ''))
+    check('selo Acabamento visível', 'Acabamento' in page.inner_text('#finishBadge'), page.inner_text('#finishBadge'))
+    check('rótulos de zona no tabuleiro', page.locator('#zones .zone').count() == 3
+          and 'palco' in page.inner_text('#zones').lower() and 'saída' in page.inner_text('#zones').lower())
+
+    before_devs = page.evaluate('window.OnAirBench.state.devices.length')
+    add_device(page, 'camera de lente fixa', 'cam-fixa')
+    add_device(page, 'monitor 24', 'monitor')
+    add_device(page, 'monitor sdi', 'monitor-sdi')
+    after_devs = page.evaluate('window.OnAirBench.state.devices.length')
+    check('adiciona 2+ equipamentos pelo catálogo', after_devs - before_devs >= 2, f'{before_devs} -> {after_devs}')
+
+    ids = uids(page)
+    # Cabo HDMI válido: câmera -> monitor.
+    tap_port(page, ids['cam-fixa'], 'out-hdmi-1')
+    tap_port(page, ids['monitor'], 'in-hdmi-1')
+    page.wait_for_timeout(300)
+    cables_before = page.evaluate('window.OnAirBench.state.cables.length')
+    check('cabo HDMI criado pela interface', cables_before == 1, f'cabos={cables_before}')
+
+    # Organizar: muda x/y, preserva ids e cabos.
+    pos_before = page.evaluate('window.OnAirBench.state.devices.map(d => ({uid:d.uid, type:d.type, x:d.x, y:d.y}))')
+    cables_snapshot = page.evaluate('JSON.stringify(window.OnAirBench.state.cables)')
+    page.click('#bOrganize')
+    page.wait_for_timeout(450)
+    pos_after = page.evaluate('window.OnAirBench.state.devices.map(d => ({uid:d.uid, type:d.type, x:d.x, y:d.y}))')
+    cables_after = page.evaluate('JSON.stringify(window.OnAirBench.state.cables)')
+    moved = any(a['x'] != b['x'] or a['y'] != b['y'] for a, b in zip(pos_before, pos_after))
+    check('Organizar reposiciona equipamentos', moved)
+    check('Organizar preserva ids e cabos',
+          [d['uid'] for d in pos_before] == [d['uid'] for d in pos_after] and cables_snapshot == cables_after)
+    cam = next(d for d in pos_after if d['type'] == 'cam-fixa')
+    mon = next(d for d in pos_after if d['type'] == 'monitor')
+    check('zonas: palco à esquerda da saída', cam['x'] < mon['x'], f"cam={cam['x']} monitor={mon['x']}")
+    check('Organizar não criou overflow no tabuleiro', all(0 <= d['x'] <= 1990 for d in pos_after))
+    page.evaluate('document.getElementById("stage").scrollTo(0, 0)')
+    page.wait_for_timeout(250)
+    page.screenshot(path=os.path.join(OUT, 'bancada-zonas.png'))
+
+    # Filtro de cabos: esconde só no desenho, mantém o estado.
+    page.click('[data-cable-filter="audio"]')
+    page.wait_for_timeout(250)
+    hidden_paths = page.locator('#wires path[data-cable]').count()
+    state_cables = page.evaluate('window.OnAirBench.state.cables.length')
+    check('filtro Áudio esconde cabo HDMI sem removê-lo', hidden_paths == 0 and state_cables == 1,
+          f'paths={hidden_paths} cabos={state_cables}')
+    page.click('[data-cable-filter="video"]')
+    page.wait_for_timeout(250)
+    check('filtro Vídeo volta a mostrar o cabo', page.locator('#wires path[data-cable]').count() == 1)
+    check('filtro pressionado tem aria-pressed', page.get_attribute('[data-cable-filter="video"]', 'aria-pressed') == 'true')
+    page.click('[data-cable-filter="all"]')
+    page.wait_for_timeout(200)
+
+    # Snap ao arrastar: a posição salva fica múltipla de 20.
+    page.evaluate('document.getElementById("stage").scrollTo(0, 0)')
+    header = page.locator(f'.dev[data-uid="{ids["cam-fixa"]}"] .hd')
+    box = header.bounding_box()
+    if box:
+        page.mouse.move(box['x'] + 30, box['y'] + 22)
+        page.mouse.down()
+        page.mouse.move(box['x'] + 150, box['y'] + 102, steps=6)
+        page.mouse.up()
+        page.wait_for_timeout(300)
+    dragged = page.evaluate("window.OnAirBench.state.devices.find(d => d.type === 'cam-fixa')")
+    check('arrastar encaixa na grade de 20 px', dragged['x'] % 20 == 0 and dragged['y'] % 20 == 0,
+          f"x={dragged['x']} y={dragged['y']}")
+
+    # Erro HDMI -> SDI: primeira tentativa curta, segunda com explicação e sugestão.
+    try_invalid(page, ids['cam-fixa'], 'out-hdmi-1', ids['monitor-sdi'], 'in-sdi-1')
+    first_level = page.get_attribute('#connPanel', 'data-level')
+    first_reason = page.inner_text('#cpReason')
+    first_text = page.inner_text('#connPanel')
+    check('erro mostra origem, destino e portas',
+          'Câmera de lente fixa' in first_text and 'Monitor SDI' in first_text
+          and 'HDMI' in first_text and 'SDI' in first_text)
+    check('primeira tentativa mostra motivo curto', first_level == 'short'
+          and 'hdmi' in first_reason.lower() and 'sdi' in first_reason.lower())
+    check('primeira tentativa não entrega a sugestão', page.locator('#cpSuggestWrap').is_hidden())
+    page.screenshot(path=os.path.join(OUT, 'erro-curto.png'))
+    page.click('#cpClose')
+    page.wait_for_timeout(120)
+
+    try_invalid(page, ids['cam-fixa'], 'out-hdmi-1', ids['monitor-sdi'], 'in-sdi-1')
+    long_text = page.inner_text('#connPanel')
+    suggestion = page.inner_text('#cpSuggest')
+    check('segunda tentativa igual mostra dica longa', page.get_attribute('#connPanel', 'data-level') == 'long'
+          and len(page.inner_text('#cpLong')) > len(first_reason))
+    check('dica longa sugere conversor HDMI -> SDI',
+          'conversor' in suggestion.lower() and 'hdmi' in suggestion.lower() and 'sdi' in suggestion.lower(),
+          suggestion)
+    check('dica longa explica o padrão técnico', 'padrões diferentes' in page.inner_text('#cpLong'))
+    check('últimos erros guarda as duas tentativas', page.locator('#lastErrors li').count() == 2)
+    check('painel de erros tem título e contagem', 'Últimos erros (2)' in page.inner_text('#lastErrorsWrap'))
+    check('erro não abre modal bloqueante', page.locator('.modal.show').count() == 0)
+    page.screenshot(path=os.path.join(OUT, 'erro-longo.png'))
+    page.click('#cpClose')
+    page.wait_for_timeout(120)
+
+    # A fase continua jogável: liga a saída SDI da câmera no monitor SDI.
+    tap_port(page, ids['cam-fixa'], 'out-sdi-1')
+    tap_port(page, ids['monitor-sdi'], 'in-sdi-1')
+    page.wait_for_timeout(350)
+    recovered = page.evaluate('window.OnAirBench.state.cables.length')
+    check('jogador consegue corrigir e ligar após o erro', recovered == 2, f'cabos={recovered}')
+    page.evaluate('document.getElementById("stage").scrollTo(0, 0)')
+    page.wait_for_timeout(250)
+    page.screenshot(path=os.path.join(OUT, 'bancada-final.png'))
+
+    check('console limpo no desktop', not CONSOLE, ' | '.join(CONSOLE[:2]))
+
+    # ---------- mobile 390 px ----------
+    mobile = browser.new_context(viewport={'width': 390, 'height': 844})
+    mp = mobile.new_page()
+    watch(mp)
+    enter_bench(mp)
+    width_open = mp.evaluate('document.documentElement.scrollWidth')
+    check('mobile 390: sem overflow com catálogo aberto', width_open <= 390, f'scrollWidth={width_open}')
+
+    # Recolhe os painéis para a bancada ficar visível, como o jogador faria no celular.
+    mp.click('#tCat')
+    mp.wait_for_timeout(350)
+    mp.click('#tSide')
+    mp.wait_for_timeout(450)
+    width_closed = mp.evaluate('document.documentElement.scrollWidth')
+    bar_box = mp.locator('#boardBar').bounding_box()
+    buttons = mp.evaluate("Array.from(document.querySelectorAll('#boardBar button')).map(b => Math.round(b.getBoundingClientRect().right))")
+    check('mobile 390: sem overflow com painéis recolhidos', width_closed <= 390, f'scrollWidth={width_closed}')
+    check('mobile 390: barra de ferramentas cabe na tela', bool(bar_box) and bar_box['x'] >= 0
+          and bar_box['x'] + bar_box['width'] <= 391, str(bar_box))
+    check('mobile 390: todos os botões da barra visíveis', bool(buttons) and max(buttons) <= 390, str(buttons))
+    check('mobile 390: rótulos de zona presentes', mp.locator('#zones .zone').count() == 3)
+    mp.screenshot(path=os.path.join(OUT, 'mobile-390.png'))
+
+    # Erro também no celular: painel não pode estourar a largura.
+    mp.click('#tCat')
+    mp.wait_for_timeout(350)
+    add_device(mp, 'camera de lente fixa', 'cam-fixa')
+    add_device(mp, 'monitor sdi', 'monitor-sdi')
+    mp.click('#tCat')
+    mp.wait_for_timeout(350)
+    mids = uids(mp)
+    try_invalid(mp, mids['cam-fixa'], 'out-hdmi-1', mids['monitor-sdi'], 'in-sdi-1')
+    panel_box = mp.locator('#connPanel').bounding_box()
+    width_error = mp.evaluate('document.documentElement.scrollWidth')
+    check('mobile 390: painel de erro cabe na tela', bool(panel_box) and panel_box['x'] >= 0
+          and panel_box['x'] + panel_box['width'] <= 391, str(panel_box))
+    check('mobile 390: erro não cria overflow horizontal', width_error <= 390, f'scrollWidth={width_error}')
+    mp.screenshot(path=os.path.join(OUT, 'mobile-390-erro.png'))
+
+    check('console limpo no mobile', not CONSOLE, ' | '.join(CONSOLE[:2]))
+
+    finish(browser)

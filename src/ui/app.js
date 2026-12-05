@@ -13,6 +13,9 @@ import { SOS, SOS_MODE, sosById, sosIndex, nextSos, freshSosState, evaluateSos }
 import { icon, starIcon } from './icons.js';
 import { openEncyclopedia, closeEncyclopedia, encyclopediaOpen } from './encyclopedia.js';
 import { openAuth } from './online.js';
+import { createAssemblyTimer, formatDuration } from './timer-ui.js';
+import { eventFinance, financeHtml } from './finance-ui.js';
+import { initLanguage } from './lang-ui.js';
 import { openInspector } from './inspector.js';
 import { openRecords } from './records.js';
 import { getSyncEngine } from '../services/sync.js';
@@ -20,6 +23,7 @@ import { openAcademy, closeAcademy, academyOpen, recordAttempt, recordSuccess } 
 import { openSandbox, closeSandbox, sandboxOpen } from './sandbox.js';
 import { openSos, closeSos, sosOpen, recordSosAttempt, recordSosSuccess } from './sos.js';
 import { routeCables, roundedPath } from './route.js';
+import { organizeLayout, layoutStats, snapPosition, filterCables } from './board.js';
 
 // Ícone ilustrado quando existe; senão, o ícone de traço.
 const art = (e, size) => e.img
@@ -32,6 +36,10 @@ const money = (n) => (n < 0 ? '-\u00a0' : '') + '$\u00a0' + Math.abs(n).toLocale
 const SIM_URL = 'simulador-corte/index.html';
 const CAREER_KEY = 'onair-carreira-v1';
 const CUT_KEY = 'onair-corte-v1';
+const OPERATION_URL = 'operacao/index.html';
+let montagem = null;
+let montagemActive = false;
+let lastAssemblyMs = null;
 const PHASE_KEY = 'onair-fase-atual';
 const benchKey = (id) => `onair-bancada-${id}`;
 const DEFAULT_VENUE = ['local-tomada', 'local-internet'];
@@ -491,6 +499,8 @@ function addDevice(type, at) {
   const d = { uid: `${type}#${++S.seq}`, type };
   [d.x, d.y] = at ? nearSpot(at[0], at[1], estH(type)) : freeSpot(estH(type));
   S.devices.push(d);
+  // O cronômetro começa no primeiro equipamento real da campanha, depois do briefing.
+  if (montagem && !A && !SB && !SO) { montagemActive = true; montagem.start(); }
   clearTest(); render();
   // Confere com a altura real do card (aviso de energia, nomes longos) e reposiciona se encostou em outro.
   const el = board.querySelector(`.dev[data-uid="${CSS.escape(d.uid)}"]`);
@@ -519,6 +529,7 @@ function portHtml(d, p, conn) {
   return `<div class="port ${p.dir}${conn.has(p.id) ? ' on' : ''}" tabindex="0" data-uid="${esc(d.uid)}" data-port="${p.id}" data-type="${p.type}" data-dir="${p.dir}" style="--c:${t.color}" title="${esc(t.cable + ': ' + t.desc)}"><i></i><span>${esc(p.label)}${p.req ? '' : ''}</span></div>`;
 }
 function render() {
+  hideConnectError();
   const ev = SO ? evaluateSos(CATALOG, S, SO) : SB ? evaluateSandbox(CATALOG, S) : A ? evaluateAcademy(CATALOG, S, A) : evaluate(CATALOG, S, P); lastEval = ev;
   board.querySelectorAll('.dev').forEach((el) => el.remove());
   const frag = document.createDocumentFragment();
@@ -555,14 +566,17 @@ function dotPos(uid, port) {
 }
 const curve = ([x1, y1], [x2, y2]) => { const dx = Math.max(50, Math.abs(x2 - x1) / 2); return `M${x1} ${y1}C${x1 + dx} ${y1},${x2 - dx} ${y2},${x2} ${y2}`; };
 let flowing = new Set();
+// Filtro visual dos cabos: só decide o que é desenhado; S.cables nunca é alterado.
+let cableFilter = 'all';
 // Cabos contornando os cards (route.js): a saída (from) fica na direita do card, a entrada (to) na esquerda.
 // Recalcula tudo a cada desenho, menos durante o arrasto de um card (`dragUid`): aí os cabos desse card
 // viram curva (fluido) e os outros mantêm a última rota; no fim do arrasto, recalcula.
 // Sem rota (caso degenerado), o cabo cai para a curva.
 let routes = new Map();
 function drawWires(dragUid) {
+  const shown = cableFilter === 'all' ? S.cables : filterCables(S.cables, cableFilter);
   const ends = new Map();
-  for (const c of S.cables) {
+  for (const c of shown) {
     const a = dotPos(c.from.uid, c.from.port), b = dotPos(c.to.uid, c.to.port);
     if (a && b) ends.set(c.id, [a, b]);
   }
@@ -571,16 +585,61 @@ function drawWires(dragUid) {
     const list = [...ends].map(([id, [a, b]]) => ({ id, a: { x: a[0], y: a[1], side: 'right' }, b: { x: b[0], y: b[1], side: 'left' } }));
     try { routes = routeCables(boxes, list); } catch { routes = new Map(); }
   }
-  wiresSvg.innerHTML = S.cables.map((c) => {
+  wiresSvg.innerHTML = shown.map((c) => {
     const e = ends.get(c.id);
     if (!e) return '';
     const [a, b] = e, pts = dragUid && (c.from.uid === dragUid || c.to.uid === dragUid) ? null : routes.get(c.id);
     const col = PORTS[c.type].color;
     return `<path d="${pts ? roundedPath(pts) : curve(a, b)}" stroke="${col}" style="color:${col}" class="${c.type === 'rf' ? 'rf' : ''}${flowing.has(c.id) ? ' flow' : ''}" data-cable="${esc(c.id)}"><title>${esc(PORTS[c.type].cable)} · toque para tirar</title></path>`;
   }).join('');
+  updateFinish();
 }
 // Próximo passo do instrutor: usa o primeiro requisito que ainda falha.
 // Quando a tela de destino já está na bancada, destaca a fonte que falta (ex.: câmera no monitor).
+/* ---------- ferramentas da bancada: organizar, filtrar cabos e acabamento ---------- */
+// Selo informativo: comprimento aproximado e cruzamentos do desenho. Nunca entra em stars().
+function updateFinish() {
+  const el = $('finishBadge');
+  if (!el) return;
+  const stats = layoutStats(S.devices, S.cables);
+  const length = stats.length >= 1000 ? `${(stats.length / 1000).toFixed(1).replace('.', ',')}k` : String(stats.length);
+  const crossings = `${stats.intersections} ${stats.intersections === 1 ? 'cruzamento' : 'cruzamentos'}`;
+  el.textContent = `Acabamento: ${length} · ${crossings}`;
+  el.dataset.length = String(stats.length);
+  el.dataset.crossings = String(stats.intersections);
+  el.title = 'Informativo: comprimento aproximado dos cabos e cruzamentos no desenho. Não altera estrelas.';
+  el.setAttribute('aria-label', `Acabamento informativo: comprimento aproximado ${stats.length} e ${crossings}. Não altera estrelas.`);
+}
+function syncCableFilter() {
+  document.querySelectorAll('[data-cable-filter]').forEach((b) => {
+    const on = b.dataset.cableFilter === cableFilter;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  drawWires();
+}
+document.querySelectorAll('[data-cable-filter]').forEach((b) => {
+  b.addEventListener('click', () => {
+    const next = b.dataset.cableFilter;
+    if (!next || next === cableFilter) return;
+    cableFilter = next;
+    syncCableFilter();
+  });
+});
+// Organizar só troca x/y dos equipamentos; ids, portas, cabos e conexões ficam intactos.
+function organizeBoard() {
+  const laid = organizeLayout(S.devices, CATALOG, { width: BOARD_W, height: BOARD_H });
+  const byUid = new Map(laid.map((d) => [d.uid, d]));
+  for (const d of S.devices) {
+    const p = byUid.get(d.uid);
+    if (p) { d.x = p.x; d.y = p.y; }
+  }
+  clearTest();
+  render();
+  toast('Bancada organizada: palco à esquerda, régie no centro, saída à direita.');
+}
+$('bOrganize').onclick = organizeBoard;
+
 function coachRoleOf(req) {
   const c = req.check;
   if (!c || c.type === 'budget' || c.type === 'allActive') return null;
@@ -649,7 +708,7 @@ function panel(ev) {
     $('profit').textContent = !b.items ? 'Monte o setup para ver o lucro previsto' : pr >= 0 ? `Lucro previsto: ${money(pr)}` : `Prejuízo: ${money(-pr)} (estourou a verba)`;
     $('profit').classList.toggle('neg', pr < 0);
   } else $('profit').textContent = '';
-  mistUI(); cardUI();
+  mistUI(); cardUI(); renderLastErrors();
   $('totNote').textContent = `${b.items} itens · equipamentos ${money(b.gear)} · cabos ${money(b.cableCost)}`;
   const rows = Object.entries(b.cables);
   $('cables').innerHTML = rows.length ? rows.map(([t, n]) => `<li><span>${esc(PORTS[t].cable)}</span><b>${n}×</b></li>`).join('') : '<li><span style="color:var(--mute)">Nenhum cabo ainda</span></li>';
@@ -702,6 +761,125 @@ function logMistake(a, b, msg) {
   S.mistakeLog = [...(S.mistakeLog || []), { from: side(a), to: side(b), msg }].slice(-20);
   save(); mistUI();
 }
+
+/* ---------- conexão recusada: diagnóstico curto e dica progressiva (#20) ---------- */
+// Memória da sessão (não persiste): os últimos 5 encaixes recusados, com origem, destino e motivo.
+// O contador de estrelas continua sendo só S.mistakes/logMistake; isto é apoio didático.
+const recentErrors = [];
+const errorTries = new Map();
+
+const errorSide = (ref) => {
+  const device = S.devices.find((x) => x.uid === ref.uid);
+  const definition = device && CATALOG[device.type];
+  const port = definition?.ports.find((p) => p.id === ref.port);
+  return {
+    uid: ref.uid,
+    name: definition?.name || ref.uid,
+    port: port?.label || ref.port,
+    type: port?.type || ref.type || '',
+    dir: port?.dir || ref.dir || ''
+  };
+};
+const shortReason = (msg) => String(msg || 'Conexão recusada.').replace(/\s*Use [^.]+\.\s*$/, '').trim() || 'Conexão recusada.';
+const errorKey = (a, b) => [`${a.uid}:${a.port}`, `${b.uid}:${b.port}`].sort().join('|');
+
+// Sugestão derivada do próprio motor/catálogo (canConnect manda "Use ..." quando conhece o caso).
+function suggestionFor(a, b, result) {
+  const from = errorSide(a), to = errorSide(b);
+  if (result.reason === 'type') {
+    const direct = String(result.msg || '').match(/Use [^.]+\./);
+    if (direct) return direct[0];
+    const out = from.dir === 'out' ? from : to, input = from.dir === 'out' ? to : from;
+    const converter = Object.values(CATALOG).find((e) => (e.roles || []).includes('converter')
+      && e.ports.some((p) => p.dir === 'in' && p.type === out.type)
+      && e.ports.some((p) => p.dir === 'out' && p.type === input.type));
+    if (converter) return `Use um conversor ${PORTS[out.type].label} → ${PORTS[input.type].label} (ex.: ${converter.name}).`;
+    return `Ligue uma saída ${PORTS[out.type].label} numa entrada ${PORTS[out.type].label} (mesmo tipo).`;
+  }
+  if (result.reason === 'dir') return 'Ligue uma saída numa entrada.';
+  if (result.reason === 'busy') return 'Escolha uma porta livre do mesmo tipo ou remova o cabo que já está nela.';
+  if (result.reason === 'self') return 'Escolha outro equipamento para a outra ponta do cabo.';
+  return 'Atualize a bancada e tente de novo.';
+}
+
+function explanationFor(a, b, result) {
+  const from = errorSide(a), to = errorSide(b);
+  if (result.reason === 'type') {
+    const pf = PORTS[from.type], pt = PORTS[to.type];
+    const pd = from.dir === 'out' ? [pf, pt] : [pt, pf];
+    if (pd[0] && pd[1]) return `${pd[0].label} e ${pd[1].label} são padrões diferentes e não encaixam um no outro. ${pd[0].label}: ${pd[0].desc} ${pd[1].label}: ${pd[1].desc}`;
+    return 'Os dois conectores são de tipos diferentes e não encaixam diretamente.';
+  }
+  if (result.reason === 'dir') {
+    const dir = from.dir === 'out' ? 'saídas' : 'entradas';
+    return `As duas portas são ${dir}. O sinal precisa sair de uma saída e entrar numa entrada; duas portas do mesmo sentido não fecham o caminho.`;
+  }
+  if (result.reason === 'busy') return `Cada porta aceita um cabo por vez, e esta já está ocupada. Remova o cabo atual ou use outra porta do mesmo tipo.`;
+  if (result.reason === 'self') return 'Um cabo liga dois equipamentos diferentes; não dá para fechar o sinal no mesmo aparelho.';
+  return 'A porta usada não está mais disponível na bancada.';
+}
+
+// Próximo problema real do checklist, reutilizando findProblem (o mesmo motor da carta de ajuda).
+function nextProblemMessage() {
+  if (A || SB || SO || !P?.requirements) return '';
+  try {
+    const problem = findProblem(CATALOG, S, P);
+    if (!problem) return '';
+    const device = problem.uid && S.devices.find((d) => d.uid === problem.uid);
+    const name = device && CATALOG[device.type]?.name;
+    return name ? `${problem.msg} (${name})` : problem.msg;
+  } catch { return ''; }
+}
+
+function renderLastErrors() {
+  const wrap = $('lastErrorsWrap'), list = $('lastErrors');
+  if (!wrap || !list) return;
+  wrap.hidden = recentErrors.length === 0;
+  const summary = wrap.querySelector('summary');
+  if (summary) summary.textContent = `Últimos erros (${recentErrors.length})`;
+  list.innerHTML = recentErrors.map((e) => `<li><b>${esc(e.from.name)} (${esc(e.from.port)}) → ${esc(e.to.name)} (${esc(e.to.port)})</b><span>${esc(e.short)}</span></li>`).join('');
+}
+
+function rememberError(from, to, result) {
+  recentErrors.unshift({ from, to, reason: result.reason, short: shortReason(result.msg) });
+  recentErrors.splice(5);
+  renderLastErrors();
+}
+
+function hideConnectError() {
+  const panel = $('connPanel');
+  if (panel) panel.hidden = true;
+}
+
+function showConnectError(a, b, result) {
+  hideToast();
+  const from = errorSide(a), to = errorSide(b);
+  const key = errorKey(a, b);
+  const tries = (errorTries.get(key) || 0) + 1;
+  errorTries.set(key, tries);
+  const long = tries >= 2;
+  const next = long ? nextProblemMessage() : '';
+
+  $('cpFrom').textContent = `${from.name} · ${from.port}`;
+  $('cpTo').textContent = `${to.name} · ${to.port}`;
+  $('cpReason').textContent = shortReason(result.msg);
+  $('cpLong').textContent = explanationFor(a, b, result);
+  $('cpSuggest').textContent = suggestionFor(a, b, result);
+  $('cpNext').textContent = next ? `Próximo passo da bancada: ${next}` : '';
+  $('cpLevel').textContent = long ? 'Dica completa' : 'Primeira tentativa';
+  $('cpLongWrap').hidden = !long;
+  $('cpSuggestWrap').hidden = !long;
+  $('cpNext').hidden = !next;
+  const panel = $('connPanel');
+  panel.dataset.level = long ? 'long' : 'short';
+  panel.dataset.reason = result.reason || '';
+  panel.hidden = false;
+  // Aviso curto continua saindo no toast para leitores de tela e para o fluxo antigo de QA;
+  // o painel ao lado guarda a explicação completa e a dica progressiva.
+  toast(shortReason(result.msg), null, null, true, 3200);
+  rememberError(from, to, result);
+}
+$('cpClose').addEventListener('click', hideConnectError);
 
 /* ---------- cartas de ajuda ---------- */
 const NO_CARDS = 'Ganhe cartas fechando fases com 3 estrelas.';
@@ -845,11 +1023,13 @@ function tryConnect(a, b) {
   if (!r.ok) {
     // Só conta como erro o encaixe errado de lógica (tipo ou direção). Porta ocupada ou clique no mesmo equipamento é só aviso.
     if (r.reason === 'type' || r.reason === 'dir') logMistake(a, b, r.msg);
-    toast(r.msg, null, null, true); return;
+    showConnectError(a, b, r);
+    return;
   }
-  S.cables.push(r.cable); clearTest(); render();
+  S.cables.push(r.cable); hideConnectError(); clearTest(); render();
 }
 board.addEventListener('pointerdown', (e) => {
+  hideConnectError();
   if (e.target.closest('[data-inspect]')) return;
   const x = e.target.closest('.x');
   if (x) return;
@@ -875,7 +1055,12 @@ board.addEventListener('pointerdown', (e) => {
 });
 addEventListener('pointermove', (e) => {
   if (drag) {
-    drag.d.x = Math.max(0, Math.min(2000, e.clientX - drag.ox)); drag.d.y = Math.max(0, Math.min(board.offsetHeight - 80, e.clientY - drag.oy));
+    const maxX = BOARD_W - CARD_W, maxY = Math.max(0, board.offsetHeight - 80);
+    const p = snapPosition(
+      Math.max(0, Math.min(maxX, e.clientX - drag.ox)),
+      Math.max(0, Math.min(maxY, e.clientY - drag.oy))
+    );
+    drag.d.x = Math.max(0, Math.min(maxX, p.x)); drag.d.y = Math.max(0, Math.min(maxY, p.y));
     drag.el.style.left = drag.d.x + 'px'; drag.el.style.top = drag.d.y + 'px'; drawWires(drag.d.uid);
   } else if (wire) {
     if (Math.hypot(e.clientX - wire.sx, e.clientY - wire.sy) > 6) wire.moved = true;
@@ -1035,7 +1220,9 @@ function openBrief() {
 }
 $('bBrief').onclick = openBrief;
 $('bReset').onclick = () => {
-  const old = S; S = fresh(); clearTest(); render();
+  const old = S; S = fresh(); clearTest();
+  montagemActive = false; lastAssemblyMs = null; montagem?.reset();
+  render();
   toast('Bancada zerada.', 'Desfazer', () => { S = old; render(); });
 };
 
@@ -1073,6 +1260,11 @@ $('bTest').onclick = () => {
     return;
   }
   const ev = evaluate(CATALOG, S, P);
+  // No sucesso, congela o tempo de montagem e registra o melhor tempo da fase.
+  if (ev.allOk && montagemActive && montagem) {
+    lastAssemblyMs = montagem.stop();
+    montagemActive = false;
+  }
   flowing = new Set(liveCables(S, ev.air).map((c) => c.id));
   render();
   board.querySelectorAll('.dev').forEach((el) => el.classList.toggle('air', ev.air.has(el.dataset.uid)));
@@ -1196,9 +1388,14 @@ function showResult(ev) {
       : F.intro ? [true, 'Checklist concluído', 'Todos os passos do instrutor foram cumpridos.']
       : [true, 'No ar', 'O sinal de todas as fontes chegou na internet.'];
     rows[0] = linhaOk;
+    const bestTime = montagem?.bestFor(F.id);
+    const timeLine = lastAssemblyMs
+      ? `<p class="small muted">Tempo de montagem: <b>${formatDuration(lastAssemblyMs)}</b>${bestTime != null ? ` · melhor tempo da fase: <b>${formatDuration(bestTime)}</b>` : ''}. O tempo é recorde local; não altera estrelas.</p>`
+      : '';
     $('resBody').innerHTML = `<p class="cl">${F.local ? 'Conferência da gravação' : F.intro ? 'Conferência da etapa' : 'Teste de transmissão'}</p><h2 id="rT" class="big">${tituloOk}</h2>
     ${D !== 'normal' ? `<p class="small muted">Carreira usa a verba Normal; a dificuldade muda o desafio, não o caixa.</p>` : ''}
     ${starRow(st.stars, 56)}
+    ${timeLine}
     <ul class="why">${rows.map(([ok, t, d]) => `<li class="${ok ? 'ok' : ''}">${ok ? icon('check', 22) : starIcon(false, 22)}<div><b>${esc(t)}</b><span>${esc(d)}</span></div></li>`).join('')}</ul>
     ${mistBlock(overMist)}
     ${after > before ? `<div class="lvlup">Subiu para o nível ${after}!</div>` : ''}
@@ -1207,8 +1404,9 @@ function showResult(ev) {
     ${parts.length ? `<div class="gain">${esc(parts.join(' · '))}</div>` : (cardWon ? '' : '<p class="gain none">Nada novo: faça melhor que seu recorde para ganhar mais.</p>')}
     ${cardWon}
     <div class="cmp"><div><span>Seu setup</span><b>${money(b.total)}</b><span>${b.items} itens</span></div>${REF ? `<div><span>Setup de referência</span><b>${money(REF.total)}</b><span>${REF.items} itens</span></div>` : ''}</div>
+    ${F.budget != null ? financeHtml(eventFinance({ fee: F.budget, cost: st.cost })) : ''}
     <div class="acts"><button class="btn" id="rClose">Continuar ajustando</button>${freed.length
-      ? '<button class="btn" id="rFases">Ver fases</button>' : '<button class="btn" id="rCareer">Ver carreira</button>'}${F.intro || F.local ? '' : `<a class="btn go" href="${SIM_URL}" target="_blank" rel="noopener">Ir ao ar e cortar</a>`}${reportBtn}</div>`;
+      ? '<button class="btn" id="rFases">Ver fases</button>' : '<button class="btn" id="rCareer">Ver carreira</button>'}${F.intro || F.local ? '' : `<a class="btn go" href="${OPERATION_URL}?phase=${encodeURIComponent(F.id)}" target="_blank" rel="noopener">Operar o que montou</a><a class="btn" href="${SIM_URL}" target="_blank" rel="noopener">Simulador de corte</a>`}${reportBtn}</div>`;
     if ($('rCareer')) $('rCareer').onclick = () => { $('result').classList.remove('show'); openCareer(); };
     if ($('rFases')) $('rFases').onclick = () => { $('result').classList.remove('show'); openFases(); };
   } else {
@@ -1383,6 +1581,8 @@ function loadPhase(id, { brief = true } = {}) {
   pending = null; drag = null; wire = null; tempSvg.innerHTML = '';
   $('toast').classList.remove('show');
   loadBench();
+  montagem?.setPhase(F.id);
+  montagemActive = false; lastAssemblyMs = null;
   if (F.intro) D = DEFAULT_DIFFICULTY;
   else if (F.guided) D = recommendedDifficulty(F);
   P = phaseNow();
@@ -1487,6 +1687,17 @@ addEventListener('keydown', (e) => {
   $('result').classList.remove('show'); if (seen) $('brief').classList.remove('show');
 });
 addEventListener('resize', redrawSoon);
+
+initLanguage();
+montagem = createAssemblyTimer({ phaseId: F.id });
+montagem.mount($('boardBar'));
+montagem.startTicking();
+document.addEventListener('visibilitychange', () => {
+  if (!montagemActive || !montagem) return;
+  if (document.hidden) montagem.pause(true);
+  else montagem.resume();
+});
+addEventListener('beforeunload', () => montagem?.save());
 
 render();
 if (!chosen) openFases();

@@ -66,14 +66,27 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 .top h1 small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
 #bFases .fn{display:none;font:700 16px/1 "Barlow Condensed",sans-serif;color:var(--ink)}
 @media(max-width:640px){#bFases{min-width:44px;padding:0 8px;gap:3px;justify-content:center}#bFases .lbl{display:none}#bFases .fn{display:inline}}
-@media(max-width:399px){.top{gap:6px}.btn{padding:0 9px}}
+@media(max-width:399px){.top{gap:3px}.btn{padding:0 7px}#bReset{padding:0 2px;font-size:12px}.langsel{padding:0 1px;min-width:32px}.langsel select{width:30px}}
 /* saldo de cartas no botão de carreira e botão Reportar (só ícone no celular) */
 #bCareer{display:inline-flex;align-items:center;gap:5px}
+.langsel{display:inline-flex;align-items:center;gap:5px;padding:0 8px}
+.langsel select{min-height:34px;border:0;background:transparent;color:var(--ink);font:700 15px "Barlow Condensed",sans-serif;outline:none}
+.langsel select option{background:#15181d;color:var(--ink)}
+@media(max-width:900px){.langsel .lbl{display:none}}
+@media(max-width:640px){.langsel{padding:0 3px;min-width:42px;justify-content:center}.langsel select{font-size:13px;width:38px;min-height:34px;text-align:center}}
+.fin{margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#15181d}
+.fin ul{list-style:none;margin:6px 0;padding:0;display:grid;gap:3px}
+.fin li{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--mute)}
+.fin li b{color:var(--ink);font-variant-numeric:tabular-nums}
+.fin li.expense b{color:#ffb4a8}
+.fin li.revenue b{color:var(--grn)}
+.fin-total{display:flex;align-items:baseline;gap:8px;justify-content:space-between;border-top:1px solid var(--line);padding-top:5px;margin-top:5px;font-size:13px}
+.fin-total b{font-size:17px}.fin-total.ok b{color:var(--grn)}.fin-total.bad b{color:var(--red)}.fin-total span{color:var(--mute)}
 #bCareer .cdc{display:inline-flex;align-items:center;gap:2px;color:var(--amb)}#bCareer .cdc b{color:var(--ink)}
 #bReport{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}#bReport .ic{display:inline-flex;color:var(--amb)}
 @media(max-width:1100px){#bReport .lbl{display:none}#bReport{min-width:44px;padding:0 10px;justify-content:center}#bOnline .lbl{display:none}#bOnline{min-width:44px;padding:0 10px;justify-content:center}}
 @media(max-width:640px){#bReport{padding:0 8px}#bCareer{gap:3px}#bOnline{display:none}}
-@media(max-width:399px){.top{gap:4px;padding:0 6px}.top .btn{padding:0 7px}#bFases .ic{display:none}#bReport{min-width:44px}#bCareer .cdc{display:none}#bReport{padding:0 6px}.top h1 .logo{height:32px;width:32px}}
+@media(max-width:399px){.top{gap:2px;padding:0 4px}.top .btn{padding:0 7px}#bFases .ic{display:none}#bReport{min-width:44px}#bCareer .cdc{display:none}#bReport{padding:0 6px}.top h1 .logo{height:32px;width:32px}#bTest{flex:none;font-size:13px;padding:0 3px}}
 </style>
 <header class="top">
   <h1><picture><source media="(max-width:640px)" srcset="assets/brand/logo-mark.svg"><img class="logo" src="assets/brand/logo.svg" alt="OnAirSimulator"></picture><small id="phase">Fase 1</small></h1>
@@ -197,6 +210,23 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 #wires path.rf{stroke-dasharray:3 7}
 #wires path.flow{stroke-dasharray:10 8;animation:flow .5s linear infinite;filter:drop-shadow(0 0 4px currentColor);opacity:1}
 @keyframes flow{to{stroke-dashoffset:-18}}
+/* Barra de ferramentas da bancada: sticky dentro do estágio, quebra linha no celular. */
+#boardBar{position:sticky;top:0;left:0;z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px;background:#0d0f12f2;border-bottom:1px solid var(--line);font-family:Barlow,sans-serif}
+#boardBar .btool{min-height:40px;padding:0 12px;border-radius:8px;border:1px solid #47505c;background:var(--card);color:var(--amb);font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.03em}
+#boardBar .btool:hover,#boardBar .btool:focus-visible{border-color:var(--amb);background:#2a2213}
+#boardBar .cablefilter{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+#boardBar .cablefilter button{min-height:40px;padding:0 10px;border-radius:7px;border:1px solid var(--line);background:#15181d;color:var(--mute);font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.02em}
+#boardBar .cablefilter button:hover{border-color:#47505c;color:var(--ink)}
+#boardBar .cablefilter button[aria-pressed="true"]{border-color:var(--amb);background:#2a2213;color:var(--amb)}
+#boardBar .finish{margin-left:auto;padding:7px 10px;border-radius:999px;border:1px solid #47505c;background:#15181d;color:#c3cad4;font:600 12px Barlow,sans-serif;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#boardBar .finish[data-crossings="0"]{border-color:#2c6b45;color:var(--grn)}
+@media(max-width:520px){#boardBar{gap:4px;padding:5px 6px}#boardBar .btool{min-height:38px;padding:0 9px;font-size:14px}#boardBar .cablefilter button{min-height:38px;padding:0 8px;font-size:12px}#boardBar .finish{margin-left:0;flex:1 1 100%;text-align:center;font-size:11.5px}}
+/* Zonas visuais: só rótulos e faixas discretas, sem bloquear o posicionamento livre. */
+#zones{position:absolute;inset:0;z-index:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));pointer-events:none}
+.zone{position:relative;border-right:1px dashed #ffffff12;background:linear-gradient(180deg,#ffffff05,transparent 120px)}
+.zone:last-child{border-right:0}
+.zone span{position:absolute;top:8px;left:10px;font:700 11px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#ffffff38}
+.zone:nth-child(2) span{color:#ffb21e40}
 .dev{position:absolute;z-index:1;width:210px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px #0007;user-select:none;touch-action:none}
 .dev .hd{display:flex;align-items:center;gap:7px;padding:5px 8px;min-height:44px;border-bottom:1px solid var(--line);cursor:grab;color:var(--amb)}
 .dev .hd b{flex:1;color:var(--ink);font:600 15px/1.1 "Barlow Condensed",sans-serif}
@@ -231,7 +261,18 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 @keyframes portBlink{50%{box-shadow:0 0 0 2px var(--red)}}
 </style>
   <section id="stage" aria-label="Bancada de montagem">
-    <div id="board"><svg id="wires"></svg><svg id="temp"></svg></div>
+    <div id="boardBar" role="toolbar" aria-label="Ferramentas da bancada">
+      <button class="btool" id="bOrganize" type="button" aria-label="Organizar equipamentos por zona: palco à esquerda, régie no centro, saída à direita">Organizar</button>
+      <div class="cablefilter" role="group" aria-label="Mostrar cabos por família">
+        <button type="button" data-cable-filter="all" aria-pressed="true" aria-label="Mostrar todos os cabos">Todos</button>
+        <button type="button" data-cable-filter="video" aria-pressed="false" aria-label="Mostrar somente cabos de vídeo">Vídeo</button>
+        <button type="button" data-cable-filter="audio" aria-pressed="false" aria-label="Mostrar somente cabos de áudio">Áudio</button>
+        <button type="button" data-cable-filter="rede" aria-pressed="false" aria-label="Mostrar somente cabos de rede">Rede</button>
+        <button type="button" data-cable-filter="energia" aria-pressed="false" aria-label="Mostrar somente cabos de energia">Energia</button>
+      </div>
+      <span class="finish" id="finishBadge" aria-label="Acabamento informativo da bancada">Acabamento: —</span>
+    </div>
+    <div id="board"><div id="zones" aria-hidden="true"><div class="zone"><span>Palco</span></div><div class="zone"><span>Régie</span></div><div class="zone"><span>Saída</span></div></div><svg id="wires"></svg><svg id="temp"></svg></div>
   </section>
 
 <style>
@@ -269,6 +310,14 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 .mlog li{background:var(--card);border-left:3px solid var(--red);border-radius:6px;padding:6px 9px;font-size:13px;color:var(--mute)}
 .mlog li b{display:block;color:var(--ink);font:600 15px/1.2 "Barlow Condensed",sans-serif}
 .mlog-note{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.lerr{margin:-8px 0 14px;font-size:13px;color:var(--mute)}
+.lerr summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font:600 13px Barlow,sans-serif;color:#ff9a92}
+.lerr summary::before{content:"";flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px)}
+.lerr[open] summary::before{transform:rotate(-135deg) translate(-2px,0)}
+.lerr ol{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:5px}
+.lerr li{background:var(--card);border-left:3px solid #6b2a26;border-radius:6px;padding:5px 8px}
+.lerr li b{display:block;color:#e9ecf1;font:600 13px/1.25 "Barlow Condensed",sans-serif}
+.lerr li span{display:block;margin-top:2px;font-size:12px;color:var(--mute)}
 .hcard{margin:0 0 14px}
 .cardbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-color:var(--amb);color:var(--amb);background:#2a2213}
 .cardbtn .ic{display:inline-flex}
@@ -297,6 +346,7 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
     <div class="hcard"><button class="btn cardbtn" id="bCard" aria-describedby="cardNote"><span class="ic"></span><span id="bCardLbl">Usar carta de ajuda</span></button><p id="cardNote"></p></div>
     <div class="money" id="money"><div class="cond" style="color:var(--mute);font-weight:600">Custo do setup (diária)</div><div class="tot" id="tot">$ 0</div><div class="bar" id="costBar" role="progressbar" aria-label="Custo contra a verba" aria-valuemin="0"><i></i></div><p class="profit" id="profit"></p><p id="totNote"></p></div>
     <div class="mist"><button class="mbtn" id="mist" aria-expanded="false" aria-controls="mistLog">Erros de conexão: 0</button><div id="mistLog" hidden></div></div>
+    <details class="lerr" id="lastErrorsWrap" hidden><summary>Últimos erros</summary><ol id="lastErrors"></ol></details>
     <h3>Cabos para levar</h3>
     <ul class="cables" id="cables"></ul>
     <h3>Cores dos cabos</h3>
@@ -436,6 +486,22 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;background:#2a2f37;border:1px solid #3a414b;border-radius:10px;padding:10px 14px;display:none;gap:12px;align-items:center;max-width:calc(100% - 24px);box-shadow:0 10px 30px #000a}
 #toast{width:max-content}#toast.show{display:flex}#toast.err{border-color:var(--red)}
 #toast button{flex:none;min-height:44px;border:0;background:none;color:var(--amb);font-size:16px;font-weight:700}
+/* Painel de conexão recusada: não é modal; o jogador pode fechar e corrigir a bancada. */
+#connPanel{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:32;width:min(540px,calc(100vw - 24px));max-height:min(62vh,560px);overflow:auto;background:#1f1517;border:1px solid #6b2a26;border-left:4px solid var(--red);border-radius:10px;box-shadow:0 12px 34px #000b;padding:10px 12px;font-family:Barlow,sans-serif;overflow-wrap:anywhere}
+#connPanel[hidden]{display:none}
+#connPanel .cp-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+#connPanel .cp-head b{flex:1;color:#ff9a92;font:700 19px/1.1 "Barlow Condensed",sans-serif}
+#connPanel .cp-level{font:700 10px Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ffb21e;border:1px solid #ffb21e55;border-radius:999px;padding:3px 7px;white-space:nowrap}
+#cpClose{flex:none;width:44px;height:44px;border:0;border-radius:8px;background:none;color:#ff9a92;font-size:24px;line-height:1}
+#cpClose:hover{background:#ffffff12}
+#connPanel .cp-route{display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px;margin:4px 0;font-size:13.5px;color:#e9ecf1}
+#connPanel .cp-route b,#connPanel .cp-reason b,#connPanel .cp-long b,#connPanel .cp-suggest b{color:var(--mute);font:700 11px Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+#connPanel .cp-reason{margin:8px 0 0;font-size:14px;color:#ffd7d3}
+#connPanel .cp-reason b,#connPanel .cp-long b,#connPanel .cp-suggest b{display:block;margin-bottom:2px}
+#connPanel .cp-long,#connPanel .cp-suggest{margin:8px 0 0;font-size:13px;line-height:1.4;color:#c3cad4}
+#connPanel .cp-suggest{border-top:1px solid #3a2a2a;padding-top:8px;color:#e9ecf1}
+#connPanel .cp-next{margin:8px 0 0;font-size:12.5px;color:#ffb21e}
+@media(max-width:520px){#connPanel{bottom:12px;padding:8px 10px;max-height:66vh}#connPanel .cp-head b{font-size:17px}#cpClose{width:40px;height:40px}#connPanel .cp-route{grid-template-columns:56px minmax(0,1fr);font-size:12.5px}#connPanel .cp-reason{font-size:13px}}
 /* Enciclopédia de equipamentos: consulta derivada do mesmo catálogo da bancada. */
 #encyclopedia{z-index:28;background:#000d}
 #encyclopedia .sheet{max-width:1020px;padding:20px;display:flex;flex-direction:column;max-height:calc(100vh - 32px);max-height:calc(100svh - 32px)}
@@ -558,6 +624,15 @@ html.sos #bBrief,html.sos .diffsel,html.sos .hcard,html.sos .money,html.sos #mis
 <div class="modal" id="academy" role="dialog" aria-modal="true" aria-labelledby="aT"><div class="sheet" id="academyBody"></div></div>
 <div class="modal" id="sandbox" role="dialog" aria-modal="true" aria-labelledby="sT"><div class="sheet" id="sandboxBody"></div></div>
 <div class="modal" id="sos" role="dialog" aria-modal="true" aria-labelledby="soT"><div class="sheet" id="sosBody"></div></div>
+<div id="connPanel" role="alert" aria-live="assertive" aria-atomic="true" aria-labelledby="cpTitle" hidden>
+  <div class="cp-head"><b id="cpTitle">Conexão recusada</b><span class="cp-level" id="cpLevel"></span><button id="cpClose" type="button" aria-label="Fechar diagnóstico da conexão">×</button></div>
+  <p class="cp-route"><b>Origem</b><span id="cpFrom"></span></p>
+  <p class="cp-route"><b>Destino</b><span id="cpTo"></span></p>
+  <p class="cp-reason"><b>Motivo</b><span id="cpReason"></span></p>
+  <p class="cp-long" id="cpLongWrap" hidden><b>Por quê</b><span id="cpLong"></span></p>
+  <p class="cp-suggest" id="cpSuggestWrap" hidden><b>Como corrigir</b><span id="cpSuggest"></span></p>
+  <p class="cp-next" id="cpNext" hidden></p>
+</div>
 <div id="toast" role="status"><span id="tMsg"></span><button id="tAct"></button></div>
 
 <script type="module" src="src/ui/app.js"></script>

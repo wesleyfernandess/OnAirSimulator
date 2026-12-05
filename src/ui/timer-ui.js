@@ -1,7 +1,7 @@
 // Cronômetro de montagem (issue #12): camada fina de DOM em cima de src/data/timer.js.
 // Não altera regras de fase nem estrelas; o tempo é recorde local e bônus informativo.
 import {
-  newTimer, startTimer, pauseTimer, resumeTimer, stopTimer, resetTimer,
+  newTimer, startTimer, pauseTimer, resumeTimer, stopTimer, resetTimer, snapshotTimer,
   elapsed, formatDuration, recordTime, bestTime, timeBonus,
 } from '../data/timer.js';
 
@@ -40,7 +40,9 @@ export function createAssemblyTimer({ phaseId = 'f0-tutorial', storage = safeSto
 
   function save() {
     try {
-      timer = { ...timer, elapsedMs: elapsed(timer, performance.now()) };
+      // snapshotTimer consolida o trecho andado e move startedAt para agora; sem isso
+      // o mesmo intervalo seria somado de novo a cada salvamento.
+      timer = snapshotTimer(timer, performance.now());
       storage?.setItem(KEY(currentPhase), JSON.stringify(timer));
     } catch {}
   }
