@@ -1,7 +1,7 @@
 {
-  "pass": 751,
+  "pass": 752,
   "fail": 0,
-  "note": "32 QAs: 36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 27 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte; 52 bancada; 47 operação; 12 cronômetro/idioma; 9 financeiro; 49 dia/loja; 6 ensaio; 49 formação; 49 estações; 41 gestão; 42 planejamento; 31 editor; 30 integrações; 19 replay host; 7 desempenho.",
+  "note": "32 QAs: 36 carreira inicial; 18 operador; 23 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 27 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte; 52 bancada; 47 operação; 12 cronômetro/idioma; 9 financeiro; 49 dia/loja; 6 ensaio; 49 formação; 49 estações; 41 gestão; 42 planejamento; 31 editor; 30 integrações; 19 replay host; 7 desempenho.",
   "portal": {
     "pass": 27,
     "fail": 0
@@ -19,7 +19,7 @@
     "fail": 0
   },
   "catalog": {
-    "pass": 22,
+    "pass": 23,
     "fail": 0
   },
   "campaign2": {
@@ -98,7 +98,7 @@
     "pass": 6,
     "fail": 0
   },
-  "date": "2026-12-06T10:00:00.000Z",
+  "date": "2026-12-06T12:00:00.000Z",
   "formacao": {
     "pass": 49,
     "fail": 0

@@ -1,12 +1,20 @@
 # Auditoria final de assets (2026-12-06)
 
 - Equipamentos: 420
-- Com arte específica: 91
-- Com fallback de ícone: 329
-- Artes indexadas: 191
+- Com arte própria: 420
+- Com fallback de ícone: 0
+- Artes indexadas: 520
 - Artes ausentes ou fora do index: 0
+- Artes geradas no padrão escuro/laranja: 329
 
-## Reutilizações mais frequentes
+## Padrão adotado
+
+- 256×256, fundo transparente.
+- Corpo escuro em perspectiva simplificada.
+- Detalhe laranja como destaque, sem marcas ou textos.
+- Arte determinística por ID em `tools/assets/generate_equipment_art.py`.
+
+## Reutilizações ainda presentes (famílias semelhantes)
 
 | Arte | Itens |
 |---|---:|
@@ -27,23 +35,7 @@
 | `rede/ponto-de-rede` | 2 |
 | `energia/tomada-parede` | 2 |
 
-## Cobertura por departamento
-
-| Departamento | Itens |
-|---|---:|
-| video | 221 |
-| audio | 79 |
-| rede | 32 |
-| energia | 23 |
-| equipe | 17 |
-| informatica | 12 |
-| estrutura | 12 |
-| suportes | 9 |
-| comunicacao | 7 |
-| projecao | 6 |
-| iluminacao | 2 |
-
 ## Limitações
 
-- Famílias com fallback devem ser priorizadas em nova arte: suportes, video, audio, rede, energia, projecao, estrutura, iluminacao, comunicacao, informatica, equipe.
-- Não foi substituído nenhum asset com licença não autorizada nesta auditoria.
+- As artes geradas são estilizadas, não fotorealistas como algumas artes antigas; mantêm o mesmo molde visual escuro/laranja.
+- Parte das artes antigas permanece reutilizada entre variantes visualmente semelhantes.

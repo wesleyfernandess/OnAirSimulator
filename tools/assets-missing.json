@@ -1,0 +1,3094 @@
+[
+  {
+    "id": "tripe-mic",
+    "cat": "Suporte e equipe",
+    "name": "Tripé de microfone (pedestal)",
+    "department": "suportes",
+    "category": "microfones",
+    "roles": [
+      "mic-stand"
+    ]
+  },
+  {
+    "id": "switcher-sdi-16",
+    "cat": "Vídeo",
+    "name": "Mesa de corte 16× SDI",
+    "department": "video",
+    "category": "switchers",
+    "roles": [
+      "mixer"
+    ]
+  },
+  {
+    "id": "cap-hdmi-8",
+    "cat": "Vídeo",
+    "name": "Placa de captura PCIe 8× HDMI",
+    "department": "video",
+    "category": "captura",
+    "roles": [
+      "capture"
+    ]
+  },
+  {
+    "id": "dist-hdmi-8",
+    "cat": "Vídeo",
+    "name": "Distribuidor HDMI 1 → 8",
+    "department": "video",
+    "category": "distribuicao",
+    "roles": [
+      "distributor"
+    ]
+  },
+  {
+    "id": "mesa-digital-48",
+    "cat": "Áudio",
+    "name": "Mesa digital 48 canais",
+    "department": "audio",
+    "category": "mesas",
+    "roles": [
+      "audio-mixer"
+    ]
+  },
+  {
+    "id": "switch-rede-16",
+    "cat": "Rede",
+    "name": "Switch de rede 16 portas",
+    "department": "rede",
+    "category": "switches",
+    "roles": []
+  },
+  {
+    "id": "nobreak",
+    "cat": "Energia",
+    "name": "Nobreak 1 kVA",
+    "department": "energia",
+    "category": "nobreaks",
+    "roles": []
+  },
+  {
+    "id": "projetor",
+    "cat": "Vídeo",
+    "name": "Projetor portátil",
+    "department": "projecao",
+    "category": "projetores",
+    "roles": [
+      "screen"
+    ]
+  },
+  {
+    "id": "painel-led",
+    "cat": "Vídeo",
+    "name": "Painel LED modular",
+    "department": "projecao",
+    "category": "telas",
+    "roles": [
+      "screen"
+    ]
+  },
+  {
+    "id": "rack-12u",
+    "cat": "Suporte e equipe",
+    "name": "Rack 12U",
+    "department": "estrutura",
+    "category": "racks",
+    "roles": []
+  },
+  {
+    "id": "case-rack",
+    "cat": "Suporte e equipe",
+    "name": "Case para rack",
+    "department": "estrutura",
+    "category": "cases",
+    "roles": []
+  },
+  {
+    "id": "gerador",
+    "cat": "Energia",
+    "name": "Gerador portátil",
+    "department": "energia",
+    "category": "geradores",
+    "roles": []
+  },
+  {
+    "id": "dist-sdi-8",
+    "cat": "Vídeo",
+    "name": "Distribuidor SDI 1 → 8",
+    "department": "video",
+    "category": "distribuicao",
+    "roles": [
+      "distributor"
+    ]
+  },
+  {
+    "id": "cap-sdi-8",
+    "cat": "Vídeo",
+    "name": "Placa de captura PCIe 8× SDI",
+    "department": "video",
+    "category": "captura",
+    "roles": [
+      "capture"
+    ]
+  },
+  {
+    "id": "switch-rede-24",
+    "cat": "Rede",
+    "name": "Switch de rede 24 portas",
+    "department": "rede",
+    "category": "switches",
+    "roles": []
+  },
+  {
+    "id": "slider",
+    "cat": "Suporte e equipe",
+    "name": "Slider de câmera",
+    "department": "suportes",
+    "category": "movimento",
+    "roles": [
+      "tripod"
+    ]
+  },
+  {
+    "id": "grua",
+    "cat": "Suporte e equipe",
+    "name": "Grua de câmera",
+    "department": "suportes",
+    "category": "movimento",
+    "roles": [
+      "tripod"
+    ]
+  },
+  {
+    "id": "suporte-monitor",
+    "cat": "Suporte e equipe",
+    "name": "Suporte de monitor",
+    "department": "suportes",
+    "category": "cameras",
+    "roles": []
+  },
+  {
+    "id": "truss",
+    "cat": "Suporte e equipe",
+    "name": "Truss 2 m",
+    "department": "estrutura",
+    "category": "truss",
+    "roles": []
+  },
+  {
+    "id": "tela-projecao",
+    "cat": "Suporte e equipe",
+    "name": "Tela de projeção 3×2 m",
+    "department": "projecao",
+    "category": "telas",
+    "roles": []
+  },
+  {
+    "id": "processadora-led",
+    "cat": "Vídeo",
+    "name": "Processadora LED",
+    "department": "projecao",
+    "category": "processamento-led",
+    "roles": []
+  },
+  {
+    "id": "switcher-hdmi-12",
+    "cat": "Vídeo",
+    "name": "Mesa de corte 12× HDMI",
+    "department": "video",
+    "category": "switchers",
+    "roles": [
+      "mixer"
+    ]
+  },
+  {
+    "id": "switcher-sdi-24",
+    "cat": "Vídeo",
+    "name": "Mesa de corte 24× SDI",
+    "department": "video",
+    "category": "switchers",
+    "roles": [
+      "mixer"
+    ]
+  },
+  {
+    "id": "cap-hdmi-2",
+    "cat": "Vídeo",
+    "name": "Placa de captura PCIe 2× HDMI",
+    "department": "video",
+    "category": "captura",
+    "roles": [
+      "capture"
+    ]
+  },
+  {
+    "id": "cap-sdi-2",
+    "cat": "Vídeo",
+    "name": "Placa de captura PCIe 2× SDI",
+    "department": "video",
+    "category": "captura",
+    "roles": [
+      "capture"
+    ]
+  },
+  {
+    "id": "dist-hdmi-2",
+    "cat": "Vídeo",
+    "name": "Distribuidor HDMI 1 → 2",
+    "department": "video",
+    "category": "distribuicao",
+    "roles": [
+      "distributor"
+    ]
+  },
+  {
+    "id": "dist-sdi-16",
+    "cat": "Vídeo",
+    "name": "Distribuidor SDI 1 → 16",
+    "department": "video",
+    "category": "distribuicao",
+    "roles": [
+      "distributor"
+    ]
+  },
+  {
+    "id": "monitor-4k",
+    "cat": "Vídeo",
+    "name": "Monitor 4K 27\"",
+    "department": "video",
+    "category": "monitoracao",
+    "roles": [
+      "monitor"
+    ]
+  },
+  {
+    "id": "monitor-estudio",
+    "cat": "Vídeo",
+    "name": "Monitor de estúdio 17\"",
+    "department": "video",
+    "category": "monitoracao",
+    "roles": [
+      "monitor"
+    ]
+  },
+  {
+    "id": "gravador-2ch",
+    "cat": "Vídeo",
+    "name": "Gravador de programa 2 canais",
+    "department": "video",
+    "category": "gravacao",
+    "roles": [
+      "recorder"
+    ]
+  },
+  {
+    "id": "servidor-replay-4",
+    "cat": "Vídeo",
+    "name": "Servidor de replay 4 câmeras",
+    "department": "video",
+    "category": "replay",
+    "roles": [
+      "replay"
+    ]
+  },
+  {
+    "id": "gerador-caracteres-2",
+    "cat": "Vídeo",
+    "name": "Gerador de caracteres 2 canais",
+    "department": "video",
+    "category": "graficos",
+    "roles": [
+      "graphics"
+    ]
+  },
+  {
+    "id": "servidor-playback-4",
+    "cat": "Vídeo",
+    "name": "Servidor de playback 4 saídas",
+    "department": "video",
+    "category": "playback",
+    "roles": [
+      "playback"
+    ]
+  },
+  {
+    "id": "mesa-digital-12",
+    "cat": "Áudio",
+    "name": "Mesa digital 12 canais",
+    "department": "audio",
+    "category": "mesas",
+    "roles": [
+      "audio-mixer"
+    ]
+  },
+  {
+    "id": "mesa-digital-24",
+    "cat": "Áudio",
+    "name": "Mesa digital 24 canais",
+    "department": "audio",
+    "category": "mesas",
+    "roles": [
+      "audio-mixer"
+    ]
+  },
+  {
+    "id": "mesa-digital-64",
+    "cat": "Áudio",
+    "name": "Mesa digital 64 canais",
+    "department": "audio",
+    "category": "mesas",
+    "roles": [
+      "audio-mixer"
+    ]
+  },
+  {
+    "id": "interface-2",
+    "cat": "Áudio",
+    "name": "Interface de áudio 2 canais",
+    "department": "audio",
+    "category": "interfaces",
+    "roles": []
+  },
+  {
+    "id": "interface-16",
+    "cat": "Áudio",
+    "name": "Interface de áudio 16 canais",
+    "department": "audio",
+    "category": "interfaces",
+    "roles": []
+  },
+  {
+    "id": "stagebox-16",
+    "cat": "Áudio",
+    "name": "Stagebox analógico 16 canais",
+    "department": "audio",
+    "category": "stageboxes",
+    "roles": [
+      "stagebox"
+    ]
+  },
+  {
+    "id": "splitter-mic-3",
+    "cat": "Áudio",
+    "name": "Splitter de microfone passivo (1 → 3)",
+    "department": "audio",
+    "category": "stageboxes",
+    "roles": []
+  },
+  {
+    "id": "di-passivo",
+    "cat": "Áudio",
+    "name": "Caixa DI passiva 2 canais",
+    "department": "audio",
+    "category": "stageboxes",
+    "roles": []
+  },
+  {
+    "id": "amp-palco",
+    "cat": "Áudio",
+    "name": "Amplificador de potência 2 canais",
+    "department": "audio",
+    "category": "sonorizacao",
+    "roles": [
+      "pa-amp"
+    ]
+  },
+  {
+    "id": "caixa-ativa-12",
+    "cat": "Áudio",
+    "name": "Caixa ativa 12\" com link",
+    "department": "audio",
+    "category": "sonorizacao",
+    "roles": [
+      "pa-speaker"
+    ]
+  },
+  {
+    "id": "sistema-in-ear-2",
+    "cat": "Áudio",
+    "name": "Transmissor in-ear 2 canais",
+    "department": "audio",
+    "category": "retorno",
+    "roles": [
+      "iem-tx"
+    ]
+  },
+  {
+    "id": "switch-rede-48",
+    "cat": "Rede",
+    "name": "Switch de rede 48 portas",
+    "department": "rede",
+    "category": "switches",
+    "roles": []
+  },
+  {
+    "id": "decoder-hdmi",
+    "cat": "Rede",
+    "name": "Decoder de rede HDMI",
+    "department": "rede",
+    "category": "encoders",
+    "roles": [
+      "decoder"
+    ]
+  },
+  {
+    "id": "decoder-sdi",
+    "cat": "Rede",
+    "name": "Decoder de rede SDI",
+    "department": "rede",
+    "category": "encoders",
+    "roles": [
+      "decoder"
+    ]
+  },
+  {
+    "id": "modem-bonding",
+    "cat": "Rede",
+    "name": "Roteador de bonding 2 links",
+    "department": "rede",
+    "category": "redundancia",
+    "roles": [
+      "internet"
+    ]
+  },
+  {
+    "id": "regua-8",
+    "cat": "Energia",
+    "name": "Régua de energia (8 tomadas)",
+    "department": "energia",
+    "category": "distribuicao-eletrica",
+    "roles": []
+  },
+  {
+    "id": "nobreak-2kva",
+    "cat": "Energia",
+    "name": "Nobreak 2 kVA",
+    "department": "energia",
+    "category": "nobreaks",
+    "roles": []
+  },
+  {
+    "id": "gerador-8",
+    "cat": "Energia",
+    "name": "Gerador 8 tomadas",
+    "department": "energia",
+    "category": "geradores",
+    "roles": []
+  },
+  {
+    "id": "tripe-pesado",
+    "cat": "Suporte e equipe",
+    "name": "Tripé pesado para cinema",
+    "department": "suportes",
+    "category": "cameras",
+    "roles": [
+      "tripod"
+    ]
+  },
+  {
+    "id": "rack-24u",
+    "cat": "Suporte e equipe",
+    "name": "Rack 24U",
+    "department": "estrutura",
+    "category": "racks",
+    "roles": []
+  },
+  {
+    "id": "truss-3m",
+    "cat": "Suporte e equipe",
+    "name": "Truss 3 m",
+    "department": "estrutura",
+    "category": "truss",
+    "roles": []
+  },
+  {
+    "id": "di-box",
+    "cat": "Áudio",
+    "name": "DI box passiva 2 canais",
+    "department": "audio",
+    "category": "stageboxes",
+    "roles": [
+      "di-box"
+    ]
+  },
+  {
+    "id": "caixa-passiva",
+    "cat": "Áudio",
+    "name": "Caixa passiva 12\"",
+    "department": "audio",
+    "category": "sonorizacao",
+    "roles": [
+      "pa-speaker"
+    ]
+  },
+  {
+    "id": "conversor-fibra-sdi",
+    "cat": "Vídeo",
+    "name": "Conversor SDI → fibra",
+    "department": "video",
+    "category": "conversores",
+    "roles": [
+      "converter"
+    ]
+  },
+  {
+    "id": "conversor-fibra-hdmi",
+    "cat": "Vídeo",
+    "name": "Conversor fibra → HDMI",
+    "department": "video",
+    "category": "conversores",
+    "roles": [
+      "converter"
+    ]
+  },
+  {
+    "id": "controlador-dmx",
+    "cat": "Iluminação",
+    "name": "Controlador DMX 2 universos",
+    "department": "iluminacao",
+    "category": "controle-dmx",
+    "roles": [
+      "lighting-controller"
+    ]
+  },
+  {
+    "id": "tally-controller",
+    "cat": "Vídeo",
+    "name": "Central de tally 4 câmeras",
+    "department": "comunicacao",
+    "category": "tally",
+    "roles": [
+      "tally"
+    ]
+  },
+  {
+    "id": "intercom-central",
+    "cat": "Áudio",
+    "name": "Central de intercom 4 posições",
+    "department": "comunicacao",
+    "category": "intercom",
+    "roles": [
+      "intercom"
+    ]
+  },
+  {
+    "id": "genlock",
+    "cat": "Vídeo",
+    "name": "Gerador de genlock",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "sync"
+    ]
+  },
+  {
+    "id": "poe-injector",
+    "cat": "Rede",
+    "name": "Injetor PoE 1 porta",
+    "department": "rede",
+    "category": "switches",
+    "roles": []
+  },
+  {
+    "id": "dock-thunderbolt",
+    "cat": "Computadores",
+    "name": "Dock Thunderbolt",
+    "department": "informatica",
+    "category": "expansao",
+    "roles": []
+  },
+  {
+    "id": "dimmer-dmx",
+    "cat": "Iluminação",
+    "name": "Dimmer DMX 4 canais",
+    "department": "iluminacao",
+    "category": "controle-dmx",
+    "roles": []
+  },
+  {
+    "id": "tally-lamp",
+    "cat": "Vídeo",
+    "name": "Luz de tally",
+    "department": "comunicacao",
+    "category": "tally",
+    "roles": []
+  },
+  {
+    "id": "assistente-montagem",
+    "cat": "Suporte e equipe",
+    "name": "Assistente de montagem (diária)",
+    "department": "equipe",
+    "category": "montagem",
+    "roles": [
+      "assistant"
+    ]
+  },
+  {
+    "id": "montador",
+    "cat": "Suporte e equipe",
+    "name": "Montador audiovisual (diária)",
+    "department": "equipe",
+    "category": "montagem",
+    "roles": [
+      "rigger"
+    ]
+  },
+  {
+    "id": "operador-ptz",
+    "cat": "Suporte e equipe",
+    "name": "Operador de PTZ (diária)",
+    "department": "equipe",
+    "category": "cameras",
+    "roles": [
+      "ptz-operator",
+      "camera-operator"
+    ]
+  },
+  {
+    "id": "operador-streaming",
+    "cat": "Suporte e equipe",
+    "name": "Operador de streaming (diária)",
+    "department": "equipe",
+    "category": "operacao",
+    "roles": [
+      "streaming-operator"
+    ]
+  },
+  {
+    "id": "operador-vt",
+    "cat": "Suporte e equipe",
+    "name": "Operador de VT (diária)",
+    "department": "equipe",
+    "category": "operacao",
+    "roles": [
+      "vt-operator"
+    ]
+  },
+  {
+    "id": "tecnico-iluminacao",
+    "cat": "Suporte e equipe",
+    "name": "Técnico de iluminação (diária)",
+    "department": "equipe",
+    "category": "iluminacao",
+    "roles": [
+      "lighting-tech"
+    ]
+  },
+  {
+    "id": "tecnico-rede",
+    "cat": "Suporte e equipe",
+    "name": "Técnico de rede (diária)",
+    "department": "equipe",
+    "category": "rede",
+    "roles": [
+      "network-tech"
+    ]
+  },
+  {
+    "id": "tecnico-broadcast",
+    "cat": "Suporte e equipe",
+    "name": "Técnico broadcast (diária)",
+    "department": "equipe",
+    "category": "broadcast",
+    "roles": [
+      "broadcast-tech"
+    ]
+  },
+  {
+    "id": "produtor",
+    "cat": "Suporte e equipe",
+    "name": "Produtor (diária)",
+    "department": "equipe",
+    "category": "producao",
+    "roles": [
+      "producer"
+    ]
+  },
+  {
+    "id": "diretor",
+    "cat": "Suporte e equipe",
+    "name": "Diretor de corte (diária)",
+    "department": "equipe",
+    "category": "producao",
+    "roles": [
+      "director"
+    ]
+  },
+  {
+    "id": "cam-4k-fixa",
+    "cat": "Vídeo",
+    "name": "Câmera 4K de lente fixa",
+    "department": "video",
+    "category": "cameras",
+    "roles": [
+      "camera"
+    ]
+  },
+  {
+    "id": "cam-mirrorless-4k",
+    "cat": "Vídeo",
+    "name": "Câmera mirrorless 4K",
+    "department": "video",
+    "category": "cameras",
+    "roles": [
+      "camera",
+      "camera-mirrorless"
+    ]
+  },
+  {
+    "id": "cam-cinema-6k",
+    "cat": "Vídeo",
+    "name": "Câmera cinema 6K",
+    "department": "video",
+    "category": "cameras",
+    "roles": [
+      "camera",
+      "camera-cinema"
+    ]
+  },
+  {
+    "id": "cam-broadcast-4k",
+    "cat": "Vídeo",
+    "name": "Câmera broadcast 4K de ombro",
+    "department": "video",
+    "category": "cameras",
+    "roles": [
+      "camera",
+      "camera-broadcast"
+    ]
+  },
+  {
+    "id": "cam-ptz-20x",
+    "cat": "Vídeo",
+    "name": "Câmera PTZ 20x",
+    "department": "video",
+    "category": "cameras",
+    "roles": [
+      "camera",
+      "camera-ptz"
+    ]
+  },
+  {
+    "id": "cam-ptz-30x",
+    "cat": "Vídeo",
+    "name": "Câmera PTZ 30x",
+    "department": "video",
+    "category": "cameras",
+    "roles": [
+      "camera",
+      "camera-ptz"
+    ]
+  },
+  {
+    "id": "cam-ptz-ndi",
+    "cat": "Vídeo",
+    "name": "Câmera PTZ 20x NDI",
+    "department": "video",
+    "category": "cameras",
+    "roles": [
+      "camera",
+      "camera-ptz"
+    ]
+  },
+  {
+    "id": "cam-pov-mini",
+    "cat": "Vídeo",
+    "name": "Câmera POV mini 4K",
+    "department": "video",
+    "category": "cameras",
+    "roles": [
+      "camera",
+      "camera-pov"
+    ]
+  },
+  {
+    "id": "cam-pov-bateria",
+    "cat": "Vídeo",
+    "name": "Câmera POV a pilha",
+    "department": "video",
+    "category": "cameras",
+    "roles": [
+      "camera",
+      "camera-pov"
+    ]
+  },
+  {
+    "id": "cam-dslr-full",
+    "cat": "Vídeo",
+    "name": "Câmera DSLR full frame",
+    "department": "video",
+    "category": "cameras",
+    "roles": [
+      "camera",
+      "camera-mirrorless"
+    ]
+  },
+  {
+    "id": "cam-action",
+    "cat": "Vídeo",
+    "name": "Câmera de ação",
+    "department": "video",
+    "category": "cameras",
+    "roles": [
+      "camera",
+      "camera-pov"
+    ]
+  },
+  {
+    "id": "cam-documentos",
+    "cat": "Vídeo",
+    "name": "Câmera de documentos",
+    "department": "video",
+    "category": "cameras",
+    "roles": [
+      "camera"
+    ]
+  },
+  {
+    "id": "cam-estudio-4k",
+    "cat": "Vídeo",
+    "name": "Câmera de estúdio 4K",
+    "department": "video",
+    "category": "cameras",
+    "roles": [
+      "camera",
+      "camera-broadcast"
+    ]
+  },
+  {
+    "id": "cam-box",
+    "cat": "Vídeo",
+    "name": "Câmera box para estúdio",
+    "department": "video",
+    "category": "cameras",
+    "roles": [
+      "camera",
+      "camera-broadcast"
+    ]
+  },
+  {
+    "id": "cam-ip-4k",
+    "cat": "Vídeo",
+    "name": "Câmera IP 4K",
+    "department": "video",
+    "category": "cameras",
+    "roles": [
+      "camera"
+    ]
+  },
+  {
+    "id": "cam-360",
+    "cat": "Vídeo",
+    "name": "Câmera 360°",
+    "department": "video",
+    "category": "cameras",
+    "roles": [
+      "camera",
+      "camera-pov"
+    ]
+  },
+  {
+    "id": "cam-cinema-8k",
+    "cat": "Vídeo",
+    "name": "Câmera cinema 8K",
+    "department": "video",
+    "category": "cameras",
+    "roles": [
+      "camera",
+      "camera-cinema"
+    ]
+  },
+  {
+    "id": "cam-ptz-12x",
+    "cat": "Vídeo",
+    "name": "Câmera PTZ 12x",
+    "department": "video",
+    "category": "cameras",
+    "roles": [
+      "camera",
+      "camera-ptz"
+    ]
+  },
+  {
+    "id": "lente-16-35",
+    "cat": "Vídeo",
+    "name": "Lente grande angular 16-35",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "lente-35",
+    "cat": "Vídeo",
+    "name": "Lente fixa 35 mm",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "lente-50",
+    "cat": "Vídeo",
+    "name": "Lente fixa 50 mm",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "lente-70-200",
+    "cat": "Vídeo",
+    "name": "Lente tele 70-200",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "lente-macro-100",
+    "cat": "Vídeo",
+    "name": "Lente macro 100 mm",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "lente-cine-25",
+    "cat": "Vídeo",
+    "name": "Lente cinema 25 mm",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "lente-24-105",
+    "cat": "Vídeo",
+    "name": "Lente zoom 24-105",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "lente-100-400",
+    "cat": "Vídeo",
+    "name": "Lente tele 100-400",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "bateria-vmount",
+    "cat": "Vídeo",
+    "name": "Bateria V-mount",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "adaptador-lente",
+    "cat": "Vídeo",
+    "name": "Adaptador de lente",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "bateria-dummy",
+    "cat": "Vídeo",
+    "name": "Bateria dummy (fonte AC)",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "placa-vmount",
+    "cat": "Vídeo",
+    "name": "Placa V-mount dupla",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "teleconversor",
+    "cat": "Vídeo",
+    "name": "Teleconversor 1.4x",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "carregador-vmount",
+    "cat": "Vídeo",
+    "name": "Carregador V-mount duplo",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "switcher-sdi-4",
+    "cat": "Vídeo",
+    "name": "Mesa de corte 4× SDI",
+    "department": "video",
+    "category": "switchers",
+    "roles": [
+      "mixer"
+    ]
+  },
+  {
+    "id": "switcher-compacta-4k",
+    "cat": "Vídeo",
+    "name": "Mesa de corte compacta 4K",
+    "department": "video",
+    "category": "switchers",
+    "roles": [
+      "mixer"
+    ]
+  },
+  {
+    "id": "switcher-hibrida-6",
+    "cat": "Vídeo",
+    "name": "Mesa de corte híbrida 6× SDI + 2× HDMI",
+    "department": "video",
+    "category": "switchers",
+    "roles": [
+      "mixer"
+    ]
+  },
+  {
+    "id": "switcher-sdi-8-aux",
+    "cat": "Vídeo",
+    "name": "Mesa de corte 8× SDI com auxiliar",
+    "department": "video",
+    "category": "switchers",
+    "roles": [
+      "mixer"
+    ]
+  },
+  {
+    "id": "switcher-sdi-12",
+    "cat": "Vídeo",
+    "name": "Mesa de corte 12× SDI",
+    "department": "video",
+    "category": "switchers",
+    "roles": [
+      "mixer"
+    ]
+  },
+  {
+    "id": "switcher-hdmi-6",
+    "cat": "Vídeo",
+    "name": "Mesa de corte 6× HDMI",
+    "department": "video",
+    "category": "switchers",
+    "roles": [
+      "mixer"
+    ]
+  },
+  {
+    "id": "switcher-portatil-3",
+    "cat": "Vídeo",
+    "name": "Switcher portátil 3× HDMI",
+    "department": "video",
+    "category": "switchers",
+    "roles": [
+      "mixer"
+    ]
+  },
+  {
+    "id": "gravador-hdmi-1",
+    "cat": "Vídeo",
+    "name": "Gravador HDMI de 1 canal",
+    "department": "video",
+    "category": "gravacao",
+    "roles": [
+      "recorder"
+    ]
+  },
+  {
+    "id": "gravador-4k",
+    "cat": "Vídeo",
+    "name": "Gravador 4K SDI/HDMI",
+    "department": "video",
+    "category": "gravacao",
+    "roles": [
+      "recorder"
+    ]
+  },
+  {
+    "id": "gravador-sdi-4",
+    "cat": "Vídeo",
+    "name": "Gravador 4 canais SDI",
+    "department": "video",
+    "category": "gravacao",
+    "roles": [
+      "recorder"
+    ]
+  },
+  {
+    "id": "gravador-redundante",
+    "cat": "Vídeo",
+    "name": "Gravador redundante 2 canais",
+    "department": "video",
+    "category": "gravacao",
+    "roles": [
+      "recorder"
+    ]
+  },
+  {
+    "id": "gravador-portatil",
+    "cat": "Vídeo",
+    "name": "Gravador portátil HDMI",
+    "department": "video",
+    "category": "gravacao",
+    "roles": [
+      "recorder"
+    ]
+  },
+  {
+    "id": "servidor-replay-8",
+    "cat": "Vídeo",
+    "name": "Servidor de replay 8 câmeras",
+    "department": "video",
+    "category": "replay",
+    "roles": [
+      "replay"
+    ]
+  },
+  {
+    "id": "servidor-replay-portatil",
+    "cat": "Vídeo",
+    "name": "Servidor de replay portátil",
+    "department": "video",
+    "category": "replay",
+    "roles": [
+      "replay"
+    ]
+  },
+  {
+    "id": "gerador-caracteres-4k",
+    "cat": "Vídeo",
+    "name": "Gerador de caracteres 4K",
+    "department": "video",
+    "category": "graficos",
+    "roles": [
+      "graphics"
+    ]
+  },
+  {
+    "id": "gerador-caracteres-autonomo",
+    "cat": "Vídeo",
+    "name": "Gerador de caracteres autônomo",
+    "department": "video",
+    "category": "graficos",
+    "roles": [
+      "graphics"
+    ]
+  },
+  {
+    "id": "servidor-playback-sdi",
+    "cat": "Vídeo",
+    "name": "Servidor de playback SDI",
+    "department": "video",
+    "category": "playback",
+    "roles": [
+      "playback"
+    ]
+  },
+  {
+    "id": "servidor-playback-automatico",
+    "cat": "Vídeo",
+    "name": "Playout automático",
+    "department": "video",
+    "category": "playback",
+    "roles": [
+      "playback"
+    ]
+  },
+  {
+    "id": "teleprompter-19",
+    "cat": "Vídeo",
+    "name": "Teleprompter 19\"",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "prompter"
+    ]
+  },
+  {
+    "id": "teleprompter-compacto",
+    "cat": "Vídeo",
+    "name": "Teleprompter compacto",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "prompter"
+    ]
+  },
+  {
+    "id": "teleprompter-duplo",
+    "cat": "Vídeo",
+    "name": "Teleprompter duplo",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "prompter"
+    ]
+  },
+  {
+    "id": "conv-hdmi-fibra",
+    "cat": "Vídeo",
+    "name": "Conversor HDMI → fibra",
+    "department": "video",
+    "category": "conversores",
+    "roles": [
+      "converter"
+    ]
+  },
+  {
+    "id": "conv-fibra-sdi",
+    "cat": "Vídeo",
+    "name": "Conversor fibra → SDI",
+    "department": "video",
+    "category": "conversores",
+    "roles": [
+      "converter"
+    ]
+  },
+  {
+    "id": "conv-sdi-hdmi-4k",
+    "cat": "Vídeo",
+    "name": "Conversor SDI → HDMI 4K",
+    "department": "video",
+    "category": "conversores",
+    "roles": [
+      "converter"
+    ]
+  },
+  {
+    "id": "conv-hdmi-sdi-12g",
+    "cat": "Vídeo",
+    "name": "Conversor HDMI → SDI 12G",
+    "department": "video",
+    "category": "conversores",
+    "roles": [
+      "converter"
+    ]
+  },
+  {
+    "id": "conv-usbc-hdmi",
+    "cat": "Vídeo",
+    "name": "Conversor USB-C → HDMI",
+    "department": "video",
+    "category": "conversores",
+    "roles": [
+      "converter"
+    ]
+  },
+  {
+    "id": "conv-hdmi-usbc",
+    "cat": "Vídeo",
+    "name": "Conversor HDMI → USB-C",
+    "department": "video",
+    "category": "conversores",
+    "roles": [
+      "converter"
+    ]
+  },
+  {
+    "id": "conv-ndi-hdmi",
+    "cat": "Vídeo",
+    "name": "Decoder NDI → HDMI",
+    "department": "video",
+    "category": "conversores",
+    "roles": [
+      "decoder"
+    ]
+  },
+  {
+    "id": "conv-sdi-ndi",
+    "cat": "Vídeo",
+    "name": "Conversor SDI → NDI",
+    "department": "video",
+    "category": "conversores",
+    "roles": [
+      "converter"
+    ]
+  },
+  {
+    "id": "dist-sdi-duplo",
+    "cat": "Vídeo",
+    "name": "Distribuidor SDI 2 → 8",
+    "department": "video",
+    "category": "distribuicao",
+    "roles": [
+      "distributor"
+    ]
+  },
+  {
+    "id": "dist-hdmi-16",
+    "cat": "Vídeo",
+    "name": "Distribuidor HDMI 1 → 16",
+    "department": "video",
+    "category": "distribuicao",
+    "roles": [
+      "distributor"
+    ]
+  },
+  {
+    "id": "dist-hibrido",
+    "cat": "Vídeo",
+    "name": "Distribuidor híbrido SDI/HDMI",
+    "department": "video",
+    "category": "distribuicao",
+    "roles": [
+      "distributor"
+    ]
+  },
+  {
+    "id": "matriz-sdi-8",
+    "cat": "Vídeo",
+    "name": "Matriz SDI 8×8",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "matriz-hdmi-8",
+    "cat": "Vídeo",
+    "name": "Matriz HDMI 8×8",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "switch-hdmi-8",
+    "cat": "Vídeo",
+    "name": "Seletor HDMI 8×1",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "monitor-campo-5",
+    "cat": "Vídeo",
+    "name": "Monitor de campo 5\"",
+    "department": "video",
+    "category": "monitoracao",
+    "roles": [
+      "monitor"
+    ]
+  },
+  {
+    "id": "monitor-campo-7-sdi",
+    "cat": "Vídeo",
+    "name": "Monitor de campo 7\" SDI/HDMI",
+    "department": "video",
+    "category": "monitoracao",
+    "roles": [
+      "monitor"
+    ]
+  },
+  {
+    "id": "monitor-15",
+    "cat": "Vídeo",
+    "name": "Monitor de house mix 15\"",
+    "department": "video",
+    "category": "monitoracao",
+    "roles": [
+      "monitor"
+    ]
+  },
+  {
+    "id": "monitor-32-4k",
+    "cat": "Vídeo",
+    "name": "Monitor 32\" 4K",
+    "department": "video",
+    "category": "monitoracao",
+    "roles": [
+      "monitor"
+    ]
+  },
+  {
+    "id": "monitor-multiview-8",
+    "cat": "Vídeo",
+    "name": "Monitor multiview 8× SDI",
+    "department": "video",
+    "category": "monitoracao",
+    "roles": [
+      "monitor"
+    ]
+  },
+  {
+    "id": "monitor-oled-27",
+    "cat": "Vídeo",
+    "name": "Monitor OLED 27\" HDR",
+    "department": "video",
+    "category": "monitoracao",
+    "roles": [
+      "monitor"
+    ]
+  },
+  {
+    "id": "projetor-4k",
+    "cat": "Vídeo",
+    "name": "Projetor 4K 5000 lm",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "screen"
+    ]
+  },
+  {
+    "id": "projetor-laser",
+    "cat": "Vídeo",
+    "name": "Projetor laser 10.000 lm",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "screen"
+    ]
+  },
+  {
+    "id": "painel-led-2",
+    "cat": "Vídeo",
+    "name": "Painel LED 2,6 mm",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "screen"
+    ]
+  },
+  {
+    "id": "processadora-led-4k",
+    "cat": "Vídeo",
+    "name": "Processadora LED 4K",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "notebook-workstation",
+    "cat": "Computadores",
+    "name": "Notebook workstation 16\"",
+    "department": "informatica",
+    "category": "notebooks",
+    "roles": [
+      "mixer",
+      "playback"
+    ]
+  },
+  {
+    "id": "mini-pc-playback",
+    "cat": "Computadores",
+    "name": "Mini PC de playback",
+    "department": "informatica",
+    "category": "computadores",
+    "roles": [
+      "playback"
+    ]
+  },
+  {
+    "id": "workstation-pcie4",
+    "cat": "Computadores",
+    "name": "Workstation 4 slots PCIe",
+    "department": "informatica",
+    "category": "computadores",
+    "roles": [
+      "mixer",
+      "playback"
+    ]
+  },
+  {
+    "id": "pc-corte-compacto",
+    "cat": "Computadores",
+    "name": "PC de corte compacto",
+    "department": "informatica",
+    "category": "computadores",
+    "roles": [
+      "mixer"
+    ]
+  },
+  {
+    "id": "servidor-gravacao",
+    "cat": "Computadores",
+    "name": "Servidor de gravação",
+    "department": "informatica",
+    "category": "computadores",
+    "roles": [
+      "recorder"
+    ]
+  },
+  {
+    "id": "cap-sdi-4k",
+    "cat": "Vídeo",
+    "name": "Placa de captura PCIe 4× SDI 4K",
+    "department": "video",
+    "category": "captura",
+    "roles": [
+      "capture"
+    ]
+  },
+  {
+    "id": "captura-usb-4k",
+    "cat": "Vídeo",
+    "name": "Captura USB 4K HDMI",
+    "department": "video",
+    "category": "captura",
+    "roles": [
+      "capture"
+    ]
+  },
+  {
+    "id": "ssd-externo",
+    "cat": "Computadores",
+    "name": "SSD externo 2 TB",
+    "department": "informatica",
+    "category": "computadores",
+    "roles": []
+  },
+  {
+    "id": "mic-dinamico-cardiode",
+    "cat": "Áudio",
+    "name": "Microfone dinâmico cardiode",
+    "department": "audio",
+    "category": "microfones",
+    "roles": [
+      "mic",
+      "mic-wired"
+    ]
+  },
+  {
+    "id": "mic-dinamico-supercardioide",
+    "cat": "Áudio",
+    "name": "Microfone dinâmico supercardioide",
+    "department": "audio",
+    "category": "microfones",
+    "roles": [
+      "mic",
+      "mic-wired"
+    ]
+  },
+  {
+    "id": "mic-condensador-palco",
+    "cat": "Áudio",
+    "name": "Microfone condensador de palco",
+    "department": "audio",
+    "category": "microfones",
+    "roles": [
+      "mic",
+      "mic-wired"
+    ]
+  },
+  {
+    "id": "mic-condensador-plateia",
+    "cat": "Áudio",
+    "name": "Microfone condensador de plateia",
+    "department": "audio",
+    "category": "microfones",
+    "roles": [
+      "mic",
+      "mic-ambient"
+    ]
+  },
+  {
+    "id": "mic-lapela-omni",
+    "cat": "Áudio",
+    "name": "Microfone de lapela omnidirecional",
+    "department": "audio",
+    "category": "microfones",
+    "roles": [
+      "mic",
+      "mic-wired",
+      "mic-lapel"
+    ]
+  },
+  {
+    "id": "mic-lapela-cardiode",
+    "cat": "Áudio",
+    "name": "Microfone de lapela cardioide",
+    "department": "audio",
+    "category": "microfones",
+    "roles": [
+      "mic",
+      "mic-wired",
+      "mic-lapel"
+    ]
+  },
+  {
+    "id": "mic-headset-duplo",
+    "cat": "Áudio",
+    "name": "Headset de duas orelhas com microfone",
+    "department": "audio",
+    "category": "microfones",
+    "roles": [
+      "mic",
+      "mic-wired",
+      "mic-headset"
+    ]
+  },
+  {
+    "id": "mic-headset-leve",
+    "cat": "Áudio",
+    "name": "Headset leve de uma orelha",
+    "department": "audio",
+    "category": "microfones",
+    "roles": [
+      "mic",
+      "mic-wired",
+      "mic-headset"
+    ]
+  },
+  {
+    "id": "mic-shotgun-curto",
+    "cat": "Áudio",
+    "name": "Microfone shotgun curto",
+    "department": "audio",
+    "category": "microfones",
+    "roles": [
+      "mic",
+      "mic-wired",
+      "mic-shotgun"
+    ]
+  },
+  {
+    "id": "mic-shotgun-longo",
+    "cat": "Áudio",
+    "name": "Microfone shotgun de tubo longo",
+    "department": "audio",
+    "category": "microfones",
+    "roles": [
+      "mic",
+      "mic-wired",
+      "mic-shotgun"
+    ]
+  },
+  {
+    "id": "mic-pulpito-led",
+    "cat": "Áudio",
+    "name": "Microfone de púlpito com LED",
+    "department": "audio",
+    "category": "microfones",
+    "roles": [
+      "mic",
+      "mic-wired",
+      "mic-podium"
+    ]
+  },
+  {
+    "id": "mic-amb-plateia",
+    "cat": "Áudio",
+    "name": "Par de microfones de plateia",
+    "department": "audio",
+    "category": "microfones",
+    "roles": [
+      "mic",
+      "mic-ambient"
+    ]
+  },
+  {
+    "id": "mic-sf-bastao-pro",
+    "cat": "Áudio",
+    "name": "Microfone sem fio UHF (bastão)",
+    "department": "audio",
+    "category": "microfones",
+    "roles": [
+      "mic",
+      "mic-wireless"
+    ]
+  },
+  {
+    "id": "mic-sf-bastao-duplo",
+    "cat": "Áudio",
+    "name": "Kit 2 microfones sem fio UHF",
+    "department": "audio",
+    "category": "microfones",
+    "roles": [
+      "mic",
+      "mic-wireless"
+    ]
+  },
+  {
+    "id": "mic-sf-lapela",
+    "cat": "Áudio",
+    "name": "Transmissor de lapela sem fio",
+    "department": "audio",
+    "category": "microfones",
+    "roles": [
+      "mic",
+      "mic-wireless",
+      "mic-lapel"
+    ]
+  },
+  {
+    "id": "mic-sf-headset",
+    "cat": "Áudio",
+    "name": "Transmissor de headset sem fio",
+    "department": "audio",
+    "category": "microfones",
+    "roles": [
+      "mic",
+      "mic-wireless",
+      "mic-headset"
+    ]
+  },
+  {
+    "id": "receptor-sf-2ch",
+    "cat": "Áudio",
+    "name": "Receptor sem fio 2 canais",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "receptor-sf-8ch",
+    "cat": "Áudio",
+    "name": "Receptor sem fio 8 canais",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "mesa-analogica-12",
+    "cat": "Áudio",
+    "name": "Mesa analógica 12 canais",
+    "department": "audio",
+    "category": "mesas",
+    "roles": [
+      "audio-mixer"
+    ]
+  },
+  {
+    "id": "mesa-analogica-16",
+    "cat": "Áudio",
+    "name": "Mesa analógica 16 canais",
+    "department": "audio",
+    "category": "mesas",
+    "roles": [
+      "audio-mixer"
+    ]
+  },
+  {
+    "id": "mesa-digital-20",
+    "cat": "Áudio",
+    "name": "Mesa digital 20 canais",
+    "department": "audio",
+    "category": "mesas",
+    "roles": [
+      "audio-mixer"
+    ]
+  },
+  {
+    "id": "mesa-digital-40",
+    "cat": "Áudio",
+    "name": "Mesa digital 40 canais",
+    "department": "audio",
+    "category": "mesas",
+    "roles": [
+      "audio-mixer"
+    ]
+  },
+  {
+    "id": "mesa-digital-8-rack",
+    "cat": "Áudio",
+    "name": "Mesa digital 8 canais (rack)",
+    "department": "audio",
+    "category": "mesas",
+    "roles": [
+      "audio-mixer"
+    ]
+  },
+  {
+    "id": "mesa-digital-10",
+    "cat": "Áudio",
+    "name": "Mesa digital 10 canais",
+    "department": "audio",
+    "category": "mesas",
+    "roles": [
+      "audio-mixer"
+    ]
+  },
+  {
+    "id": "interface-6",
+    "cat": "Áudio",
+    "name": "Interface de áudio 6 canais",
+    "department": "audio",
+    "category": "interfaces",
+    "roles": []
+  },
+  {
+    "id": "interface-12",
+    "cat": "Áudio",
+    "name": "Interface de áudio 12 canais",
+    "department": "audio",
+    "category": "interfaces",
+    "roles": []
+  },
+  {
+    "id": "interface-usbc-4",
+    "cat": "Áudio",
+    "name": "Interface de áudio 4 canais USB-C",
+    "department": "audio",
+    "category": "interfaces",
+    "roles": []
+  },
+  {
+    "id": "processador-audio-2x4",
+    "cat": "Áudio",
+    "name": "Processador de alto-falantes 2×4",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "processador-audio-4x8",
+    "cat": "Áudio",
+    "name": "Processador de alto-falantes 4×8",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "mesa-monitor-8",
+    "cat": "Áudio",
+    "name": "Mesa de monitores 8 canais",
+    "department": "audio",
+    "category": "mesas",
+    "roles": [
+      "audio-mixer"
+    ]
+  },
+  {
+    "id": "stagebox-analogico-12",
+    "cat": "Áudio",
+    "name": "Stagebox analógico 12 canais",
+    "department": "audio",
+    "category": "stageboxes",
+    "roles": [
+      "stagebox"
+    ]
+  },
+  {
+    "id": "stagebox-analogico-24",
+    "cat": "Áudio",
+    "name": "Stagebox analógico 24 canais",
+    "department": "audio",
+    "category": "stageboxes",
+    "roles": [
+      "stagebox"
+    ]
+  },
+  {
+    "id": "stagebox-digital-16",
+    "cat": "Áudio",
+    "name": "Stagebox digital 16 canais (Dante)",
+    "department": "audio",
+    "category": "stageboxes",
+    "roles": [
+      "stagebox"
+    ]
+  },
+  {
+    "id": "stagebox-digital-32",
+    "cat": "Áudio",
+    "name": "Stagebox digital 32 canais (Dante)",
+    "department": "audio",
+    "category": "stageboxes",
+    "roles": [
+      "stagebox"
+    ]
+  },
+  {
+    "id": "stagebox-palco-4",
+    "cat": "Áudio",
+    "name": "Stagebox passivo 4 canais",
+    "department": "audio",
+    "category": "stageboxes",
+    "roles": [
+      "stagebox"
+    ]
+  },
+  {
+    "id": "splitter-mic-2x8",
+    "cat": "Áudio",
+    "name": "Splitter de microfone 2 → 8",
+    "department": "audio",
+    "category": "stageboxes",
+    "roles": []
+  },
+  {
+    "id": "splitter-mic-6x12",
+    "cat": "Áudio",
+    "name": "Splitter de microfone 6 → 12",
+    "department": "audio",
+    "category": "stageboxes",
+    "roles": []
+  },
+  {
+    "id": "di-passivo-4",
+    "cat": "Áudio",
+    "name": "Caixa DI passiva 4 canais",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "di-box"
+    ]
+  },
+  {
+    "id": "di-ativo-2",
+    "cat": "Áudio",
+    "name": "Caixa DI ativa 2 canais",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "di-box"
+    ]
+  },
+  {
+    "id": "dist-audio-2x8",
+    "cat": "Áudio",
+    "name": "Distribuidor de áudio 2 → 8",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "caixa-ativa-10",
+    "cat": "Áudio",
+    "name": "Caixa ativa 10\"",
+    "department": "audio",
+    "category": "sonorizacao",
+    "roles": [
+      "pa-speaker"
+    ]
+  },
+  {
+    "id": "caixa-ativa-15",
+    "cat": "Áudio",
+    "name": "Caixa ativa 15\"",
+    "department": "audio",
+    "category": "sonorizacao",
+    "roles": [
+      "pa-speaker"
+    ]
+  },
+  {
+    "id": "caixa-ativa-18",
+    "cat": "Áudio",
+    "name": "Caixa ativa 18\"",
+    "department": "audio",
+    "category": "sonorizacao",
+    "roles": [
+      "pa-speaker"
+    ]
+  },
+  {
+    "id": "subwoofer-18",
+    "cat": "Áudio",
+    "name": "Subwoofer ativo 18\" (estéreo)",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "pa-speaker"
+    ]
+  },
+  {
+    "id": "amp-palco-4",
+    "cat": "Áudio",
+    "name": "Amplificador de palco 4 canais",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "pa-amp"
+    ]
+  },
+  {
+    "id": "monitor-palco-15",
+    "cat": "Áudio",
+    "name": "Monitor de palco 15\"",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "stage-monitor"
+    ]
+  },
+  {
+    "id": "gravador-audio-4",
+    "cat": "Áudio",
+    "name": "Gravador de áudio 4 canais",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "audio-recorder"
+    ]
+  },
+  {
+    "id": "gravador-audio-8",
+    "cat": "Áudio",
+    "name": "Gravador de áudio 8 canais",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "audio-recorder"
+    ]
+  },
+  {
+    "id": "ifb-tx-2",
+    "cat": "Áudio",
+    "name": "Estação IFB 2 canais",
+    "department": "comunicacao",
+    "category": "ifb",
+    "roles": [
+      "ifb-tx"
+    ]
+  },
+  {
+    "id": "ifb-rx-2",
+    "cat": "Áudio",
+    "name": "Receptor IFB de cinto 2 saídas",
+    "department": "comunicacao",
+    "category": "ifb",
+    "roles": [
+      "headphone"
+    ]
+  },
+  {
+    "id": "sistema-in-ear-4",
+    "cat": "Áudio",
+    "name": "Transmissor in-ear 4 canais",
+    "department": "audio",
+    "category": "retorno",
+    "roles": [
+      "iem-tx"
+    ]
+  },
+  {
+    "id": "fone-broadcast",
+    "cat": "Áudio",
+    "name": "Headset de reportagem (fone + mic)",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "headphone",
+      "mic",
+      "mic-wired",
+      "mic-headset"
+    ]
+  },
+  {
+    "id": "switch-rede-5",
+    "cat": "Rede",
+    "name": "Switch de rede 5 portas",
+    "department": "rede",
+    "category": "switches",
+    "roles": []
+  },
+  {
+    "id": "switch-rede-7",
+    "cat": "Rede",
+    "name": "Switch de rede 7 portas",
+    "department": "rede",
+    "category": "switches",
+    "roles": []
+  },
+  {
+    "id": "switch-rede-10",
+    "cat": "Rede",
+    "name": "Switch de rede 10 portas",
+    "department": "rede",
+    "category": "switches",
+    "roles": []
+  },
+  {
+    "id": "switch-rede-12",
+    "cat": "Rede",
+    "name": "Switch de rede 12 portas",
+    "department": "rede",
+    "category": "switches",
+    "roles": []
+  },
+  {
+    "id": "switch-rede-20",
+    "cat": "Rede",
+    "name": "Switch de rede 20 portas",
+    "department": "rede",
+    "category": "switches",
+    "roles": []
+  },
+  {
+    "id": "switch-rede-poe-4",
+    "cat": "Rede",
+    "name": "Switch PoE 4 portas",
+    "department": "rede",
+    "category": "switches",
+    "roles": []
+  },
+  {
+    "id": "switch-rede-poe-8",
+    "cat": "Rede",
+    "name": "Switch PoE 8 portas",
+    "department": "rede",
+    "category": "switches",
+    "roles": []
+  },
+  {
+    "id": "switch-rede-poe-16",
+    "cat": "Rede",
+    "name": "Switch PoE 16 portas",
+    "department": "rede",
+    "category": "switches",
+    "roles": []
+  },
+  {
+    "id": "roteador-wifi-6",
+    "cat": "Rede",
+    "name": "Roteador Wi-Fi 6",
+    "department": "rede",
+    "category": "switches",
+    "roles": []
+  },
+  {
+    "id": "roteador-failover-3",
+    "cat": "Rede",
+    "name": "Roteador de failover 3 links",
+    "department": "rede",
+    "category": "switches",
+    "roles": [
+      "internet"
+    ]
+  },
+  {
+    "id": "modem-5g",
+    "cat": "Rede",
+    "name": "Modem 5G (2 portas LAN)",
+    "department": "rede",
+    "category": "redundancia",
+    "roles": [
+      "internet"
+    ]
+  },
+  {
+    "id": "modem-fibra",
+    "cat": "Rede",
+    "name": "Modem de fibra (ONT)",
+    "department": "rede",
+    "category": "redundancia",
+    "roles": [
+      "internet"
+    ]
+  },
+  {
+    "id": "decoder-hdmi-4k",
+    "cat": "Rede",
+    "name": "Decoder de rede HDMI 4K (2 saídas)",
+    "department": "rede",
+    "category": "encoders",
+    "roles": [
+      "decoder"
+    ]
+  },
+  {
+    "id": "decoder-sdi-4k",
+    "cat": "Rede",
+    "name": "Decoder de rede SDI 4K (2 saídas)",
+    "department": "rede",
+    "category": "encoders",
+    "roles": [
+      "decoder"
+    ]
+  },
+  {
+    "id": "encoder-rede-hdmi",
+    "cat": "Rede",
+    "name": "Encoder de rede HDMI dual",
+    "department": "rede",
+    "category": "encoders",
+    "roles": [
+      "encoder"
+    ]
+  },
+  {
+    "id": "encoder-rede-sdi",
+    "cat": "Rede",
+    "name": "Encoder de rede SDI dual",
+    "department": "rede",
+    "category": "encoders",
+    "roles": [
+      "encoder"
+    ]
+  },
+  {
+    "id": "access-point-poe",
+    "cat": "Rede",
+    "name": "Access point PoE",
+    "department": "rede",
+    "category": "semfio-rede",
+    "roles": []
+  },
+  {
+    "id": "conversor-fibra-poe",
+    "cat": "Rede",
+    "name": "Conversor de fibra para PoE",
+    "department": "rede",
+    "category": "fibra",
+    "roles": []
+  },
+  {
+    "id": "regua-5",
+    "cat": "Energia",
+    "name": "Régua de energia (5 tomadas)",
+    "department": "energia",
+    "category": "distribuicao-eletrica",
+    "roles": []
+  },
+  {
+    "id": "regua-6",
+    "cat": "Energia",
+    "name": "Régua de energia (6 tomadas)",
+    "department": "energia",
+    "category": "distribuicao-eletrica",
+    "roles": []
+  },
+  {
+    "id": "regua-10",
+    "cat": "Energia",
+    "name": "Régua de energia (10 tomadas)",
+    "department": "energia",
+    "category": "distribuicao-eletrica",
+    "roles": []
+  },
+  {
+    "id": "regua-12",
+    "cat": "Energia",
+    "name": "Régua de energia (12 tomadas)",
+    "department": "energia",
+    "category": "distribuicao-eletrica",
+    "roles": []
+  },
+  {
+    "id": "regua-rack-9",
+    "cat": "Energia",
+    "name": "Régua de rack (9 tomadas)",
+    "department": "energia",
+    "category": "distribuicao-eletrica",
+    "roles": []
+  },
+  {
+    "id": "extensao-10m",
+    "cat": "Energia",
+    "name": "Extensão de energia 10 m",
+    "department": "energia",
+    "category": "distribuicao-eletrica",
+    "roles": []
+  },
+  {
+    "id": "extensao-20m",
+    "cat": "Energia",
+    "name": "Extensão de energia 20 m (2 tomadas)",
+    "department": "energia",
+    "category": "distribuicao-eletrica",
+    "roles": []
+  },
+  {
+    "id": "nobreak-1kva-rack",
+    "cat": "Energia",
+    "name": "Nobreak 1 kVA rack",
+    "department": "energia",
+    "category": "nobreaks",
+    "roles": []
+  },
+  {
+    "id": "nobreak-3kva",
+    "cat": "Energia",
+    "name": "Nobreak 3 kVA",
+    "department": "energia",
+    "category": "nobreaks",
+    "roles": []
+  },
+  {
+    "id": "nobreak-6kva",
+    "cat": "Energia",
+    "name": "Nobreak 6 kVA",
+    "department": "energia",
+    "category": "nobreaks",
+    "roles": []
+  },
+  {
+    "id": "gerador-12",
+    "cat": "Energia",
+    "name": "Gerador 12 tomadas",
+    "department": "energia",
+    "category": "geradores",
+    "roles": []
+  },
+  {
+    "id": "gerador-silencioso-6",
+    "cat": "Energia",
+    "name": "Gerador silencioso 6 tomadas",
+    "department": "energia",
+    "category": "geradores",
+    "roles": []
+  },
+  {
+    "id": "carregador-pilhas-8",
+    "cat": "Energia",
+    "name": "Carregador de pilhas AA (8 posições)",
+    "department": "energia",
+    "category": "carregadores",
+    "roles": []
+  },
+  {
+    "id": "fonte-12v-3saidas",
+    "cat": "Energia",
+    "name": "Fonte 12 V (3 saídas)",
+    "department": "energia",
+    "category": "fontes",
+    "roles": []
+  },
+  {
+    "id": "tripe-estudio",
+    "cat": "Suporte e equipe",
+    "name": "Tripé de estúdio com rodízios",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "tripod"
+    ]
+  },
+  {
+    "id": "tripe-transmissao",
+    "cat": "Suporte e equipe",
+    "name": "Tripé de transmissão",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "tripod"
+    ]
+  },
+  {
+    "id": "tripe-viagem",
+    "cat": "Suporte e equipe",
+    "name": "Tripé de viagem em carbono",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "tripod"
+    ]
+  },
+  {
+    "id": "tripe-fluido-100",
+    "cat": "Suporte e equipe",
+    "name": "Tripé com cabeça fluida 100 mm",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "tripod"
+    ]
+  },
+  {
+    "id": "tripe-fluido-75",
+    "cat": "Suporte e equipe",
+    "name": "Tripé com cabeça fluida 75 mm",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "tripod"
+    ]
+  },
+  {
+    "id": "tripe-engate-rapido",
+    "cat": "Suporte e equipe",
+    "name": "Tripé de engate rápido",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "tripod"
+    ]
+  },
+  {
+    "id": "tripe-mesa",
+    "cat": "Suporte e equipe",
+    "name": "Mini tripé de mesa",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "tripod"
+    ]
+  },
+  {
+    "id": "tripe-palco",
+    "cat": "Suporte e equipe",
+    "name": "Tripé de palco com base larga",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "tripod"
+    ]
+  },
+  {
+    "id": "pedestal-rodizio",
+    "cat": "Suporte e equipe",
+    "name": "Pedestal de estúdio com rodízios",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "tripod"
+    ]
+  },
+  {
+    "id": "pedestal-pesado",
+    "cat": "Suporte e equipe",
+    "name": "Pedestal pesado de broadcast",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "tripod"
+    ]
+  },
+  {
+    "id": "monope-carbono",
+    "cat": "Suporte e equipe",
+    "name": "Monopé de carbono",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "tripod"
+    ]
+  },
+  {
+    "id": "monope-fluido",
+    "cat": "Suporte e equipe",
+    "name": "Monopé com cabeça fluida",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "tripod"
+    ]
+  },
+  {
+    "id": "gimbal-3-eixos",
+    "cat": "Suporte e equipe",
+    "name": "Gimbal de 3 eixos",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "tripod"
+    ]
+  },
+  {
+    "id": "gimbal-profissional",
+    "cat": "Suporte e equipe",
+    "name": "Gimbal para câmera grande",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "tripod"
+    ]
+  },
+  {
+    "id": "gimbal-colete",
+    "cat": "Suporte e equipe",
+    "name": "Gimbal com colete e braço",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "tripod"
+    ]
+  },
+  {
+    "id": "slider-1m",
+    "cat": "Suporte e equipe",
+    "name": "Slider 1 m",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "tripod"
+    ]
+  },
+  {
+    "id": "slider-2m-motor",
+    "cat": "Suporte e equipe",
+    "name": "Slider 2 m motorizado",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "tripod"
+    ]
+  },
+  {
+    "id": "grua-3m",
+    "cat": "Suporte e equipe",
+    "name": "Grua 3 m",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "tripod"
+    ]
+  },
+  {
+    "id": "grua-6m",
+    "cat": "Suporte e equipe",
+    "name": "Grua 6 m",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "tripod"
+    ]
+  },
+  {
+    "id": "tripe-mic-girafa",
+    "cat": "Suporte e equipe",
+    "name": "Girafa de microfone",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "mic-stand"
+    ]
+  },
+  {
+    "id": "tripe-mic-baixo",
+    "cat": "Suporte e equipe",
+    "name": "Tripé de microfone de mesa",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "mic-stand"
+    ]
+  },
+  {
+    "id": "suporte-monitor-duplo",
+    "cat": "Suporte e equipe",
+    "name": "Suporte de monitor duplo",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "suporte-monitor-parede",
+    "cat": "Suporte e equipe",
+    "name": "Suporte de monitor de parede",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "rack-6u",
+    "cat": "Suporte e equipe",
+    "name": "Rack 6U",
+    "department": "estrutura",
+    "category": "racks",
+    "roles": []
+  },
+  {
+    "id": "rack-16u",
+    "cat": "Suporte e equipe",
+    "name": "Rack 16U",
+    "department": "estrutura",
+    "category": "racks",
+    "roles": []
+  },
+  {
+    "id": "rack-42u",
+    "cat": "Suporte e equipe",
+    "name": "Rack 42U",
+    "department": "estrutura",
+    "category": "racks",
+    "roles": []
+  },
+  {
+    "id": "case-rack-12u",
+    "cat": "Suporte e equipe",
+    "name": "Case para rack 12U",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "case-rack-24u",
+    "cat": "Suporte e equipe",
+    "name": "Case para rack 24U",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "truss-1m",
+    "cat": "Suporte e equipe",
+    "name": "Truss 1 m",
+    "department": "estrutura",
+    "category": "truss",
+    "roles": []
+  },
+  {
+    "id": "truss-4m",
+    "cat": "Suporte e equipe",
+    "name": "Truss 4 m",
+    "department": "estrutura",
+    "category": "truss",
+    "roles": []
+  },
+  {
+    "id": "truss-clamp",
+    "cat": "Suporte e equipe",
+    "name": "Clamp para truss",
+    "department": "estrutura",
+    "category": "truss",
+    "roles": []
+  },
+  {
+    "id": "truss-base-sapata",
+    "cat": "Suporte e equipe",
+    "name": "Base para truss",
+    "department": "estrutura",
+    "category": "truss",
+    "roles": []
+  },
+  {
+    "id": "praticavel-palco",
+    "cat": "Suporte e equipe",
+    "name": "Praticável de palco 2×1 m",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "escada-palco",
+    "cat": "Suporte e equipe",
+    "name": "Escada de alumínio 2 m",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "saco-areia",
+    "cat": "Suporte e equipe",
+    "name": "Saco de areia para lastro",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "passa-cabo",
+    "cat": "Suporte e equipe",
+    "name": "Passa-cabo de borracha 1 m",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "mesa-regie",
+    "cat": "Suporte e equipe",
+    "name": "Mesa de house mix dobrável",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "carrinho-carga",
+    "cat": "Suporte e equipe",
+    "name": "Carrinho de carga dobrável",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "luz-softbox-60x90",
+    "cat": "Iluminação",
+    "name": "Softbox 60×90 cm",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "luz-softbox-90x120",
+    "cat": "Iluminação",
+    "name": "Softbox 90×120 cm",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "painel-luz-60w",
+    "cat": "Iluminação",
+    "name": "Painel LED 60 W",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "painel-luz-200w",
+    "cat": "Iluminação",
+    "name": "Painel LED 200 W",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "painel-luz-1x1-rgb",
+    "cat": "Iluminação",
+    "name": "Painel LED 1×1 m RGB",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "par-led-18x10",
+    "cat": "Iluminação",
+    "name": "PAR LED 18×10 W",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "par-led-64-rgbw",
+    "cat": "Iluminação",
+    "name": "PAR LED 64 RGBW",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "par-halogeno-1000",
+    "cat": "Iluminação",
+    "name": "PAR halógeno 1000 W",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "moving-head-beam-230",
+    "cat": "Iluminação",
+    "name": "Moving head beam 230",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "moving-head-wash-19x40",
+    "cat": "Iluminação",
+    "name": "Moving head wash 19×40",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "luz-fresnel-300",
+    "cat": "Iluminação",
+    "name": "Fresnel 300 W",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "luz-barra-led-1m",
+    "cat": "Iluminação",
+    "name": "Barra de LED 1 m",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "controlador-dmx-24",
+    "cat": "Iluminação",
+    "name": "Controlador DMX 24 canais",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "lighting-controller"
+    ]
+  },
+  {
+    "id": "controlador-dmx-usb",
+    "cat": "Iluminação",
+    "name": "Interface DMX USB",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "lighting-controller"
+    ]
+  },
+  {
+    "id": "controlador-dmx-artnet",
+    "cat": "Iluminação",
+    "name": "Node Art-Net → DMX",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "lighting-controller"
+    ]
+  },
+  {
+    "id": "splitter-dmx",
+    "cat": "Iluminação",
+    "name": "Splitter DMX 1 → 4",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "repetidor-dmx",
+    "cat": "Iluminação",
+    "name": "Repetidor DMX",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "dimmer-dmx-8",
+    "cat": "Iluminação",
+    "name": "Dimmer DMX 8 canais",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "dimmer-dmx-12",
+    "cat": "Iluminação",
+    "name": "Dimmer DMX 12 canais",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "dimmer-dmx-rack-6",
+    "cat": "Iluminação",
+    "name": "Rack dimmer 6 canais",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "luz-sombrinha-1m",
+    "cat": "Iluminação",
+    "name": "Sombrinha branca 1 m",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "luz-kit-gelatinas",
+    "cat": "Iluminação",
+    "name": "Kit de gelatinas coloridas",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "luz-pedestal-3m",
+    "cat": "Iluminação",
+    "name": "Pedestal de luz 3 m",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "luz-grampo-c",
+    "cat": "Iluminação",
+    "name": "Grampo C para luz",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "projetor-5000",
+    "cat": "Vídeo",
+    "name": "Projetor 5.000 lumens",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "screen"
+    ]
+  },
+  {
+    "id": "projetor-curta-distancia",
+    "cat": "Vídeo",
+    "name": "Projetor de curta distância",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "screen"
+    ]
+  },
+  {
+    "id": "projetor-10k",
+    "cat": "Vídeo",
+    "name": "Projetor 10.000 lumens",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "screen"
+    ]
+  },
+  {
+    "id": "projetor-20k-laser",
+    "cat": "Vídeo",
+    "name": "Projetor laser 20.000 lumens",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "screen"
+    ]
+  },
+  {
+    "id": "tela-projecao-4x3",
+    "cat": "Vídeo",
+    "name": "Tela de projeção 4×3 m",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "tela-projecao-6x4",
+    "cat": "Vídeo",
+    "name": "Tela de projeção 6×4 m",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "tela-projecao-retratil",
+    "cat": "Vídeo",
+    "name": "Tela de projeção retrátil 3×2 m",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "painel-led-outdoor",
+    "cat": "Vídeo",
+    "name": "Painel LED outdoor P4",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "screen"
+    ]
+  },
+  {
+    "id": "painel-led-indoor",
+    "cat": "Vídeo",
+    "name": "Painel LED indoor P2.6",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "screen"
+    ]
+  },
+  {
+    "id": "processadora-led-compacta",
+    "cat": "Vídeo",
+    "name": "Processadora LED compacta",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "processadora-led-8k",
+    "cat": "Vídeo",
+    "name": "Processadora LED 8K",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  },
+  {
+    "id": "conv-hdmi-ndi",
+    "cat": "Vídeo",
+    "name": "Conversor HDMI → NDI",
+    "department": "video",
+    "category": "conversores",
+    "roles": [
+      "converter"
+    ]
+  },
+  {
+    "id": "conv-ndi-sdi",
+    "cat": "Vídeo",
+    "name": "Conversor NDI → SDI",
+    "department": "video",
+    "category": "conversores",
+    "roles": [
+      "converter"
+    ]
+  },
+  {
+    "id": "conv-usbc-sdi",
+    "cat": "Vídeo",
+    "name": "Conversor USB-C → SDI",
+    "department": "video",
+    "category": "conversores",
+    "roles": [
+      "converter"
+    ]
+  },
+  {
+    "id": "conv-fibra-hdmi",
+    "cat": "Vídeo",
+    "name": "Conversor fibra → HDMI",
+    "department": "video",
+    "category": "conversores",
+    "roles": [
+      "converter"
+    ]
+  },
+  {
+    "id": "extensor-hdmi-rede",
+    "cat": "Vídeo",
+    "name": "Extensor HDMI por rede",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "converter"
+    ]
+  },
+  {
+    "id": "tv-retorno-43",
+    "cat": "Vídeo",
+    "name": "TV de retorno 43\"",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "return-tv"
+    ]
+  },
+  {
+    "id": "tv-retorno-55",
+    "cat": "Vídeo",
+    "name": "TV de retorno 55\"",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "return-tv"
+    ]
+  },
+  {
+    "id": "player-midia-hdmi",
+    "cat": "Vídeo",
+    "name": "Player de mídia HDMI",
+    "department": "video",
+    "category": "engenharia",
+    "roles": [
+      "playback"
+    ]
+  },
+  {
+    "id": "monitor-video-assist-7",
+    "cat": "Vídeo",
+    "name": "Monitor video assist 7\"",
+    "department": "video",
+    "category": "monitoracao",
+    "roles": [
+      "monitor"
+    ]
+  },
+  {
+    "id": "conv-ndi-hdmi-4",
+    "cat": "Vídeo",
+    "name": "Decodificador NDI 4× HDMI",
+    "department": "video",
+    "category": "conversores",
+    "roles": [
+      "decoder"
+    ]
+  },
+  {
+    "id": "controlador-videowall",
+    "cat": "Vídeo",
+    "name": "Controlador de videowall",
+    "department": "video",
+    "category": "engenharia",
+    "roles": []
+  }
+]

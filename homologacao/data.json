@@ -1,10 +1,10 @@
 {
   "project": "OnAirSimulator",
   "portal": "Homologacao",
-  "generatedAt": "2026-12-05T18:50:28.363Z",
+  "generatedAt": "2026-12-05T19:00:28.209Z",
   "branch": "eddy/homologacao-expansao",
-  "commit": "75d5958",
-  "commitDate": "2026-12-05T15:33:06-03:00",
+  "commit": "ea9feff",
+  "commitDate": "2026-12-05T15:50:42-03:00",
   "baseline": "a1bfbaa",
   "checkpoint": {
     "version": 1,
@@ -18,18 +18,18 @@
     "session": 22,
     "currentTask": "P8-004",
     "nextTask": "P8-004",
-    "lastCommit": "58fb986",
+    "lastCommit": "4a23b7d",
     "lastStableCommit": "9ffc33c",
     "tests": {
       "node": "651/651",
-      "browser": "751/751 (32 QAs: planejamento, editor, integrações, replay e desempenho incluídos)"
+      "browser": "752/752 (32 QAs; catálogo 23/23 com todas as artes)"
     },
     "blockers": [
       "Claude Code CLI sem autenticação válida neste ambiente (Invalid API key). Executor real: OpenCode.",
       "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
     ],
     "notes": "Entrega total do escopo local autorizado no PR #30: 61 fases, 420 itens, 26 portas, 21 exercícios, 10 certificações, formação com slides/quiz/coach, Modo Livre sem pontuação, operação por níveis, produtora completa, planta 2D/visita/docs/presets/comparador, editor declarativo, integrações preparadas, replay host, Supabase local seguro, 651 testes e 751 verificações. Dependências externas (projeto Supabase hospedado, SMTP, software real vMix/OBS e aprovação/merge) seguem bloqueadas e documentadas.",
-    "updatedAt": "2026-12-05T18:49:03.094Z",
+    "updatedAt": "2026-12-05T18:59:48.401Z",
     "autonomy": {
       "supervisorTest": "PASS real OpenCode em 2026-12-05 12:21 (P2-006; limite de passos, trabalho concluído manualmente)",
       "executor": "OpenCode real; Claude Code com auth inválida",
@@ -1757,8 +1757,8 @@
     "departments": 12,
     "professionals": 17,
     "roles": 66,
-    "icons": 191,
-    "referencedIcons": 91,
+    "icons": 520,
+    "referencedIcons": 420,
     "missingIcons": 0
   },
   "categories": [
@@ -4305,7 +4305,7 @@
         "mic-stand"
       ],
       "desc": "Segura o microfone com fio na altura da boca e deixa as mãos livres para quem canta ou toca. Um por microfone com fio.",
-      "img": null,
+      "img": "gerado/tripe-mic",
       "icon": "tripod",
       "fixed": false,
       "department": "suportes",
@@ -4323,7 +4323,7 @@
       ],
       "rank": 1,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "operador",
@@ -8119,7 +8119,7 @@
         "mixer"
       ],
       "desc": "Mesa de broadcast com 16 entradas SDI, duas saídas de programa e áudio XLR. Para eventos grandes, estúdios e múltiplas câmeras com replay e GC.",
-      "img": null,
+      "img": "gerado/switcher-sdi-16",
       "icon": "switcher",
       "fixed": false,
       "department": "video",
@@ -8292,7 +8292,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "cap-hdmi-8",
@@ -8303,7 +8303,7 @@
         "capture"
       ],
       "desc": "Recebe até 8 fontes HDMI num único slot PCIe. Para computadores de corte que precisam de muitas câmeras e fontes de jogo.",
-      "img": null,
+      "img": "gerado/cap-hdmi-8",
       "icon": "card",
       "fixed": false,
       "department": "video",
@@ -8385,7 +8385,7 @@
           "label": "PCIe"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "dist-hdmi-8",
@@ -8396,7 +8396,7 @@
         "distributor"
       ],
       "desc": "Copia uma fonte HDMI para até 8 destinos. Para alimentar vários monitores, TVs de retorno e gravadores sem perder a fonte original.",
-      "img": null,
+      "img": "gerado/dist-hdmi-8",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -8485,7 +8485,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mesa-digital-48",
@@ -8496,7 +8496,7 @@
         "audio-mixer"
       ],
       "desc": "Mesa digital de grande porte, com 48 entradas XLR, duas saídas master e USB. Para bandas, congressos e produções com muitos microfones.",
-      "img": null,
+      "img": "gerado/mesa-digital-48",
       "icon": "mixer",
       "fixed": false,
       "department": "audio",
@@ -8879,7 +8879,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "switch-rede-16",
@@ -8888,7 +8888,7 @@
       "price": 220,
       "roles": [],
       "desc": "Distribui a rede cabeada para 16 equipamentos, com 4 uplinks. Para house mixs com computadores, encoders, câmeras IP e controladores.",
-      "img": null,
+      "img": "gerado/switch-rede-16",
       "icon": "router",
       "fixed": false,
       "department": "rede",
@@ -9053,7 +9053,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "nobreak",
@@ -9062,7 +9062,7 @@
       "price": 180,
       "roles": [],
       "desc": "Passa a energia e distribui quatro tomadas. O motor valida o caminho elétrico; a autonomia real da bateria ainda não é simulada.",
-      "img": null,
+      "img": "gerado/nobreak",
       "icon": "battery",
       "fixed": false,
       "department": "energia",
@@ -9115,7 +9115,7 @@
           "label": "Energia 4"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "projetor",
@@ -9126,7 +9126,7 @@
         "screen"
       ],
       "desc": "Projeta o programa numa tela grande. Recebe HDMI e precisa de energia; para eventos em que o telão do local não basta.",
-      "img": null,
+      "img": "gerado/projetor",
       "icon": "monitor",
       "fixed": false,
       "department": "projecao",
@@ -9159,7 +9159,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "painel-led",
@@ -9170,7 +9170,7 @@
         "screen"
       ],
       "desc": "Painel de LED para palco e eventos. Recebe HDMI e precisa de energia; a imagem é tratada como uma tela de programa.",
-      "img": null,
+      "img": "gerado/painel-led",
       "icon": "monitor",
       "fixed": false,
       "department": "projecao",
@@ -9203,7 +9203,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "rack-12u",
@@ -9212,7 +9212,7 @@
       "price": 120,
       "roles": [],
       "desc": "Organiza equipamentos de house mix em altura padrão. Não carrega sinal; é estrutura de montagem e transporte.",
-      "img": null,
+      "img": "gerado/rack-12u",
       "icon": "sandbox",
       "fixed": false,
       "department": "estrutura",
@@ -9229,7 +9229,7 @@
       ],
       "rank": 2,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "case-rack",
@@ -9238,7 +9238,7 @@
       "price": 80,
       "roles": [],
       "desc": "Protege o rack no transporte. Não carrega sinal; é estrutura de logística.",
-      "img": null,
+      "img": "gerado/case-rack",
       "icon": "sandbox",
       "fixed": false,
       "department": "estrutura",
@@ -9255,7 +9255,7 @@
       ],
       "rank": 1,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "gerador",
@@ -9264,7 +9264,7 @@
       "price": 450,
       "roles": [],
       "desc": "Fonte de energia para locais sem tomada suficiente. Entrega quatro tomadas; o motor valida a alimentação, não o consumo de combustível.",
-      "img": null,
+      "img": "gerado/gerador",
       "icon": "battery",
       "fixed": false,
       "department": "energia",
@@ -9310,7 +9310,7 @@
           "label": "Energia 4"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "dist-sdi-8",
@@ -9321,7 +9321,7 @@
         "distributor"
       ],
       "desc": "Copia uma saída SDI para oito destinos, como monitores, gravadores e retornos. Para o mesmo sinal em muitos lugares.",
-      "img": null,
+      "img": "gerado/dist-sdi-8",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -9410,7 +9410,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "cap-sdi-8",
@@ -9421,7 +9421,7 @@
         "capture"
       ],
       "desc": "Recebe até oito câmeras SDI num único slot PCIe. Para computadores de corte com muitas fontes profissionais.",
-      "img": null,
+      "img": "gerado/cap-sdi-8",
       "icon": "card",
       "fixed": false,
       "department": "video",
@@ -9503,7 +9503,7 @@
           "label": "PCIe"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "switch-rede-24",
@@ -9512,7 +9512,7 @@
       "price": 320,
       "roles": [],
       "desc": "Rede cabeada para 24 equipamentos, com quatro uplinks. Para house mixs grandes com câmeras IP, computadores e encoders.",
-      "img": null,
+      "img": "gerado/switch-rede-24",
       "icon": "router",
       "fixed": false,
       "department": "rede",
@@ -9733,7 +9733,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "slider",
@@ -9744,7 +9744,7 @@
         "tripod"
       ],
       "desc": "Trilho curto para movimento lateral suave. Conta como suporte de câmera no checklist.",
-      "img": null,
+      "img": "gerado/slider",
       "icon": "tripod",
       "fixed": false,
       "department": "suportes",
@@ -9762,7 +9762,7 @@
       ],
       "rank": 2,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "grua",
@@ -9773,7 +9773,7 @@
         "tripod"
       ],
       "desc": "Braço para planos altos e movimentos amplos. Conta como suporte de câmera no checklist.",
-      "img": null,
+      "img": "gerado/grua",
       "icon": "tripod",
       "fixed": false,
       "department": "suportes",
@@ -9791,7 +9791,7 @@
       ],
       "rank": 3,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "suporte-monitor",
@@ -9800,7 +9800,7 @@
       "price": 40,
       "roles": [],
       "desc": "Braço ou pedestal para posicionar o monitor na house mix. Não carrega sinal; é apoio de montagem.",
-      "img": null,
+      "img": "gerado/suporte-monitor",
       "icon": "monitor",
       "fixed": false,
       "department": "suportes",
@@ -9817,7 +9817,7 @@
       ],
       "rank": 1,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "truss",
@@ -9826,7 +9826,7 @@
       "price": 120,
       "roles": [],
       "desc": "Estrutura para pendurar luzes, painéis e suportes. Não carrega sinal; é estrutura de palco.",
-      "img": null,
+      "img": "gerado/truss",
       "icon": "sandbox",
       "fixed": false,
       "department": "estrutura",
@@ -9843,7 +9843,7 @@
       ],
       "rank": 2,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "tela-projecao",
@@ -9852,7 +9852,7 @@
       "price": 90,
       "roles": [],
       "desc": "Tela passiva para o projetor. Não tem porta: a imagem chega pelo projetor, não pela tela.",
-      "img": null,
+      "img": "gerado/tela-projecao",
       "icon": "monitor",
       "fixed": false,
       "department": "projecao",
@@ -9869,7 +9869,7 @@
       ],
       "rank": 2,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "processadora-led",
@@ -9878,7 +9878,7 @@
       "price": 700,
       "roles": [],
       "desc": "Recebe HDMI, processa e entrega HDMI para o painel de LED. O motor valida o caminho, não o mapeamento de pixels.",
-      "img": null,
+      "img": "gerado/processadora-led",
       "icon": "conv",
       "fixed": false,
       "department": "projecao",
@@ -9917,7 +9917,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "switcher-hdmi-12",
@@ -9928,7 +9928,7 @@
         "mixer"
       ],
       "desc": "Corta até 12 fontes HDMI de perto, com duas saídas de programa e áudio XLR. Para salas de aula, estúdios pequenos e eventos com muitas fontes de computador.",
-      "img": null,
+      "img": "gerado/switcher-hdmi-12",
       "icon": "switcher",
       "fixed": false,
       "department": "video",
@@ -10073,7 +10073,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "switcher-sdi-24",
@@ -10084,7 +10084,7 @@
         "mixer"
       ],
       "desc": "Mesa de broadcast com 24 entradas SDI e quatro saídas de programa. Para arenas, emissoras e produções com câmeras, replay e GC em muitos canais.",
-      "img": null,
+      "img": "gerado/switcher-sdi-24",
       "icon": "switcher",
       "fixed": false,
       "department": "video",
@@ -10327,7 +10327,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "cap-hdmi-2",
@@ -10338,7 +10338,7 @@
         "capture"
       ],
       "desc": "Recebe duas fontes HDMI num slot PCIe. É a placa econômica para quem precisa de duas câmeras ou de computador + câmera no corte.",
-      "img": null,
+      "img": "gerado/cap-hdmi-2",
       "icon": "card",
       "fixed": false,
       "department": "video",
@@ -10378,7 +10378,7 @@
           "label": "PCIe"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "cap-sdi-2",
@@ -10389,7 +10389,7 @@
         "capture"
       ],
       "desc": "Recebe duas câmeras SDI num slot PCIe. Para transmissão com duas câmeras longe da house mix, sem conversor na entrada.",
-      "img": null,
+      "img": "gerado/cap-sdi-2",
       "icon": "card",
       "fixed": false,
       "department": "video",
@@ -10429,7 +10429,7 @@
           "label": "PCIe"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "dist-hdmi-2",
@@ -10440,7 +10440,7 @@
         "distributor"
       ],
       "desc": "Copia uma fonte HDMI para dois destinos, como o corte e um monitor. Versão compacta do distribuidor de quatro saídas.",
-      "img": null,
+      "img": "gerado/dist-hdmi-2",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -10487,7 +10487,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "dist-sdi-16",
@@ -10498,7 +10498,7 @@
         "distributor"
       ],
       "desc": "Copia uma saída SDI para dezesseis destinos: monitores, gravadores, retornos e outras house mixs. Para quando o mesmo sinal precisa chegar em muita gente.",
-      "img": null,
+      "img": "gerado/dist-sdi-16",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -10643,7 +10643,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "monitor-4k",
@@ -10654,7 +10654,7 @@
         "monitor"
       ],
       "desc": "Monitor grande com duas entradas HDMI e uma SDI para conferir detalhe de foco e texto no programa em 4K. Escolha a entrada que combina com a saída do corte.",
-      "img": null,
+      "img": "gerado/monitor-4k",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -10701,7 +10701,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "monitor-estudio",
@@ -10712,7 +10712,7 @@
         "monitor"
       ],
       "desc": "Monitor de house mix com duas entradas SDI e uma HDMI. Permite alternar entre programa, preview e uma fonte extra sem trocar cabo.",
-      "img": null,
+      "img": "gerado/monitor-estudio",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -10759,7 +10759,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "gravador-2ch",
@@ -10770,7 +10770,7 @@
         "recorder"
       ],
       "desc": "Grava duas fontes SDI ou uma HDMI e devolve uma saída HDMI para monitoração. Grava fora do caminho da live para não perder o programa se a transmissão cair.",
-      "img": null,
+      "img": "gerado/gravador-2ch",
       "icon": "card",
       "fixed": false,
       "department": "video",
@@ -10824,7 +10824,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "servidor-replay-4",
@@ -10835,7 +10835,7 @@
         "replay"
       ],
       "desc": "Grava quatro câmeras SDI ao mesmo tempo e devolve dois canais de replay, em SDI e HDMI. Para esporte com mais de um ângulo de lance.",
-      "img": null,
+      "img": "gerado/servidor-replay-4",
       "icon": "pc",
       "fixed": false,
       "department": "video",
@@ -10909,7 +10909,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "gerador-caracteres-2",
@@ -10920,7 +10920,7 @@
         "graphics"
       ],
       "desc": "Recebe o vídeo base em HDMI e devolve duas saídas HDMI e uma SDI com as tarjas: uma para o corte, outra para o telão e uma para gravação. Para placar e nome de entrevistado ao mesmo tempo.",
-      "img": null,
+      "img": "gerado/gerador-caracteres-2",
       "icon": "pc",
       "fixed": false,
       "department": "video",
@@ -10974,7 +10974,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "servidor-playback-4",
@@ -10985,7 +10985,7 @@
         "playback"
       ],
       "desc": "Roda vinhetas em quatro saídas HDMI independentes: corte, telão, retorno e gravação. Cada saída pode mostrar um material diferente.",
-      "img": null,
+      "img": "gerado/servidor-playback-4",
       "icon": "pc",
       "fixed": false,
       "department": "video",
@@ -11038,7 +11038,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mesa-digital-12",
@@ -11049,7 +11049,7 @@
         "audio-mixer"
       ],
       "desc": "Mesa digital compacta com 12 entradas XLR, memória de cena e duas saídas master. Para podcast, sala de aula e culto com banda pequena.",
-      "img": null,
+      "img": "gerado/mesa-digital-12",
       "icon": "mixer",
       "fixed": false,
       "department": "audio",
@@ -11180,7 +11180,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mesa-digital-24",
@@ -11191,7 +11191,7 @@
         "audio-mixer"
       ],
       "desc": "Mesa digital intermediária com 24 entradas e quatro saídas XLR. Dá conta de banda, debate e congresso com vários microfones e retornos.",
-      "img": null,
+      "img": "gerado/mesa-digital-24",
       "icon": "mixer",
       "fixed": false,
       "department": "audio",
@@ -11420,7 +11420,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mesa-digital-64",
@@ -11431,7 +11431,7 @@
         "audio-mixer"
       ],
       "desc": "Mesa de grande porte com 64 entradas e oito saídas XLR. Para festival, orquestra e produção com palco, PA e transmissão em canais separados.",
-      "img": null,
+      "img": "gerado/mesa-digital-64",
       "icon": "mixer",
       "fixed": false,
       "department": "audio",
@@ -11968,7 +11968,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "interface-2",
@@ -11977,7 +11977,7 @@
       "price": 70,
       "roles": [],
       "desc": "Digitaliza dois microfones e entrega no computador por USB. Boa para entrevista e podcast simples; não mixa, quem ajusta é o software.",
-      "img": null,
+      "img": "gerado/interface-2",
       "icon": "iface",
       "fixed": false,
       "department": "audio",
@@ -12023,7 +12023,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "interface-16",
@@ -12032,7 +12032,7 @@
       "price": 520,
       "roles": [],
       "desc": "Recebe 16 microfones em XLR e entrega todos os canais num único USB. Para gravação multitrack de banda e congresso sem mesa digital.",
-      "img": null,
+      "img": "gerado/interface-16",
       "icon": "iface",
       "fixed": false,
       "department": "audio",
@@ -12176,7 +12176,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "stagebox-16",
@@ -12187,7 +12187,7 @@
         "stagebox"
       ],
       "desc": "Recolhe 16 microfones no palco e leva os canais para a mesa em quatro grupos de snake. Reduz a quantidade de cabos atravessando o salão.",
-      "img": null,
+      "img": "gerado/stagebox-16",
       "icon": "iface",
       "fixed": false,
       "department": "audio",
@@ -12353,7 +12353,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "splitter-mic-3",
@@ -12362,7 +12362,7 @@
       "price": 55,
       "roles": [],
       "desc": "Divide um microfone em três caminhos iguais, por exemplo mesa do PA, transmissão e gravação. É passivo: não precisa de energia e não altera o som.",
-      "img": null,
+      "img": "gerado/splitter-mic-3",
       "icon": "conv",
       "fixed": false,
       "department": "audio",
@@ -12408,7 +12408,7 @@
           "label": "XLR 3"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "di-passivo",
@@ -12417,7 +12417,7 @@
       "price": 60,
       "roles": [],
       "desc": "Isola dois sinais de linha em XLR, sem energia, para evitar ruído e loop de terra entre palco e house mix. Passa o áudio sem colorir.",
-      "img": null,
+      "img": "gerado/di-passivo",
       "icon": "conv",
       "fixed": false,
       "department": "audio",
@@ -12463,7 +12463,7 @@
           "label": "XLR 2"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "amp-palco",
@@ -12474,7 +12474,7 @@
         "pa-amp"
       ],
       "desc": "Recebe a linha da mesa em XLR, amplifica e entrega dois canais para as caixas. No jogo, a saída amplificada é representada em XLR; o motor valida o caminho, não a potência.",
-      "img": null,
+      "img": "gerado/amp-palco",
       "icon": "speaker",
       "fixed": false,
       "department": "audio",
@@ -12528,7 +12528,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "caixa-ativa-12",
@@ -12539,7 +12539,7 @@
         "pa-speaker"
       ],
       "desc": "Caixa amplificada de 12 polegadas com saída de link XLR. Recebe a linha da mesa e repassa o mesmo áudio para uma segunda caixa, sem distribuidor.",
-      "img": null,
+      "img": "gerado/caixa-ativa-12",
       "icon": "speaker",
       "fixed": false,
       "department": "audio",
@@ -12579,7 +12579,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "sistema-in-ear-2",
@@ -12590,7 +12590,7 @@
         "iem-tx"
       ],
       "desc": "Manda dois mixes de retorno diferentes por RF, um para cada artista. Para banda em que cada músico precisa ouvir uma mixagem própria.",
-      "img": null,
+      "img": "gerado/sistema-in-ear-2",
       "icon": "iface",
       "fixed": false,
       "department": "audio",
@@ -12644,7 +12644,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "switch-rede-48",
@@ -12653,7 +12653,7 @@
       "price": 650,
       "roles": [],
       "desc": "Rede cabeada para 48 equipamentos, com quatro uplinks. Para emissora, arena e house mix com muitas câmeras IP, computadores e encoders.",
-      "img": null,
+      "img": "gerado/switch-rede-48",
       "icon": "router",
       "fixed": false,
       "department": "rede",
@@ -13042,7 +13042,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "decoder-hdmi",
@@ -13053,7 +13053,7 @@
         "decoder"
       ],
       "desc": "Recebe um stream pela rede e devolve vídeo em HDMI para um monitor ou telão. É o caminho inverso do encoder, sem depender de computador no destino.",
-      "img": null,
+      "img": "gerado/decoder-hdmi",
       "icon": "conv",
       "fixed": false,
       "department": "rede",
@@ -13093,7 +13093,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "decoder-sdi",
@@ -13104,7 +13104,7 @@
         "decoder"
       ],
       "desc": "Recebe o stream pela rede e devolve SDI para equipamentos broadcast. Útil para levar o programa a uma house mix ou a um monitor SDI distante.",
-      "img": null,
+      "img": "gerado/decoder-sdi",
       "icon": "conv",
       "fixed": false,
       "department": "rede",
@@ -13144,7 +13144,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "modem-bonding",
@@ -13155,7 +13155,7 @@
         "internet"
       ],
       "desc": "Soma dois links de internet num único caminho para a live. O motor valida o caminho até o ponto de internet; a soma real de banda ainda não é simulada.",
-      "img": null,
+      "img": "gerado/modem-bonding",
       "icon": "router",
       "fixed": false,
       "department": "rede",
@@ -13202,7 +13202,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "regua-8",
@@ -13211,7 +13211,7 @@
       "price": 25,
       "roles": [],
       "desc": "Multiplica uma tomada em oito. Para ligar racks, monitores e carregadores no mesmo ponto, sem várias extensões soltas.",
-      "img": null,
+      "img": "gerado/regua-8",
       "icon": "strip",
       "fixed": false,
       "department": "energia",
@@ -13292,7 +13292,7 @@
           "label": "Energia 8"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "nobreak-2kva",
@@ -13301,7 +13301,7 @@
       "price": 320,
       "roles": [],
       "desc": "Passa a energia e distribui seis tomadas com bateria para segurar quedas curtas. O motor valida o caminho elétrico; a autonomia real ainda não é simulada.",
-      "img": null,
+      "img": "gerado/nobreak-2kva",
       "icon": "battery",
       "fixed": false,
       "department": "energia",
@@ -13368,7 +13368,7 @@
           "label": "Energia 6"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "gerador-8",
@@ -13377,7 +13377,7 @@
       "price": 750,
       "roles": [],
       "desc": "Fonte de energia para locais sem tomada suficiente, com oito saídas. O motor valida a alimentação, não o consumo de combustível.",
-      "img": null,
+      "img": "gerado/gerador-8",
       "icon": "battery",
       "fixed": false,
       "department": "energia",
@@ -13451,7 +13451,7 @@
           "label": "Energia 8"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "tripe-pesado",
@@ -13462,7 +13462,7 @@
         "tripod"
       ],
       "desc": "Tripé de cabeça fluida para câmera grande e lente longa. Conta como suporte de câmera no checklist; o peso suportado não é simulado.",
-      "img": null,
+      "img": "gerado/tripe-pesado",
       "icon": "tripod",
       "fixed": false,
       "department": "suportes",
@@ -13480,7 +13480,7 @@
       ],
       "rank": 2,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "rack-24u",
@@ -13489,7 +13489,7 @@
       "price": 220,
       "roles": [],
       "desc": "Organiza 24 unidades de equipamento de house mix em altura padrão. Não carrega sinal; é estrutura de montagem e transporte.",
-      "img": null,
+      "img": "gerado/rack-24u",
       "icon": "sandbox",
       "fixed": false,
       "department": "estrutura",
@@ -13506,7 +13506,7 @@
       ],
       "rank": 2,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "truss-3m",
@@ -13515,7 +13515,7 @@
       "price": 180,
       "roles": [],
       "desc": "Estrutura de três metros para pendurar luzes, painéis e suportes. Não carrega sinal; é estrutura de palco.",
-      "img": null,
+      "img": "gerado/truss-3m",
       "icon": "sandbox",
       "fixed": false,
       "department": "estrutura",
@@ -13532,7 +13532,7 @@
       ],
       "rank": 2,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "di-box",
@@ -13543,7 +13543,7 @@
         "di-box"
       ],
       "desc": "Recebe dois sinais P10 de linha/instrumento e entrega XLR balanceado para a mesa. Não precisa de energia.",
-      "img": null,
+      "img": "gerado/di-box",
       "icon": "conv",
       "fixed": false,
       "department": "audio",
@@ -13590,7 +13590,7 @@
           "label": "XLR 2"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "caixa-passiva",
@@ -13601,7 +13601,7 @@
         "pa-speaker"
       ],
       "desc": "Caixa sem amplificador: recebe áudio já amplificado por Speakon. Diferente da caixa ativa, não tem entrada de linha XLR.",
-      "img": null,
+      "img": "gerado/caixa-passiva",
       "icon": "speaker",
       "fixed": false,
       "department": "audio",
@@ -13627,7 +13627,7 @@
           "label": "Speakon"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "conversor-fibra-sdi",
@@ -13638,7 +13638,7 @@
         "converter"
       ],
       "desc": "Leva SDI por fibra óptica em longas distâncias. Precisa do conversor inverso na outra ponta.",
-      "img": null,
+      "img": "gerado/conversor-fibra-sdi",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -13678,7 +13678,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "conversor-fibra-hdmi",
@@ -13689,7 +13689,7 @@
         "converter"
       ],
       "desc": "Recebe fibra óptica e entrega HDMI para monitor ou switcher. Par do conversor SDI → fibra.",
-      "img": null,
+      "img": "gerado/conversor-fibra-hdmi",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -13729,7 +13729,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "controlador-dmx",
@@ -13740,7 +13740,7 @@
         "lighting-controller"
       ],
       "desc": "Gera controle DMX para dimmers, moving heads e barras de LED. Controle não é vídeo: não entra no programa.",
-      "img": null,
+      "img": "gerado/controlador-dmx",
       "icon": "switcher",
       "fixed": false,
       "department": "iluminacao",
@@ -13780,7 +13780,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "tally-controller",
@@ -13791,7 +13791,7 @@
         "tally"
       ],
       "desc": "Acende a luz vermelha da câmera que está no ar. É comunicação de controle, separada do vídeo.",
-      "img": null,
+      "img": "gerado/tally-controller",
       "icon": "conv",
       "fixed": false,
       "department": "comunicacao",
@@ -13844,7 +13844,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "intercom-central",
@@ -13855,7 +13855,7 @@
         "intercom"
       ],
       "desc": "Conecta a equipe de house mix e câmera em um canal de comunicação. Não carrega áudio de programa.",
-      "img": null,
+      "img": "gerado/intercom-central",
       "icon": "receiver",
       "fixed": false,
       "department": "comunicacao",
@@ -13908,7 +13908,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "genlock",
@@ -13919,7 +13919,7 @@
         "sync"
       ],
       "desc": "Distribui referência de sincronismo para câmeras e switchers. Sem genlock, cortes entre fontes podem piscar.",
-      "img": null,
+      "img": "gerado/genlock",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -13973,7 +13973,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "poe-injector",
@@ -13982,7 +13982,7 @@
       "price": 60,
       "roles": [],
       "desc": "Manda dados e alimentação pelo mesmo cabo de rede para uma câmera ou access point PoE. Nem todo equipamento aceita.",
-      "img": null,
+      "img": "gerado/poe-injector",
       "icon": "router",
       "fixed": false,
       "department": "rede",
@@ -14021,7 +14021,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "dock-thunderbolt",
@@ -14030,7 +14030,7 @@
       "price": 200,
       "roles": [],
       "desc": "Expande o computador com Thunderbolt e USB-C para captura, armazenamento e monitores. A capacidade depende do host.",
-      "img": null,
+      "img": "gerado/dock-thunderbolt",
       "icon": "card",
       "fixed": false,
       "department": "informatica",
@@ -14076,7 +14076,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "dimmer-dmx",
@@ -14085,7 +14085,7 @@
       "price": 160,
       "roles": [],
       "desc": "Recebe controle DMX e dimeriza quatro circuitos de luz. Controle não é programa: não entra no vídeo nem no áudio da live.",
-      "img": null,
+      "img": "gerado/dimmer-dmx",
       "icon": "strip",
       "fixed": false,
       "department": "iluminacao",
@@ -14138,7 +14138,7 @@
           "label": "Energia 4"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "tally-lamp",
@@ -14147,7 +14147,7 @@
       "price": 30,
       "roles": [],
       "desc": "Acende quando a câmera está no ar. Recebe tally da central; é sinal de controle, não de imagem.",
-      "img": null,
+      "img": "gerado/tally-lamp",
       "icon": "monitor",
       "fixed": false,
       "department": "comunicacao",
@@ -14172,7 +14172,7 @@
           "label": "Tally"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "assistente-montagem",
@@ -14183,7 +14183,7 @@
         "assistant"
       ],
       "desc": "Apoia a montagem, separa cabos e confere energia. É o cargo inicial da carreira.",
-      "img": null,
+      "img": "gerado/assistente-montagem",
       "icon": "person",
       "fixed": false,
       "department": "equipe",
@@ -14201,7 +14201,7 @@
       ],
       "rank": 3,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "montador",
@@ -14212,7 +14212,7 @@
         "rigger"
       ],
       "desc": "Monta racks, suportes e estruturas com segurança. Não opera o corte.",
-      "img": null,
+      "img": "gerado/montador",
       "icon": "person",
       "fixed": false,
       "department": "equipe",
@@ -14230,7 +14230,7 @@
       ],
       "rank": 3,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "operador-ptz",
@@ -14242,7 +14242,7 @@
         "camera-operator"
       ],
       "desc": "Controla câmeras PTZ, presets e enquadramentos sem estar no palco.",
-      "img": null,
+      "img": "gerado/operador-ptz",
       "icon": "person",
       "fixed": false,
       "department": "equipe",
@@ -14261,7 +14261,7 @@
       ],
       "rank": 3,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "operador-streaming",
@@ -14272,7 +14272,7 @@
         "streaming-operator"
       ],
       "desc": "Acompanha encoder, bitrate, rede e publicação da live.",
-      "img": null,
+      "img": "gerado/operador-streaming",
       "icon": "person",
       "fixed": false,
       "department": "equipe",
@@ -14290,7 +14290,7 @@
       ],
       "rank": 3,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "operador-vt",
@@ -14301,7 +14301,7 @@
         "vt-operator"
       ],
       "desc": "Opera playback, vinhetas, VTs e materiais gravados durante o programa.",
-      "img": null,
+      "img": "gerado/operador-vt",
       "icon": "person",
       "fixed": false,
       "department": "equipe",
@@ -14319,7 +14319,7 @@
       ],
       "rank": 3,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "tecnico-iluminacao",
@@ -14330,7 +14330,7 @@
         "lighting-tech"
       ],
       "desc": "Cuida de cenas, potência e controle de luz. Ainda não há motor de DMX nesta versão.",
-      "img": null,
+      "img": "gerado/tecnico-iluminacao",
       "icon": "person",
       "fixed": false,
       "department": "equipe",
@@ -14348,7 +14348,7 @@
       ],
       "rank": 3,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "tecnico-rede",
@@ -14359,7 +14359,7 @@
         "network-tech"
       ],
       "desc": "Cuida de switches, links, IPs e redundância de internet.",
-      "img": null,
+      "img": "gerado/tecnico-rede",
       "icon": "person",
       "fixed": false,
       "department": "equipe",
@@ -14377,7 +14377,7 @@
       ],
       "rank": 3,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "tecnico-broadcast",
@@ -14388,7 +14388,7 @@
         "broadcast-tech"
       ],
       "desc": "Cuida de SDI, fibra, sincronismo e matrizes em produções profissionais.",
-      "img": null,
+      "img": "gerado/tecnico-broadcast",
       "icon": "person",
       "fixed": false,
       "department": "equipe",
@@ -14406,7 +14406,7 @@
       ],
       "rank": 3,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "produtor",
@@ -14417,7 +14417,7 @@
         "producer"
       ],
       "desc": "Responde pelo cliente, cronograma, equipe e custos da produção.",
-      "img": null,
+      "img": "gerado/produtor",
       "icon": "person",
       "fixed": false,
       "department": "equipe",
@@ -14435,7 +14435,7 @@
       ],
       "rank": 3,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "diretor",
@@ -14446,7 +14446,7 @@
         "director"
       ],
       "desc": "Decide o que entra no ar e comanda o corte, o replay e o GC.",
-      "img": null,
+      "img": "gerado/diretor",
       "icon": "person",
       "fixed": false,
       "department": "equipe",
@@ -14464,7 +14464,7 @@
       ],
       "rank": 4,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "local-tomada",
@@ -14698,7 +14698,7 @@
         "camera"
       ],
       "desc": "Camcorder 4K com zoom embutido e saídas SDI, HDMI e USB-C. A lente fixa limita o campo de visão, mas dispensa troca de lente no meio do evento.",
-      "img": null,
+      "img": "gerado/cam-4k-fixa",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -14745,7 +14745,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "cam-mirrorless-4k",
@@ -14757,7 +14757,7 @@
         "camera-mirrorless"
       ],
       "desc": "Corpo mirrorless 4K com saída HDMI e USB-C para webcam. Precisa de lente e esquenta se ficar muito tempo ligada.",
-      "img": null,
+      "img": "gerado/cam-mirrorless-4k",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -14805,7 +14805,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "cam-cinema-6k",
@@ -14817,7 +14817,7 @@
         "camera-cinema"
       ],
       "desc": "Câmera de cinema 6K com duas saídas SDI e entrada de timecode. Para gravação e programa, exige lente e alimentação de estúdio.",
-      "img": null,
+      "img": "gerado/cam-cinema-6k",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -14879,7 +14879,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "cam-broadcast-4k",
@@ -14891,7 +14891,7 @@
         "camera-broadcast"
       ],
       "desc": "Câmera de ombro 4K com três saídas SDI, tally e genlock. É pesada para evento longo, mas aguenta cabo e trabalho em equipe.",
-      "img": null,
+      "img": "gerado/cam-broadcast-4k",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -14960,7 +14960,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "cam-ptz-20x",
@@ -14972,7 +14972,7 @@
         "camera-ptz"
       ],
       "desc": "Câmera robótica com zoom óptico de 20x, saída SDI, HDMI e NDI. Sem operador, precisa de presets bem marcados.",
-      "img": null,
+      "img": "gerado/cam-ptz-20x",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -15020,7 +15020,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "cam-ptz-30x",
@@ -15032,7 +15032,7 @@
         "camera-ptz"
       ],
       "desc": "PTZ de 30x com duas saídas SDI e NDI, para igreja e auditório grande. O zoom longo perde luz em ambientes escuros.",
-      "img": null,
+      "img": "gerado/cam-ptz-30x",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -15087,7 +15087,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "cam-ptz-ndi",
@@ -15099,7 +15099,7 @@
         "camera-ptz"
       ],
       "desc": "PTZ 20x com duas saídas SDI, HDMI e NDI. Pode ser alimentada por AC ou por PoE; o controle de pan/tilt/zoom vai numa porta separada, que não carrega vídeo. Para usar NDI, leve o fluxo a um decoder NDI.",
-      "img": null,
+      "img": "gerado/cam-ptz-ndi",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -15168,7 +15168,7 @@
           "label": "Controle"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "cam-pov-mini",
@@ -15180,7 +15180,7 @@
         "camera-pov"
       ],
       "desc": "Câmera pequena para ângulos de detalhe, como mãos no teclado ou pé do palco. Sai em HDMI e USB-C; não tem zoom.",
-      "img": null,
+      "img": "gerado/cam-pov-mini",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -15221,7 +15221,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "cam-pov-bateria",
@@ -15233,7 +15233,7 @@
         "camera-pov"
       ],
       "desc": "Câmera compacta alimentada a pilha para posicionar longe da tomada. A bateria curta é o limite: leve reserva para o evento inteiro.",
-      "img": null,
+      "img": "gerado/cam-pov-bateria",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -15267,7 +15267,7 @@
           "label": "Pilha"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "cam-dslr-full",
@@ -15279,7 +15279,7 @@
         "camera-mirrorless"
       ],
       "desc": "DSLR full frame com lente cambiável, saída HDMI e USB para tethering. Boa para entrevista com fundo desfocado, mas o HDMI costuma ser frágil.",
-      "img": null,
+      "img": "gerado/cam-dslr-full",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -15327,7 +15327,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "cam-action",
@@ -15339,7 +15339,7 @@
         "camera-pov"
       ],
       "desc": "Câmera resistente para ângulo radical e bastidor. Sai em HDMI e USB-C e usa pilha; a lente grande angular deforma as bordas.",
-      "img": null,
+      "img": "gerado/cam-action",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -15380,7 +15380,7 @@
           "label": "Pilha"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "cam-documentos",
@@ -15391,7 +15391,7 @@
         "camera"
       ],
       "desc": "Fica sobre a mesa e mostra papel, livro ou objeto para o corte. Sai em HDMI e USB; precisa de luz uniforme para não sombrear.",
-      "img": null,
+      "img": "gerado/cam-documentos",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -15431,7 +15431,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "cam-estudio-4k",
@@ -15443,7 +15443,7 @@
         "camera-broadcast"
       ],
       "desc": "Câmera de estúdio com duas saídas SDI, genlock, tally e intercom. Feita para ficar fixa na house mix e operar o dia inteiro.",
-      "img": null,
+      "img": "gerado/cam-estudio-4k",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -15512,7 +15512,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "cam-box",
@@ -15524,7 +15524,7 @@
         "camera-broadcast"
       ],
       "desc": "Corpo compacto para parede ou tripé fixo, com SDI, HDMI e genlock. Não tem operador embutido: o enquadramento é definido na montagem.",
-      "img": null,
+      "img": "gerado/cam-box",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -15572,7 +15572,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "cam-ip-4k",
@@ -15583,7 +15583,7 @@
         "camera"
       ],
       "desc": "Câmera de rede que entrega NDI e HDMI. Para entrar no corte, o NDI precisa de decoder ou de computador com entrada NDI.",
-      "img": null,
+      "img": "gerado/cam-ip-4k",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -15630,7 +15630,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "cam-360",
@@ -15642,7 +15642,7 @@
         "camera-pov"
       ],
       "desc": "Grava o ambiente inteiro e permite escolher o enquadramento depois. A imagem sai por USB-C e perde definição nas bordas.",
-      "img": null,
+      "img": "gerado/cam-360",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -15676,7 +15676,7 @@
           "label": "Pilha"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "cam-cinema-8k",
@@ -15688,7 +15688,7 @@
         "camera-cinema"
       ],
       "desc": "Câmera de cinema 8K com quatro saídas SDI, timecode e genlock. Exige lente, mídia rápida e uma equipe que saiba lidar com o fluxo.",
-      "img": null,
+      "img": "gerado/cam-cinema-8k",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -15771,7 +15771,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "cam-ptz-12x",
@@ -15783,7 +15783,7 @@
         "camera-ptz"
       ],
       "desc": "PTZ econômica de 12x com SDI, HDMI e USB para webcam. O zoom curto pede posicionamento mais perto do palco.",
-      "img": null,
+      "img": "gerado/cam-ptz-12x",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -15831,7 +15831,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "lente-16-35",
@@ -15840,7 +15840,7 @@
       "price": 180,
       "roles": [],
       "desc": "Abre o campo para salas pequenas e planos de plateia. Nas bordas a imagem fica mais escura e distorcida.",
-      "img": null,
+      "img": "gerado/lente-16-35",
       "icon": "lens",
       "fixed": false,
       "department": "video",
@@ -15865,7 +15865,7 @@
           "label": "Lente"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "lente-35",
@@ -15874,7 +15874,7 @@
       "price": 90,
       "roles": [],
       "desc": "Lente prime clara e leve para plano médio. Não tem zoom: o enquadramento é feito com os pés.",
-      "img": null,
+      "img": "gerado/lente-35",
       "icon": "lens",
       "fixed": false,
       "department": "video",
@@ -15899,7 +15899,7 @@
           "label": "Lente"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "lente-50",
@@ -15908,7 +15908,7 @@
       "price": 80,
       "roles": [],
       "desc": "Lente padrão para entrevista e detalhe com fundo desfocado. Em salas apertadas, pode ficar fechada demais.",
-      "img": null,
+      "img": "gerado/lente-50",
       "icon": "lens",
       "fixed": false,
       "department": "video",
@@ -15933,7 +15933,7 @@
           "label": "Lente"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "lente-70-200",
@@ -15942,7 +15942,7 @@
       "price": 220,
       "roles": [],
       "desc": "Telefoto com zoom para pegar o palco de longe sem entrar na frente da plateia. Precisa de luz e de tripé para não tremer.",
-      "img": null,
+      "img": "gerado/lente-70-200",
       "icon": "lens",
       "fixed": false,
       "department": "video",
@@ -15967,7 +15967,7 @@
           "label": "Lente"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "lente-macro-100",
@@ -15976,7 +15976,7 @@
       "price": 160,
       "roles": [],
       "desc": "Mostra detalhe de perto, como produto, teclado ou instrumento. O foco é curto e exige posicionamento preciso.",
-      "img": null,
+      "img": "gerado/lente-macro-100",
       "icon": "lens",
       "fixed": false,
       "department": "video",
@@ -16001,7 +16001,7 @@
           "label": "Lente"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "lente-cine-25",
@@ -16010,7 +16010,7 @@
       "price": 260,
       "roles": [],
       "desc": "Lente de cinema com anel de foco suave para operação manual. O foco crítico cobra um assistente dedicado.",
-      "img": null,
+      "img": "gerado/lente-cine-25",
       "icon": "lens",
       "fixed": false,
       "department": "video",
@@ -16035,7 +16035,7 @@
           "label": "Lente"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "lente-24-105",
@@ -16044,7 +16044,7 @@
       "price": 200,
       "roles": [],
       "desc": "Cobre do plano aberto ao retrato sem trocar de lente. A abertura menor pede mais luz no palco.",
-      "img": null,
+      "img": "gerado/lente-24-105",
       "icon": "lens",
       "fixed": false,
       "department": "video",
@@ -16069,7 +16069,7 @@
           "label": "Lente"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "lente-100-400",
@@ -16078,7 +16078,7 @@
       "price": 280,
       "roles": [],
       "desc": "Alcance longo para cultura, esporte e palco distante. É pesada e amplia qualquer vibração do tripé.",
-      "img": null,
+      "img": "gerado/lente-100-400",
       "icon": "lens",
       "fixed": false,
       "department": "video",
@@ -16103,7 +16103,7 @@
           "label": "Lente"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "bateria-vmount",
@@ -16112,7 +16112,7 @@
       "price": 70,
       "roles": [],
       "desc": "Bateria de ombro para câmera longe da tomada, com saída de energia para o rig. Leve uma segunda carga para eventos longos.",
-      "img": null,
+      "img": "gerado/bateria-vmount",
       "icon": "battery",
       "fixed": false,
       "department": "video",
@@ -16137,7 +16137,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "adaptador-lente",
@@ -16146,7 +16146,7 @@
       "price": 60,
       "roles": [],
       "desc": "Permite usar lente de outra montagem no corpo da câmera, com USB apenas para firmware. Pode perder autofoco e controle eletrônico de abertura.",
-      "img": null,
+      "img": "gerado/adaptador-lente",
       "icon": "lens",
       "fixed": false,
       "department": "video",
@@ -16185,7 +16185,7 @@
           "label": "USB"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "bateria-dummy",
@@ -16194,7 +16194,7 @@
       "price": 35,
       "roles": [],
       "desc": "Substitui a bateria da câmera por uma fonte ligada na tomada e ainda carrega um acessório pelo USB. Resolve evento longo, mas prende a câmera a um cabo de energia.",
-      "img": null,
+      "img": "gerado/bateria-dummy",
       "icon": "battery",
       "fixed": false,
       "department": "video",
@@ -16233,7 +16233,7 @@
           "label": "USB"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "placa-vmount",
@@ -16242,7 +16242,7 @@
       "price": 120,
       "roles": [],
       "desc": "Placa com duas baterias V-mount para alimentar câmera e monitor ao mesmo tempo. Não carrega vídeo; é só distribuição de energia.",
-      "img": null,
+      "img": "gerado/placa-vmount",
       "icon": "battery",
       "fixed": false,
       "department": "video",
@@ -16274,7 +16274,7 @@
           "label": "Energia 2"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "teleconversor",
@@ -16283,7 +16283,7 @@
       "price": 110,
       "roles": [],
       "desc": "Multiplica a distância focal da lente em 1,4x. Em troca, perde cerca de um ponto de luz e um pouco de nitidez.",
-      "img": null,
+      "img": "gerado/teleconversor",
       "icon": "lens",
       "fixed": false,
       "department": "video",
@@ -16315,7 +16315,7 @@
           "label": "Lente"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "carregador-vmount",
@@ -16324,7 +16324,7 @@
       "price": 90,
       "roles": [],
       "desc": "Carrega duas baterias V-mount na tomada, libera as duas saídas e tem USB-C para acessórios. A recarga leva horas, então planeje a reserva antes do evento.",
-      "img": null,
+      "img": "gerado/carregador-vmount",
       "icon": "battery",
       "fixed": false,
       "department": "video",
@@ -16370,7 +16370,7 @@
           "label": "USB-C"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "switcher-sdi-4",
@@ -16381,7 +16381,7 @@
         "mixer"
       ],
       "desc": "Corta quatro câmeras SDI, recebe áudio XLR e entrega programa em SDI, HDMI e rede. Para house mix pequena que já trabalha em SDI.",
-      "img": null,
+      "img": "gerado/switcher-sdi-4",
       "icon": "switcher",
       "fixed": false,
       "department": "video",
@@ -16477,7 +16477,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "switcher-compacta-4k",
@@ -16488,7 +16488,7 @@
         "mixer"
       ],
       "desc": "Switcher portátil com quatro entradas HDMI 4K, saída USB-C e transmissão pela rede. Esquenta em evento longo e tem poucas entradas.",
-      "img": null,
+      "img": "gerado/switcher-compacta-4k",
       "icon": "switcher",
       "fixed": false,
       "department": "video",
@@ -16570,7 +16570,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "switcher-hibrida-6",
@@ -16581,7 +16581,7 @@
         "mixer"
       ],
       "desc": "Junta seis câmeras SDI e duas fontes HDMI no mesmo corte. Ideal para misturar broadcast, computador e console de jogo.",
-      "img": null,
+      "img": "gerado/switcher-hibrida-6",
       "icon": "switcher",
       "fixed": false,
       "department": "video",
@@ -16712,7 +16712,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "switcher-sdi-8-aux",
@@ -16723,7 +16723,7 @@
         "mixer"
       ],
       "desc": "Corta oito fontes SDI e tem saída auxiliar separada para o telão. A auxiliar permite mandar algo diferente do programa.",
-      "img": null,
+      "img": "gerado/switcher-sdi-8-aux",
       "icon": "switcher",
       "fixed": false,
       "department": "video",
@@ -16854,7 +16854,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "switcher-sdi-12",
@@ -16865,7 +16865,7 @@
         "mixer"
       ],
       "desc": "Mesa de broadcast intermediária com doze entradas SDI e quatro saídas. Para eventos com câmeras, replay e GC no mesmo painel.",
-      "img": null,
+      "img": "gerado/switcher-sdi-12",
       "icon": "switcher",
       "fixed": false,
       "department": "video",
@@ -17031,7 +17031,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "switcher-hdmi-6",
@@ -17042,7 +17042,7 @@
         "mixer"
       ],
       "desc": "Corta seis fontes HDMI de perto, com duas saídas de programa. Não resolve câmera longe: HDMI começa a falhar acima de uns 10 m.",
-      "img": null,
+      "img": "gerado/switcher-hdmi-6",
       "icon": "switcher",
       "fixed": false,
       "department": "video",
@@ -17138,7 +17138,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "switcher-portatil-3",
@@ -17149,7 +17149,7 @@
         "mixer"
       ],
       "desc": "Corte de bolso para três fontes HDMI, com saída USB para o notebook. Serve para cobertura simples; não tem áudio XLR.",
-      "img": null,
+      "img": "gerado/switcher-portatil-3",
       "icon": "switcher",
       "fixed": false,
       "department": "video",
@@ -17210,7 +17210,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "gravador-hdmi-1",
@@ -17221,7 +17221,7 @@
         "recorder"
       ],
       "desc": "Grava uma fonte HDMI em cartão e devolve o sinal para monitoração. O USB-C serve para copiar o arquivo; não grava áudio separado.",
-      "img": null,
+      "img": "gerado/gravador-hdmi-1",
       "icon": "card",
       "fixed": false,
       "department": "video",
@@ -17268,7 +17268,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "gravador-4k",
@@ -17279,7 +17279,7 @@
         "recorder"
       ],
       "desc": "Grava o programa em 4K por SDI ou HDMI e entrega as duas saídas para monitor. Grava fora do caminho da live.",
-      "img": null,
+      "img": "gerado/gravador-4k",
       "icon": "card",
       "fixed": false,
       "department": "video",
@@ -17333,7 +17333,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "gravador-sdi-4",
@@ -17344,7 +17344,7 @@
         "recorder"
       ],
       "desc": "Grava quatro câmeras SDI ao mesmo tempo, cada uma em seu arquivo. Exige armazenamento rápido e espaço para o evento inteiro.",
-      "img": null,
+      "img": "gerado/gravador-sdi-4",
       "icon": "card",
       "fixed": false,
       "department": "video",
@@ -17412,7 +17412,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "gravador-redundante",
@@ -17423,7 +17423,7 @@
         "recorder"
       ],
       "desc": "Grava o programa em dois destinos ao mesmo tempo para não perder o arquivo se um falhar. Custa mais e ocupa mais espaço.",
-      "img": null,
+      "img": "gerado/gravador-redundante",
       "icon": "card",
       "fixed": false,
       "department": "video",
@@ -17484,7 +17484,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "gravador-portatil",
@@ -17495,7 +17495,7 @@
         "recorder"
       ],
       "desc": "Grava HDMI em cartão e funciona a pilha, longe da tomada. A bateria limita a duração da gravação.",
-      "img": null,
+      "img": "gerado/gravador-portatil",
       "icon": "card",
       "fixed": false,
       "department": "video",
@@ -17542,7 +17542,7 @@
           "label": "Pilha"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "servidor-replay-8",
@@ -17553,7 +17553,7 @@
         "replay"
       ],
       "desc": "Grava oito câmeras SDI e devolve quatro canais de slow motion. Para esporte de arena, exige operador e armazenamento dedicado.",
-      "img": null,
+      "img": "gerado/servidor-replay-8",
       "icon": "pc",
       "fixed": false,
       "department": "video",
@@ -17669,7 +17669,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "servidor-replay-portatil",
@@ -17680,7 +17680,7 @@
         "replay"
       ],
       "desc": "Leva replay de duas câmeras para eventos menores e exporta os clipes por USB. Tem menos ângulos e um único canal de saída.",
-      "img": null,
+      "img": "gerado/servidor-replay-portatil",
       "icon": "pc",
       "fixed": false,
       "department": "video",
@@ -17740,7 +17740,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "gerador-caracteres-4k",
@@ -17751,7 +17751,7 @@
         "graphics"
       ],
       "desc": "Recebe o vídeo base e devolve tarjas em duas saídas HDMI e duas SDI. Permite mandar o GC para o corte e para o telão ao mesmo tempo.",
-      "img": null,
+      "img": "gerado/gerador-caracteres-4k",
       "icon": "pc",
       "fixed": false,
       "department": "video",
@@ -17812,7 +17812,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "gerador-caracteres-autonomo",
@@ -17823,7 +17823,7 @@
         "graphics"
       ],
       "desc": "Gera tarjas sozinho, sem receber vídeo base, e entrega duas saídas HDMI e uma SDI. Para lower third solto, o corte precisa fazer a sobreposição.",
-      "img": null,
+      "img": "gerado/gerador-caracteres-autonomo",
       "icon": "pc",
       "fixed": false,
       "department": "video",
@@ -17870,7 +17870,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "servidor-playback-sdi",
@@ -17881,7 +17881,7 @@
         "playback"
       ],
       "desc": "Roda vinhetas e VTs com duas saídas SDI e uma HDMI, e recebe mídia por USB. É o playback de house mix broadcast, com saída pronta para a mesa.",
-      "img": null,
+      "img": "gerado/servidor-playback-sdi",
       "icon": "pc",
       "fixed": false,
       "department": "video",
@@ -17934,7 +17934,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "servidor-playback-automatico",
@@ -17945,7 +17945,7 @@
         "playback"
       ],
       "desc": "Monta uma playlist e coloca vinhetas no ar sozinho, sem operador apertando play. Erro na ordem da lista vai ao ar.",
-      "img": null,
+      "img": "gerado/servidor-playback-automatico",
       "icon": "pc",
       "fixed": false,
       "department": "video",
@@ -17998,7 +17998,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "teleprompter-19",
@@ -18009,7 +18009,7 @@
         "prompter"
       ],
       "desc": "Monitor grande com espelho para o apresentador ler olhando para a lente. Recebe o texto por HDMI e ocupa espaço na frente da câmera.",
-      "img": null,
+      "img": "gerado/teleprompter-19",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -18056,7 +18056,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "teleprompter-compacto",
@@ -18067,7 +18067,7 @@
         "prompter"
       ],
       "desc": "Versão pequena para câmera mirrorless ou celular. Funciona a pilha e serve para textos curtos.",
-      "img": null,
+      "img": "gerado/teleprompter-compacto",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -18107,7 +18107,7 @@
           "label": "Pilha"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "teleprompter-duplo",
@@ -18118,7 +18118,7 @@
         "prompter"
       ],
       "desc": "Dois monitores de prompter para dois apresentadores ou duas câmeras. Cada tela recebe seu próprio HDMI e o texto entra por USB.",
-      "img": null,
+      "img": "gerado/teleprompter-duplo",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -18165,7 +18165,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "conv-hdmi-fibra",
@@ -18176,7 +18176,7 @@
         "converter"
       ],
       "desc": "Leva HDMI por fibra a longas distâncias. Precisa do conversor fibra → HDMI na outra ponta e de energia nos dois lados.",
-      "img": null,
+      "img": "gerado/conv-hdmi-fibra",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -18216,7 +18216,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "conv-fibra-sdi",
@@ -18227,7 +18227,7 @@
         "converter"
       ],
       "desc": "Recebe fibra óptica e entrega SDI para a mesa de corte. Par do conversor HDMI → fibra em link misto.",
-      "img": null,
+      "img": "gerado/conv-fibra-sdi",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -18267,7 +18267,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "conv-sdi-hdmi-4k",
@@ -18278,7 +18278,7 @@
         "converter"
       ],
       "desc": "Transforma SDI em HDMI 4K para monitor ou notebook e mantém uma saída SDI de loop. O cabo HDMI continua com limite curto de distância.",
-      "img": null,
+      "img": "gerado/conv-sdi-hdmi-4k",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -18325,7 +18325,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "conv-hdmi-sdi-12g",
@@ -18336,7 +18336,7 @@
         "converter"
       ],
       "desc": "Converte HDMI 4K em SDI 12G para cabo longo. Exige cabo e equipamento SDI compatível com 12G.",
-      "img": null,
+      "img": "gerado/conv-hdmi-sdi-12g",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -18383,7 +18383,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "conv-usbc-hdmi",
@@ -18394,7 +18394,7 @@
         "converter"
       ],
       "desc": "Manda a imagem do notebook ou celular para HDMI. Barato e prático, mas depende do aparelho ter saída de vídeo pela porta USB-C.",
-      "img": null,
+      "img": "gerado/conv-usbc-hdmi",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -18427,7 +18427,7 @@
           "label": "HDMI"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "conv-hdmi-usbc",
@@ -18438,7 +18438,7 @@
         "converter"
       ],
       "desc": "Leva HDMI para uma entrada USB-C de captura ou monitor. Nem toda porta USB-C aceita vídeo: confira o aparelho.",
-      "img": null,
+      "img": "gerado/conv-hdmi-usbc",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -18471,7 +18471,7 @@
           "label": "USB-C"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "conv-ndi-hdmi",
@@ -18482,7 +18482,7 @@
         "decoder"
       ],
       "desc": "Recebe uma fonte NDI pela rede e devolve HDMI para monitor ou corte. Depende de rede estável e de endereço configurado.",
-      "img": null,
+      "img": "gerado/conv-ndi-hdmi",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -18522,7 +18522,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "conv-sdi-ndi",
@@ -18533,7 +18533,7 @@
         "converter"
       ],
       "desc": "Põe a câmera SDI na rede como fluxo NDI. Para voltar ao SDI, use um decoder NDI.",
-      "img": null,
+      "img": "gerado/conv-sdi-ndi",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -18573,7 +18573,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "dist-sdi-duplo",
@@ -18584,7 +18584,7 @@
         "distributor"
       ],
       "desc": "Recebe duas câmeras SDI e copia cada uma para até quatro destinos. Alimenta monitor, gravador e retorno sem trocar cabo.",
-      "img": null,
+      "img": "gerado/dist-sdi-duplo",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -18680,7 +18680,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "dist-hdmi-16",
@@ -18691,7 +18691,7 @@
         "distributor"
       ],
       "desc": "Copia uma fonte HDMI para dezesseis telas. Quanto mais saídas, mais chance de um cabo ruim derrubar só um destino.",
-      "img": null,
+      "img": "gerado/dist-hdmi-16",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -18836,7 +18836,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "dist-hibrido",
@@ -18847,7 +18847,7 @@
         "distributor"
       ],
       "desc": "Recebe SDI e HDMI e distribui as duas famílias de sinal. Resolve house mix que mistura monitor HDMI e gravador SDI.",
-      "img": null,
+      "img": "gerado/dist-hibrido",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -18957,7 +18957,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "matriz-sdi-8",
@@ -18966,7 +18966,7 @@
       "price": 1200,
       "roles": [],
       "desc": "Roteia oito entradas SDI para oito saídas, sem cortar transições. No jogo o crosspoint é simplificado: toda entrada pode alimentar toda saída.",
-      "img": null,
+      "img": "gerado/matriz-sdi-8",
       "icon": "switcher",
       "fixed": false,
       "department": "video",
@@ -19103,7 +19103,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "matriz-hdmi-8",
@@ -19112,7 +19112,7 @@
       "price": 750,
       "roles": [],
       "desc": "Distribui oito fontes HDMI para oito destinos de forma independente. Para salas com vários monitores e telões.",
-      "img": null,
+      "img": "gerado/matriz-hdmi-8",
       "icon": "switcher",
       "fixed": false,
       "department": "video",
@@ -19249,7 +19249,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "switch-hdmi-8",
@@ -19258,7 +19258,7 @@
       "price": 220,
       "roles": [],
       "desc": "Escolhe uma entre oito fontes HDMI para uma saída. Não mixa, não faz transição e não tem saída de programa dupla.",
-      "img": null,
+      "img": "gerado/switch-hdmi-8",
       "icon": "switcher",
       "fixed": false,
       "department": "video",
@@ -19346,7 +19346,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "monitor-campo-5",
@@ -19357,7 +19357,7 @@
         "monitor"
       ],
       "desc": "Tela pequena presa na câmera para conferir enquadramento. Funciona a pilha e não serve para julgar cor com precisão.",
-      "img": null,
+      "img": "gerado/monitor-campo-5",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -19397,7 +19397,7 @@
           "label": "Pilha"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "monitor-campo-7-sdi",
@@ -19408,7 +19408,7 @@
         "monitor"
       ],
       "desc": "Monitor de campo com SDI, HDMI e saída de loop, alimentado por pilha. Mostra foco e exposição, mas o brilho não compete com sol direto.",
-      "img": null,
+      "img": "gerado/monitor-campo-7-sdi",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -19455,7 +19455,7 @@
           "label": "Pilha"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "monitor-15",
@@ -19466,7 +19466,7 @@
         "monitor"
       ],
       "desc": "Tela de house mix com duas HDMI, duas SDI e saída de loop. Serve para preview ou programa sem ocupar o espaço de um monitor grande.",
-      "img": null,
+      "img": "gerado/monitor-15",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -19527,7 +19527,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "monitor-32-4k",
@@ -19538,7 +19538,7 @@
         "monitor"
       ],
       "desc": "Monitor grande 4K para multiview e conferência de texto. Exige espaço na house mix e uma saída compatível.",
-      "img": null,
+      "img": "gerado/monitor-32-4k",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -19592,7 +19592,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "monitor-multiview-8",
@@ -19603,7 +19603,7 @@
         "monitor"
       ],
       "desc": "Mostra oito fontes SDI numa tela só, além de programa e preview. Para usar todas as janelas, cada câmera precisa chegar nele.",
-      "img": null,
+      "img": "gerado/monitor-multiview-8",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -19692,7 +19692,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "monitor-oled-27",
@@ -19703,7 +19703,7 @@
         "monitor"
       ],
       "desc": "Tela de referência com preto profundo, genlock e quatro entradas para conferir cor e contraste. Custa caro e não deve ficar no brilho máximo o dia todo.",
-      "img": null,
+      "img": "gerado/monitor-oled-27",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -19764,7 +19764,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "projetor-4k",
@@ -19775,7 +19775,7 @@
         "screen"
       ],
       "desc": "Projeta o programa em telão grande com duas HDMI e uma entrada USB-C. Precisa de sala escura e de energia estável para não perder brilho.",
-      "img": null,
+      "img": "gerado/projetor-4k",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -19822,7 +19822,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "projetor-laser",
@@ -19833,7 +19833,7 @@
         "screen"
       ],
       "desc": "Projetor laser de alto brilho para palco iluminado. Recebe duas HDMI e uma SDI, com laço HDMI para monitor local, mas exige estrutura e ventilação adequadas.",
-      "img": null,
+      "img": "gerado/projetor-laser",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -19887,7 +19887,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "painel-led-2",
@@ -19898,7 +19898,7 @@
         "screen"
       ],
       "desc": "Painel de LED de alta densidade para telão de palco. Recebe HDMI ou SDI e tem saída de loop para emendar módulos.",
-      "img": null,
+      "img": "gerado/painel-led-2",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -19945,7 +19945,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "processadora-led-4k",
@@ -19954,7 +19954,7 @@
       "price": 1100,
       "roles": [],
       "desc": "Recebe duas fontes HDMI e entrega duas saídas já tratadas para o painel LED. Corrige escala e mapeamento; não gera imagem sozinha.",
-      "img": null,
+      "img": "gerado/processadora-led-4k",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -20007,7 +20007,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "notebook-workstation",
@@ -20019,7 +20019,7 @@
         "playback"
       ],
       "desc": "Notebook forte com Thunderbolt, HDMI e rede para cortar e gravar ao mesmo tempo. Esquenta e limita a captura sem dock.",
-      "img": null,
+      "img": "gerado/notebook-workstation",
       "icon": "laptop",
       "fixed": false,
       "department": "informatica",
@@ -20102,7 +20102,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mini-pc-playback",
@@ -20113,7 +20113,7 @@
         "playback"
       ],
       "desc": "Computador pequeno dedicado a vinhetas e cartelas, com duas saídas HDMI. Tem poucas portas e não substitui uma workstation de corte.",
-      "img": null,
+      "img": "gerado/mini-pc-playback",
       "icon": "pc",
       "fixed": false,
       "department": "informatica",
@@ -20174,7 +20174,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "workstation-pcie4",
@@ -20186,7 +20186,7 @@
         "playback"
       ],
       "desc": "Workstation com quatro slots PCIe e seis USB para várias placas de captura. Consome energia e precisa de nobreak.",
-      "img": null,
+      "img": "gerado/workstation-pcie4",
       "icon": "pc",
       "fixed": false,
       "department": "informatica",
@@ -20311,7 +20311,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "pc-corte-compacto",
@@ -20322,7 +20322,7 @@
         "mixer"
       ],
       "desc": "PC pequeno para vMix com um slot PCIe e duas HDMI. Dá conta de poucas câmeras, mas não de replay e gravação pesada juntos.",
-      "img": null,
+      "img": "gerado/pc-corte-compacto",
       "icon": "pc",
       "fixed": false,
       "department": "informatica",
@@ -20390,7 +20390,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "servidor-gravacao",
@@ -20401,7 +20401,7 @@
         "recorder"
       ],
       "desc": "Grava quatro canais SDI em disco e entrega monitoração em SDI e HDMI. Fica fora da live para o programa não cair junto.",
-      "img": null,
+      "img": "gerado/servidor-gravacao",
       "icon": "pc",
       "fixed": false,
       "department": "informatica",
@@ -20483,7 +20483,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "cap-sdi-4k",
@@ -20494,7 +20494,7 @@
         "capture"
       ],
       "desc": "Recebe quatro fontes SDI 4K num slot PCIe, com entrada de genlock para sincronizar. Exige computador com slot livre e banda suficiente.",
-      "img": null,
+      "img": "gerado/cap-sdi-4k",
       "icon": "card",
       "fixed": false,
       "department": "video",
@@ -20555,7 +20555,7 @@
           "label": "PCIe"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "captura-usb-4k",
@@ -20566,7 +20566,7 @@
         "capture"
       ],
       "desc": "Transforma uma câmera HDMI em webcam USB 4K e mantém uma saída HDMI de loop. Esquenta e pode perder quadros se o notebook não tiver USB rápido.",
-      "img": null,
+      "img": "gerado/captura-usb-4k",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -20606,7 +20606,7 @@
           "label": "USB"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "ssd-externo",
@@ -20615,7 +20615,7 @@
       "price": 80,
       "roles": [],
       "desc": "Armazena gravações e projetos e liga por USB-C. A velocidade cai se a porta do computador for antiga.",
-      "img": null,
+      "img": "gerado/ssd-externo",
       "icon": "card",
       "fixed": false,
       "department": "informatica",
@@ -20640,7 +20640,7 @@
           "label": "USB-C"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mic-dinamico-cardiode",
@@ -20652,7 +20652,7 @@
         "mic-wired"
       ],
       "desc": "Microfone dinâmico cardiode para voz e instrumentos próximos. Não precisa de phantom power e rejeita razoavelmente o som que vem de trás.",
-      "img": null,
+      "img": "gerado/mic-dinamico-cardiode",
       "icon": "mic",
       "fixed": false,
       "department": "audio",
@@ -20679,7 +20679,7 @@
           "label": "XLR"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mic-dinamico-supercardioide",
@@ -20691,7 +20691,7 @@
         "mic-wired"
       ],
       "desc": "Versão supercardioide, com rejeição maior atrás e menos tolerância quando o artista sai do eixo. É a escolha para palco com retorno alto.",
-      "img": null,
+      "img": "gerado/mic-dinamico-supercardioide",
       "icon": "mic",
       "fixed": false,
       "department": "audio",
@@ -20718,7 +20718,7 @@
           "label": "XLR"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mic-condensador-palco",
@@ -20730,7 +20730,7 @@
         "mic-wired"
       ],
       "desc": "Condensador de palco para voz e instrumentos acústicos, com mais detalhe que um dinâmico. Precisa de phantom power de 48 V vindo da mesa ou da interface.",
-      "img": null,
+      "img": "gerado/mic-condensador-palco",
       "icon": "mic",
       "fixed": false,
       "department": "audio",
@@ -20764,7 +20764,7 @@
           "label": "Phantom 48 V"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mic-condensador-plateia",
@@ -20776,7 +20776,7 @@
         "mic-ambient"
       ],
       "desc": "Condensador para captar o clima da plateia e o som da sala. Por ser sensível, capta também conversa e ruído de ar-condicionado.",
-      "img": null,
+      "img": "gerado/mic-condensador-plateia",
       "icon": "mic",
       "fixed": false,
       "department": "audio",
@@ -20803,7 +20803,7 @@
           "label": "XLR"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mic-lapela-omni",
@@ -20816,7 +20816,7 @@
         "mic-lapel"
       ],
       "desc": "Lapela omnidirecional com fio, discreta na roupa e tolerante ao posicionamento. Como capta em todas as direções, pega mais ruído de sala.",
-      "img": null,
+      "img": "gerado/mic-lapela-omni",
       "icon": "mic",
       "fixed": false,
       "department": "audio",
@@ -20844,7 +20844,7 @@
           "label": "XLR"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mic-lapela-cardiode",
@@ -20857,7 +20857,7 @@
         "mic-lapel"
       ],
       "desc": "Lapela cardioide com fio, que rejeita melhor o fundo e isola mais a voz. Exige prender bem perto da boca para não soar abafada.",
-      "img": null,
+      "img": "gerado/mic-lapela-cardiode",
       "icon": "mic",
       "fixed": false,
       "department": "audio",
@@ -20885,7 +20885,7 @@
           "label": "XLR"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mic-headset-duplo",
@@ -20898,7 +20898,7 @@
         "mic-headset"
       ],
       "desc": "Headset de duas orelhas com microfone boom, para quem precisa ouvir e falar ao mesmo tempo. Em palco muito alto, o microfone pode captar o retorno.",
-      "img": null,
+      "img": "gerado/mic-headset-duplo",
       "icon": "mic",
       "fixed": false,
       "department": "audio",
@@ -20926,7 +20926,7 @@
           "label": "XLR"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mic-headset-leve",
@@ -20939,7 +20939,7 @@
         "mic-headset"
       ],
       "desc": "Headset leve de uma orelha, confortável para aulas e webinars longos. Isola menos o som externo que a versão de duas orelhas.",
-      "img": null,
+      "img": "gerado/mic-headset-leve",
       "icon": "mic",
       "fixed": false,
       "department": "audio",
@@ -20967,7 +20967,7 @@
           "label": "XLR"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mic-shotgun-curto",
@@ -20980,7 +20980,7 @@
         "mic-shotgun"
       ],
       "desc": "Shotgun curto para entrevista e fala específica sem pegar a plateia inteira. Precisa ser apontado para a boca e não funciona bem fora do eixo.",
-      "img": null,
+      "img": "gerado/mic-shotgun-curto",
       "icon": "mic",
       "fixed": false,
       "department": "audio",
@@ -21008,7 +21008,7 @@
           "label": "XLR"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mic-shotgun-longo",
@@ -21021,7 +21021,7 @@
         "mic-shotgun"
       ],
       "desc": "Shotgun de tubo longo, com rejeição lateral maior para locução e captação de efeitos. É pesado e precisa de pedestal ou boom firme.",
-      "img": null,
+      "img": "gerado/mic-shotgun-longo",
       "icon": "mic",
       "fixed": false,
       "department": "audio",
@@ -21049,7 +21049,7 @@
           "label": "XLR"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mic-pulpito-led",
@@ -21062,7 +21062,7 @@
         "mic-podium"
       ],
       "desc": "Microfone de púlpito com anel de LED para discursos e leitura de textos. Fica fixo no móvel e não acompanha quem anda pelo palco.",
-      "img": null,
+      "img": "gerado/mic-pulpito-led",
       "icon": "mic",
       "fixed": false,
       "department": "audio",
@@ -21090,7 +21090,7 @@
           "label": "XLR"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mic-amb-plateia",
@@ -21102,7 +21102,7 @@
         "mic-ambient"
       ],
       "desc": "Par de microfones para captar a plateia em estéreo, com palmas e reações. Precisa de dois pedestais e de um par de canais na mesa.",
-      "img": null,
+      "img": "gerado/mic-amb-plateia",
       "icon": "mic",
       "fixed": false,
       "department": "audio",
@@ -21136,7 +21136,7 @@
           "label": "XLR 2"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mic-sf-bastao-pro",
@@ -21148,7 +21148,7 @@
         "mic-wireless"
       ],
       "desc": "Transmissor de mão UHF para palco e apresentação, com pilha e receptor pareado. UHF sofre menos que VHF, mas ainda depende de boa antena e linha de visão.",
-      "img": null,
+      "img": "gerado/mic-sf-bastao-pro",
       "icon": "mic",
       "fixed": false,
       "department": "audio",
@@ -21182,7 +21182,7 @@
           "label": "RF"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mic-sf-bastao-duplo",
@@ -21194,7 +21194,7 @@
         "mic-wireless"
       ],
       "desc": "Kit com dois transmissores de mão e dois canais de RF, para duas pessoas falarem sem cabo. Cada microfone gasta a própria pilha e precisa do seu canal no receptor.",
-      "img": null,
+      "img": "gerado/mic-sf-bastao-duplo",
       "icon": "mic",
       "fixed": false,
       "department": "audio",
@@ -21242,7 +21242,7 @@
           "label": "RF 2"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mic-sf-lapela",
@@ -21255,7 +21255,7 @@
         "mic-lapel"
       ],
       "desc": "Transmissor de cinto com lapela embutida, para apresentador que anda e gesticula. Gasta pilha e precisa de receptor compatível na mesma faixa.",
-      "img": null,
+      "img": "gerado/mic-sf-lapela",
       "icon": "mic",
       "fixed": false,
       "department": "audio",
@@ -21290,7 +21290,7 @@
           "label": "RF"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mic-sf-headset",
@@ -21303,7 +21303,7 @@
         "mic-headset"
       ],
       "desc": "Transmissor de cinto com headset, para aula e apresentação com as mãos livres. O fio do headset é o ponto frágil na troca de roupa.",
-      "img": null,
+      "img": "gerado/mic-sf-headset",
       "icon": "mic",
       "fixed": false,
       "department": "audio",
@@ -21338,7 +21338,7 @@
           "label": "RF"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "receptor-sf-2ch",
@@ -21347,7 +21347,7 @@
       "price": 130,
       "roles": [],
       "desc": "Receptor de dois canais sem fio, com uma saída XLR por transmissor. Precisa de energia e de dois transmissores pareados na mesma faixa.",
-      "img": null,
+      "img": "gerado/receptor-sf-2ch",
       "icon": "receiver",
       "fixed": false,
       "department": "video",
@@ -21400,7 +21400,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "receptor-sf-8ch",
@@ -21409,7 +21409,7 @@
       "price": 520,
       "roles": [],
       "desc": "Receptor de oito canais em rack para elenco grande e debate. Ocupa 1U no rack e exige antenas bem posicionadas para os oito canais.",
-      "img": null,
+      "img": "gerado/receptor-sf-8ch",
       "icon": "receiver",
       "fixed": false,
       "department": "video",
@@ -21546,7 +21546,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mesa-analogica-12",
@@ -21557,7 +21557,7 @@
         "audio-mixer"
       ],
       "desc": "Mesa analógica de 12 canais com quatro saídas, para banda pequena e culto. Não tem memória de cena: todo ajuste precisa ser anotado e refeito.",
-      "img": null,
+      "img": "gerado/mesa-analogica-12",
       "icon": "mixer",
       "fixed": false,
       "department": "audio",
@@ -21695,7 +21695,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mesa-analogica-16",
@@ -21706,7 +21706,7 @@
         "audio-mixer"
       ],
       "desc": "Mesa analógica de 16 canais com quatro auxiliares e saída P10 para monitor. Os auxiliares atendem retornos, mas não há processamento digital por canal.",
-      "img": null,
+      "img": "gerado/mesa-analogica-16",
       "icon": "mixer",
       "fixed": false,
       "department": "audio",
@@ -21879,7 +21879,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mesa-digital-20",
@@ -21890,7 +21890,7 @@
         "audio-mixer"
       ],
       "desc": "Mesa digital de 20 canais com memória de cena e USB multitrack. É o ponto em que vale soundcheck e salvar a cena antes do evento.",
-      "img": null,
+      "img": "gerado/mesa-digital-20",
       "icon": "mixer",
       "fixed": false,
       "department": "audio",
@@ -22091,7 +22091,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mesa-digital-40",
@@ -22102,7 +22102,7 @@
         "audio-mixer"
       ],
       "desc": "Mesa digital de 40 canais para banda, congresso e transmissão com muitos microfones. Exige operador experiente e conferência de ganho canal por canal.",
-      "img": null,
+      "img": "gerado/mesa-digital-40",
       "icon": "mixer",
       "fixed": false,
       "department": "audio",
@@ -22457,7 +22457,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mesa-digital-8-rack",
@@ -22468,7 +22468,7 @@
         "audio-mixer"
       ],
       "desc": "Mesa digital compacta de 8 canais em formato rack, com quatro saídas e USB. Boa para podcast e sala pequena, mas não tem faders físicos para todos os canais.",
-      "img": null,
+      "img": "gerado/mesa-digital-8-rack",
       "icon": "mixer",
       "fixed": false,
       "department": "audio",
@@ -22585,7 +22585,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mesa-digital-10",
@@ -22596,7 +22596,7 @@
         "audio-mixer"
       ],
       "desc": "Mesa digital de 10 canais com quatro saídas e USB, para entrevista e culto pequeno. A tela pequena pede paciência para ajustes rápidos no palco.",
-      "img": null,
+      "img": "gerado/mesa-digital-10",
       "icon": "mixer",
       "fixed": false,
       "department": "audio",
@@ -22727,7 +22727,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "interface-6",
@@ -22736,7 +22736,7 @@
       "price": 220,
       "roles": [],
       "desc": "Interface de 6 canais que digitaliza seis microfones em um USB. Não mixa: o volume e o processamento ficam no software.",
-      "img": null,
+      "img": "gerado/interface-6",
       "icon": "conv",
       "fixed": false,
       "department": "audio",
@@ -22810,7 +22810,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "interface-12",
@@ -22819,7 +22819,7 @@
       "price": 420,
       "roles": [],
       "desc": "Interface de 12 canais para gravação multitrack de banda ou debate. Exige computador com USB estável e software configurado antes.",
-      "img": null,
+      "img": "gerado/interface-12",
       "icon": "conv",
       "fixed": false,
       "department": "audio",
@@ -22935,7 +22935,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "interface-usbc-4",
@@ -22944,7 +22944,7 @@
       "price": 180,
       "roles": [],
       "desc": "Interface de 4 canais com saída USB-C, para notebook moderno. Confirme a compatibilidade do host e use cabo USB-C de qualidade.",
-      "img": null,
+      "img": "gerado/interface-usbc-4",
       "icon": "conv",
       "fixed": false,
       "department": "audio",
@@ -23004,7 +23004,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "processador-audio-2x4",
@@ -23013,7 +23013,7 @@
       "price": 280,
       "roles": [],
       "desc": "Processador de alto-falantes com 2 entradas e 4 saídas, com crossover e equalização. Fica entre a mesa e os amplificadores; sem ele, o PA pode receber frequências erradas.",
-      "img": null,
+      "img": "gerado/processador-audio-2x4",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -23080,7 +23080,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "processador-audio-4x8",
@@ -23089,7 +23089,7 @@
       "price": 480,
       "roles": [],
       "desc": "Processador 4 por 8 para PA maior, com crossover, EQ e limite por via. Cada saída precisa ser configurada para a caixa certa.",
-      "img": null,
+      "img": "gerado/processador-audio-4x8",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -23198,7 +23198,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mesa-monitor-8",
@@ -23209,7 +23209,7 @@
         "audio-mixer"
       ],
       "desc": "Mesa de monitores com 8 entradas e 8 saídas independentes, para dar mixes diferentes ao palco. Não substitui a mesa de PA: ela cuida só dos retornos.",
-      "img": null,
+      "img": "gerado/mesa-monitor-8",
       "icon": "mixer",
       "fixed": false,
       "department": "audio",
@@ -23347,7 +23347,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "stagebox-analogico-12",
@@ -23358,7 +23358,7 @@
         "stagebox"
       ],
       "desc": "Stagebox analógico de 12 canais que recolhe o palco e devolve o áudio em três grupos de snake. Reduz cabos no salão, mas ainda é analógico e precisa de energia no palco.",
-      "img": null,
+      "img": "gerado/stagebox-analogico-12",
       "icon": "conv",
       "fixed": false,
       "department": "audio",
@@ -23489,7 +23489,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "stagebox-analogico-24",
@@ -23500,7 +23500,7 @@
         "stagebox"
       ],
       "desc": "Stagebox analógico de 24 canais para banda e coral, com seis grupos de snake. Ocupa mais espaço no palco e exige conferência canal por canal.",
-      "img": null,
+      "img": "gerado/stagebox-analogico-24",
       "icon": "conv",
       "fixed": false,
       "department": "audio",
@@ -23736,7 +23736,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "stagebox-digital-16",
@@ -23747,7 +23747,7 @@
         "stagebox"
       ],
       "desc": "Stagebox digital de 16 canais que entrega o áudio em Dante pela rede. Precisa de switch e relógio de rede configurados; não é um snake analógico.",
-      "img": null,
+      "img": "gerado/stagebox-digital-16",
       "icon": "conv",
       "fixed": false,
       "department": "audio",
@@ -23892,7 +23892,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "stagebox-digital-32",
@@ -23903,7 +23903,7 @@
         "stagebox"
       ],
       "desc": "Stagebox digital de 32 canais com duas saídas Dante para produção grande. Depende de rede dedicada e de mesa compatível com Dante.",
-      "img": null,
+      "img": "gerado/stagebox-digital-32",
       "icon": "conv",
       "fixed": false,
       "department": "audio",
@@ -24167,7 +24167,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "stagebox-palco-4",
@@ -24178,7 +24178,7 @@
         "stagebox"
       ],
       "desc": "Caixa passiva que reúne quatro microfones em um ponto do palco e leva cada canal por um cabo XLR separado. Não precisa de energia, mas não reduz a quantidade de cabos até a mesa.",
-      "img": null,
+      "img": "gerado/stagebox-palco-4",
       "icon": "conv",
       "fixed": false,
       "department": "audio",
@@ -24253,7 +24253,7 @@
           "label": "XLR 4"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "splitter-mic-2x8",
@@ -24262,7 +24262,7 @@
       "price": 180,
       "roles": [],
       "desc": "Splitter de microfone 2 por 8, para mandar dois sinais a vários destinos. É passivo: não precisa de energia, mas não corrige nível nem ruído.",
-      "img": null,
+      "img": "gerado/splitter-mic-2x8",
       "icon": "conv",
       "fixed": false,
       "department": "audio",
@@ -24350,7 +24350,7 @@
           "label": "XLR 8"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "splitter-mic-6x12",
@@ -24359,7 +24359,7 @@
       "price": 380,
       "roles": [],
       "desc": "Splitter de 6 por 12 para dividir o palco entre PA, transmissão e gravação. Ocupa mais espaço e exige etiquetar cada saída para não trocar canais.",
-      "img": null,
+      "img": "gerado/splitter-mic-6x12",
       "icon": "conv",
       "fixed": false,
       "department": "audio",
@@ -24503,7 +24503,7 @@
           "label": "XLR 12"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "di-passivo-4",
@@ -24514,7 +24514,7 @@
         "di-box"
       ],
       "desc": "Caixa DI passiva de 4 canais, para instrumentos e linhas P10 virarem XLR balanceado. Não precisa de energia e evita ruído em cabos longos.",
-      "img": null,
+      "img": "gerado/di-passivo-4",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -24589,7 +24589,7 @@
           "label": "XLR 4"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "di-ativo-2",
@@ -24600,7 +24600,7 @@
         "di-box"
       ],
       "desc": "DI ativa de 2 canais, com entrada de alta impedância para instrumento. Precisa de energia e oferece mais ganho que a passiva.",
-      "img": null,
+      "img": "gerado/di-ativo-2",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -24654,7 +24654,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "dist-audio-2x8",
@@ -24663,7 +24663,7 @@
       "price": 160,
       "roles": [],
       "desc": "Distribuidor ativo de áudio 2 por 8, para levar dois canais da mesa a vários destinos. Precisa de energia e não substitui um splitter de microfone: trabalha em nível de linha.",
-      "img": null,
+      "img": "gerado/dist-audio-2x8",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -24758,7 +24758,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "caixa-ativa-10",
@@ -24769,7 +24769,7 @@
         "pa-speaker"
       ],
       "desc": "Caixa ativa de 10 polegadas com entradas XLR e P10, para salas pequenas e retorno de palco. Não tem graves profundos: para banda, use uma caixa maior ou subwoofer.",
-      "img": null,
+      "img": "gerado/caixa-ativa-10",
       "icon": "speaker",
       "fixed": false,
       "department": "audio",
@@ -24809,7 +24809,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "caixa-ativa-15",
@@ -24820,7 +24820,7 @@
         "pa-speaker"
       ],
       "desc": "Caixa ativa de 15 polegadas com duas entradas e saída de link, para PA principal. O link repassa a mesma mixagem; não cria um retorno independente.",
-      "img": null,
+      "img": "gerado/caixa-ativa-15",
       "icon": "speaker",
       "fixed": false,
       "department": "audio",
@@ -24867,7 +24867,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "caixa-ativa-18",
@@ -24878,7 +24878,7 @@
         "pa-speaker"
       ],
       "desc": "Caixa ativa de 18 polegadas com duas entradas, para plateia grande e show ao ar livre. É pesada e precisa de suporte ou pilha estável.",
-      "img": null,
+      "img": "gerado/caixa-ativa-18",
       "icon": "speaker",
       "fixed": false,
       "department": "audio",
@@ -24925,7 +24925,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "subwoofer-18",
@@ -24936,7 +24936,7 @@
         "pa-speaker"
       ],
       "desc": "Subwoofer ativo de 18 polegadas com duas entradas, para reforçar graves de banda e trilha. Precisa de crossover ou processador para não invadir a faixa das caixas principais.",
-      "img": null,
+      "img": "gerado/subwoofer-18",
       "icon": "speaker",
       "fixed": false,
       "department": "video",
@@ -24983,7 +24983,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "amp-palco-4",
@@ -24994,7 +24994,7 @@
         "pa-amp"
       ],
       "desc": "Amplificador de potência de 4 canais com saídas Speakon, para caixas passivas. Só funciona com caixas passivas: não ligue Speakon em entrada de microfone.",
-      "img": null,
+      "img": "gerado/amp-palco-4",
       "icon": "speaker",
       "fixed": false,
       "department": "video",
@@ -25076,7 +25076,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "monitor-palco-15",
@@ -25087,7 +25087,7 @@
         "stage-monitor"
       ],
       "desc": "Monitor de palco de 15 polegadas com uma entrada e duas saídas de link. Fica virado para o artista e não deve ser confundido com o PA da plateia.",
-      "img": null,
+      "img": "gerado/monitor-palco-15",
       "icon": "speaker",
       "fixed": false,
       "department": "video",
@@ -25134,7 +25134,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "gravador-audio-4",
@@ -25145,7 +25145,7 @@
         "audio-recorder"
       ],
       "desc": "Gravador de áudio de 4 canais em cartão ou SSD, para multitrack de conferência. Grava fora do caminho da live, mas não substitui o gravador do programa de vídeo.",
-      "img": null,
+      "img": "gerado/gravador-audio-4",
       "icon": "card",
       "fixed": false,
       "department": "video",
@@ -25199,7 +25199,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "gravador-audio-8",
@@ -25210,7 +25210,7 @@
         "audio-recorder"
       ],
       "desc": "Gravador de áudio de 8 canais para banda e congresso. Quanto mais canais, maior o cartão necessário e mais tempo de transferência depois.",
-      "img": null,
+      "img": "gerado/gravador-audio-8",
       "icon": "card",
       "fixed": false,
       "department": "video",
@@ -25292,7 +25292,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "ifb-tx-2",
@@ -25303,7 +25303,7 @@
         "ifb-tx"
       ],
       "desc": "Estação IFB de dois canais, que leva programa e talkback por RF a dois apresentadores. Cada pessoa precisa de um receptor pareado e de pilha boa.",
-      "img": null,
+      "img": "gerado/ifb-tx-2",
       "icon": "receiver",
       "fixed": false,
       "department": "comunicacao",
@@ -25371,7 +25371,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "ifb-rx-2",
@@ -25382,7 +25382,7 @@
         "headphone"
       ],
       "desc": "Receptor IFB de cinto com duas saídas de fone, para apresentador e convidado. Usa pilha e só funciona pareado com a estação IFB.",
-      "img": null,
+      "img": "gerado/ifb-rx-2",
       "icon": "receiver",
       "fixed": false,
       "department": "comunicacao",
@@ -25429,7 +25429,7 @@
           "label": "Fone 2"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "sistema-in-ear-4",
@@ -25440,7 +25440,7 @@
         "iem-tx"
       ],
       "desc": "Transmissor in-ear de 4 canais, para dar quatro mixes de retorno diferentes à banda. Cada artista precisa do seu receptor e de uma pilha carregada.",
-      "img": null,
+      "img": "gerado/sistema-in-ear-4",
       "icon": "headphone",
       "fixed": false,
       "department": "audio",
@@ -25522,7 +25522,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "fone-broadcast",
@@ -25536,7 +25536,7 @@
         "mic-headset"
       ],
       "desc": "Headset de reportagem com fone e microfone boom. O fone recebe retorno ou intercom; o microfone sai em XLR para a mesa ou o IFB. Intercom é comunicação da equipe, não é áudio de programa.",
-      "img": null,
+      "img": "gerado/fone-broadcast",
       "icon": "headphone",
       "fixed": false,
       "department": "video",
@@ -25579,7 +25579,7 @@
           "label": "Intercom"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "switch-rede-5",
@@ -25588,7 +25588,7 @@
       "price": 90,
       "roles": [],
       "desc": "Switch de 5 portas para ligar poucos equipamentos de rede na house mix. Não gerencia VLAN nem prioridade de tráfego; para live grande, prefira um switch gerenciável.",
-      "img": null,
+      "img": "gerado/switch-rede-5",
       "icon": "globe",
       "fixed": false,
       "department": "rede",
@@ -25655,7 +25655,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "switch-rede-7",
@@ -25664,7 +25664,7 @@
       "price": 110,
       "roles": [],
       "desc": "Switch de 7 portas com um uplink, para montagem compacta. Conta como switch simples: não há redundância de energia nem gerência.",
-      "img": null,
+      "img": "gerado/switch-rede-7",
       "icon": "globe",
       "fixed": false,
       "department": "rede",
@@ -25745,7 +25745,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "switch-rede-10",
@@ -25754,7 +25754,7 @@
       "price": 150,
       "roles": [],
       "desc": "Switch de 10 portas com dois uplinks, para separar computadores, encoders e câmeras IP. Ainda é não gerenciável; QoS e VLAN não são simulados.",
-      "img": null,
+      "img": "gerado/switch-rede-10",
       "icon": "globe",
       "fixed": false,
       "department": "rede",
@@ -25863,7 +25863,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "switch-rede-12",
@@ -25872,7 +25872,7 @@
       "price": 180,
       "roles": [],
       "desc": "Switch de 12 portas para house mix média, com dois uplinks. Separe o tráfego de vídeo do tráfego de internet quando possível.",
-      "img": null,
+      "img": "gerado/switch-rede-12",
       "icon": "globe",
       "fixed": false,
       "department": "rede",
@@ -25995,7 +25995,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "switch-rede-20",
@@ -26004,7 +26004,7 @@
       "price": 280,
       "roles": [],
       "desc": "Switch de 20 portas para produção com muitos dispositivos de rede. Ocupa 1U e pede organização de cabos e etiquetas.",
-      "img": null,
+      "img": "gerado/switch-rede-20",
       "icon": "globe",
       "fixed": false,
       "department": "rede",
@@ -26197,7 +26197,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "switch-rede-poe-4",
@@ -26206,7 +26206,7 @@
       "price": 180,
       "roles": [],
       "desc": "Switch PoE de 4 portas, com quatro saídas PoE para câmeras e access points. Só alimenta equipamentos que aceitam PoE; o orçamento de potência não é simulado.",
-      "img": null,
+      "img": "gerado/switch-rede-poe-4",
       "icon": "globe",
       "fixed": false,
       "department": "rede",
@@ -26294,7 +26294,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "switch-rede-poe-8",
@@ -26303,7 +26303,7 @@
       "price": 300,
       "roles": [],
       "desc": "Switch PoE de 8 portas, com oito saídas PoE e dois uplinks. Para câmeras IP e access points, confira a classe PoE de cada aparelho.",
-      "img": null,
+      "img": "gerado/switch-rede-poe-8",
       "icon": "globe",
       "fixed": false,
       "department": "rede",
@@ -26454,7 +26454,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "switch-rede-poe-16",
@@ -26463,7 +26463,7 @@
       "price": 520,
       "roles": [],
       "desc": "Switch PoE de 16 portas para galpões e arenas, com dezesseis saídas PoE. Quanto mais aparelhos alimentados, maior o consumo e o calor no rack.",
-      "img": null,
+      "img": "gerado/switch-rede-poe-16",
       "icon": "globe",
       "fixed": false,
       "department": "rede",
@@ -26726,7 +26726,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "roteador-wifi-6",
@@ -26735,7 +26735,7 @@
       "price": 140,
       "roles": [],
       "desc": "Roteador Wi-Fi 6 com quatro portas LAN e um uplink, para redes de convidados e controle. Wi-Fi é compartilhado e instável para transmissão; use cabo no caminho crítico.",
-      "img": null,
+      "img": "gerado/roteador-wifi-6",
       "icon": "globe",
       "fixed": false,
       "department": "rede",
@@ -26795,7 +26795,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "roteador-failover-3",
@@ -26806,7 +26806,7 @@
         "internet"
       ],
       "desc": "Recebe três links de internet e escolhe um caminho para a live. O motor trata cada link como um caminho válido; a comutação automática real não é simulada.",
-      "img": null,
+      "img": "gerado/roteador-failover-3",
       "icon": "globe",
       "fixed": false,
       "department": "rede",
@@ -26867,7 +26867,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "modem-5g",
@@ -26878,7 +26878,7 @@
         "internet"
       ],
       "desc": "Modem 5G para link principal ou backup de internet, com duas portas de rede. Precisa de sinal de celular no local e de uma fonte de energia estável.",
-      "img": null,
+      "img": "gerado/modem-5g",
       "icon": "globe",
       "fixed": false,
       "department": "rede",
@@ -26918,7 +26918,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "modem-fibra",
@@ -26929,7 +26929,7 @@
         "internet"
       ],
       "desc": "Modem de fibra que recebe a fibra do provedor e entrega internet em RJ45. Depende do provedor e da fibra instalada no local; não é um conversor de mídia genérico.",
-      "img": null,
+      "img": "gerado/modem-fibra",
       "icon": "globe",
       "fixed": false,
       "department": "rede",
@@ -26969,7 +26969,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "decoder-hdmi-4k",
@@ -26980,7 +26980,7 @@
         "decoder"
       ],
       "desc": "Decoder de rede com duas saídas HDMI 4K, para levar o stream a um monitor e um telão. Precisa de rede e de um stream compatível; não recebe HDMI direto.",
-      "img": null,
+      "img": "gerado/decoder-hdmi-4k",
       "icon": "conv",
       "fixed": false,
       "department": "rede",
@@ -27027,7 +27027,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "decoder-sdi-4k",
@@ -27038,7 +27038,7 @@
         "decoder"
       ],
       "desc": "Decoder de rede com duas saídas SDI, para monitoração em house mix broadcast. Funciona com stream pela rede, não com sinal SDI de câmera.",
-      "img": null,
+      "img": "gerado/decoder-sdi-4k",
       "icon": "conv",
       "fixed": false,
       "department": "rede",
@@ -27085,7 +27085,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "encoder-rede-hdmi",
@@ -27096,7 +27096,7 @@
         "encoder"
       ],
       "desc": "Encoder de rede com duas entradas HDMI, que transforma dois programas em streams independentes. Se a rede cair, as lives caem junto; mantenha o corte separado do encoder.",
-      "img": null,
+      "img": "gerado/encoder-rede-hdmi",
       "icon": "conv",
       "fixed": false,
       "department": "rede",
@@ -27150,7 +27150,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "encoder-rede-sdi",
@@ -27161,7 +27161,7 @@
         "encoder"
       ],
       "desc": "Encoder de rede com duas entradas SDI e duas saídas RJ45, para produções broadcast com dois programas. Precisa de rede estável e de bitrate configurado antes do evento.",
-      "img": null,
+      "img": "gerado/encoder-rede-sdi",
       "icon": "conv",
       "fixed": false,
       "department": "rede",
@@ -27215,7 +27215,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "access-point-poe",
@@ -27224,7 +27224,7 @@
       "price": 120,
       "roles": [],
       "desc": "Access point PoE para cobrir a house mix ou a plateia com Wi-Fi. Precisa de switch PoE ou injetor e não substitui cabo no caminho da transmissão.",
-      "img": null,
+      "img": "gerado/access-point-poe",
       "icon": "globe",
       "fixed": false,
       "department": "rede",
@@ -27249,7 +27249,7 @@
           "label": "PoE"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "conversor-fibra-poe",
@@ -27258,7 +27258,7 @@
       "price": 160,
       "roles": [],
       "desc": "Conversor de fibra para PoE, para levar rede e alimentação a um ponto distante. Precisa de fibra na outra ponta e de um dispositivo PoE compatível.",
-      "img": null,
+      "img": "gerado/conversor-fibra-poe",
       "icon": "conv",
       "fixed": false,
       "department": "rede",
@@ -27297,7 +27297,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "regua-5",
@@ -27306,7 +27306,7 @@
       "price": 15,
       "roles": [],
       "desc": "Régua de 5 tomadas para multiplicar um ponto de energia. Não aumenta a capacidade do circuito; não ligue vários equipamentos de alto consumo na mesma régua.",
-      "img": null,
+      "img": "gerado/regua-5",
       "icon": "strip",
       "fixed": false,
       "department": "energia",
@@ -27366,7 +27366,7 @@
           "label": "Energia 5"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "regua-6",
@@ -27375,7 +27375,7 @@
       "price": 20,
       "roles": [],
       "desc": "Régua de 6 tomadas para a house mix, com espaço para fontes e carregadores. Continua limitada pela tomada de origem e pelo disjuntor.",
-      "img": null,
+      "img": "gerado/regua-6",
       "icon": "strip",
       "fixed": false,
       "department": "energia",
@@ -27442,7 +27442,7 @@
           "label": "Energia 6"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "regua-10",
@@ -27451,7 +27451,7 @@
       "price": 30,
       "roles": [],
       "desc": "Régua de 10 tomadas para rack e mesa de áudio. Organize os cabos e evite ligar amplificadores grandes todos na mesma régua.",
-      "img": null,
+      "img": "gerado/regua-10",
       "icon": "strip",
       "fixed": false,
       "department": "energia",
@@ -27546,7 +27546,7 @@
           "label": "Energia 10"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "regua-12",
@@ -27555,7 +27555,7 @@
       "price": 35,
       "roles": [],
       "desc": "Régua de 12 tomadas para produção grande. Quanto mais tomadas, mais fácil sobrecarregar o circuito sem perceber.",
-      "img": null,
+      "img": "gerado/regua-12",
       "icon": "strip",
       "fixed": false,
       "department": "energia",
@@ -27664,7 +27664,7 @@
           "label": "Energia 12"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "regua-rack-9",
@@ -27673,7 +27673,7 @@
       "price": 55,
       "roles": [],
       "desc": "Régua de rack de 9 tomadas para fixar no rack e alimentar equipamentos pequenos. Não substitui um nobreak nem protege contra queda de energia.",
-      "img": null,
+      "img": "gerado/regua-rack-9",
       "icon": "strip",
       "fixed": false,
       "department": "energia",
@@ -27761,7 +27761,7 @@
           "label": "Energia 9"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "extensao-10m",
@@ -27770,7 +27770,7 @@
       "price": 20,
       "roles": [],
       "desc": "Extensão de 10 metros para levar energia até o palco. Quanto maior o comprimento, maior a queda de tensão; evite ligar equipamentos pesados no fim dela.",
-      "img": null,
+      "img": "gerado/extensao-10m",
       "icon": "outlet",
       "fixed": false,
       "department": "energia",
@@ -27802,7 +27802,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "extensao-20m",
@@ -27811,7 +27811,7 @@
       "price": 32,
       "roles": [],
       "desc": "Extensão de 20 metros com duas tomadas, para pontos distantes. Cabo longo e fino esquenta com carga alta; use bitola adequada.",
-      "img": null,
+      "img": "gerado/extensao-20m",
       "icon": "outlet",
       "fixed": false,
       "department": "energia",
@@ -27850,7 +27850,7 @@
           "label": "Energia 2"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "nobreak-1kva-rack",
@@ -27859,7 +27859,7 @@
       "price": 240,
       "roles": [],
       "desc": "Nobreak de 1 kVA em formato rack, com cinco tomadas. Segura quedas curtas, mas não mantém um PA grande por muito tempo.",
-      "img": null,
+      "img": "gerado/nobreak-1kva-rack",
       "icon": "battery",
       "fixed": false,
       "department": "energia",
@@ -27919,7 +27919,7 @@
           "label": "Energia 5"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "nobreak-3kva",
@@ -27928,7 +27928,7 @@
       "price": 520,
       "roles": [],
       "desc": "Nobreak de 3 kVA com oito tomadas, para house mix e equipamentos críticos. A autonomia depende da carga ligada nele e não é simulada no jogo.",
-      "img": null,
+      "img": "gerado/nobreak-3kva",
       "icon": "battery",
       "fixed": false,
       "department": "energia",
@@ -28009,7 +28009,7 @@
           "label": "Energia 8"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "nobreak-6kva",
@@ -28018,7 +28018,7 @@
       "price": 900,
       "roles": [],
       "desc": "Nobreak de 6 kVA com dez tomadas, para produção grande e equipamentos de vídeo. Precisa de circuito adequado e baterias em bom estado.",
-      "img": null,
+      "img": "gerado/nobreak-6kva",
       "icon": "battery",
       "fixed": false,
       "department": "energia",
@@ -28113,7 +28113,7 @@
           "label": "Energia 10"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "gerador-12",
@@ -28122,7 +28122,7 @@
       "price": 1100,
       "roles": [],
       "desc": "Gerador portátil com 12 tomadas, para locais sem energia suficiente. O motor valida a alimentação, não o consumo de combustível nem o ruído.",
-      "img": null,
+      "img": "gerado/gerador-12",
       "icon": "battery",
       "fixed": false,
       "department": "energia",
@@ -28224,7 +28224,7 @@
           "label": "Energia 12"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "gerador-silencioso-6",
@@ -28233,7 +28233,7 @@
       "price": 1400,
       "roles": [],
       "desc": "Gerador silencioso com 6 tomadas, para eventos em que ruído incomoda. Ainda precisa de combustível, aterramento e ventilação.",
-      "img": null,
+      "img": "gerado/gerador-silencioso-6",
       "icon": "battery",
       "fixed": false,
       "department": "energia",
@@ -28293,7 +28293,7 @@
           "label": "Energia 6"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "carregador-pilhas-8",
@@ -28302,7 +28302,7 @@
       "price": 45,
       "roles": [],
       "desc": "Carregador de 8 pilhas AA para o kit de microfones sem fio. Leva horas para carregar; no jogo, a saída de pilha representa um jogo pronto para usar.",
-      "img": null,
+      "img": "gerado/carregador-pilhas-8",
       "icon": "battery",
       "fixed": false,
       "department": "energia",
@@ -28383,7 +28383,7 @@
           "label": "Pilha 8"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "fonte-12v-3saidas",
@@ -28392,7 +28392,7 @@
       "price": 65,
       "roles": [],
       "desc": "Fonte de 12 V com três saídas para acessórios e iluminação pequena. No jogo as saídas são tratadas como tomadas, porque o catálogo não tem porta DC.",
-      "img": null,
+      "img": "gerado/fonte-12v-3saidas",
       "icon": "outlet",
       "fixed": false,
       "department": "energia",
@@ -28438,7 +28438,7 @@
           "label": "Energia 3"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "tripe-estudio",
@@ -28449,7 +28449,7 @@
         "tripod"
       ],
       "desc": "Tripé robusto com rodízios para mover a câmera pela house mix sem desmontar. As rodas exigem piso liso; em palco irregular, use um tripé fixo.",
-      "img": null,
+      "img": "gerado/tripe-estudio",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -28467,7 +28467,7 @@
       ],
       "rank": 2,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "tripe-transmissao",
@@ -28478,7 +28478,7 @@
         "tripod"
       ],
       "desc": "Tripé leve e de montagem rápida, pensado para chegar, nivelar e começar a transmitir. Não é indicado para câmera pesada com lente longa.",
-      "img": null,
+      "img": "gerado/tripe-transmissao",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -28496,7 +28496,7 @@
       ],
       "rank": 2,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "tripe-viagem",
@@ -28507,7 +28507,7 @@
         "tripod"
       ],
       "desc": "Compacto e leve para levar na mochila. O carbono reduz o peso, mas pede cuidado com vento e com câmera grande.",
-      "img": null,
+      "img": "gerado/tripe-viagem",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -28525,7 +28525,7 @@
       ],
       "rank": 2,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "tripe-fluido-100",
@@ -28536,7 +28536,7 @@
         "tripod"
       ],
       "desc": "Cabeça fluida de 100 mm para pan e tilt suaves com câmera média. Sustenta mais peso que a cabeça de 75 mm.",
-      "img": null,
+      "img": "gerado/tripe-fluido-100",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -28554,7 +28554,7 @@
       ],
       "rank": 3,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "tripe-fluido-75",
@@ -28565,7 +28565,7 @@
         "tripod"
       ],
       "desc": "Conjunto de tripé e cabeça fluida de 75 mm para câmera leve. O movimento é suave, mas não aguenta conjunto pesado.",
-      "img": null,
+      "img": "gerado/tripe-fluido-75",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -28583,7 +28583,7 @@
       ],
       "rank": 2,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "tripe-engate-rapido",
@@ -28594,7 +28594,7 @@
         "tripod"
       ],
       "desc": "Permite tirar a câmera do tripé e recolocar na mesma posição com um clique. Bom para quem troca de suporte durante o evento.",
-      "img": null,
+      "img": "gerado/tripe-engate-rapido",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -28612,7 +28612,7 @@
       ],
       "rank": 2,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "tripe-mesa",
@@ -28623,7 +28623,7 @@
         "tripod"
       ],
       "desc": "Tripé pequeno para apoiar câmera compacta ou celular sobre a mesa. Não substitui um tripé de piso para câmera grande.",
-      "img": null,
+      "img": "gerado/tripe-mesa",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -28641,7 +28641,7 @@
       ],
       "rank": 1,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "tripe-palco",
@@ -28652,7 +28652,7 @@
         "tripod"
       ],
       "desc": "Base larga para ficar firme no palco e evitar tombo com o público passando. Ocupa mais espaço que um tripé comum.",
-      "img": null,
+      "img": "gerado/tripe-palco",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -28670,7 +28670,7 @@
       ],
       "rank": 2,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "pedestal-rodizio",
@@ -28681,7 +28681,7 @@
         "tripod"
       ],
       "desc": "Pedestal com rodas para reposicionar a câmera no estúdio e travar no lugar. Precisa de piso nivelado para não deslizar.",
-      "img": null,
+      "img": "gerado/pedestal-rodizio",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -28699,7 +28699,7 @@
       ],
       "rank": 3,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "pedestal-pesado",
@@ -28710,7 +28710,7 @@
         "tripod"
       ],
       "desc": "Pedestal de grande porte para câmera de estúdio com teleprompter e lente longa. É pesado e exige montador para transportar.",
-      "img": null,
+      "img": "gerado/pedestal-pesado",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -28728,7 +28728,7 @@
       ],
       "rank": 3,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "monope-carbono",
@@ -28739,7 +28739,7 @@
         "tripod"
       ],
       "desc": "Monopé leve que ocupa pouco espaço e é rápido de reposicionar. Não fica sozinho em pé: o operador precisa segurar.",
-      "img": null,
+      "img": "gerado/monope-carbono",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -28757,7 +28757,7 @@
       ],
       "rank": 1,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "monope-fluido",
@@ -28768,7 +28768,7 @@
         "tripod"
       ],
       "desc": "Monopé com cabeça fluida para pan e tilt suaves em cobertura de pista ou corredor. Continua precisando da mão do operador para ficar em pé.",
-      "img": null,
+      "img": "gerado/monope-fluido",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -28786,7 +28786,7 @@
       ],
       "rank": 2,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "gimbal-3-eixos",
@@ -28797,7 +28797,7 @@
         "tripod"
       ],
       "desc": "Estabiliza a câmera em movimento para planos andando. Precisa de calibração e consome bateria; não é para ficar parado o evento inteiro.",
-      "img": null,
+      "img": "gerado/gimbal-3-eixos",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -28815,7 +28815,7 @@
       ],
       "rank": 2,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "gimbal-profissional",
@@ -28826,7 +28826,7 @@
         "tripod"
       ],
       "desc": "Gimbal com motores fortes para câmera de cinema e lente pesada. Exige balanceamento cuidadoso antes de ligar.",
-      "img": null,
+      "img": "gerado/gimbal-profissional",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -28844,7 +28844,7 @@
       ],
       "rank": 3,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "gimbal-colete",
@@ -28855,7 +28855,7 @@
         "tripod"
       ],
       "desc": "O colete e o braço de suspensão tiram o peso do gimbal das mãos do operador. A montagem é demorada, mas o conforto compensa em evento longo.",
-      "img": null,
+      "img": "gerado/gimbal-colete",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -28873,7 +28873,7 @@
       ],
       "rank": 3,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "slider-1m",
@@ -28884,7 +28884,7 @@
         "tripod"
       ],
       "desc": "Trilho de um metro para deslizar a câmera de lado e dar movimento ao plano. O curso curto não cobre um palco inteiro.",
-      "img": null,
+      "img": "gerado/slider-1m",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -28902,7 +28902,7 @@
       ],
       "rank": 2,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "slider-2m-motor",
@@ -28913,7 +28913,7 @@
         "tripod"
       ],
       "desc": "Trilho motorizado de dois metros com velocidade programável. Precisa de energia e de tempo de montagem; em troca, repete o mesmo movimento.",
-      "img": null,
+      "img": "gerado/slider-2m-motor",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -28931,7 +28931,7 @@
       ],
       "rank": 3,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "grua-3m",
@@ -28942,7 +28942,7 @@
         "tripod"
       ],
       "desc": "Braço de três metros para planos altos e movimentos amplos. Exige contrapeso e área livre; não é para espaço apertado.",
-      "img": null,
+      "img": "gerado/grua-3m",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -28960,7 +28960,7 @@
       ],
       "rank": 3,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "grua-6m",
@@ -28971,7 +28971,7 @@
         "tripod"
       ],
       "desc": "Grua de seis metros para planos abertos de palco e plateia. Precisa de equipe, contrapeso e conferência de segurança antes do evento.",
-      "img": null,
+      "img": "gerado/grua-6m",
       "icon": "camera",
       "fixed": false,
       "department": "video",
@@ -28989,7 +28989,7 @@
       ],
       "rank": 4,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "tripe-mic-girafa",
@@ -29000,7 +29000,7 @@
         "mic-stand"
       ],
       "desc": "Braço longo de microfone para captar uma fonte distante, como coral ou plateia. Precisa de contrapeso para não tombar.",
-      "img": null,
+      "img": "gerado/tripe-mic-girafa",
       "icon": "mixer",
       "fixed": false,
       "department": "video",
@@ -29018,7 +29018,7 @@
       ],
       "rank": 1,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "tripe-mic-baixo",
@@ -29029,7 +29029,7 @@
         "mic-stand"
       ],
       "desc": "Tripé curto que apoia o microfone na mesa de debate. Deixa a cápsula perto da boca sem ocupar o espaço de um pedestal.",
-      "img": null,
+      "img": "gerado/tripe-mic-baixo",
       "icon": "mixer",
       "fixed": false,
       "department": "video",
@@ -29047,7 +29047,7 @@
       ],
       "rank": 1,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "suporte-monitor-duplo",
@@ -29056,7 +29056,7 @@
       "price": 70,
       "roles": [],
       "desc": "Braço para prender dois monitores na house mix e liberar espaço na bancada. Cada tela ainda precisa do seu cabo de vídeo e energia.",
-      "img": null,
+      "img": "gerado/suporte-monitor-duplo",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -29073,7 +29073,7 @@
       ],
       "rank": 1,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "suporte-monitor-parede",
@@ -29082,7 +29082,7 @@
       "price": 35,
       "roles": [],
       "desc": "Fixa um monitor na parede ou na estrutura da house mix. Não carrega sinal; confira o peso máximo antes de instalar.",
-      "img": null,
+      "img": "gerado/suporte-monitor-parede",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -29099,7 +29099,7 @@
       ],
       "rank": 1,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "rack-6u",
@@ -29108,7 +29108,7 @@
       "price": 80,
       "roles": [],
       "desc": "Rack pequeno para levar receptor, dimmer e patch panel juntos. Não carrega sinal; organize os cabos na parte de trás.",
-      "img": null,
+      "img": "gerado/rack-6u",
       "icon": "strip",
       "fixed": false,
       "department": "estrutura",
@@ -29125,7 +29125,7 @@
       ],
       "rank": 1,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "rack-16u",
@@ -29134,7 +29134,7 @@
       "price": 150,
       "roles": [],
       "desc": "Rack de altura média para house mix com mesa, gravadores e distribuidores. Facilita a montagem, mas pesa no transporte.",
-      "img": null,
+      "img": "gerado/rack-16u",
       "icon": "strip",
       "fixed": false,
       "department": "estrutura",
@@ -29151,7 +29151,7 @@
       ],
       "rank": 2,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "rack-42u",
@@ -29160,7 +29160,7 @@
       "price": 380,
       "roles": [],
       "desc": "Rack de piso de altura cheia para instalação fixa de emissora ou estúdio. Precisa de espaço, ventilação e equipe para montar.",
-      "img": null,
+      "img": "gerado/rack-42u",
       "icon": "strip",
       "fixed": false,
       "department": "estrutura",
@@ -29177,7 +29177,7 @@
       ],
       "rank": 3,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "case-rack-12u",
@@ -29186,7 +29186,7 @@
       "price": 140,
       "roles": [],
       "desc": "Case com rodas e tampas para transportar um rack de 12U montado. Protege no transporte, mas aumenta o peso da carga.",
-      "img": null,
+      "img": "gerado/case-rack-12u",
       "icon": "card",
       "fixed": false,
       "department": "video",
@@ -29203,7 +29203,7 @@
       ],
       "rank": 2,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "case-rack-24u",
@@ -29212,7 +29212,7 @@
       "price": 220,
       "roles": [],
       "desc": "Case grande para levar o rack de 24U já cabeado. Precisa de duas pessoas e de rampa para subir no veículo.",
-      "img": null,
+      "img": "gerado/case-rack-24u",
       "icon": "card",
       "fixed": false,
       "department": "video",
@@ -29229,7 +29229,7 @@
       ],
       "rank": 2,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "truss-1m",
@@ -29238,7 +29238,7 @@
       "price": 70,
       "roles": [],
       "desc": "Trecho curto de truss para pendurar uma luminária ou fechar um vão. Não carrega sinal; a carga precisa ser calculada.",
-      "img": null,
+      "img": "gerado/truss-1m",
       "icon": "strip",
       "fixed": false,
       "department": "estrutura",
@@ -29255,7 +29255,7 @@
       ],
       "rank": 1,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "truss-4m",
@@ -29264,7 +29264,7 @@
       "price": 220,
       "roles": [],
       "desc": "Truss de quatro metros para pendurar luzes e painéis acima do palco. Exige base, contrapeso e conferência de segurança.",
-      "img": null,
+      "img": "gerado/truss-4m",
       "icon": "strip",
       "fixed": false,
       "department": "estrutura",
@@ -29281,7 +29281,7 @@
       ],
       "rank": 2,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "truss-clamp",
@@ -29290,7 +29290,7 @@
       "price": 15,
       "roles": [],
       "desc": "Grampo que prende luminária ou suporte na truss. Cada luminária precisa do seu clamp; aperte bem antes de subir.",
-      "img": null,
+      "img": "gerado/truss-clamp",
       "icon": "conv",
       "fixed": false,
       "department": "estrutura",
@@ -29307,7 +29307,7 @@
       ],
       "rank": 1,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "truss-base-sapata",
@@ -29316,7 +29316,7 @@
       "price": 60,
       "roles": [],
       "desc": "Base com sapatas para levantar a truss na vertical. Precisa de lastro e nivelamento; não serve para montagem suspensa no teto.",
-      "img": null,
+      "img": "gerado/truss-base-sapata",
       "icon": "strip",
       "fixed": false,
       "department": "estrutura",
@@ -29333,7 +29333,7 @@
       ],
       "rank": 1,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "praticavel-palco",
@@ -29342,7 +29342,7 @@
       "price": 90,
       "roles": [],
       "desc": "Plataforma de 2 por 1 metro para nivelar o palco ou criar um degrau. Suporta peso limitado e precisa de nivelamento.",
-      "img": null,
+      "img": "gerado/praticavel-palco",
       "icon": "strip",
       "fixed": false,
       "department": "video",
@@ -29359,7 +29359,7 @@
       ],
       "rank": 2,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "escada-palco",
@@ -29368,7 +29368,7 @@
       "price": 60,
       "roles": [],
       "desc": "Escada para acesso a truss e prateleiras altas durante a montagem. Não fica no palco durante o evento.",
-      "img": null,
+      "img": "gerado/escada-palco",
       "icon": "strip",
       "fixed": false,
       "department": "video",
@@ -29385,7 +29385,7 @@
       ],
       "rank": 1,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "saco-areia",
@@ -29394,7 +29394,7 @@
       "price": 12,
       "roles": [],
       "desc": "Lastro para segurar tripé, base de truss ou suporte em local com vento. Não substitui a fixação correta.",
-      "img": null,
+      "img": "gerado/saco-areia",
       "icon": "card",
       "fixed": false,
       "department": "video",
@@ -29411,7 +29411,7 @@
       ],
       "rank": 1,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "passa-cabo",
@@ -29420,7 +29420,7 @@
       "price": 18,
       "roles": [],
       "desc": "Canaleta de borracha que cobre o cabo no chão e evita tropeço. Não protege contra água nem contra carga pesada.",
-      "img": null,
+      "img": "gerado/passa-cabo",
       "icon": "card",
       "fixed": false,
       "department": "video",
@@ -29437,7 +29437,7 @@
       ],
       "rank": 1,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "mesa-regie",
@@ -29446,7 +29446,7 @@
       "price": 70,
       "roles": [],
       "desc": "Mesa para apoiar monitores, teclado e mesa de corte na house mix. Dobra para transportar, mas balança se receber peso demais.",
-      "img": null,
+      "img": "gerado/mesa-regie",
       "icon": "strip",
       "fixed": false,
       "department": "video",
@@ -29463,7 +29463,7 @@
       ],
       "rank": 1,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "carrinho-carga",
@@ -29472,7 +29472,7 @@
       "price": 90,
       "roles": [],
       "desc": "Carrinho para levar cases e racks do carro até a house mix. Ajuda na logística, mas não substitui duas pessoas em carga pesada.",
-      "img": null,
+      "img": "gerado/carrinho-carga",
       "icon": "card",
       "fixed": false,
       "department": "video",
@@ -29489,7 +29489,7 @@
       ],
       "rank": 2,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "luz-softbox-60x90",
@@ -29498,7 +29498,7 @@
       "price": 55,
       "roles": [],
       "desc": "Difusor que suaviza a luz do refletor e reduz sombras duras no rosto. Não gera luz sozinho: precisa de uma fonte compatível.",
-      "img": null,
+      "img": "gerado/luz-softbox-60x90",
       "icon": "strip",
       "fixed": false,
       "department": "video",
@@ -29515,7 +29515,7 @@
       ],
       "rank": 1,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "luz-softbox-90x120",
@@ -29524,7 +29524,7 @@
       "price": 90,
       "roles": [],
       "desc": "Softbox grande para iluminar duas pessoas ou um plano médio com luz suave. Ocupa espaço e pede fonte mais potente que o modelo de 60×90.",
-      "img": null,
+      "img": "gerado/luz-softbox-90x120",
       "icon": "strip",
       "fixed": false,
       "department": "video",
@@ -29541,7 +29541,7 @@
       ],
       "rank": 2,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "painel-luz-60w",
@@ -29550,7 +29550,7 @@
       "price": 120,
       "roles": [],
       "desc": "Painel bicolor de luz suave para entrevista e bancada. Consome pouco, mas não cobre um palco grande sozinho.",
-      "img": null,
+      "img": "gerado/painel-luz-60w",
       "icon": "strip",
       "fixed": false,
       "department": "video",
@@ -29589,7 +29589,7 @@
           "label": "DMX"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "painel-luz-200w",
@@ -29598,7 +29598,7 @@
       "price": 320,
       "roles": [],
       "desc": "Painel potente para iluminar palco e plateia a distância. Precisa de energia estável e de DMX para ajustar intensidade e cor.",
-      "img": null,
+      "img": "gerado/painel-luz-200w",
       "icon": "strip",
       "fixed": false,
       "department": "video",
@@ -29637,7 +29637,7 @@
           "label": "DMX"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "painel-luz-1x1-rgb",
@@ -29646,7 +29646,7 @@
       "price": 420,
       "roles": [],
       "desc": "Painel grande com cor variável para fundo e cena. Em RGB a potência do branco cai; para luz principal, use um bicolor dedicado.",
-      "img": null,
+      "img": "gerado/painel-luz-1x1-rgb",
       "icon": "strip",
       "fixed": false,
       "department": "video",
@@ -29685,7 +29685,7 @@
           "label": "DMX"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "par-led-18x10",
@@ -29694,7 +29694,7 @@
       "price": 140,
       "roles": [],
       "desc": "Refletor de LEDs coloridos para lavar o palco com cor. Não tem lente de recorte: a luz se espalha.",
-      "img": null,
+      "img": "gerado/par-led-18x10",
       "icon": "globe",
       "fixed": false,
       "department": "video",
@@ -29733,7 +29733,7 @@
           "label": "DMX"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "par-led-64-rgbw",
@@ -29742,7 +29742,7 @@
       "price": 260,
       "roles": [],
       "desc": "PAR com LEDs RGBW para cor e branco no palco. É pesado para pendurar sozinho; use clamp e truss adequados.",
-      "img": null,
+      "img": "gerado/par-led-64-rgbw",
       "icon": "globe",
       "fixed": false,
       "department": "video",
@@ -29781,7 +29781,7 @@
           "label": "DMX"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "par-halogeno-1000",
@@ -29790,7 +29790,7 @@
       "price": 40,
       "roles": [],
       "desc": "Refletor halógeno quente e potente, que esquenta muito. Precisa de dimmer e de ventilação; não ligue em régua comum.",
-      "img": null,
+      "img": "gerado/par-halogeno-1000",
       "icon": "globe",
       "fixed": false,
       "department": "video",
@@ -29815,7 +29815,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "moving-head-beam-230",
@@ -29824,7 +29824,7 @@
       "price": 480,
       "roles": [],
       "desc": "Moving head de feixe estreito para efeitos de palco. Faz barulho e precisa de DMX; não é luz de rosto.",
-      "img": null,
+      "img": "gerado/moving-head-beam-230",
       "icon": "globe",
       "fixed": false,
       "department": "video",
@@ -29863,7 +29863,7 @@
           "label": "DMX"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "moving-head-wash-19x40",
@@ -29872,7 +29872,7 @@
       "price": 650,
       "roles": [],
       "desc": "Moving head com zoom largo para lavar o palco com cor. Exige DMX e espaço livre para o movimento.",
-      "img": null,
+      "img": "gerado/moving-head-wash-19x40",
       "icon": "globe",
       "fixed": false,
       "department": "video",
@@ -29911,7 +29911,7 @@
           "label": "DMX"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "luz-fresnel-300",
@@ -29920,7 +29920,7 @@
       "price": 180,
       "roles": [],
       "desc": "Fresnel para luz suave de estúdio com foco ajustável. Precisa de DMX ou dimmer para controlar a intensidade.",
-      "img": null,
+      "img": "gerado/luz-fresnel-300",
       "icon": "globe",
       "fixed": false,
       "department": "video",
@@ -29959,7 +29959,7 @@
           "label": "DMX"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "luz-barra-led-1m",
@@ -29968,7 +29968,7 @@
       "price": 110,
       "roles": [],
       "desc": "Barra de LEDs para contorno de cenário e fundo. Funciona em DMX e não substitui a luz principal do rosto.",
-      "img": null,
+      "img": "gerado/luz-barra-led-1m",
       "icon": "strip",
       "fixed": false,
       "department": "video",
@@ -30007,7 +30007,7 @@
           "label": "DMX"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "controlador-dmx-24",
@@ -30018,7 +30018,7 @@
         "lighting-controller"
       ],
       "desc": "Mesa de luz com 24 canais para comandar dimmers e moving heads. Um universo DMX tem 512 canais; para mais, use outro controlador.",
-      "img": null,
+      "img": "gerado/controlador-dmx-24",
       "icon": "switcher",
       "fixed": false,
       "department": "video",
@@ -30051,7 +30051,7 @@
           "label": "DMX"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "controlador-dmx-usb",
@@ -30062,7 +30062,7 @@
         "lighting-controller"
       ],
       "desc": "Transforma o computador numa mesa de luz, com software de controle. Não tem fader físico e depende do PC ligado.",
-      "img": null,
+      "img": "gerado/controlador-dmx-usb",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -30095,7 +30095,7 @@
           "label": "DMX"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "controlador-dmx-artnet",
@@ -30106,7 +30106,7 @@
         "lighting-controller"
       ],
       "desc": "Recebe Art-Net pela rede e entrega quatro saídas DMX no palco. Precisa de rede configurada e de endereço IP correto.",
-      "img": null,
+      "img": "gerado/controlador-dmx-artnet",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -30167,7 +30167,7 @@
           "label": "DMX 4"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "splitter-dmx",
@@ -30176,7 +30176,7 @@
       "price": 130,
       "roles": [],
       "desc": "Divide um universo DMX em quatro saídas isoladas para alimentar áreas diferentes. Não aumenta o número de canais.",
-      "img": null,
+      "img": "gerado/splitter-dmx",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -30236,7 +30236,7 @@
           "label": "DMX 4"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "repetidor-dmx",
@@ -30245,7 +30245,7 @@
       "price": 80,
       "roles": [],
       "desc": "Regenera o sinal DMX depois de um cabo longo e evita falha no fim da linha. Não cria canais novos.",
-      "img": null,
+      "img": "gerado/repetidor-dmx",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -30284,7 +30284,7 @@
           "label": "DMX"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "dimmer-dmx-8",
@@ -30293,7 +30293,7 @@
       "price": 240,
       "roles": [],
       "desc": "Dimeriza oito circuitos de luz a partir do DMX. Cada canal segura uma potência limitada; confira a carga antes de ligar.",
-      "img": null,
+      "img": "gerado/dimmer-dmx-8",
       "icon": "outlet",
       "fixed": false,
       "department": "video",
@@ -30381,7 +30381,7 @@
           "label": "Energia 8"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "dimmer-dmx-12",
@@ -30390,7 +30390,7 @@
       "price": 380,
       "roles": [],
       "desc": "Dimmer de 12 canais para pares de refletores e luz de cena. Em carga alta, precisa de distribuição de energia adequada.",
-      "img": null,
+      "img": "gerado/dimmer-dmx-12",
       "icon": "outlet",
       "fixed": false,
       "department": "video",
@@ -30506,7 +30506,7 @@
           "label": "Energia 12"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "dimmer-dmx-rack-6",
@@ -30515,7 +30515,7 @@
       "price": 300,
       "roles": [],
       "desc": "Dimmer em rack para instalação fixa no estúdio. Ocupa espaço no rack e exige ventilação.",
-      "img": null,
+      "img": "gerado/dimmer-dmx-rack-6",
       "icon": "outlet",
       "fixed": false,
       "department": "video",
@@ -30589,7 +30589,7 @@
           "label": "Energia 6"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "luz-sombrinha-1m",
@@ -30598,7 +30598,7 @@
       "price": 40,
       "roles": [],
       "desc": "Sombrinha que difunde a luz e amplia a área iluminada. Serve para rebater luz, não para gerar luz.",
-      "img": null,
+      "img": "gerado/luz-sombrinha-1m",
       "icon": "strip",
       "fixed": false,
       "department": "video",
@@ -30615,7 +30615,7 @@
       ],
       "rank": 1,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "luz-kit-gelatinas",
@@ -30624,7 +30624,7 @@
       "price": 30,
       "roles": [],
       "desc": "Filtros coloridos para corrigir temperatura ou criar cor na luz. Derretem perto de fonte halógena; use com LED ou afastados.",
-      "img": null,
+      "img": "gerado/luz-kit-gelatinas",
       "icon": "card",
       "fixed": false,
       "department": "video",
@@ -30641,7 +30641,7 @@
       ],
       "rank": 1,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "luz-pedestal-3m",
@@ -30650,7 +30650,7 @@
       "price": 45,
       "roles": [],
       "desc": "Pedestal para apoiar refletor ou sombrinha na altura certa. Aguenta pouco peso e deve ser lastreado em local de passagem.",
-      "img": null,
+      "img": "gerado/luz-pedestal-3m",
       "icon": "strip",
       "fixed": false,
       "department": "video",
@@ -30667,7 +30667,7 @@
       ],
       "rank": 1,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "luz-grampo-c",
@@ -30676,7 +30676,7 @@
       "price": 25,
       "roles": [],
       "desc": "Grampo de fixação para prender refletor em tubo, prateleira ou estrutura. Cada refletor precisa do seu grampo e de trava de segurança.",
-      "img": null,
+      "img": "gerado/luz-grampo-c",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -30693,7 +30693,7 @@
       ],
       "rank": 1,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "projetor-5000",
@@ -30704,7 +30704,7 @@
         "screen"
       ],
       "desc": "Projetor para salas médias com duas entradas HDMI. A imagem perde brilho com luz do ambiente; para palco claro, precisa de mais lumens.",
-      "img": null,
+      "img": "gerado/projetor-5000",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -30744,7 +30744,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "projetor-curta-distancia",
@@ -30755,7 +30755,7 @@
         "screen"
       ],
       "desc": "Projeta uma imagem grande de perto, sem a lente atravessar o corredor. Tem três entradas HDMI e precisa de parede lisa e alinhamento fino.",
-      "img": null,
+      "img": "gerado/projetor-curta-distancia",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -30802,7 +30802,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "projetor-10k",
@@ -30813,7 +30813,7 @@
         "screen"
       ],
       "desc": "Projetor de 10.000 lumens para telão grande em ambiente com luz. Recebe HDMI e SDI; ainda exige controle da luz ambiente.",
-      "img": null,
+      "img": "gerado/projetor-10k",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -30853,7 +30853,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "projetor-20k-laser",
@@ -30864,7 +30864,7 @@
         "screen"
       ],
       "desc": "Projetor laser de 20.000 lumens para palco e arena. Recebe duas fontes HDMI e duas SDI, é pesado e precisa de energia dedicada e equipe.",
-      "img": null,
+      "img": "gerado/projetor-20k-laser",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -30918,7 +30918,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "tela-projecao-4x3",
@@ -30927,7 +30927,7 @@
       "price": 140,
       "roles": [],
       "desc": "Tela de 4 por 3 metros para projetor de médio porte. Não tem porta: a imagem chega pelo projetor, não pela tela.",
-      "img": null,
+      "img": "gerado/tela-projecao-4x3",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -30944,7 +30944,7 @@
       ],
       "rank": 2,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "tela-projecao-6x4",
@@ -30953,7 +30953,7 @@
       "price": 260,
       "roles": [],
       "desc": "Tela grande para auditório com projetor potente. Precisa de estrutura e de distância mínima do projetor.",
-      "img": null,
+      "img": "gerado/tela-projecao-6x4",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -30970,7 +30970,7 @@
       ],
       "rank": 3,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "tela-projecao-retratil",
@@ -30979,7 +30979,7 @@
       "price": 180,
       "roles": [],
       "desc": "Tela com molinete que sobe e desce rápido para eventos itinerantes. A superfície enrolada pode marcar se for guardada úmida.",
-      "img": null,
+      "img": "gerado/tela-projecao-retratil",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -30996,7 +30996,7 @@
       ],
       "rank": 2,
       "ports": [],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "painel-led-outdoor",
@@ -31007,7 +31007,7 @@
         "screen"
       ],
       "desc": "Painel de LED para uso externo, com brilho alto para sol e chuva. Consome muita energia e precisa de processadora; a saída de energia permite ligar o próximo painel em série.",
-      "img": null,
+      "img": "gerado/painel-led-outdoor",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -31054,7 +31054,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "painel-led-indoor",
@@ -31065,7 +31065,7 @@
         "screen"
       ],
       "desc": "Painel de LED de passo fino para estúdio e palco coberto. Não é à prova d’água; monte longe de respingo e use a saída de energia para encadear o próximo painel.",
-      "img": null,
+      "img": "gerado/painel-led-indoor",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -31112,7 +31112,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "processadora-led-compacta",
@@ -31121,7 +31121,7 @@
       "price": 700,
       "roles": [],
       "desc": "Recebe uma fonte HDMI e entrega uma saída mapeada para o painel. Para telas pequenas ou teste de módulo; não faz mistura de fontes.",
-      "img": null,
+      "img": "gerado/processadora-led-compacta",
       "icon": "switcher",
       "fixed": false,
       "department": "video",
@@ -31160,7 +31160,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "processadora-led-8k",
@@ -31169,7 +31169,7 @@
       "price": 1500,
       "roles": [],
       "desc": "Processadora para videowall grande, com quatro entradas e seis saídas HDMI. Exige configuração de mapa e fonte de vídeo compatível.",
-      "img": null,
+      "img": "gerado/processadora-led-8k",
       "icon": "switcher",
       "fixed": false,
       "department": "video",
@@ -31264,7 +31264,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "conv-hdmi-ndi",
@@ -31275,7 +31275,7 @@
         "converter"
       ],
       "desc": "Transforma HDMI em NDI para levar vídeo pela rede. Precisa de switch e de endereço IP; não é plug and play como um cabo.",
-      "img": null,
+      "img": "gerado/conv-hdmi-ndi",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -31315,7 +31315,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "conv-ndi-sdi",
@@ -31326,7 +31326,7 @@
         "converter"
       ],
       "desc": "Recebe NDI da rede e devolve SDI para uma mesa broadcast. Útil para integrar convidado remoto a um switcher que só tem SDI.",
-      "img": null,
+      "img": "gerado/conv-ndi-sdi",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -31366,7 +31366,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "conv-usbc-sdi",
@@ -31377,7 +31377,7 @@
         "converter"
       ],
       "desc": "Leva o vídeo de um notebook USB-C diretamente para SDI, sem passar por HDMI. Depende do aparelho enviar vídeo pela porta USB-C.",
-      "img": null,
+      "img": "gerado/conv-usbc-sdi",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -31417,7 +31417,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "conv-fibra-hdmi",
@@ -31428,7 +31428,7 @@
         "converter"
       ],
       "desc": "Recebe a fibra óptica na ponta de chegada e devolve HDMI para o monitor ou o corte. É o par inverso do conversor HDMI → fibra.",
-      "img": null,
+      "img": "gerado/conv-fibra-hdmi",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -31468,7 +31468,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "extensor-hdmi-rede",
@@ -31479,7 +31479,7 @@
         "converter"
       ],
       "desc": "Leva HDMI por cabo de rede até a ponta receptora, longe da house mix, e mantém uma saída HDMI local para monitorar. É extensão ponto a ponto: não transmite para a internet.",
-      "img": null,
+      "img": "gerado/extensor-hdmi-rede",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -31526,7 +31526,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "tv-retorno-43",
@@ -31537,7 +31537,7 @@
         "return-tv"
       ],
       "desc": "TV de 43 polegadas com duas entradas HDMI para o palco ver o programa. Fica no chão ou em suporte; não é tela de projeção.",
-      "img": null,
+      "img": "gerado/tv-retorno-43",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -31577,7 +31577,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "tv-retorno-55",
@@ -31588,7 +31588,7 @@
         "return-tv"
       ],
       "desc": "TV grande de retorno com três entradas HDMI para palco e camarim. Precisa de energia perto e de um suporte firme para não tombar.",
-      "img": null,
+      "img": "gerado/tv-retorno-55",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -31635,7 +31635,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "player-midia-hdmi",
@@ -31646,7 +31646,7 @@
         "playback"
       ],
       "desc": "Reproduz vídeos de um pendrive ou SSD direto no HDMI, sem computador. Não faz corte nem transição: toca um arquivo por vez.",
-      "img": null,
+      "img": "gerado/player-midia-hdmi",
       "icon": "card",
       "fixed": false,
       "department": "video",
@@ -31686,7 +31686,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "monitor-video-assist-7",
@@ -31697,7 +31697,7 @@
         "monitor"
       ],
       "desc": "Monitor de campo com SDI e HDMI para o operador conferir foco e enquadramento. Funciona a pilha, então leve reserva.",
-      "img": null,
+      "img": "gerado/monitor-video-assist-7",
       "icon": "monitor",
       "fixed": false,
       "department": "video",
@@ -31737,7 +31737,7 @@
           "label": "Pilha"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "conv-ndi-hdmi-4",
@@ -31748,7 +31748,7 @@
         "decoder"
       ],
       "desc": "Recebe um fluxo NDI e entrega quatro saídas HDMI para TVs e monitores. Depende da rede e de um encoder publicando o fluxo.",
-      "img": null,
+      "img": "gerado/conv-ndi-hdmi-4",
       "icon": "conv",
       "fixed": false,
       "department": "video",
@@ -31809,7 +31809,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     },
     {
       "id": "controlador-videowall",
@@ -31818,7 +31818,7 @@
       "price": 1100,
       "roles": [],
       "desc": "Recebe duas fontes HDMI e monta a imagem em quatro saídas para o videowall. O layout é configurado no equipamento; o motor valida só o caminho.",
-      "img": null,
+      "img": "gerado/controlador-videowall",
       "icon": "switcher",
       "fixed": false,
       "department": "video",
@@ -31885,7 +31885,7 @@
           "label": "Energia"
         }
       ],
-      "iconOk": false
+      "iconOk": true
     }
   ],
   "phases": [
@@ -38235,12 +38235,12 @@
     "pass": 651,
     "fail": 0,
     "command": "npm test",
-    "logTail": "  type: 'test'\n  ...\n1..651\n# tests 651\n# suites 0\n# pass 651\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 1010.7762\n"
+    "logTail": "  type: 'test'\n  ...\n1..651\n# tests 651\n# suites 0\n# pass 651\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 940.9767\n"
   },
   "browser": {
-    "pass": 751,
+    "pass": 752,
     "fail": 0,
-    "note": "32 QAs: 36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 27 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte; 52 bancada; 47 operação; 12 cronômetro/idioma; 9 financeiro; 49 dia/loja; 6 ensaio; 49 formação; 49 estações; 41 gestão; 42 planejamento; 31 editor; 30 integrações; 19 replay host; 7 desempenho.",
+    "note": "32 QAs: 36 carreira inicial; 18 operador; 23 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 27 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte; 52 bancada; 47 operação; 12 cronômetro/idioma; 9 financeiro; 49 dia/loja; 6 ensaio; 49 formação; 49 estações; 41 gestão; 42 planejamento; 31 editor; 30 integrações; 19 replay host; 7 desempenho.",
     "portal": {
       "pass": 27,
       "fail": 0
@@ -38258,7 +38258,7 @@
       "fail": 0
     },
     "catalog": {
-      "pass": 22,
+      "pass": 23,
       "fail": 0
     },
     "campaign2": {
@@ -38337,7 +38337,7 @@
       "pass": 6,
       "fail": 0
     },
-    "date": "2026-12-06T10:00:00.000Z",
+    "date": "2026-12-06T12:00:00.000Z",
     "formacao": {
       "pass": 49,
       "fail": 0

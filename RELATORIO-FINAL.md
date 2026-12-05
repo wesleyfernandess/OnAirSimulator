@@ -63,6 +63,7 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 - **Formação:** slides HTML/SVG por equipamento, 52 perguntas de quiz, briefing guiado que valida cada ação e cronômetro pausado em modais.
 - **Operação por níveis:** sete estações compartilhando sessão (corte, replay, GC, áudio, streaming, PTZ e diretor), de Iniciação a Direção.
 - **Produtora:** contratos com semente reproduzível, agenda com conflitos, patrimônio físico, equipe, logística, manutenção e eventos simultâneos.
+- **Assets:** arte própria para os 420 equipamentos (329 novas no padrão escuro/laranja), índice atualizado e zero itens com fallback genérico.
 - **House mix:** terminologia padronizada em toda a interface e nos dados editados.
 - **Planejamento:** planta 2D, visita técnica com consequências, documentação automática (SVG/JSON/CSV/HTML), 8 presets e comparador de soluções.
 - **Editor:** cenários declarativos validados, import/export JSON e treinamentos personalizados sem código arbitrário.
@@ -96,7 +97,7 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 | Certificações internas | **10** |
 | Ícones | **191** |
 | Testes Node | **651/651** |
-| Verificações de navegador | **751/751** |
+| Verificações de navegador | **752/752** |
 
 As metas de **61 fases** e **420 itens** foram atingidas com referências, alternativas, testes de integridade e QA de navegador. O backlog em `homologacao/backlog.json` mantém o que ainda falta em operação integrada, avaliações de capítulo, online hospedado e conteúdo avançado.
 
@@ -107,7 +108,7 @@ As metas de **61 fases** e **420 itens** foram atingidas com referências, alter
 | `npm test` | **651/651** |
 | QA carreira inicial (`qa_carreira_inicial.py`) | **36/36** |
 | QA operador (`qa_operador.py`) | **18/18** |
-| QA catálogo (`qa_catalogo.py`) | **22/22** |
+| QA catálogo (`qa_catalogo.py`) | **23/23** |
 | QA campanha C1–C6 (`qa_campaign2.py`) | **19/19** |
 | QA jogo (`qa_lote1.py`) | **18/18** |
 | QA portal (`qa_portal.py`) | **27/27** |

@@ -58,6 +58,7 @@ const MODULES = [
   { source: 'src/data/equipment-extra-a.js', dest: 'data/equipment-extra-a.js' },
   { source: 'src/data/equipment-extra-b.js', dest: 'data/equipment-extra-b.js' },
   { source: 'src/data/equipment-extra-c.js', dest: 'data/equipment-extra-c.js' },
+  { source: 'src/data/equipment-art.js', dest: 'data/equipment-art.js' },
   { source: 'src/engine/graph.js', dest: 'engine/graph.js' },
 ];
 

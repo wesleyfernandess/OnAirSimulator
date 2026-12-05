@@ -66,6 +66,14 @@ with sync_playwright() as p:
     check('adicionar a mesa de 48 canais funciona', page.locator('#board .dev').count() == before + 1)
     page.fill('#catQ', '')
     page.wait_for_timeout(150)
+    art = page.evaluate("""() => {
+      const imgs = [...document.querySelectorAll('#cat .item img')];
+      for (const img of imgs) { if (img.dataset.src) img.src = img.dataset.src; img.loading = 'eager'; }
+      return imgs.length;
+    }""")
+    page.wait_for_timeout(900)
+    loaded = page.evaluate("[...document.querySelectorAll('#cat .item img')].filter(i => i.complete && i.naturalWidth > 0).length")
+    check('todas as artes do catálogo carregam', art >= 390 and loaded == art, f'{loaded}/{art}')
     page.screenshot(path=os.path.join(OUT, 'catalogo-departamentos.png'), full_page=True)
 
     page.click('#catTabs [data-catview="team"]')

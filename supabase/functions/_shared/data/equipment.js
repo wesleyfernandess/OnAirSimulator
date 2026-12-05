@@ -3,6 +3,7 @@ import { classify } from './taxonomy.js';
 import { EXTRA_EQUIPMENT_A } from './equipment-extra-a.js';
 import { EXTRA_EQUIPMENT_B } from './equipment-extra-b.js';
 import { EXTRA_EQUIPMENT_C } from './equipment-extra-c.js';
+import { EQUIPMENT_ART } from './equipment-art.js';
 
 // Gera portas: P('in','sdi',4) => 4 entradas SDI. req = obrigatória para o equipamento funcionar.
 const P = (dir, type, n = 1, req = false) =>
@@ -482,6 +483,9 @@ for (const e of EQUIPMENT) {
   const patch = CONTRACT_PATCHES[e.id];
   if (patch) Object.assign(e, patch);
 }
+
+// Arte dedicada para os itens que antes usavam apenas ícone genérico.
+for (const e of EQUIPMENT) if (!e.img && EQUIPMENT_ART[e.id]) e.img = EQUIPMENT_ART[e.id];
 
 export const CATALOG = Object.fromEntries(EQUIPMENT.map(e => [e.id, e]));
 

@@ -27,7 +27,7 @@ const exists = (file) => {
 
 const withArt = EQUIPMENT.filter((e) => e.img);
 const withoutArt = EQUIPMENT.filter((e) => !e.img);
-const IMG_PATTERN = /^(video|tv|audio|sem-fio|hdmi|iluminacao|computadores|rede|energia|equipe)\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const IMG_PATTERN = /^(video|tv|audio|sem-fio|hdmi|iluminacao|computadores|rede|energia|equipe|gerado)\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 test('assets: o catálogo auditado tem 420 itens', () => {
   assert.equal(EQUIPMENT.length, 420, 'a auditoria P2-006 cobre o catálogo de 420 itens');
@@ -80,7 +80,7 @@ test('artes: index.json e disco são espelhados (sem arte fantasma nem arquivo �
 test('ícones genéricos: item sem img usa um ícone válido do mapa (fallback conv existe)', () => {
   assert.ok(ICONS.conv, 'o fallback genérico "conv" precisa existir em src/ui/icons.js');
   assert.equal(typeof ICONS.conv, 'string');
-  assert.ok(withoutArt.length > 0, 'o catálogo precisa de itens sem arte para exercitar o ícone genérico');
+  assert.equal(withoutArt.length, 0, 'todo equipamento deve ter arte dedicada após a geração final');
   for (const e of withoutArt) {
     assert.equal(e.img, undefined, `${e.id}: item sem arte não pode declarar img`);
     assert.ok(ICONS[e.icon], `${e.id}: item sem arte com icon inválido ("${e.icon}")`);
