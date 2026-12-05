@@ -51,7 +51,7 @@ export function getLevel(id) {
   return LEVELS.find((level) => level.id === id) || LEVELS[0];
 }
 
-export function evaluateLevel(levelId, { actions = {}, bus = null, engine = null } = {}) {
+export function evaluateLevel(levelId, { actions = {}, bus = null, engine = null, production = null } = {}) {
   const level = getLevel(levelId);
   const goals = bus ? bus.byType('GOAL') : [];
   const latestGoal = goals[goals.length - 1];
@@ -80,6 +80,13 @@ export function evaluateLevel(levelId, { actions = {}, bus = null, engine = null
   }
   if (level.id >= 6) {
     add('Eventos salvos para playlist', (actions.eventsCreated || 0) >= 2, `${actions.eventsCreated || 0} eventos`);
+    add('Cortes executados no switcher', (production?.switcher?.cuts || 0) >= 2, `${production?.switcher?.cuts || 0} cortes`);
+    add('Grafismo atualizado', (production?.graphics?.manualUpdates || 0) + (production?.graphics?.autoUpdates || 0) >= 1, '');
+    add('Falha de transmissão recuperada', (production?.streaming?.faultsRecovered || 0) >= 1, `${production?.streaming?.faultsInjected || 0} falhas injetadas`);
+  }
+  if (level.id >= 7) {
+    add('Transmissão simulada iniciada', (production?.streaming?.starts || 0) >= 1, '');
+    add('Áudio seguindo a fonte', (production?.audio?.followVideo || 0) > 0, '');
   }
 
   const relevant = level.id === 1 ? checks.slice(1, 5) : checks;
@@ -92,6 +99,9 @@ export function evaluateLevel(levelId, { actions = {}, bus = null, engine = null
   if (!actions.slowMotion) tips.push('Use 50% para observar o movimento com mais clareza.');
   if (camerasUsed < 2 && level.id >= 3) tips.push('Reproduza o mesmo lance em outro ângulo.');
   if (!actions.returnedLive) tips.push('Sempre retorne ao vivo depois do replay.');
+  if (level.id >= 6 && production && (production.streaming?.faultsRecovered || 0) < 1) {
+    tips.push('Injete uma falha no destino simulado e execute a recuperação.');
+  }
 
   return {
     levelId: level.id, title: level.title, score,

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OnAir · Produção integrada — Sports Engine</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="producao.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">ONAIR <span>PRODUÇÃO INTEGRADA</span></div>
+    <div class="score">AZUL <b id="scoreBlue">0</b><span>:</span><b id="scoreOrange">0</b> LARANJA</div>
+    <div class="clock" id="clock">00:00:00:00</div>
+    <div class="rec"><i></i> MESMA PARTIDA · <span id="tickInfo">tick 0</span></div>
+    <div class="top-actions">
+      <select id="scenario" title="Cenário">
+        <option value="long-goal">Gol de longa distância</option>
+        <option value="save">Defesa difícil</option>
+        <option value="counter">Contra-ataque</option>
+        <option value="auto">Partida autônoma</option>
+      </select>
+      <a class="ghost" href="index.html?scenario=long-goal&seed=evidencia-01">← Replay ISO</a>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="multiview" id="multiview" aria-label="Multiview de fontes"></section>
+    <aside class="outputs">
+      <div class="monitor">
+        <canvas id="programCanvas"></canvas>
+        <span class="tag">PROGRAM</span><span class="sub" id="programLabel">CAM 1</span>
+      </div>
+      <div class="monitor">
+        <canvas id="destCanvas"></canvas>
+        <span class="tag" id="destTag">DESTINO SIMULADO · OFFLINE</span>
+        <span class="sub" id="destLabel">Nenhum sinal enviado</span>
+      </div>
+      <div class="chain" id="chain">Motor → câmeras → switcher → GC/áudio → programa → encoder → destino</div>
+    </aside>
+  </main>
+
+  <section class="deck">
+    <div class="panel switcher">
+      <div class="panel-title">SWITCHER <span id="switcherState">PV CAM 1 / PG CAM 1</span></div>
+      <div class="sources" id="sources"></div>
+      <div class="row">
+        <button id="btnCut" class="accent">CUT</button>
+        <button id="btnMix">MIX 600ms</button>
+        <button id="btnDsk">DSK</button>
+        <button id="btnFtb">FTB</button>
+      </div>
+      <div class="row">
+        <button id="btnPrepA">Preparar gol → A</button>
+        <button id="btnPrepB">Preparar gol → B</button>
+        <button id="btnSlow">Replay 50%</button>
+        <button id="btnPlayReplay">Rodar replay</button>
+      </div>
+      <div class="row">
+        <input id="directorInput" placeholder="prepara o gol / volta ao vivo" autocomplete="off">
+        <button id="btnDirector">Diretor</button>
+      </div>
+      <div class="row">
+        <button id="btnMarkIn">IN</button><button id="btnMarkOut">OUT</button>
+        <button id="btnSaveEvent">Salvar lance</button>
+        <button id="btnFrameBack">◀|</button><button id="btnFrameFwd">|▶</button>
+        <button id="btnCam2">CAM 2</button><button id="btnCam3">CAM 3</button>
+        <button id="btnLast10">Últimos 10s</button>
+      </div>
+      <div class="hint" id="directorReply">—</div>
+      <div class="bar"><i id="mixBar"></i></div>
+      <div class="log" id="switcherLog">—</div>
+    </div>
+
+    <div class="panel graphics">
+      <div class="panel-title">GRAFISMO <span id="gcState">MANUAL</span></div>
+      <div class="row">
+        <label>Modo
+          <select id="gcMode"><option value="manual">Manual</option><option value="auto">Automático</option></select>
+        </label>
+      </div>
+      <div class="row">
+        <button data-gc="blue:-1">Azul −</button><button data-gc="blue:1">Azul +</button>
+        <button data-gc="orange:-1">Laranja −</button><button data-gc="orange:1">Laranja +</button>
+      </div>
+      <div class="row">
+        <input id="gcTitle" placeholder="Lower third" value="Final regional">
+        <input id="gcSubtitle" placeholder="Subtítulo" value="Azul × Laranja">
+      </div>
+      <div class="row">
+        <button id="btnGcShow">Mostrar GC</button><button id="btnGcHide">Ocultar</button>
+      </div>
+      <div class="hint" id="gcHint">No modo manual o placar NÃO acompanha o gol sozinho.</div>
+    </div>
+
+    <div class="panel audio">
+      <div class="panel-title">ÁUDIO <span id="audioState">master 80%</span></div>
+      <div id="faders"></div>
+      <div class="row"><label>Master <input id="masterGain" type="range" min="0" max="1" step="0.05" value="0.8"></label></div>
+    </div>
+
+    <div class="panel streaming">
+      <div class="panel-title">STREAMING SIMULADO <span id="streamState">OFFLINE</span></div>
+      <div class="row">
+        <select id="streamResolution"><option>1280x720</option><option selected>1920x1080</option></select>
+        <select id="streamFps"><option>25</option><option selected>30</option><option>60</option></select>
+        <select id="streamBitrate"><option>3500</option><option selected>6000</option><option>9000</option></select>
+      </div>
+      <div class="row">
+        <button id="btnStreamStart" class="accent">Iniciar</button>
+        <button id="btnStreamStop">Parar</button>
+        <span id="streamStats">0 frames · 0 descartados</span>
+      </div>
+      <div class="row faults">
+        <button data-fault="frame-drop">Perda de frames</button>
+        <button data-fault="encoder">Falha encoder</button>
+        <button data-fault="internet">Queda internet</button>
+        <button data-fault="source">Falha fonte</button>
+        <button id="btnRecover" class="accent">Recuperar</button>
+      </div>
+      <div class="row">
+        <select id="levelSelect">
+          <option value="5">5 — Profissional</option>
+          <option value="6">6 — Broadcast</option>
+          <option value="7">7 — Avaliação</option>
+        </select>
+        <button id="btnEvaluate">Avaliar</button>
+      </div>
+      <pre id="evalResult">Avalie a operação.</pre>
+    </div>
+  </section>
+
+  <footer class="statusbar">
+    <span id="statusText">Produção iniciada</span>
+    <span id="perfText">—</span>
+    <span class="keys">Streaming é simulado: nenhum destino real é contactado.</span>
+  </footer>
+  <script type="module" src="src/ui/producao-app.js"></script>
+</body>
+</html>

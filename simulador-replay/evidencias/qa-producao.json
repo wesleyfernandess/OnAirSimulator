@@ -1,0 +1,89 @@
+{
+  "console_errors": [],
+  "page_errors": [],
+  "replay_no_ar": {
+    "switcher": {
+      "preview": "replay-a",
+      "program": "replay-a",
+      "transition": "CUT",
+      "mixProgress": 1,
+      "dsk": false,
+      "ftb": false,
+      "actions": {
+        "cuts": 1,
+        "mixes": 0,
+        "dskToggles": 0,
+        "ftbToggles": 0,
+        "sourceSelections": 1
+      },
+      "sourcesUsed": [
+        "cam-1",
+        "replay-a"
+      ],
+      "log": [
+        {
+          "kind": "CUT",
+          "to": "replay-a"
+        }
+      ]
+    },
+    "replay": {
+      "id": "A",
+      "mode": "event",
+      "eventId": "event-003",
+      "name": "Gol",
+      "inTick": 35,
+      "outTick": 81,
+      "playhead": 45.4984999999999,
+      "cameraId": "cam-1",
+      "speed": 0.5,
+      "playing": true,
+      "loop": false,
+      "preparedAt": 81,
+      "playedMs": 699.9000000000001
+    }
+  },
+  "falha": {
+    "config": {
+      "source": "program",
+      "resolution": "1920x1080",
+      "fps": 30,
+      "bitrate": 6000,
+      "destination": "destino-simulado"
+    },
+    "state": "error",
+    "faults": {
+      "frame-drop": false,
+      "encoder": false,
+      "internet": true,
+      "source": false
+    },
+    "isDelivering": false,
+    "lastError": "internet",
+    "stats": {
+      "framesSent": 12,
+      "droppedFrames": 0,
+      "secondsLive": 0.33340000000000053
+    },
+    "actions": {
+      "starts": 1,
+      "stops": 0,
+      "faultsInjected": 1,
+      "faultsRecovered": 0
+    },
+    "history": [
+      {
+        "kind": "start",
+        "at": 0
+      },
+      {
+        "kind": "fault",
+        "type": "internet",
+        "at": 0.33340000000000053
+      }
+    ]
+  },
+  "recuperado": true,
+  "avaliacao": "Nota 100/100 · APROVADO\n✓ Gol identificado na simulação\n✓ IN marcado\n✓ OUT marcado\n✓ Reprodução executada\n✓ Velocidade realmente alterada\n✓ Retorno ao vivo\n✓ IN/OUT cobrem o lance\n✓ Troca sincronizada de câmera\n✓ Jog/shuttle quadro a quadro\n✓ Players A e B preparados\n✓ Comando do diretor atendido\n✓ Eventos salvos para playlist\n✓ Cortes executados no switcher\n✓ Grafismo atualizado\n✓ Falha de transmissão recuperada",
+  "perf": "60 fps · 5 eventos · GC 1:0"
+}

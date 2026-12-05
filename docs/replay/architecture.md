@@ -51,7 +51,10 @@ simulador-replay/
   src/replay/                players A/B, timeline, velocidade, diretor
   src/cameras/               quatro câmeras e renderizador 2.5D
   src/training/              níveis e avaliação
+  src/production/            switcher, GC, áudio e streaming simulados
   src/ui/app.js              interface e loop principal
+  src/ui/producao-app.js     página de produção integrada
+  producao.html / producao.css  multiview, corte, GC, áudio e destino simulado
   tools/capture-evidence.py  screenshots e log de QA com Playwright
   evidencias/                capturas reais e qa-browser.json
 tests/replay-*.test.mjs      suíte Node do motor e do replay
@@ -63,8 +66,9 @@ docs/replay/                 contratos, auditoria, QA e backlog
 - Esporte implementado: futebol simplificado (11×11, goleiros, passes, finalizações, defesas, gols, saídas e bola fora). Impedimento, pênalti, cartões e substituições não implementados.
 - Quatro câmeras virtuais; seis/oito fontes e fontes externas ainda não implementadas.
 - Replay por reconstrução de estado; não há gravação ISO de mídia externa.
-- Switcher, GC, áudio, streaming, Supabase e adaptadores vMix/OBS/NDI/SRT/RTMP são contratos futuros, não entregas desta frente.
-- Níveis 6 e 7 estão definidos, mas não possuem todos os critérios implementados.
+- Switcher, GC, áudio e streaming **simulados** estão implementados em `producao.html`, sobre a mesma partida; a incorporação dessa página ao portal principal ainda depende do agente integrador.
+- Supabase e adaptadores vMix/OBS/NDI/SRT/RTMP permanecem como contratos futuros; nenhum destino real é contactado.
+- Níveis 6 e 7 têm critérios avaliáveis; desbloqueio e certificação persistentes não implementados.
 
 ## Retomada
 

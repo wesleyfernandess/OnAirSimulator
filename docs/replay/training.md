@@ -11,8 +11,8 @@ A prioridade do Wesley é preservada: montagem e operação básica primeiro; de
 | 3 — Operador | Quatro câmeras | Troca sincronizada de ângulo | Implementado |
 | 4 — Intermediário | Jog/shuttle | Câmera lenta e ≥2 passos de quadro | Implementado |
 | 5 — Profissional | Players A/B, diretor | ≥2 preparações, comando atendido | Implementado (sem persistência de carreira) |
-| 6 — Broadcast | Até 8 fontes, playlist, falhas | ≥2 eventos salvos + contingência | **Definido, incompleto**: apenas quatro câmeras; sem simulação de falha |
-| 7 — Avaliação | Sessão completa | Agregado dos critérios, sem ajuda obrigatória | **Definido, incompleto**: sem unlock/certificação persistida |
+| 6 — Broadcast | Multiview, 9 fontes, playlist, falhas | Cortes, GC, falha recuperada, ≥2 eventos | **Implementado e aprovado (100/100)** na página de produção; oito fontes externas seguem pendentes |
+| 7 — Avaliação | Sessão completa integrada | Agregado dos critérios + transmissão + áudio | **Avaliável na página de produção**; sem unlock/certificação persistida |
 
 Os níveis são selecionáveis livremente para treino; não há XP bloqueante. Desbloqueio por competência e integração com carreira ficam para a integração com o agente principal.
 

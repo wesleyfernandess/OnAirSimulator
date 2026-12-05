@@ -74,24 +74,24 @@
     },
     {
       "id": "R-P2-02",
-      "title": "Níveis 6 e 7 completos, playlists persistentes e falhas de fonte",
+      "title": "Níveis 6 e 7: critérios, contingência e certificação",
       "deps": ["R-P2-01"],
-      "status": "pending",
-      "files": ["simulador-replay/src/training/levels.js", "simulador-replay/src/replay"],
-      "acceptance": "Oito fontes, contingência e certificação",
-      "tests": "a criar",
-      "evidence": "—",
+      "status": "partial",
+      "files": ["simulador-replay/src/training/levels.js", "simulador-replay/src/production", "simulador-replay/producao.html"],
+      "acceptance": "Nível 6 aprovado 100/100 na interface; nível 7 avaliável. Desbloqueio/certificação persistentes pendentes",
+      "tests": "node --test tests/replay-production.test.mjs + capture-production.py",
+      "evidence": "evidencias/12-producao-recuperada-e-avaliada.png",
       "commit": null
     },
     {
       "id": "R-P3-01",
       "title": "Integração corte × replay × GC × áudio × streaming",
       "deps": ["R-P2-02"],
-      "status": "pending",
-      "files": ["a coordenar com o agente principal"],
-      "acceptance": "Mesmo relógio e estado alimentando todos os módulos",
-      "tests": "a criar",
-      "evidence": "—",
+      "status": "done",
+      "files": ["simulador-replay/producao.html", "simulador-replay/src/ui/producao-app.js", "simulador-replay/src/production"],
+      "acceptance": "Mesmo relógio e estado alimentando switcher, GC, áudio e destino simulado; incorporação ao portal principal pendente do integrador",
+      "tests": "node --test tests/replay-production.test.mjs + capture-production.py",
+      "evidence": "evidencias/09 a 13, qa-producao.json",
       "commit": null
     },
     {
@@ -109,11 +109,11 @@
       "id": "R-P5-01",
       "title": "Teste prolongado, vídeo e integração na homologação",
       "deps": ["R-P3-01", "R-P4-01"],
-      "status": "pending",
-      "files": ["docs/replay/qa-report.md", "simulador-replay/evidencias"],
-      "acceptance": "30 min contínuos, vídeo real e incorporação pelo agente principal",
-      "tests": "npm test completo + QA de navegador",
-      "evidence": "parcial",
+      "status": "partial",
+      "files": ["docs/replay/qa-report.md", "simulador-replay/evidencias", "simulador-replay/tools/capture-video.py"],
+      "acceptance": "30 min SIMULADOS aprovados; vídeos reais WebM/MP4 gerados; 30 min em tempo real e incorporação pelo agente principal pendentes",
+      "tests": "node --test tests/replay-stability.test.mjs + capture-video.py + ffprobe",
+      "evidence": "video-gol-quatro-angulos.mp4, video-producao-integrada.mp4",
       "commit": null
     }
   ]

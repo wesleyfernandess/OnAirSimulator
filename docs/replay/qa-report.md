@@ -6,7 +6,7 @@ Data: 2026-12-05. Branch `eddy/simulacao-replay`, base `6051510`, commit de entr
 
 Comando: `node --test tests/replay-*.test.mjs`
 
-Resultado: **18/18 testes aprovados**, 0 falhas.
+Resultado: **24/24 testes aprovados**, 0 falhas.
 
 Cobertura:
 - determinismo com mesma semente e divergência com sementes diferentes;
@@ -20,11 +20,14 @@ Cobertura:
 - independência dos players A/B;
 - IN/OUT, quadro a quadro, retorno ao vivo;
 - comandos do diretor vinculados ao estado;
-- avaliação do nível 1 com ações reais.
+- avaliação do nível 1 com ações reais;
+- switcher (9 fontes, CUT/MIX/DSK/FTB), GC manual vs automático, áudio com mute e clipping simulado, streaming com falha e recuperação;
+- nível 6 com ações reais de produção e replay;
+- 30 minutos **simulados** (54.000 ticks): buffer estável em 1800 quadros/1034 KB, heap +2,9 MB, evento fixado sobrevive após expiração.
 
 ### Suíte completa do repositório
 
-`npm test` na árvore isolada: **241 testes, 240 aprovados, 1 falha preexistente**. A falha é `edge-engine.test.mjs` — `manifest.json desatualizado: rode node tools/homologacao/build-edge-engine.mjs` — presente no commit base `6051510` e fora da área desta frente (nenhum arquivo de `tools/homologacao` foi alterado aqui). Registrada para o agente principal; os 18 testes desta frente passam.
+`npm test` na árvore isolada: **247 testes, 246 aprovados, 1 falha preexistente**. A falha é `edge-engine.test.mjs` — `manifest.json desatualizado: rode node tools/homologacao/build-edge-engine.mjs` — presente no commit base `6051510` e fora da área desta frente (nenhum arquivo de `tools/homologacao` foi alterado aqui). Registrada para o agente principal; os 24 testes desta frente passam.
 
 ## QA de navegador
 
@@ -50,14 +53,40 @@ Resultado:
 7. `07-avaliacao-nivel1.png` — resultado da avaliação.
 8. `08-1366x768.png` — compatibilidade em resolução menor.
 9. `qa-browser.json` — estados capturados, erros de console e FPS.
+10. `09-producao-replay-no-ar.png` — replay no ar pelo switcher, mesmo estado.
+11. `10-producao-gc-dsk.png` — DSK com grafismo sobre a composição.
+12. `11-producao-falha-internet.png` — falha injetada e destino sem sinal.
+13. `12-producao-recuperada-e-avaliada.png` — recuperação e nível 6 aprovado.
+14. `13-producao-1366x768.png` — produção em resolução menor.
+15. `qa-producao.json` — estados da produção e avaliação.
 
 Não há mockups: todas as imagens são capturas do HTML executado.
 
+## QA da produção integrada
+
+Comando: `python simulador-replay/tools/capture-production.py`, página `producao.html`.
+
+- **0 erros de console e 0 exceções de página**;
+- **60 fps** em 1920×1080 e 1366×768;
+- replay A preparado, colocado no ar pelo switcher (CUT) com DSK e GC visíveis na composição;
+- falha de internet injetada: destino simulado passou a `SEM SINAL · INTERNET` e nenhum frame foi entregue; recuperação restabeleceu a entrega;
+- avaliação do nível 6 pela interface real: **100/100 APROVADO**.
+
+## Vídeos reais
+
+Comando: `python simulador-replay/tools/capture-video.py` (Playwright grava WebM; ffmpeg converte para MP4).
+
+| Arquivo | Duração | Conteúdo |
+| --- | --- | --- |
+| `video-gol-quatro-angulos.webm` / `.mp4` | 11,28 s | Gol ao vivo, replay a 50%, troca sincronizada por cam-2/3/4, retorno ao vivo sem interromper a partida |
+| `video-producao-integrada.webm` / `.mp4` | 7,96 s | Replay no ar pelo switcher, DSK/GC, falha de internet, recuperação e retorno ao vivo |
+
 ## Pendências honestas
 
-- Não há vídeo exportado: as capturas são estáticas; o script de QA pode ser estendido para gravar com Playwright.
-- Níveis 6/7, switcher, GC, áudio, streaming, Supabase e adaptadores externos não implementados nesta frente.
-- Teste prolongado de 30 minutos ainda não executado.
+- Exportação de vídeo **dentro do jogo** não implementada; os vídeos acima são evidência de QA gerada por Playwright/ffmpeg.
+- Teste prolongado de **30 minutos em tempo real** não executado; o equivalente simulado (54.000 ticks) passou com heap estável.
+- Supabase, adaptadores vMix/OBS/NDI/SRT/RTMP e fontes externas não implementados nesta frente.
+- Desbloqueio/certificação persistente dos níveis 6/7 pendente de integração com a carreira oficial.
 - Restauração por snapshot tem diferença Float32 da ordem de 1e-6, documentada no contrato do mundo.
 - `FreeLLMAPI` em `localhost:3001` estava indisponível durante a sessão; nenhum roteamento externo foi necessário.
 

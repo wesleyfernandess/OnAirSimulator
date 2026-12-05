@@ -1,0 +1,40 @@
+body { grid-template-rows: 44px minmax(0, 1fr) 310px 24px; }
+
+.workspace { grid-template-columns: minmax(0, 1fr) 330px; }
+.multiview {
+  min-height: 0; display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.mv-tile { position: relative; min-height: 0; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; background: #0a1712; cursor: pointer; }
+.mv-tile.preview { border-color: var(--orange); box-shadow: inset 0 0 0 1px var(--orange); }
+.mv-tile canvas { width: 100%; height: 100%; display: block; }
+.mv-tile .name { position: absolute; left: 6px; bottom: 6px; font: 700 10px ui-monospace, monospace; color: var(--orange); background: rgba(0,0,0,.65); padding: 2px 5px; border-radius: 3px; }
+.outputs { min-height: 0; display: grid; grid-template-rows: minmax(0,1fr) minmax(0,1fr) auto; gap: 8px; }
+.chain { border: 1px solid var(--line); border-radius: 5px; padding: 6px; color: var(--muted); font: 10px ui-monospace, monospace; background: var(--panel); }
+
+.deck { grid-template-columns: 285px 285px 225px minmax(0, 1fr); gap: 8px; padding: 0 8px 8px; }
+.panel { border: 1px solid var(--line); border-radius: 5px; background: var(--panel); padding: 7px; min-height: 0; overflow: auto; }
+.panel .row { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+.panel label { color: var(--muted); display: flex; align-items: center; gap: 4px; }
+.panel input:not([type="range"]) { min-width: 0; flex: 1; }
+.panel select { min-width: 0; }
+.panel .hint, .log { color: var(--muted); font: 10px ui-monospace, monospace; }
+.panel pre { margin: 0; font: 10px/1.25 ui-monospace, monospace; color: var(--green); white-space: pre-wrap; max-height: 62px; overflow: auto; }
+.sources { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin-bottom: 6px; }
+.sources button { font-size: 10px; padding: 3px 2px; }
+.bar { height: 4px; background: #202b26; border-radius: 2px; overflow: hidden; margin-bottom: 5px; }
+.bar i { display: block; height: 100%; width: 100%; background: var(--orange); }
+.fader { display: grid; grid-template-columns: 62px 1fr 34px; gap: 4px; align-items: center; margin-bottom: 3px; }
+.fader span { font: 10px ui-monospace, monospace; color: var(--muted); }
+.fader button { padding: 1px 4px; font-size: 10px; }
+.meter { height: 3px; background: #202b26; border-radius: 2px; margin-top: 1px; }
+.meter i { display: block; height: 100%; background: var(--green); }
+.faults button { font-size: 10px; padding: 2px 5px; }
+
+@media (max-width: 1400px) {
+  .workspace { grid-template-columns: minmax(0, 1fr) 280px; }
+  .deck { grid-template-columns: 245px 245px 200px minmax(0, 1fr); }
+  .panel { font-size: 11px; }
+}

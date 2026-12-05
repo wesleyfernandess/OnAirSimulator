@@ -4,6 +4,10 @@
 
 Toda a produção acontece no navegador: partida → quatro câmeras → replay A/B → preview/program. É o único modo homologado nesta frente.
 
+## Produção integrada no navegador (implementada)
+
+A página `producao.html` demonstra a cadeia completa sobre a mesma partida: `Match → câmeras → switcher (9 fontes) → GC/áudio → programa → encoder simulado → destino simulado`. Inclui CUT/MIX/DSK/FTB, placar manual ou automático, faders com medidores, injeção de falhas (perda de frames, encoder, internet, fonte) e recuperação. **Nenhum destino real é contactado**: o “streaming” é uma simulação de estado, não uma transmissão.
+
 ## Modo conectado (contrato futuro, não implementado)
 
 O simulador poderá fornecer uma sessão com fontes nomeadas, sem iniciar uma partida por página:
