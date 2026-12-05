@@ -11,7 +11,7 @@ Atualizado em 2026-12-05. Este arquivo existe para uma nova sessão retomar o tr
 - Issue: `#26`, atribuída a `eddysangalli`
 - Pull request: **#27** — https://github.com/wesleyfernandess/OnAirSimulator/pull/27
 - Merge: **não realizado** (e não deve ser feito pelo colaborador)
-- Último commit do lote: `b069ccf`
+- Último commit de código do lote: `ed11376` (o histórico completo está em `git log`)
 
 ## Commits do lote
 
