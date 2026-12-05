@@ -14,7 +14,7 @@
   "lastStableCommit": "9ffc33c",
   "tests": {
     "node": "348/348",
-    "browser": "373/373 (21 QAs: inclui bancada 36, operação 19, cronômetro/idioma 10)"
+    "browser": "381/381 (22 QAs: inclui bancada 36, operação 19, cronômetro/idioma 10, financeiro 8)"
   },
   "blockers": [
     "Claude Code CLI sem autenticação válida neste ambiente (Invalid API key). Executor real: OpenCode.",
