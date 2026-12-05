@@ -1,5 +1,8 @@
 // Diccionario español (es). Respeta exactamente el árbol de claves de pt.js.
 // La paridad de claves y la ausencia de valores vacíos se validan en tests/i18n.test.mjs.
+// Equipos sin entrada en equipment.* siguen en PT por el fallback documentado en index.js.
+import { PHASES_ES } from './phases-es.js';
+
 export const es = {
   ui: {
     meta: {
@@ -271,26 +274,9 @@ export const es = {
     television: 'Televisión'
   },
 
-  phases: {
-    'f1-forum': {
-      title: 'Fase 1 · Foro con charla',
-      client: 'Asociación Comercial de la ciudad',
-      summary: 'Evento de 3 horas en un auditorio, transmitido en vivo por internet. Tú montas toda la producción desde cero.',
-      notes: [
-        'El audio ambiente del público (aplausos, preguntas) tiene que estar en la transmisión.',
-        'El local solo tiene 3 tomacorrientes y un punto de internet por cable cerca de la house mix.',
-        'El cliente paga $ 4.000 fijos por el evento. El costo del montaje suma equipos, cables y equipo humano; lo que sobre es la ganancia de la productora.'
-      ],
-      rundown: [
-        ['00:00', 'Cortinilla de apertura', 'Arte fijo con el nombre del evento, reproducido desde la computadora.'],
-        ['00:01', 'Entra el presentador', 'Abre el evento caminando por el escenario con un micrófono inalámbrico.'],
-        ['00:05', 'Video introductorio', 'Video institucional de 2 minutos.'],
-        ['00:08', 'Charla', 'El ponente habla en el atril con un micrófono y pasa diapositivas de PowerPoint desde su portátil.'],
-        ['00:08', '3 cámaras', 'Plano general, primer plano del escenario y público, con corte en vivo.'],
-        ['02:50', 'Video de cierre', 'Video de los patrocinadores y fin de la transmisión.']
-      ]
-    }
-  },
+  // Contenido editorial por id de fase (60 fases). notes/rundown están
+  // traducidos para F1-F20; las demás conservan el PT (fallback probado).
+  phases: PHASES_ES,
 
   errors: {
     wrong_type: 'No encaja: {from} no se conecta con {to}.',

@@ -1,5 +1,7 @@
 // English dictionary (en). Mirrors the exact key tree of pt.js.
 // Equipment/key parity is enforced by tests/i18n.test.mjs.
+import { PHASES_EN } from './phases-en.js';
+
 export const en = {
   ui: {
     meta: {
@@ -271,26 +273,9 @@ export const en = {
     television: 'Television'
   },
 
-  phases: {
-    'f1-forum': {
-      title: 'Phase 1 · Conference with a keynote',
-      client: 'City Chamber of Commerce',
-      summary: 'A 3-hour event in an auditorium, streamed live over the internet. You build the entire production from scratch.',
-      notes: [
-        'The audience ambience (clapping, questions) must be in the stream.',
-        'The venue has only 3 outlets and one wired internet point near the house mix.',
-        'The client pays a flat $ 4,000 for the event. Setup cost includes equipment, cables and crew; whatever remains is the production company’s profit.'
-      ],
-      rundown: [
-        ['00:00', 'Opening slate', 'A static graphic with the event name, played from the computer.'],
-        ['00:01', 'Host enters', 'Opens the event walking across the stage with a wireless microphone.'],
-        ['00:05', 'Intro video', 'A 2-minute institutional video.'],
-        ['00:08', 'Keynote', 'The speaker talks at the podium with a microphone and shows PowerPoint slides from their laptop.'],
-        ['00:08', '3 cameras', 'Wide shot, stage close-up and audience, cut live.'],
-        ['02:50', 'Closing video', 'Sponsor video and end of stream.']
-      ]
-    }
-  },
+  // Editorial content by phase id (60 phases). notes/rundown are translated
+  // for F1-F20; phases without them keep the PT source (tested fallback).
+  phases: PHASES_EN,
 
   errors: {
     wrong_type: 'Does not fit: {from} does not connect to {to}.',

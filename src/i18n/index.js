@@ -194,8 +194,11 @@ export function localizeEquipment(lang, equipment) {
 
 /**
  * Copia uma fase traduzindo title, summary, client, chapter, notes e rundown
- * quando o id tem entrada em phases.*. Fases sem tradução ficam inteiras em PT,
- * inclusive o capítulo. id e requirements permanecem intactos.
+ * quando o id tem entrada em phases.*. O capítulo usa o valor do mapa (já
+ * traduzido) e, se ele faltar, cai em chapters.*. Fases sem entrada no mapa
+ * ficam inteiras em PT, inclusive o capítulo (fallback explícito). id e
+ * requirements permanecem intactos; o objeto original nunca é mutado.
+ * notes/rundown são parciais: índices sem tradução preservam o texto PT.
  */
 export function localizePhase(lang, phase) {
   if (!phase || typeof phase !== 'object') return phase;
@@ -209,7 +212,11 @@ export function localizePhase(lang, phase) {
   out.title = pick('title', phase.title);
   out.summary = pick('summary', phase.summary);
   out.client = pick('client', phase.client);
-  out.chapter = translated ? localizeChapter(lang, phase.chapter) : phase.chapter;
+  out.chapter = translated && isText(entry.chapter)
+    ? entry.chapter
+    : translated
+      ? localizeChapter(lang, phase.chapter)
+      : phase.chapter;
 
   out.notes = Array.isArray(phase.notes)
     ? phase.notes.map((note, index) =>

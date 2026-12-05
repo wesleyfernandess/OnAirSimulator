@@ -249,8 +249,18 @@ test('localizePhase: F1 traduz conteúdo e preserva id/requisitos', () => {
 });
 
 test('localizePhase: fase sem tradução mantém PT inteiro e requisitos', () => {
-  const f2 = BRIEFINGS.find((phase) => phase.id === 'f2-podcast');
-  assert.ok(f2, 'fase f2-podcast precisa existir');
+  // F2 agora tem tradução (cobertura das 60 fases em tests/i18n-phases.test.mjs).
+  // Este teste usa uma fase sintética fora do mapa para provar o fallback PT.
+  const f2 = {
+    id: 'fora-do-mapa',
+    title: 'Fase 2 · Podcast com 2 câmeras',
+    summary: 'Gravação e live de 1h30 num estúdio pequeno.',
+    client: 'Canal de entrevistas',
+    chapter: 'Pequenas produções',
+    notes: ['Nota em português.'],
+    rundown: [['00:00', 'Abertura', 'Cartela em português.']],
+    requirements: [{ id: 'r1', check: { type: 'allActive' } }]
+  };
   const localized = localizePhase('es', f2);
 
   assert.notStrictEqual(localized, f2);

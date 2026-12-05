@@ -2,6 +2,8 @@
 // Estrutura de chaves independente de idioma: ui.*, ports.*, equipment.*, errors.*, categories.*.
 // Namespaces adicionais (chapters.* e phases.*) cobrem conteúdo editorial sem acoplar ao código.
 // Equipamentos sem entrada em equipment.* continuam em PT por fallback documentado em index.js.
+import { PHASES_PT } from './phases-pt.js';
+
 export const pt = {
   ui: {
     meta: {
@@ -273,28 +275,9 @@ export const pt = {
     television: 'Televisão'
   },
 
-  // Conteúdo editorial traduzido por id de fase. Fases sem entrada aqui
-  // continuam com o texto original em PT (fallback explícito e testado).
-  phases: {
-    'f1-forum': {
-      title: 'Fase 1 · Fórum com palestra',
-      client: 'Associação Comercial da cidade',
-      summary: 'Evento de 3 horas num auditório, transmitido ao vivo pela internet. Você monta toda a produção do zero.',
-      notes: [
-        'Áudio ambiente da plateia (palmas, perguntas) tem que estar na transmissão.',
-        'O local só tem 3 tomadas e um ponto de internet cabeada perto da house mix.',
-        'O cliente paga $ 4.000 fechados pelo evento. O custo do setup soma equipamentos, cabos e equipe; o que sobrar é o lucro da produtora.'
-      ],
-      rundown: [
-        ['00:00', 'Cartela de abertura', 'Arte parada com o nome do evento, rodando do computador.'],
-        ['00:01', 'Apresentador entra', 'Abre o evento andando pelo palco, com microfone sem fio.'],
-        ['00:05', 'Vídeo introdutório', 'Vídeo institucional de 2 minutos.'],
-        ['00:08', 'Palestra', 'Palestrante fala no púlpito, com microfone, e passa slides de PowerPoint no notebook dele.'],
-        ['00:08', '3 câmeras', 'Plano geral, close do palco e plateia, cortando ao vivo.'],
-        ['02:50', 'Vídeo de encerramento', 'Vídeo dos patrocinadores e fim da transmissão.']
-      ]
-    }
-  },
+  // Conteúdo editorial por id de fase (60 fases). O mapa PT referencia o texto
+  // original de briefings.js; fases sem notes/rundown traduzidos mantêm o PT.
+  phases: PHASES_PT,
 
   errors: {
     wrong_type: 'Não encaixa: {from} não liga em {to}.',
