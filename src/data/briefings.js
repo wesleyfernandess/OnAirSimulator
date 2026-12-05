@@ -85,6 +85,8 @@ export const CHAPTERS = [
 
 // Primeiro dia: tutorial curto, guiado e sem equipe paga. A pessoa entra como assistente,
 // aprende energia, HDMI, captura USB, monitor e rede, e ao concluir é promovida a operador.
+import { SPORTS } from './sports.js';
+
 export const TUTORIAL = {
   id: 'f0-tutorial',
   title: 'Tutorial · Primeiro dia como assistente',
@@ -794,7 +796,8 @@ export const BRIEFINGS = [
       { id: 'video', label: 'Técnico de vídeo contratado', check: { type: 'count', role: 'video-tech', min: 1 }, hint: 'SDI do fundo, switcher híbrido e monitoração: alguém precisa conferir os cabos e o sinal.' },
       { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'O dinheiro vai para o stagebox, os retornos, o in-ear e a equipe. Não superdimensione o vídeo: duas câmeras bastam.' }
     ]
-  }
+  },
+  ...SPORTS
 ];
 
 // Todas as fases do roadmap de expansão (lote 2) estão implementadas até a F16.

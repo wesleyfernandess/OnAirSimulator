@@ -798,6 +798,243 @@ export function alternativeTutorial() {
   return { devices, cables };
 }
 
+// Fase 17: vôlei. 3 câmeras, replay, narração, ambiente e TV da arbitragem.
+export function referenceF17() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), palco = add('local-tomada-palco'), net = add('local-internet');
+  const r1 = add('regua'); link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac');
+  const house = [[tomada, 'out-ac-2'], [tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`])];
+  const power = (uid) => { const [s, p] = house.shift(); link(s, p, uid, 'in-ac-1', 'ac'); };
+
+  const pc = add('pc'); power(pc);
+  const cap = add('cap-sdi'); link(cap, 'out-pcie-1', pc, 'in-pcie-1', 'pcie');
+  const replay = add('servidor-replay'); power(replay);
+  const cams = [];
+  for (let i = 1; i <= 3; i++) { const c = add('cam-fixa'); link(palco, `out-ac-${i}`, c, 'in-ac-1', 'ac'); cams.push(c); add('tripe'); }
+  link(cams[0], 'out-sdi-1', replay, 'in-sdi-1', 'sdi');
+  link(replay, 'out-sdi-1', cap, 'in-sdi-1', 'sdi');
+  link(cams[1], 'out-sdi-1', cap, 'in-sdi-2', 'sdi');
+  link(cams[2], 'out-sdi-1', cap, 'in-sdi-3', 'sdi');
+
+  const mesa = add('mesa-som'); power(mesa);
+  const tx = add('mic-sf'), pil = add('pilhas'), rx = add('mic-rx'); power(rx);
+  link(pil, 'out-pilha-1', tx, 'in-pilha-1', 'pilha');
+  link(tx, 'out-rf-1', rx, 'in-rf-1', 'rf'); link(rx, 'out-xlr-1', mesa, 'in-xlr-1', 'xlr');
+  const amb = add('mic-amb'); link(amb, 'out-xlr-1', mesa, 'in-xlr-2', 'xlr');
+  link(mesa, 'out-usb-1', pc, 'in-usb-1', 'usb');
+
+  const mon = add('monitor'); power(mon); link(pc, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
+  const dist = add('dist-hdmi'); power(dist); link(pc, 'out-hdmi-2', dist, 'in-hdmi-1', 'hdmi');
+  const tv = add('tv-retorno'); link(palco, 'out-ac-4', tv, 'in-ac-1', 'ac'); link(dist, 'out-hdmi-1', tv, 'in-hdmi-1', 'hdmi');
+  link(pc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  add('operador');
+  return { devices, cables };
+}
+
+// Alternativa F17: mesa híbrida, sem computador/captura.
+export function alternativeF17() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), palco = add('local-tomada-palco'), net = add('local-internet');
+  const r1 = add('regua'); link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac');
+  const house = [[tomada, 'out-ac-2'], [tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`])];
+  const power = (uid) => { const [s, p] = house.shift(); link(s, p, uid, 'in-ac-1', 'ac'); };
+
+  const sw = add('switcher-hibrido'); power(sw);
+  const replay = add('servidor-replay'); power(replay);
+  const cams = [];
+  for (let i = 1; i <= 3; i++) { const c = add('cam-fixa'); link(palco, `out-ac-${i}`, c, 'in-ac-1', 'ac'); cams.push(c); add('tripe'); link(c, 'out-sdi-1', sw, `in-sdi-${i}`, 'sdi'); }
+  link(replay, 'out-sdi-1', sw, 'in-sdi-4', 'sdi');
+
+  const mesa = add('mesa-som'); power(mesa);
+  const tx = add('mic-sf'), pil = add('pilhas'), rx = add('mic-rx'); power(rx);
+  link(pil, 'out-pilha-1', tx, 'in-pilha-1', 'pilha'); link(tx, 'out-rf-1', rx, 'in-rf-1', 'rf'); link(rx, 'out-xlr-1', mesa, 'in-xlr-1', 'xlr');
+  const amb = add('mic-amb'); link(amb, 'out-xlr-1', mesa, 'in-xlr-2', 'xlr');
+  link(mesa, 'out-xlr-1', sw, 'in-xlr-1', 'xlr');
+
+  const mon = add('monitor'); power(mon); link(sw, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
+  const tv = add('tv-retorno'); link(palco, 'out-ac-4', tv, 'in-ac-1', 'ac'); link(sw, 'out-hdmi-2', tv, 'in-hdmi-1', 'hdmi');
+  link(sw, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  add('operador');
+  return { devices, cables };
+}
+
+// Fase 18: basquete. 4 câmeras, 2 narradores, replay, GC e encoder separado.
+export function referenceF18() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), palco = add('local-tomada-palco'), net = add('local-internet');
+  const r1 = add('regua'), r2 = add('regua');
+  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac'); link(tomada, 'out-ac-2', r2, 'in-ac-1', 'ac');
+  const house = [[tomada, 'out-ac-3'], ...[r1, r2].flatMap(r => [1, 2, 3, 4].map(i => [r, `out-ac-${i}`]))];
+  const power = (uid) => { const [s, p] = house.shift(); link(s, p, uid, 'in-ac-1', 'ac'); };
+
+  const pc = add('pc'); power(pc);
+  const cap = add('cap-sdi'); link(cap, 'out-pcie-1', pc, 'in-pcie-1', 'pcie');
+  const replay = add('servidor-replay'); power(replay);
+  const cams = [];
+  for (let i = 1; i <= 4; i++) { const c = add('cam-fixa'); link(palco, `out-ac-${i}`, c, 'in-ac-1', 'ac'); cams.push(c); add('tripe'); }
+  link(cams[0], 'out-sdi-1', replay, 'in-sdi-1', 'sdi');
+  link(replay, 'out-sdi-1', cap, 'in-sdi-1', 'sdi');
+  for (let i = 2; i <= 4; i++) link(cams[i - 1], 'out-sdi-1', cap, `in-sdi-${i}`, 'sdi');
+
+  const mesa = add('mesa-som'); power(mesa);
+  const rx = add('rx-4ch'); power(rx);
+  for (let i = 1; i <= 2; i++) {
+    const tx = add('mic-sf'), pil = add('pilhas');
+    link(pil, 'out-pilha-1', tx, 'in-pilha-1', 'pilha'); link(tx, 'out-rf-1', rx, `in-rf-${i}`, 'rf'); link(rx, `out-xlr-${i}`, mesa, `in-xlr-${i}`, 'xlr');
+  }
+  const amb = add('mic-amb'); link(amb, 'out-xlr-1', mesa, 'in-xlr-3', 'xlr');
+  link(mesa, 'out-usb-1', pc, 'in-usb-1', 'usb');
+
+  const gc = add('gerador-caracteres'); power(gc);
+  const capGc = add('cap-usb'); link(gc, 'out-hdmi-1', capGc, 'in-hdmi-1', 'hdmi'); link(capGc, 'out-usb-1', pc, 'in-usb-2', 'usb');
+  const mon = add('monitor'); power(mon); link(pc, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
+  const enc = add('encoder-hdmi'); power(enc); link(pc, 'out-hdmi-2', enc, 'in-hdmi-1', 'hdmi'); link(enc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  add('operador'); add('cinegrafista'); add('cinegrafista');
+  return { devices, cables };
+}
+
+// Alternativa F18: mesa híbrida + encoder SDI.
+export function alternativeF18() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), palco = add('local-tomada-palco'), net = add('local-internet');
+  const r1 = add('regua'), r2 = add('regua');
+  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac'); link(tomada, 'out-ac-2', r2, 'in-ac-1', 'ac');
+  const house = [[tomada, 'out-ac-3'], ...[r1, r2].flatMap(r => [1, 2, 3, 4].map(i => [r, `out-ac-${i}`]))];
+  const power = (uid) => { const [s, p] = house.shift(); link(s, p, uid, 'in-ac-1', 'ac'); };
+
+  const sw = add('switcher-hibrido'); power(sw);
+  const replay = add('servidor-replay'); power(replay);
+  for (let i = 1; i <= 4; i++) { const c = add('cam-fixa'); link(palco, `out-ac-${i}`, c, 'in-ac-1', 'ac'); add('tripe'); link(c, 'out-sdi-1', sw, `in-sdi-${i}`, 'sdi'); }
+  link(replay, 'out-hdmi-1', sw, 'in-hdmi-1', 'hdmi');
+
+  const mesa = add('mesa-som'); power(mesa);
+  const rx = add('rx-4ch'); power(rx);
+  for (let i = 1; i <= 2; i++) {
+    const tx = add('mic-sf'), pil = add('pilhas');
+    link(pil, 'out-pilha-1', tx, 'in-pilha-1', 'pilha'); link(tx, 'out-rf-1', rx, `in-rf-${i}`, 'rf'); link(rx, `out-xlr-${i}`, mesa, `in-xlr-${i}`, 'xlr');
+  }
+  const amb = add('mic-amb'); link(amb, 'out-xlr-1', mesa, 'in-xlr-3', 'xlr');
+  link(mesa, 'out-xlr-1', sw, 'in-xlr-1', 'xlr');
+  const gc = add('gerador-caracteres'); power(gc); link(gc, 'out-hdmi-1', sw, 'in-hdmi-1', 'hdmi');
+  const mon = add('monitor'); power(mon); link(sw, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
+  const enc = add('encoder-sdi'); power(enc); link(sw, 'out-sdi-1', enc, 'in-sdi-1', 'sdi'); link(enc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  add('operador'); add('cinegrafista'); add('cinegrafista');
+  return { devices, cables };
+}
+
+// Fase 19: futebol regional. 4 câmeras, 3 longe, GC, encoder e modem reserva.
+export function referenceF19() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), palco = add('local-tomada-palco'), net = add('local-internet');
+  const r1 = add('regua'), r2 = add('regua');
+  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac'); link(tomada, 'out-ac-2', r2, 'in-ac-1', 'ac');
+  const house = [[tomada, 'out-ac-3'], ...[r1, r2].flatMap(r => [1, 2, 3, 4].map(i => [r, `out-ac-${i}`]))];
+  const power = (uid) => { const [s, p] = house.shift(); link(s, p, uid, 'in-ac-1', 'ac'); };
+
+  const pc = add('pc'); power(pc);
+  const cap = add('cap-sdi'); link(cap, 'out-pcie-1', pc, 'in-pcie-1', 'pcie');
+  const replay = add('servidor-replay'); power(replay);
+  const cams = [];
+  for (let i = 1; i <= 4; i++) { const c = add('cam-fixa'); link(palco, `out-ac-${i}`, c, 'in-ac-1', 'ac'); cams.push(c); add('tripe'); }
+  link(cams[0], 'out-sdi-1', replay, 'in-sdi-1', 'sdi');
+  link(replay, 'out-sdi-1', cap, 'in-sdi-1', 'sdi');
+  for (let i = 2; i <= 4; i++) link(cams[i - 1], 'out-sdi-1', cap, `in-sdi-${i}`, 'sdi');
+
+  const mesa = add('mesa-som'); power(mesa);
+  const rx = add('rx-4ch'); power(rx);
+  for (let i = 1; i <= 2; i++) {
+    const tx = add('mic-sf'), pil = add('pilhas');
+    link(pil, 'out-pilha-1', tx, 'in-pilha-1', 'pilha'); link(tx, 'out-rf-1', rx, `in-rf-${i}`, 'rf'); link(rx, `out-xlr-${i}`, mesa, `in-xlr-${i}`, 'xlr');
+  }
+  const amb = add('mic-amb'); link(amb, 'out-xlr-1', mesa, 'in-xlr-3', 'xlr');
+  link(mesa, 'out-usb-1', pc, 'in-usb-1', 'usb');
+
+  const gc = add('gerador-caracteres'); power(gc);
+  const capGc = add('cap-usb'); link(gc, 'out-hdmi-1', capGc, 'in-hdmi-1', 'hdmi'); link(capGc, 'out-usb-1', pc, 'in-usb-2', 'usb');
+  const mon = add('monitor'); power(mon); link(pc, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
+  const enc = add('encoder-hdmi'); power(enc); link(pc, 'out-hdmi-2', enc, 'in-hdmi-1', 'hdmi'); link(enc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  const modem = add('modem-4g'); power(modem);
+  add('operador'); add('cinegrafista'); add('cinegrafista'); add('tecnico-video');
+  return { devices, cables };
+}
+
+// Alternativa F19: mesa híbrida + encoder SDI + modem.
+export function alternativeF19() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), palco = add('local-tomada-palco'), net = add('local-internet');
+  const r1 = add('regua'), r2 = add('regua');
+  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac'); link(tomada, 'out-ac-2', r2, 'in-ac-1', 'ac');
+  const house = [[tomada, 'out-ac-3'], ...[r1, r2].flatMap(r => [1, 2, 3, 4].map(i => [r, `out-ac-${i}`]))];
+  const power = (uid) => { const [s, p] = house.shift(); link(s, p, uid, 'in-ac-1', 'ac'); };
+
+  const sw = add('switcher-hibrido'); power(sw);
+  const replay = add('servidor-replay'); power(replay);
+  for (let i = 1; i <= 4; i++) { const c = add('cam-fixa'); link(palco, `out-ac-${i}`, c, 'in-ac-1', 'ac'); add('tripe'); link(c, 'out-sdi-1', sw, `in-sdi-${i}`, 'sdi'); }
+  link(replay, 'out-hdmi-1', sw, 'in-hdmi-1', 'hdmi');
+
+  const mesa = add('mesa-som'); power(mesa);
+  const rx = add('rx-4ch'); power(rx);
+  for (let i = 1; i <= 2; i++) {
+    const tx = add('mic-sf'), pil = add('pilhas');
+    link(pil, 'out-pilha-1', tx, 'in-pilha-1', 'pilha'); link(tx, 'out-rf-1', rx, `in-rf-${i}`, 'rf'); link(rx, `out-xlr-${i}`, mesa, `in-xlr-${i}`, 'xlr');
+  }
+  const amb = add('mic-amb'); link(amb, 'out-xlr-1', mesa, 'in-xlr-3', 'xlr');
+  link(mesa, 'out-xlr-1', sw, 'in-xlr-1', 'xlr');
+  const gc = add('gerador-caracteres'); power(gc); link(gc, 'out-hdmi-1', sw, 'in-hdmi-1', 'hdmi');
+  const mon = add('monitor'); power(mon); link(sw, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
+  const enc = add('encoder-sdi'); power(enc); link(sw, 'out-sdi-1', enc, 'in-sdi-1', 'sdi'); link(enc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  const modem = add('modem-4g'); power(modem);
+  add('operador'); add('cinegrafista'); add('cinegrafista'); add('tecnico-video');
+  return { devices, cables };
+}
+
+// Fase 20: kart. 2 câmeras, repórter, ambiente e modem reserva.
+export function referenceF20() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), palco = add('local-tomada-palco'), net = add('local-internet');
+  const r1 = add('regua'); link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac');
+  const house = [[tomada, 'out-ac-2'], [tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`])];
+  const power = (uid) => { const [s, p] = house.shift(); link(s, p, uid, 'in-ac-1', 'ac'); };
+
+  const pc = add('pc'); power(pc);
+  const cap = add('cap-sdi'); link(cap, 'out-pcie-1', pc, 'in-pcie-1', 'pcie');
+  for (let i = 1; i <= 2; i++) { const c = add('cam-fixa'); link(palco, `out-ac-${i}`, c, 'in-ac-1', 'ac'); add('tripe'); link(c, 'out-sdi-1', cap, `in-sdi-${i}`, 'sdi'); }
+
+  const mesa = add('mesa-som'); power(mesa);
+  const tx = add('mic-sf'), pil = add('pilhas'), rx = add('mic-rx'); power(rx);
+  link(pil, 'out-pilha-1', tx, 'in-pilha-1', 'pilha'); link(tx, 'out-rf-1', rx, 'in-rf-1', 'rf'); link(rx, 'out-xlr-1', mesa, 'in-xlr-1', 'xlr');
+  const amb = add('mic-amb'); link(amb, 'out-xlr-1', mesa, 'in-xlr-2', 'xlr');
+  link(mesa, 'out-usb-1', pc, 'in-usb-1', 'usb');
+
+  const mon = add('monitor'); power(mon); link(pc, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
+  link(pc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  const modem = add('modem-4g'); power(modem);
+  add('operador'); add('cinegrafista');
+  return { devices, cables };
+}
+
+// Alternativa F20: mesa híbrida, sem computador.
+export function alternativeF20() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), palco = add('local-tomada-palco'), net = add('local-internet');
+  const r1 = add('regua'); link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac');
+  const house = [[tomada, 'out-ac-2'], [tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`])];
+  const power = (uid) => { const [s, p] = house.shift(); link(s, p, uid, 'in-ac-1', 'ac'); };
+
+  const sw = add('switcher-hibrido'); power(sw);
+  for (let i = 1; i <= 2; i++) { const c = add('cam-fixa'); link(palco, `out-ac-${i}`, c, 'in-ac-1', 'ac'); add('tripe'); link(c, 'out-sdi-1', sw, `in-sdi-${i}`, 'sdi'); }
+  const mesa = add('mesa-som'); power(mesa);
+  const tx = add('mic-sf'), pil = add('pilhas'), rx = add('mic-rx'); power(rx);
+  link(pil, 'out-pilha-1', tx, 'in-pilha-1', 'pilha'); link(tx, 'out-rf-1', rx, 'in-rf-1', 'rf'); link(rx, 'out-xlr-1', mesa, 'in-xlr-1', 'xlr');
+  const amb = add('mic-amb'); link(amb, 'out-xlr-1', mesa, 'in-xlr-2', 'xlr');
+  link(mesa, 'out-xlr-1', sw, 'in-xlr-1', 'xlr');
+  const mon = add('monitor'); power(mon); link(sw, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
+  link(sw, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  const modem = add('modem-4g'); power(modem);
+  add('operador'); add('cinegrafista');
+  return { devices, cables };
+}
+
 export const REFERENCES = {
   'f0-tutorial': referenceTutorial,
   'f1-forum': referenceF1, 'f2-podcast': referenceF2, 'f3-culto': referenceF3, 'f4-culto-completo': referenceF4,
@@ -805,6 +1042,7 @@ export const REFERENCES = {
   'f9-telejornal': referenceF9, 'f10-debate': referenceF10, 'f11-formatura': referenceF11,
   'f12-leilao': referenceF12, 'f13-casamento': referenceF13,
   'f14-entrevista': referenceF14, 'f15-podcast-4': referenceF15, 'f16-congresso': referenceF16,
+  'f17-volei': referenceF17, 'f18-basquete': referenceF18, 'f19-futebol': referenceF19, 'f20-kart': referenceF20,
 };
 
 // Montagem alternativa por fase: outro caminho que também cumpre todos os requisitos e cabe na verba.
@@ -813,4 +1051,5 @@ export const ALTERNATIVES = {
   'f0-tutorial': alternativeTutorial,
   'f11-formatura': alternativeF11, 'f12-leilao': alternativeF12, 'f13-casamento': alternativeF13,
   'f14-entrevista': alternativeF14, 'f15-podcast-4': alternativeF15, 'f16-congresso': alternativeF16,
+  'f17-volei': alternativeF17, 'f18-basquete': alternativeF18, 'f19-futebol': alternativeF19, 'f20-kart': alternativeF20,
 };
