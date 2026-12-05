@@ -134,6 +134,94 @@ test('catálogo: variantes anunciam capacidade real de portas', () => {
   assert.equal(count('gerador', 'out', 'ac'), 4);
 });
 
+test('catálogo: lote de variantes funcionais chega a 150 selecionáveis, com taxonomia e portas únicas', () => {
+  const novos = [
+    'switcher-hdmi-12', 'switcher-sdi-24', 'cap-hdmi-2', 'cap-sdi-2', 'dist-hdmi-2', 'dist-sdi-16',
+    'monitor-4k', 'monitor-estudio', 'gravador-2ch', 'servidor-replay-4', 'gerador-caracteres-2', 'servidor-playback-4',
+    'mesa-digital-12', 'mesa-digital-24', 'mesa-digital-64', 'interface-2', 'interface-16', 'stagebox-16',
+    'splitter-mic-3', 'di-passivo', 'amp-palco', 'caixa-ativa-12', 'sistema-in-ear-2',
+    'switch-rede-48', 'decoder-hdmi', 'decoder-sdi', 'modem-bonding',
+    'regua-8', 'nobreak-2kva', 'gerador-8', 'tripe-pesado', 'rack-24u', 'truss-3m',
+  ];
+  assert.deepEqual(novos.filter((id) => !CATALOG[id]), []);
+  assert.ok(EQUIPMENT.filter((e) => !e.fixed).length >= 150, 'catálogo selecionável abaixo de 150 itens');
+
+  const count = (id, dir, type) => CATALOG[id].ports.filter((p) => p.dir === dir && p.type === type).length;
+  // Vídeo: mais entradas/saídas de verdade, não só nome novo.
+  assert.equal(count('switcher-hdmi-12', 'in', 'hdmi'), 12);
+  assert.equal(count('switcher-hdmi-12', 'out', 'hdmi'), 2);
+  assert.equal(count('switcher-sdi-24', 'in', 'sdi'), 24);
+  assert.equal(count('switcher-sdi-24', 'out', 'sdi'), 4);
+  assert.equal(count('cap-hdmi-2', 'in', 'hdmi'), 2);
+  assert.equal(count('cap-sdi-2', 'in', 'sdi'), 2);
+  assert.equal(count('dist-hdmi-2', 'out', 'hdmi'), 2);
+  assert.equal(count('dist-sdi-16', 'out', 'sdi'), 16);
+  assert.equal(count('monitor-4k', 'in', 'hdmi'), 2);
+  assert.equal(count('monitor-4k', 'in', 'sdi'), 1);
+  assert.equal(count('monitor-estudio', 'in', 'sdi'), 2);
+  assert.equal(count('gravador-2ch', 'in', 'sdi'), 2);
+  assert.equal(count('gravador-2ch', 'in', 'hdmi'), 1);
+  assert.equal(count('servidor-replay-4', 'in', 'sdi'), 4);
+  assert.equal(count('servidor-replay-4', 'out', 'sdi'), 2);
+  assert.equal(count('gerador-caracteres-2', 'out', 'hdmi'), 2);
+  assert.equal(count('gerador-caracteres-2', 'out', 'sdi'), 1);
+  assert.equal(count('servidor-playback-4', 'out', 'hdmi'), 4);
+  // Áudio: canais e retornos maiores.
+  assert.equal(count('mesa-digital-12', 'in', 'xlr'), 12);
+  assert.equal(count('mesa-digital-12', 'out', 'xlr'), 2);
+  assert.equal(count('mesa-digital-24', 'in', 'xlr'), 24);
+  assert.equal(count('mesa-digital-24', 'out', 'xlr'), 4);
+  assert.equal(count('mesa-digital-64', 'in', 'xlr'), 64);
+  assert.equal(count('mesa-digital-64', 'out', 'xlr'), 8);
+  assert.equal(count('interface-2', 'in', 'xlr'), 2);
+  assert.equal(count('interface-16', 'in', 'xlr'), 16);
+  assert.equal(count('stagebox-16', 'in', 'xlr'), 16);
+  assert.equal(count('stagebox-16', 'out', 'xlr'), 4);
+  assert.equal(count('splitter-mic-3', 'out', 'xlr'), 3);
+  assert.equal(count('di-passivo', 'in', 'xlr'), 2);
+  assert.equal(count('di-passivo', 'out', 'xlr'), 2);
+  assert.equal(count('amp-palco', 'out', 'xlr'), 2);
+  assert.equal(count('caixa-ativa-12', 'out', 'xlr'), 1);
+  assert.equal(count('sistema-in-ear-2', 'out', 'rf'), 2);
+  // Rede, energia e estrutura.
+  assert.equal(count('switch-rede-48', 'in', 'rj45'), 48);
+  assert.equal(count('switch-rede-48', 'out', 'rj45'), 4);
+  assert.equal(count('decoder-hdmi', 'out', 'hdmi'), 1);
+  assert.equal(count('decoder-sdi', 'out', 'sdi'), 1);
+  assert.equal(count('modem-bonding', 'in', 'rj45'), 2);
+  assert.equal(count('regua-8', 'out', 'ac'), 8);
+  assert.equal(count('nobreak-2kva', 'out', 'ac'), 6);
+  assert.equal(count('gerador-8', 'out', 'ac'), 8);
+
+  // Os itens novos pertencem a famílias coerentes e não entram na aba Equipe.
+  assert.equal(CATALOG['decoder-hdmi'].department, 'rede');
+  assert.equal(CATALOG['decoder-hdmi'].category, 'encoders');
+  assert.equal(CATALOG['modem-bonding'].category, 'redundancia');
+  assert.equal(CATALOG['modem-bonding'].subcategory, 'Bonding');
+  assert.equal(CATALOG['di-passivo'].subcategory, 'DI');
+  assert.equal(CATALOG['splitter-mic-3'].subcategory, 'Splitter');
+  assert.equal(CATALOG['stagebox-16'].subcategory, 'Stagebox');
+  assert.equal(CATALOG['amp-palco'].subcategory, 'Amplificador');
+  assert.equal(CATALOG['caixa-ativa-12'].subcategory, 'Caixa ativa');
+  assert.equal(CATALOG['monitor-4k'].category, 'monitoracao');
+  assert.equal(CATALOG['tripe-pesado'].kind, 'support');
+  assert.equal(CATALOG['rack-24u'].department, 'estrutura');
+  assert.equal(CATALOG['truss-3m'].category, 'truss');
+  assert.equal(CATALOG['regua-8'].capacity, '8 tomadas');
+  assert.equal(CATALOG['nobreak-2kva'].capacity, '6 tomadas');
+  assert.equal(CATALOG['gerador-8'].capacity, '8 tomadas');
+  for (const id of novos) assert.notEqual(CATALOG[id].kind, 'professional', `${id}: variante não é profissional`);
+
+  // Nenhum item novo repete a assinatura de portas de outro equipamento (itens sem sinal, como suportes, ficam fora).
+  const sig = (e) => e.ports.map((p) => `${p.dir}:${p.type}:${p.req ? 'req' : ''}`).sort().join('|');
+  for (const id of novos) {
+    const signal = CATALOG[id].ports.filter((p) => !['ac', 'pilha', 'lente'].includes(p.type));
+    if (!signal.length) continue;
+    const iguais = EQUIPMENT.filter((e) => e.id !== id && sig(e) === sig(CATALOG[id])).map((e) => e.id);
+    assert.deepEqual(iguais, [], `${id}: portas idênticas a ${iguais.join(', ')}`);
+  }
+});
+
 test('catálogo: base expandida sem perder os equipamentos antigos', () => {
   for (const id of ['cam-fixa', 'cam-mirrorless', 'switcher', 'pc', 'mic-sf', 'mesa-som', 'regua', 'operador']) {
     assert.ok(CATALOG[id], `equipamento antigo ausente: ${id}`);
@@ -755,4 +843,58 @@ test('lote P1-005: alternativas trocam a família de vídeo da referência', () 
   const f16 = new Set(ALTERNATIVES['f16-congresso']().devices.map((d) => d.type));
   assert.ok(f16.has('pc') && f16.has('cap-sdi') && f16.has('cap-hdmi'), 'a alternativa da F16 usa computador com placas SDI e HDMI');
   assert.ok(!f16.has('switcher-hibrido'), 'a alternativa da F16 não repete a mesa híbrida');
+});
+
+test('lote de variantes funcionais: stagebox 16, splitter 1→3, decoder e bonding levam sinal de verdade', () => {
+  // Stagebox de 16 canais + splitter de 3 saídas: o áudio dos microfones chega em dois destinos.
+  const audio = bench([
+    ['tomada', 'local-tomada'], ['mic1', 'mic-fio'], ['mic2', 'mic-lapela'],
+    ['box', 'stagebox-16'], ['split', 'splitter-mic-3'], ['mesa', 'mesa-som'], ['iface', 'interface-2'],
+  ]);
+  wire(audio, { uid: 'tomada', port: 'out-ac-1' }, { uid: 'box', port: 'in-ac-1' });
+  wire(audio, { uid: 'tomada', port: 'out-ac-2' }, { uid: 'mesa', port: 'in-ac-1' });
+  wire(audio, { uid: 'tomada', port: 'out-ac-3' }, { uid: 'iface', port: 'in-ac-1' });
+  wire(audio, { uid: 'mic1', port: 'out-xlr-1' }, { uid: 'box', port: 'in-xlr-1' });
+  wire(audio, { uid: 'mic2', port: 'out-xlr-1' }, { uid: 'box', port: 'in-xlr-2' });
+  wire(audio, { uid: 'box', port: 'out-xlr-1' }, { uid: 'split', port: 'in-xlr-1' });
+  wire(audio, { uid: 'split', port: 'out-xlr-1' }, { uid: 'mesa', port: 'in-xlr-1' });
+  wire(audio, { uid: 'split', port: 'out-xlr-2' }, { uid: 'iface', port: 'in-xlr-1' });
+  wire(audio, { uid: 'split', port: 'out-xlr-3' }, { uid: 'mesa', port: 'in-xlr-2' });
+  const audioActive = computeActive(CATALOG, audio);
+  for (const uid of ['box', 'split', 'mesa', 'iface']) assert.ok(audioActive.get(uid), `${uid} deveria estar ativo`);
+  const audioFed = fedFromMics(CATALOG, audio, audioActive);
+  for (const uid of ['mesa', 'iface']) assert.ok(audioFed.has(uid), `o áudio dos microfones deveria chegar em ${uid}`);
+  assert.equal(bill(CATALOG, audio).cables.xlr, 6, 'o stagebox e o splitter não inventam cabo');
+
+  // Encoder → switch → decoder → monitor: o decoder devolve vídeo HDMI para a tela.
+  const video = bench([
+    ['tomada', 'local-tomada'], ['palco', 'local-tomada-palco'], ['cam', 'cam-fixa'],
+    ['enc', 'encoder-hdmi'], ['sw', 'switch-rede-16'], ['dec', 'decoder-hdmi'],
+    ['mon', 'monitor'], ['net', 'local-internet'],
+  ]);
+  wire(video, { uid: 'palco', port: 'out-ac-1' }, { uid: 'cam', port: 'in-ac-1' });
+  wire(video, { uid: 'palco', port: 'out-ac-2' }, { uid: 'enc', port: 'in-ac-1' });
+  wire(video, { uid: 'palco', port: 'out-ac-3' }, { uid: 'sw', port: 'in-ac-1' });
+  wire(video, { uid: 'palco', port: 'out-ac-4' }, { uid: 'dec', port: 'in-ac-1' });
+  wire(video, { uid: 'tomada', port: 'out-ac-1' }, { uid: 'mon', port: 'in-ac-1' });
+  wire(video, { uid: 'cam', port: 'out-hdmi-1' }, { uid: 'enc', port: 'in-hdmi-1' });
+  wire(video, { uid: 'enc', port: 'out-rj45-1' }, { uid: 'sw', port: 'in-rj45-1' });
+  wire(video, { uid: 'sw', port: 'out-rj45-1' }, { uid: 'dec', port: 'in-rj45-1' });
+  wire(video, { uid: 'sw', port: 'out-rj45-2' }, { uid: 'net', port: 'in-rj45-1' });
+  wire(video, { uid: 'dec', port: 'out-hdmi-1' }, { uid: 'mon', port: 'in-hdmi-1' });
+  const videoActive = computeActive(CATALOG, video);
+  for (const uid of ['enc', 'sw', 'dec', 'mon']) assert.ok(videoActive.get(uid), `${uid} deveria estar ativo`);
+  assert.ok(onAir(CATALOG, video).has('enc'), 'o encoder precisa chegar na internet pelo switch');
+
+  // Bonding com dois links também é um destino de internet válido.
+  const bonding = bench([
+    ['palco', 'local-tomada-palco'], ['cam', 'cam-fixa'], ['sw', 'switcher'], ['modem', 'modem-bonding'],
+  ]);
+  wire(bonding, { uid: 'palco', port: 'out-ac-1' }, { uid: 'cam', port: 'in-ac-1' });
+  wire(bonding, { uid: 'palco', port: 'out-ac-2' }, { uid: 'sw', port: 'in-ac-1' });
+  wire(bonding, { uid: 'palco', port: 'out-ac-3' }, { uid: 'modem', port: 'in-ac-1' });
+  wire(bonding, { uid: 'cam', port: 'out-hdmi-1' }, { uid: 'sw', port: 'in-hdmi-1' });
+  wire(bonding, { uid: 'sw', port: 'out-rj45-1' }, { uid: 'modem', port: 'in-rj45-1' });
+  assert.ok(onAir(CATALOG, bonding).has('sw'), 'o programa precisa chegar na internet pelo modem de bonding');
+  assert.ok(CATALOG['modem-bonding'].roles.includes('internet'), 'bonding é uma saída de internet');
 });

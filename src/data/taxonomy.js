@@ -9,7 +9,7 @@ export const DEPARTMENTS = [
       { id: 'optica', name: 'Lentes e óptica', subcategories: ['Lentes'] },
       { id: 'switchers', name: 'Switchers', subcategories: ['Compacto', 'Intermediário', 'Profissional', 'Broadcast'] },
       { id: 'captura', name: 'Captura de vídeo', subcategories: ['USB', 'PCIe'] },
-      { id: 'conversores', name: 'Conversores', subcategories: ['HDMI/SDI', 'SDI/HDMI'] },
+      { id: 'conversores', name: 'Conversores', subcategories: ['HDMI/SDI', 'SDI/HDMI', 'Fibra'] },
       { id: 'distribuicao', name: 'Distribuição', subcategories: ['Distribuidor', 'Matriz'] },
       { id: 'monitoracao', name: 'Monitoração', subcategories: ['Campo', 'Estúdio', 'Multiview'] },
       { id: 'gravacao', name: 'Gravação', subcategories: ['Gravador'] },
@@ -26,10 +26,10 @@ export const DEPARTMENTS = [
       { id: 'semfio', name: 'Microfones sem fio', subcategories: ['Transmissor', 'Receptor', 'Sistema'] },
       { id: 'mesas', name: 'Mesas de áudio', subcategories: ['Analógica', 'Digital'] },
       { id: 'interfaces', name: 'Interfaces', subcategories: ['Interface'] },
-      { id: 'stageboxes', name: 'Stageboxes e distribuição', subcategories: ['Stagebox', 'Splitter', 'Distribuidor'] },
+      { id: 'stageboxes', name: 'Stageboxes e distribuição', subcategories: ['Stagebox', 'Splitter', 'Distribuidor', 'DI'] },
       { id: 'processamento', name: 'Processamento', subcategories: ['Processador'] },
       { id: 'gravacao-audio', name: 'Gravação de áudio', subcategories: ['Gravador'] },
-      { id: 'sonorizacao', name: 'Sonorização', subcategories: ['Caixa ativa', 'Subwoofer'] },
+      { id: 'sonorizacao', name: 'Sonorização', subcategories: ['Caixa ativa', 'Caixa passiva', 'Subwoofer', 'Amplificador'] },
       { id: 'retorno', name: 'Retorno e monitoração', subcategories: ['Monitor de palco', 'In-ear', 'Fone', 'Amplificador de fones'] }
     ]
   },
@@ -53,12 +53,12 @@ export const DEPARTMENTS = [
   },
   {
     id: 'rede', name: 'Rede e Transmissão', categories: [
-      { id: 'switches', name: 'Switches e roteadores', subcategories: ['Switch', 'Roteador', 'Local'] },
+      { id: 'switches', name: 'Switches e roteadores', subcategories: ['Switch', 'Roteador', 'Local', 'PoE'] },
       { id: 'semfio-rede', name: 'Rede sem fio', subcategories: ['Access point'] },
       { id: 'encoders', name: 'Encoders e decoders', subcategories: ['Encoder', 'Decoder'] },
       { id: 'contribuicao', name: 'Contribuição remota', subcategories: ['Bonding', 'SRT'] },
       { id: 'fibra', name: 'Fibra óptica', subcategories: ['Conversor de mídia'] },
-      { id: 'redundancia', name: 'Redundância', subcategories: ['Modem', 'Nobreak de rede'] }
+      { id: 'redundancia', name: 'Redundância', subcategories: ['Modem', 'Bonding', 'Nobreak de rede'] }
     ]
   },
   {
@@ -160,7 +160,7 @@ const tierFor = (e) => {
 };
 const RANK = { 'Infraestrutura': 0, 'Básico': 1, 'Intermediário': 2, 'Profissional': 3, 'Avançado': 4, 'Broadcast': 5 };
 
-const supportIds = new Set(['tripe', 'tripe-mic', 'pedestal', 'monope', 'gimbal', 'slider', 'grua', 'suporte-monitor', 'rack-12u', 'case-rack', 'truss', 'tela-projecao']);
+const supportIds = new Set(['tripe', 'tripe-pesado', 'tripe-mic', 'pedestal', 'monope', 'gimbal', 'slider', 'grua', 'suporte-monitor', 'rack-12u', 'rack-24u', 'case-rack', 'truss', 'truss-3m', 'tela-projecao']);
 
 // Classificação por família. O fallback nunca deixa um item sem departamento válido.
 export function classify(e) {
@@ -171,6 +171,26 @@ export function classify(e) {
   if (pro) {
     [category, sub] = PRO_ROLE[pro];
     department = 'equipe';
+  } else if (id === 'di-box') {
+    department = 'audio'; category = 'stageboxes'; sub = 'DI';
+  } else if (id === 'caixa-passiva') {
+    department = 'audio'; category = 'sonorizacao'; sub = 'Caixa passiva';
+  } else if (id === 'conversor-fibra-sdi' || id === 'conversor-fibra-hdmi') {
+    department = 'video'; category = 'conversores'; sub = 'Fibra';
+  } else if (id === 'controlador-dmx') {
+    department = 'iluminacao'; category = 'controle-dmx'; sub = 'Controlador';
+  } else if (id === 'dimmer-dmx') {
+    department = 'iluminacao'; category = 'controle-dmx'; sub = 'Dimmer';
+  } else if (id === 'tally-controller' || id === 'tally-lamp') {
+    department = 'comunicacao'; category = 'tally'; sub = 'Tally';
+  } else if (id === 'intercom-central') {
+    department = 'comunicacao'; category = 'intercom'; sub = 'Central';
+  } else if (id === 'genlock') {
+    department = 'video'; category = 'engenharia'; sub = 'Sincronismo';
+  } else if (id === 'poe-injector') {
+    department = 'rede'; category = 'switches'; sub = 'PoE';
+  } else if (id === 'dock-thunderbolt') {
+    department = 'informatica'; category = 'expansao'; sub = 'Thunderbolt';
   } else if (id === 'local-telao') {
     department = 'projecao'; category = 'telas'; sub = 'Telão';
   } else if (id.startsWith('local-tomada')) {
@@ -188,8 +208,8 @@ export function classify(e) {
         : id.includes('pov') ? 'POV' : 'Camcorder';
     } else if (id.startsWith('switcher')) {
       category = 'switchers';
-      sub = id.includes('16') ? 'Broadcast' : id.includes('sdi') ? 'Profissional'
-        : id.includes('8') ? 'Intermediário' : 'Compacto';
+      sub = id.includes('24') || id.includes('16') ? 'Broadcast' : id.includes('sdi') ? 'Profissional'
+        : id.includes('12') || id.includes('8') ? 'Intermediário' : 'Compacto';
     } else if (id.startsWith('cap-') || id.startsWith('captura-')) {
       category = 'captura'; sub = id.includes('usb') ? 'USB' : 'PCIe';
     } else if (id.startsWith('conv-')) {
@@ -201,13 +221,13 @@ export function classify(e) {
     } else if (id.startsWith('monitor')) {
       category = 'monitoracao';
       sub = id.includes('campo') ? 'Campo' : id.includes('multiview') ? 'Multiview' : 'Estúdio';
-    } else if (id === 'gravador-sdi') {
+    } else if (id.startsWith('gravador-')) {
       category = 'gravacao'; sub = 'Gravador';
-    } else if (id === 'servidor-replay') {
+    } else if (id.startsWith('servidor-replay')) {
       category = 'replay'; sub = 'Servidor';
-    } else if (id === 'gerador-caracteres') {
+    } else if (id.startsWith('gerador-caracteres')) {
       category = 'graficos'; sub = 'Gerador de caracteres';
-    } else if (id === 'servidor-playback') {
+    } else if (id.startsWith('servidor-playback')) {
       category = 'playback'; sub = 'Servidor';
     } else if (id === 'teleprompter') {
       category = 'prompter'; sub = 'Teleprompter';
@@ -252,14 +272,16 @@ export function classify(e) {
       department = 'audio'; category = 'mesas'; sub = id.includes('digital') ? 'Digital' : 'Analógica';
     } else if (id.startsWith('interface')) {
       department = 'audio'; category = 'interfaces'; sub = 'Interface';
-    } else if (id === 'splitter-mic' || id === 'stagebox-analogico' || id === 'dist-audio') {
+    } else if (id.startsWith('splitter-mic') || id.startsWith('stagebox') || id === 'dist-audio' || id === 'di-passivo') {
       department = 'audio'; category = 'stageboxes';
-      sub = id === 'splitter-mic' ? 'Splitter' : id === 'stagebox-analogico' ? 'Stagebox' : 'Distribuidor';
-    } else if (id === 'caixa-ativa' || id === 'subwoofer') {
-      department = 'audio'; category = 'sonorizacao'; sub = id === 'subwoofer' ? 'Subwoofer' : 'Caixa ativa';
+      sub = id.includes('splitter') ? 'Splitter' : id.startsWith('stagebox') ? 'Stagebox'
+        : id === 'di-passivo' ? 'DI' : 'Distribuidor';
+    } else if (id.startsWith('caixa-ativa') || id === 'subwoofer' || id === 'amp-palco') {
+      department = 'audio'; category = 'sonorizacao';
+      sub = id === 'subwoofer' ? 'Subwoofer' : id === 'amp-palco' ? 'Amplificador' : 'Caixa ativa';
     } else if (id === 'monitor-palco') {
       department = 'audio'; category = 'retorno'; sub = 'Monitor de palco';
-    } else if (id === 'sistema-in-ear' || id === 'receptor-iem') {
+    } else if (id.startsWith('sistema-in-ear') || id === 'receptor-iem') {
       department = 'audio'; category = 'retorno'; sub = 'In-ear';
     } else if (id === 'fone') {
       department = 'audio'; category = 'retorno'; sub = 'Fone';
@@ -273,15 +295,16 @@ export function classify(e) {
   } else if (e.cat === 'Rede') {
     department = 'rede';
     if (id === 'roteador' || id.startsWith('switch-rede')) { category = 'switches'; sub = id === 'roteador' ? 'Roteador' : 'Switch'; }
-    else if (id === 'modem-4g') { category = 'redundancia'; sub = 'Modem'; }
+    else if (id === 'modem-4g' || id === 'modem-bonding') { category = 'redundancia'; sub = id === 'modem-bonding' ? 'Bonding' : 'Modem'; }
+    else if (id.startsWith('decoder-')) { category = 'encoders'; sub = 'Decoder'; }
   } else if (e.cat === 'Energia') {
     department = 'energia';
-    if (id === 'regua') { category = 'distribuicao-eletrica'; sub = 'Régua'; }
-    else if (id === 'nobreak') { category = 'nobreaks'; sub = 'Nobreak'; }
+    if (id.startsWith('regua')) { category = 'distribuicao-eletrica'; sub = 'Régua'; }
+    else if (id.startsWith('nobreak')) { category = 'nobreaks'; sub = 'Nobreak'; }
     else if (id === 'pilhas') { category = 'baterias'; sub = 'Pilhas'; }
-    else if (id === 'gerador') { category = 'geradores'; sub = 'Gerador'; }
+    else if (id.startsWith('gerador')) { category = 'geradores'; sub = 'Gerador'; }
   } else if (e.cat === 'Suporte e equipe') {
-    if (id === 'tripe' || id === 'pedestal' || id === 'monope') {
+    if (id === 'tripe' || id === 'tripe-pesado' || id === 'pedestal' || id === 'monope') {
       department = 'suportes'; category = 'cameras';
       sub = id === 'pedestal' ? 'Pedestal' : id === 'monope' ? 'Monopé' : 'Tripé';
     } else if (id === 'gimbal' || id === 'slider' || id === 'grua') {
@@ -291,11 +314,11 @@ export function classify(e) {
       department = 'suportes'; category = 'microfones'; sub = 'Pedestal de microfone';
     } else if (id === 'suporte-monitor') {
       department = 'suportes'; category = 'cameras'; sub = 'Suporte de monitor';
-    } else if (id === 'rack-12u') {
+    } else if (id.startsWith('rack-')) {
       department = 'estrutura'; category = 'racks'; sub = 'Rack';
     } else if (id === 'case-rack') {
       department = 'estrutura'; category = 'cases'; sub = 'Case';
-    } else if (id === 'truss') {
+    } else if (id.startsWith('truss')) {
       department = 'estrutura'; category = 'truss'; sub = 'Truss';
     } else if (id === 'tela-projecao') {
       department = 'projecao'; category = 'telas'; sub = 'Telão';
@@ -310,6 +333,9 @@ export function classify(e) {
   const outs = signalPorts.filter((p) => p.dir === 'out').length;
   const capacity = kind === 'professional' ? 'Diária' : kind === 'support' ? 'Suporte'
     : id === 'nobreak' ? '4 tomadas'
+    : id === 'regua-8' ? '8 tomadas'
+    : id === 'nobreak-2kva' ? '6 tomadas'
+    : id === 'gerador-8' ? '8 tomadas'
     : ins || outs ? `${ins} entrada${ins === 1 ? '' : 's'} · ${outs} saída${outs === 1 ? '' : 's'}`
     : null;
   return {
