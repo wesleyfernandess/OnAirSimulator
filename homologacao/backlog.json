@@ -1,6 +1,6 @@
 {
     "version":  1,
-    "updatedAt":  "2026-12-05T02:12:17.1787146-03:00",
+    "updatedAt":  "2026-12-05T02:25:05.4968717-03:00",
     "tasks":  [
                   {
                       "id":  "AUTO-001",
@@ -269,7 +269,7 @@
                       "area":  "modos",
                       "priority":  "P3",
                       "title":  "Sandbox de montagem livre",
-                      "status":  "PENDING",
+                      "status":  "VALIDATED",
                       "dependsOn":  [
                                         "P1-002"
                                     ],
@@ -279,7 +279,10 @@
                                 ],
                       "acceptance":  "Sem briefing obrigatorio; nao gera XP/dinheiro de campanha.",
                       "evidence":  [
-
+                                       "184867b",
+                                       "src/data/sandbox.js",
+                                       "src/ui/sandbox.js",
+                                       "tests/sandbox.test.mjs"
                                    ]
                   },
                   {
