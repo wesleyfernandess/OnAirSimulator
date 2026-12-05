@@ -39,6 +39,22 @@ import {
 
 const stepIds = CYCLE_STEPS.map((item) => item.id);
 const findStep = (cycle, id) => cycle.steps.find((item) => item.id === id);
+const CONTRACT_PAYLOADS = {
+  visita: { ok: true, score: 1, correct: ['energia'], constraints: {} },
+  montagem: { devices: [], cables: [], onAir: true, problems: [] },
+  ensaio: { ok: true, stable: true, score: 100, failures: [], injected: [] },
+  operacao: { ok: true, program: 'cam1', preview: 'cam2', onAir: true, commands: 8 },
+  'fechamento-financeiro': { eventId: 'f1', revenue: 5000, totalExpenses: 3200, profit: 1800, margin: 0.36, lines: [] },
+  avaliacao: { passed: true, score: 92, runId: 'RUN-7', feedback: 'ok' },
+};
+const CONTRACT_FNS = { visita: linkVisit, montagem: linkBench, ensaio: linkRehearsal,
+  operacao: linkOperation, 'fechamento-financeiro': linkFinance, avaliacao: linkAssessment };
+function resolveStep(cycle, id) {
+  const link = CONTRACT_FNS[id];
+  if (link) return link(cycle, CONTRACT_PAYLOADS[id]);
+  return advanceCycle(cycle, id, { kind: 'manual', source: 'player', label: 'evidência ' + id });
+}
+
 
 function resolveBefore(cycle, targetId) {
   let current = cycle;
@@ -49,7 +65,7 @@ function resolveBefore(cycle, targetId) {
     const step = findStep(current, id);
     const result = step.optional
       ? skipStep(current, id, `preparação do teste: ${id}`)
-      : advanceCycle(current, id, `evidência de ${id}`);
+      : resolveStep(current, id);
     assert.equal(result.ok, true, `falha ao resolver ${id}: ${result.reason}`);
     current = result.cycle;
   }
@@ -332,7 +348,7 @@ test('resumo: ciclo fecha quando todas as etapas são resolvidas', () => {
     const step = findStep(cycle, id);
     const result = step.optional
       ? skipStep(cycle, id, `opcional ${id}`)
-      : advanceCycle(cycle, id, `evidência ${id}`);
+      : resolveStep(cycle, id);
     assert.equal(result.ok, true, `${id}: ${result.reason}`);
     cycle = result.cycle;
   }

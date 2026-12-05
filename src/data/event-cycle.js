@@ -265,6 +265,15 @@ export function advanceCycle(cycle, stepId, evidence) {
   const normalized = normalizeEvidence(evidence, stepId);
   if (!normalized) return { cycle: base, ok: false, reason: 'missing-evidence', stepId };
 
+  // Etapas com contrato de módulo não podem ser concluídas por texto escrito à
+  // mão (D04): evidência precisa vir de validateVisit/bench/ensaio/operação/
+  // fechamento/avaliação. As demais etapas permanecem como registro manual,
+  // explicitamente marcado na origem.
+  if (LINK_CONTRACTS[stepId]
+      && (typeof evidence === 'string' || normalized.source === 'manual')) {
+    return { cycle: base, ok: false, reason: 'contract-evidence', stepId };
+  }
+
   const target = base.steps.find((entry) => entry.id === stepId);
   const updated = base.steps.map((entry) => (
     entry.id === stepId

@@ -213,9 +213,16 @@ export function runProductionDemo(flow) {
     if (!r.ok && step.status !== 'complete') flow.failures.push({ step: step.id, reason: r.reason });
   }
 
+  // D06: toda evidência criada por esta rotina é explicitamente sintética;
+  // uma partida/estação real deve chegar por advanceProduction com source próprio.
+  for (const step of flow.cycle.steps) {
+    if (step.evidence) step.evidence.demo = true;
+  }
+
   return {
     ok: flow.failures.length === 0 && cycleSummary(flow.cycle).complete,
     failures: flow.failures,
+    provenance: 'demo',
     cycle: flow.cycle,
     summary: cycleSummary(flow.cycle),
     technical: {
@@ -232,6 +239,7 @@ export function productionOverview(result) {
   if (!result) return null;
   return {
     ok: result.ok,
+    provenance: result.provenance || null,
     progress: result.summary?.progress ?? null,
     failures: result.failures,
     technical: result.technical,

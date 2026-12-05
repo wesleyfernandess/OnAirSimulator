@@ -16,7 +16,23 @@ import {
   advanceCycle,
   skipStep,
   unlockChapter,
+  linkVisit,
+  linkBench,
+  linkRehearsal,
+  linkOperation,
+  linkFinance,
+  linkAssessment,
 } from '../data/event-cycle.js';
+
+// Etapas com módulo de origem: a UI prefere evidência real ao texto digitado.
+export const LINK_BY_STEP = Object.freeze({
+  visita: linkVisit,
+  montagem: linkBench,
+  ensaio: linkRehearsal,
+  operacao: linkOperation,
+  'fechamento-financeiro': linkFinance,
+  avaliacao: linkAssessment,
+});
 
 export const EVENT_CYCLE_UI_VERSION = 1;
 export const CYCLE_STORAGE_PREFIX = 'onair-ciclo-evento-';
@@ -209,7 +225,12 @@ export function mountEventCycle(options = {}) {
     summary() { return cycleSummary(cycle); },
     advance(stepId, evidence) {
       if (destroyed) return false;
-      const result = advanceCycle(cycle, stepId, evidence);
+      const link = LINK_BY_STEP[stepId];
+      const payload = link && typeof opts.getEvidence === 'function'
+        ? opts.getEvidence(stepId, cycle) : null;
+      const result = link && payload
+        ? link(cycle, payload)
+        : advanceCycle(cycle, stepId, evidence);
       if (result.ok) {
         cycle = result.cycle;
         drafts.delete(stepId);
@@ -220,6 +241,8 @@ export function mountEventCycle(options = {}) {
           'already-done': 'Esta etapa já foi registrada.',
           'missing-evidence': 'Informe uma evidência antes de avançar.',
           'chapter-locked': 'Esta etapa ainda está bloqueada pelo capítulo.',
+          'contract-evidence': 'Esta etapa exige evidência do módulo responsável, não texto livre.',
+          'invalid-evidence': 'A evidência do módulo está incompleta.',
           dependencies: 'Conclua as etapas anteriores antes desta.',
         }[result.reason] || 'Não foi possível avançar.');
       }

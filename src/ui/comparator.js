@@ -201,7 +201,7 @@ export function comparisonHtml(result) {
 
 // UI autocontida: dois campos JSON lado a lado, comparação e resultado.
 export function mountComparator({ doc = globalThis.document, win = globalThis.window, host = null,
-  catalog = CATALOG, getBench = null, getSolutions = null } = {}) {
+  catalog = CATALOG, getBench = null, getSolutions = null, briefing = null } = {}) {
   if (!doc || !doc.createElement) return { el: null, compare: () => null, render: () => {}, destroy: () => {} };
   const styleId = 'onair-comparator-style';
   if (!doc.getElementById(styleId)) {
@@ -249,7 +249,7 @@ export function mountComparator({ doc = globalThis.document, win = globalThis.wi
     let a, b;
     try { a = JSON.parse(fieldA.value || '{}'); b = JSON.parse(fieldB.value || '{}'); }
     catch { out.textContent = 'JSON inválido: confira os dois campos.'; return null; }
-    const result = compareSolutions(a, b, { catalog });
+    const result = compareSolutions(a, b, { catalog, briefing });
     out.innerHTML = comparisonHtml(result);
     return result;
   };
