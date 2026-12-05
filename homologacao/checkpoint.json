@@ -7,10 +7,10 @@
   "prUrl": "https://github.com/wesleyfernandess/OnAirSimulator/pull/30",
   "status": "READY_FOR_REVIEW",
   "done": false,
-  "session": 15,
-  "currentTask": "P5-002",
-  "nextTask": "ONLINE-005",
-  "lastCommit": "0c0d12b",
+  "session": 16,
+  "currentTask": "P2-006",
+  "nextTask": "P2-006",
+  "lastCommit": "e54f9c2",
   "lastStableCommit": "9ffc33c",
   "tests": {
     "node": "246/246",
@@ -21,7 +21,7 @@
     "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
   ],
   "notes": "Entrega grande no PR #30: carreira A1-A8 (A1 mais simples que A2), B1-B2, taxonomia de 12 departamentos, Equipe, catálogo contextual, 60 fases, 420 itens, 24 tipos de porta com programa/controle separados, Academia 20, SOS 20, inspector, recordes, 10 certificações, teste prático de corte e fundação online local validada. OTP público, SMTP, sync real, ranking server-side, planta e operação integrada permanecem no backlog e/ou dependem de projeto Supabase autorizado.",
-  "updatedAt": "2026-12-05T20:00:00.000Z",
+  "updatedAt": "2026-12-05T15:20:24.429Z",
   "autonomy": {
     "supervisorTest": "PASS mock (2 sessões) + PASS real OpenCode (2 sessões)",
     "executor": "OpenCode real; Claude Code com auth inválida",
@@ -46,7 +46,11 @@
     "icons": 191
   },
   "difficulty": {
-    "profiles": ["facil", "normal", "profissional"],
+    "profiles": [
+      "facil",
+      "normal",
+      "profissional"
+    ],
     "default": "normal",
     "training": "travado no primeiro dia e nas fases guiadas",
     "recommended": "fácil até nível 3; normal até 16; profissional a partir de 17",
@@ -108,8 +112,41 @@
       "Esportes",
       "Televisão"
     ],
-    "newPhases": ["c1-esports", "c2-aula-magna", "c3-feira-negocios", "c4-show-acustico", "c5-podcast-plateia", "c6-treinamento-encoder", "c7-telejornal-gc", "c8-festival-led", "c9-movel-esportiva", "c10-externa-4g", "c11-formatura-telao", "c12-podcast-ifb", "c13-documentario-campo", "c14-cozinha-ao-vivo", "c15-arena-esports-2", "c16-congresso-hibrido", "c17-casamento-externo", "c18-comedia-clube", "c19-telemedicina", "c20-aula-remota", "c21-leilao-arte", "c22-desfile-moda", "c23-feira-agro", "c24-culto-natal", "c25-final-campeonato", "c26-festival-inverno", "c27-opera-legendas", "c28-apuracao-eleitoral", "c29-formatura-militar", "c30-final-esportiva"],
-    "localRecording": ["b1-gravacao"],
+    "newPhases": [
+      "c1-esports",
+      "c2-aula-magna",
+      "c3-feira-negocios",
+      "c4-show-acustico",
+      "c5-podcast-plateia",
+      "c6-treinamento-encoder",
+      "c7-telejornal-gc",
+      "c8-festival-led",
+      "c9-movel-esportiva",
+      "c10-externa-4g",
+      "c11-formatura-telao",
+      "c12-podcast-ifb",
+      "c13-documentario-campo",
+      "c14-cozinha-ao-vivo",
+      "c15-arena-esports-2",
+      "c16-congresso-hibrido",
+      "c17-casamento-externo",
+      "c18-comedia-clube",
+      "c19-telemedicina",
+      "c20-aula-remota",
+      "c21-leilao-arte",
+      "c22-desfile-moda",
+      "c23-feira-agro",
+      "c24-culto-natal",
+      "c25-final-campeonato",
+      "c26-festival-inverno",
+      "c27-opera-legendas",
+      "c28-apuracao-eleitoral",
+      "c29-formatura-militar",
+      "c30-final-esportiva"
+    ],
+    "localRecording": [
+      "b1-gravacao"
+    ],
     "tests": "246/246 unitárias + 304/304 navegador"
   },
   "catalog": {
@@ -118,10 +155,26 @@
     "teamTab": true,
     "contextual": "A1-A8 e B1-B2",
     "variants": [
-      "switcher-sdi-16", "cap-hdmi-8", "dist-hdmi-8", "mesa-digital-48", "switch-rede-16",
-      "nobreak", "projetor", "painel-led", "rack-12u", "case-rack",
-      "gerador", "dist-sdi-8", "cap-sdi-8", "switch-rede-24", "slider", "grua",
-      "suporte-monitor", "truss", "tela-projecao", "processadora-led"
+      "switcher-sdi-16",
+      "cap-hdmi-8",
+      "dist-hdmi-8",
+      "mesa-digital-48",
+      "switch-rede-16",
+      "nobreak",
+      "projetor",
+      "painel-led",
+      "rack-12u",
+      "case-rack",
+      "gerador",
+      "dist-sdi-8",
+      "cap-sdi-8",
+      "switch-rede-24",
+      "slider",
+      "grua",
+      "suporte-monitor",
+      "truss",
+      "tela-projecao",
+      "processadora-led"
     ],
     "professionals": 17,
     "tests": "47/47 catálogo + 4/4 expansão + 22/22 navegador"
