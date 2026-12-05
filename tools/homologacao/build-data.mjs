@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { EQUIPMENT, CATALOG, CATEGORIES } from '../../src/data/equipment.js';
 import { DEPARTMENTS } from '../../src/data/taxonomy.js';
+import { CERTIFICATIONS } from '../../src/data/certifications.js';
 import { ALL_PHASES, CHAPTERS, recommendedDifficulty } from '../../src/data/briefings.js';
 import { REFERENCES } from '../../src/data/solutions.js';
 import { PORTS } from '../../src/data/ports.js';
@@ -113,6 +114,7 @@ const data = {
   },
   categories: CATEGORIES,
   departments: DEPARTMENTS,
+  certifications: CERTIFICATIONS.map((c) => ({ id: c.id, name: c.name, desc: c.desc, phases: c.phases.length })),
   chapters: CHAPTERS,
   ports: Object.fromEntries(Object.entries(PORTS).map(([k, v]) => [k, { label: v.label, color: v.color, cost: v.cost, desc: v.desc }])),
   equipment,

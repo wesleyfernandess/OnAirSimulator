@@ -169,6 +169,62 @@ const tasks = [
     evidence: []
   },
   {
+    id: 'P2-010', area: 'campanha', priority: 'P2',
+    title: 'Fases C7-C12 e campanha de 42 fases',
+    status: 'RUNNING', dependsOn: ['P1-015'],
+    files: ['src/data/campaign3.js', 'src/data/briefings.js', 'src/data/solutions.js', 'tests/campaign3.test.mjs'],
+    acceptance: 'Seis fases novas com eixo próprio, ref/alt, 3 estrelas, verba, findProblem nulo e testes.',
+    evidence: []
+  },
+  {
+    id: 'P2-011', area: 'catalogo', priority: 'P2',
+    title: 'Ampliar catálogo para ~152 itens com variantes reais',
+    status: 'RUNNING', dependsOn: ['P1-012'],
+    files: ['src/data/equipment.js', 'src/data/taxonomy.js', 'src/data/roles.js', 'tests/catalog.test.mjs'],
+    acceptance: 'Cerca de 30 variantes funcionais, portas/capacidades reais, taxonomia válida e testes.',
+    evidence: []
+  },
+  {
+    id: 'P2-012', area: 'interface', priority: 'P2',
+    title: 'Inspector de equipamento e painel de recordes',
+    status: 'RUNNING', dependsOn: ['P1-010'],
+    files: ['src/ui/inspector.js', 'src/ui/records.js', 'tests/e2e/qa_inspector.py', 'tests/e2e/qa_records.py'],
+    acceptance: 'Inspector derivado do modelo, portas/estado/conexões, recordes e certificações sem dados inventados.',
+    evidence: []
+  },
+  {
+    id: 'P2-013', area: 'carreira', priority: 'P2',
+    title: 'Certificações internas por competência',
+    status: 'VALIDATED', dependsOn: ['P1-008'],
+    files: ['src/data/certifications.js', 'src/ui/app.js', 'tests/certifications.test.mjs', 'tests/e2e/qa_certifications.py'],
+    acceptance: 'Certificações com fases existentes, progresso, badges na carreira e QA.',
+    evidence: ['tests/certifications.test.mjs', 'tests/e2e/qa_certifications.py']
+  },
+  {
+    id: 'P2-014', area: 'campanha', priority: 'P2',
+    title: 'Campanha de ~60 fases',
+    status: 'PENDING', dependsOn: ['P2-010'],
+    files: ['src/data/campaign3.js', 'src/data/campaign4.js'],
+    acceptance: 'Completar as fases restantes com eixos próprios e QA.',
+    evidence: []
+  },
+  {
+    id: 'P2-015', area: 'catalogo', priority: 'P2',
+    title: 'Biblioteca de ~400 itens',
+    status: 'PENDING', dependsOn: ['P2-011'],
+    files: ['src/data/equipment.js', 'src/data/taxonomy.js'],
+    acceptance: 'Expandir famílias com capacidade real e registrar o que depende de motor novo.',
+    evidence: []
+  },
+  {
+    id: 'P2-016', area: 'operacao', priority: 'P2',
+    title: 'Planta 2D, ensaio, imprevistos e operação integrada',
+    status: 'PENDING', dependsOn: ['P2-012'],
+    files: ['src/ui/', 'src/engine/', 'simulador-corte/'],
+    acceptance: 'Planta compartilhando IDs, ensaio, falhas reproduzíveis e fontes reais no corte.',
+    evidence: []
+  },
+  {
     id: 'P5-002', area: 'entrega', priority: 'P5',
     title: 'PR único consolidado para o Wesley',
     status: 'PENDING', dependsOn: ['P1-015', 'P2-004', 'ONLINE-003'],

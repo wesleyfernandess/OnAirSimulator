@@ -42,6 +42,7 @@ with sync_playwright() as p:
     metrics = page.inner_text('#metrics')
     check('métrica de equipamentos', str(EQ) in metrics)
     check('métrica de fases', str(PHASES) in metrics)
+    check('métrica de certificações', 'certificações' in metrics.lower())
     check(f'testes {TESTS}', TESTS in metrics)
     page.screenshot(path=os.path.join(OUT, 'portal-desktop.png'), full_page=True)
 
