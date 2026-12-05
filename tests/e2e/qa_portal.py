@@ -1,10 +1,14 @@
 """QA do portal de homologacao com Playwright/Chromium.
 Uso: python -m http.server <porta> (raiz) e QA_PORT=<porta> python tests/e2e/qa_portal.py.
 Grava screenshots em homologacao/evidencias/."""
-import os, sys
+import json, os, sys
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+DATA = json.load(open(os.path.join(ROOT, 'homologacao', 'data.json'), encoding='utf-8'))
+EQ = DATA['counts']['equipment']
+PHASES = DATA['counts']['phases']
+TESTS = f"{DATA['tests']['pass']}/{DATA['tests']['pass'] + DATA['tests']['fail']}"
 PORT = os.environ.get('QA_PORT')
 if not PORT:
     port_file = os.path.join(ROOT, 'homologacao', 'server.port')
@@ -36,9 +40,9 @@ with sync_playwright() as p:
 
     check('portal carrega', 'Homologação' in page.title())
     metrics = page.inner_text('#metrics')
-    check('métrica de equipamentos', '82' in metrics)
-    check('métrica de fases', '10' in metrics)
-    check('testes 95/95', '95/95' in metrics)
+    check('métrica de equipamentos', str(EQ) in metrics)
+    check('métrica de fases', str(PHASES) in metrics)
+    check(f'testes {TESTS}', TESTS in metrics)
     page.screenshot(path=os.path.join(OUT, 'portal-desktop.png'), full_page=True)
 
     page.click('button[data-tab="equipment"]')
@@ -48,7 +52,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(250)
     eq = page.inner_text('#equipGrid')
     check('busca do portal encontra PTZ', 'Câmera PTZ' in eq)
-    check('contador filtra', '2 de 82' in page.inner_text('#equipCount').lower())
+    check('contador filtra', f'2 de {EQ}' in page.inner_text('#equipCount').lower())
     page.screenshot(path=os.path.join(OUT, 'portal-equipamentos.png'), full_page=True)
 
     page.click('button[data-tab="phases"]')
@@ -61,7 +65,7 @@ with sync_playwright() as p:
 
     page.click('button[data-tab="tests"]')
     page.wait_for_timeout(400)
-    check('aba testes mostra node', '95' in page.inner_text('#nodeTests'))
+    check('aba testes mostra node', str(DATA['tests']['pass']) in page.inner_text('#nodeTests'))
     check('evidência visual carregada', page.locator('#evidenceGrid img').first.evaluate('img => img.complete && img.naturalWidth > 0'))
 
     page.click('button[data-tab="dev"]')

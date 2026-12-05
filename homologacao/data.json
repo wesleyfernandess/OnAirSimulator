@@ -1,10 +1,10 @@
 {
   "project": "OnAirSimulator",
   "portal": "Homologacao",
-  "generatedAt": "2026-12-05T04:04:38.890Z",
+  "generatedAt": "2026-12-05T04:24:21.310Z",
   "branch": "eddy/homologacao-expansao",
-  "commit": "db27f79",
-  "commitDate": "2026-12-05T01:04:01-03:00",
+  "commit": "efe398b",
+  "commitDate": "2026-12-05T01:23:51-03:00",
   "baseline": "a1bfbaa",
   "checkpoint": {
     "version": 1,
@@ -13,20 +13,20 @@
     "baseline": "a1bfbaa",
     "status": "RUNNING",
     "done": false,
-    "session": 0,
-    "currentTask": "HOM-004",
-    "nextTask": "P1-001",
-    "lastCommit": "a1bfbaa",
-    "lastStableCommit": "a1bfbaa",
+    "session": 4,
+    "currentTask": "P1-002",
+    "nextTask": "P1-003",
+    "lastCommit": "d59e29b",
+    "lastStableCommit": "d59e29b",
     "tests": {
-      "node": "95/95",
+      "node": "102/102",
       "browser": "14/14 jogo; 17/17 portal"
     },
     "blockers": [
       "Claude Code CLI sem autenticacao valida neste ambiente (Invalid API key). Usar perfil OpenCode."
     ],
-    "notes": "Supervisor, continuidade mock e real, portal, launcher e pacote ZIP local validados. Proxima frente: conteudo (P1-001), sem tocar no PR #27.",
-    "updatedAt": "2026-12-05T01:03:43.2367200-03:00",
+    "notes": "4 sessoes autonomas: P1-001 (+5 equipamentos, commit b70f367) e P1-002 (Fase 11 com referencia/alternativa, commit d59e29b). 102/102 testes, QA 14/14 jogo e 17/17 portal. Proxima frente: P1-003 (mais fases).",
+    "updatedAt": "2026-12-05T01:24:04.6034918-03:00",
     "autonomy": {
       "supervisorTest": "PASS mock (2 sessoes) + PASS real OpenCode (2 sessoes)",
       "executor": "OpenCode real; Claude Code com auth invalida",
@@ -34,11 +34,17 @@
       "portal": "http://127.0.0.1:61951/homologacao/index.html",
       "evidence": "homologacao/evidencias/autonomy-test.json"
     },
-    "package": "release-homologacao/OnAirSimulator-Homologacao.zip"
+    "package": "release-homologacao/OnAirSimulator-Homologacao.zip",
+    "counts": {
+      "equipment": 87,
+      "selectable": 82,
+      "phases": 11,
+      "icons": 191
+    }
   },
   "backlog": {
     "version": 1,
-    "updatedAt": "2026-12-05T01:04:38.2483880-03:00",
+    "updatedAt": "2026-12-05T01:24:12.9700521-03:00",
     "tasks": [
       {
         "id": "AUTO-001",
@@ -164,7 +170,7 @@
         "area": "catalogo",
         "priority": "P1",
         "title": "Expandir catalogo com equipamentos funcionais e sem duplicacao",
-        "status": "PENDING",
+        "status": "VALIDATED",
         "dependsOn": [
           "AUTO-002"
         ],
@@ -174,14 +180,17 @@
           "tests/catalog.test.mjs"
         ],
         "acceptance": "Nesta sessao, adicionar no maximo 5 equipamentos funcionais, sem duplicar funcao existente; portas validas, icone existente, teste e commit local.",
-        "evidence": []
+        "evidence": [
+          "b70f367",
+          "tests/catalog.test.mjs"
+        ]
       },
       {
         "id": "P1-002",
         "area": "campanha",
         "priority": "P1",
         "title": "Adicionar fases com referencia, alternativa e teste",
-        "status": "PENDING",
+        "status": "IMPLEMENTED",
         "dependsOn": [
           "P1-001"
         ],
@@ -190,7 +199,28 @@
           "src/data/solutions.js",
           "tests/catalog.test.mjs"
         ],
-        "acceptance": "Cada fase passa com 3 estrelas, verba e findProblem nulo.",
+        "acceptance": "F11 entregue e validada; o lote de fases continua em P1-003.",
+        "evidence": [
+          "d59e29b",
+          "src/data/briefings.js",
+          "src/data/solutions.js"
+        ]
+      },
+      {
+        "id": "P1-003",
+        "area": "campanha",
+        "priority": "P1",
+        "title": "Adicionar F12 leilao e F13 casamento com referencia, alternativa e teste",
+        "status": "PENDING",
+        "dependsOn": [
+          "P1-002"
+        ],
+        "files": [
+          "src/data/briefings.js",
+          "src/data/solutions.js",
+          "tests/catalog.test.mjs"
+        ],
+        "acceptance": "Cada fase passa com 3 estrelas, verba, findProblem nulo e alternativa diferente; evitar sobreposicao com F5 show.",
         "evidence": []
       },
       {
@@ -309,14 +339,14 @@
     ]
   },
   "counts": {
-    "equipment": 82,
-    "selectable": 77,
+    "equipment": 87,
+    "selectable": 82,
     "fixed": 5,
     "categories": 6,
-    "phases": 10,
-    "roles": 43,
+    "phases": 11,
+    "roles": 44,
     "icons": 191,
-    "referencedIcons": 81,
+    "referencedIcons": 86,
     "missingIcons": 0
   },
   "categories": [
@@ -1422,7 +1452,7 @@
       "price": 60,
       "roles": [],
       "desc": "Recebe a saída da mesa de som (XLR) e distribui o retorno para até 4 fones, cada um com volume próprio.",
-      "img": "audio/distribuidor-audio",
+      "img": "audio/interface-audio",
       "icon": "iface",
       "fixed": false,
       "ports": [
@@ -4075,6 +4105,213 @@
       "iconOk": true
     },
     {
+      "id": "dist-audio",
+      "name": "Distribuidor de áudio 1 → 4",
+      "cat": "Áudio",
+      "price": 70,
+      "roles": [],
+      "desc": "Copia uma saída XLR para até quatro destinos ao mesmo tempo, como mesa do PA, transmissão, gravador e retorno. Uma saída só liga num lugar; para o mesmo áudio em vários, distribua.",
+      "img": "audio/distribuidor-audio",
+      "icon": "conv",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR"
+        },
+        {
+          "id": "out-xlr-1",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "out-xlr-2",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "out-xlr-3",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 3"
+        },
+        {
+          "id": "out-xlr-4",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 4"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "gravador-audio",
+      "name": "Gravador de áudio 2 canais",
+      "cat": "Áudio",
+      "price": 180,
+      "roles": [
+        "audio-recorder"
+      ],
+      "desc": "Grava a mixagem em cartão ou SSD, fora do caminho da transmissão. Se a live cair, o áudio do evento continua salvo para conferência e backup.",
+      "img": "audio/gravador-audio-rack",
+      "icon": "card",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "in-xlr-2",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "da-sdi",
+      "name": "Distribuidor SDI 1 → 4",
+      "cat": "Vídeo",
+      "price": 110,
+      "roles": [],
+      "desc": "Copia uma saída SDI para até quatro destinos de uma vez: corte, monitor, gravador e retorno. Uma saída de câmera só liga num lugar; para o mesmo sinal em vários, distribua.",
+      "img": "hdmi/distribuidor-hdmi",
+      "icon": "conv",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-sdi-1",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI"
+        },
+        {
+          "id": "out-sdi-1",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 1"
+        },
+        {
+          "id": "out-sdi-2",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 2"
+        },
+        {
+          "id": "out-sdi-3",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 3"
+        },
+        {
+          "id": "out-sdi-4",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 4"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "monitor-campo",
+      "name": "Monitor de campo 7\"",
+      "cat": "Vídeo",
+      "price": 80,
+      "roles": [
+        "monitor"
+      ],
+      "desc": "Monitor pequeno preso na câmera para o operador ver o enquadramento. Funciona a pilha, então não precisa de tomada no meio do salão.",
+      "img": "video/monitor-campo",
+      "icon": "monitor",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-hdmi-1",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "in-pilha-1",
+          "dir": "in",
+          "type": "pilha",
+          "req": true,
+          "label": "Pilha"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "captura-sdi-usb",
+      "name": "Captura SDI → USB",
+      "cat": "Vídeo",
+      "price": 90,
+      "roles": [],
+      "desc": "Transforma uma câmera SDI numa entrada USB para o notebook. Use quando o computador não tem slot PCIe para uma placa de captura.",
+      "img": "video/captura-externa-usb",
+      "icon": "conv",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-sdi-1",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI"
+        },
+        {
+          "id": "out-usb-1",
+          "dir": "out",
+          "type": "usb",
+          "req": false,
+          "label": "USB"
+        }
+      ],
+      "iconOk": true
+    },
+    {
       "id": "local-tomada",
       "name": "Tomada do local",
       "cat": "Local",
@@ -5143,14 +5380,112 @@
           "hint": "A mesa analógica de 8 canais cobre os 4 microfones. O dinheiro extra vai para o encoder e a equipe."
         }
       ]
+    },
+    {
+      "id": "f11-formatura",
+      "title": "Fase 11 · Formatura no teatro",
+      "client": "Faculdade São Rafael · cerimônia de colação de grau",
+      "minLevel": 11,
+      "budget": 4950,
+      "summary": "Colação de grau de 2h30 no teatro da cidade, com 60 formandos e a família na plateia. O cerimonial do teatro já opera o som das falas e da banda; a produtora leva as câmeras, o corte, a transmissão e a gravação em áudio da leitura dos nomes.",
+      "reqCount": 14,
+      "referenceCost": 4303,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "cams",
+          "label": "3 câmeras chegando no ar",
+          "type": "reach",
+          "hint": "Plano geral do fundo do teatro, câmera do palco e câmera da plateia: três fontes de vídeo no corte."
+        },
+        {
+          "id": "sdi",
+          "label": "2 câmeras longe chegando por SDI",
+          "type": "via",
+          "hint": "As câmeras do fundo do teatro e da plateia estão longe da house mix. Câmera com saída SDI direto na captura, ou câmera HDMI + conversor HDMI → SDI ao lado dela."
+        },
+        {
+          "id": "mixer",
+          "label": "Corte no computador ou mesa",
+          "type": "reach",
+          "hint": "Alguém precisa juntar as três câmeras e mandar o programa para a internet."
+        },
+        {
+          "id": "pa",
+          "label": "Áudio do PA do teatro no ar",
+          "type": "reach",
+          "hint": "A mesa do PA já está na bancada. Leve a saída auxiliar XLR dela até a sua mesa de som."
+        },
+        {
+          "id": "amb",
+          "label": "Aplausos da plateia no ar",
+          "type": "reach",
+          "hint": "Microfone condensador apontado para a plateia, entrando na sua mesa de som."
+        },
+        {
+          "id": "rec-audio",
+          "label": "Gravação em áudio da cerimônia",
+          "type": "fed",
+          "hint": "O gravador de áudio precisa receber som que saiu de um microfone, passando pela sua mesa: grave a mixagem da cerimônia, não uma entrada isolada."
+        },
+        {
+          "id": "retorno",
+          "label": "Retorno no fone da mestre de cerimônias",
+          "type": "fed",
+          "hint": "Fone não liga direto na mesa de som: a saída auxiliar XLR vai para um amplificador de fones, e o fone liga no amplificador."
+        },
+        {
+          "id": "mv",
+          "label": "Multiview para o operador",
+          "type": "monitor",
+          "hint": "Ligue um monitor numa saída do computador ou da mesa de corte. Se a mesa só tem saída SDI, use um monitor com entrada SDI."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "Conte separado o que fica na house mix (computador/mesa, monitor, mesa de som, gravador, amplificador) e o que fica no palco (câmeras)."
+        },
+        {
+          "id": "tripe",
+          "label": "Um tripé por câmera",
+          "type": "perRole",
+          "hint": "A cerimônia é longa: nenhuma câmera fica na mão."
+        },
+        {
+          "id": "op",
+          "label": "Operador de corte contratado",
+          "type": "count",
+          "hint": "Alguém precisa cortar entre palco, plateia e fundo do teatro durante a chamada dos nomes."
+        },
+        {
+          "id": "crew",
+          "label": "2 cinegrafistas para as câmeras",
+          "type": "count",
+          "hint": "Com palco e plateia acontecendo ao mesmo tempo, duas pessoas operando evitam câmera parada."
+        },
+        {
+          "id": "audio",
+          "label": "Técnico de áudio contratado",
+          "type": "count",
+          "hint": "PA, microfone ambiente, gravação e retorno no fone: alguém precisa cuidar do áudio e conferir a gravação."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "Você não paga pelos microfones do palco (o PA do teatro entrega) nem pelo telão. Gaste em câmeras SDI, gravação e equipe."
+        }
+      ]
     }
   ],
   "tests": {
     "ok": true,
-    "pass": 95,
+    "pass": 102,
     "fail": 0,
     "command": "npm test",
-    "logTail": "  type: 'test'\n  ...\n1..95\n# tests 95\n# suites 0\n# pass 95\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 154.485\n"
+    "logTail": "  type: 'test'\n  ...\n1..102\n# tests 102\n# suites 0\n# pass 102\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 160.331\n"
   },
   "browser": {
     "pass": 17,

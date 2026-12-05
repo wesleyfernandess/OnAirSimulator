@@ -1,6 +1,6 @@
 {
     "version":  1,
-    "updatedAt":  "2026-12-05T01:04:38.2483880-03:00",
+    "updatedAt":  "2026-12-05T01:24:12.9700521-03:00",
     "tasks":  [
                   {
                       "id":  "AUTO-001",
@@ -140,7 +140,7 @@
                       "area":  "catalogo",
                       "priority":  "P1",
                       "title":  "Expandir catalogo com equipamentos funcionais e sem duplicacao",
-                      "status":  "PENDING",
+                      "status":  "VALIDATED",
                       "dependsOn":  [
                                         "AUTO-002"
                                     ],
@@ -151,7 +151,8 @@
                                 ],
                       "acceptance":  "Nesta sessao, adicionar no maximo 5 equipamentos funcionais, sem duplicar funcao existente; portas validas, icone existente, teste e commit local.",
                       "evidence":  [
-
+                                       "b70f367",
+                                       "tests/catalog.test.mjs"
                                    ]
                   },
                   {
@@ -159,7 +160,7 @@
                       "area":  "campanha",
                       "priority":  "P1",
                       "title":  "Adicionar fases com referencia, alternativa e teste",
-                      "status":  "PENDING",
+                      "status":  "IMPLEMENTED",
                       "dependsOn":  [
                                         "P1-001"
                                     ],
@@ -168,7 +169,28 @@
                                     "src/data/solutions.js",
                                     "tests/catalog.test.mjs"
                                 ],
-                      "acceptance":  "Cada fase passa com 3 estrelas, verba e findProblem nulo.",
+                      "acceptance":  "F11 entregue e validada; o lote de fases continua em P1-003.",
+                      "evidence":  [
+                                       "d59e29b",
+                                       "src/data/briefings.js",
+                                       "src/data/solutions.js"
+                                   ]
+                  },
+                  {
+                      "id":  "P1-003",
+                      "area":  "campanha",
+                      "priority":  "P1",
+                      "title":  "Adicionar F12 leilao e F13 casamento com referencia, alternativa e teste",
+                      "status":  "PENDING",
+                      "dependsOn":  [
+                                        "P1-002"
+                                    ],
+                      "files":  [
+                                    "src/data/briefings.js",
+                                    "src/data/solutions.js",
+                                    "tests/catalog.test.mjs"
+                                ],
+                      "acceptance":  "Cada fase passa com 3 estrelas, verba, findProblem nulo e alternativa diferente; evitar sobreposicao com F5 show.",
                       "evidence":  [
 
                                    ]
