@@ -78,7 +78,7 @@ with sync_playwright() as p:
     brief = page.inner_text('#brief')
     check('briefing fala em treinamento guiado', 'Treinamento guiado' in brief)
     check('briefing apresenta o instrutor', 'Passo a passo do primeiro dia' in brief)
-    check('briefing explica que a A1 é local', 'não há transmissão nem internet' in brief.lower())
+    check('briefing explica que a A1 é local', 'transmissão nem internet' in brief.lower())
     page.screenshot(path=os.path.join(OUT, 'carreira-inicial-briefing.png'), full_page=True)
     page.evaluate("document.getElementById('bStart').click()")
     page.wait_for_timeout(350)
@@ -92,7 +92,6 @@ with sync_playwright() as p:
 
     add(page, 'lente fixa', 'cam-fixa')
     add(page, 'Tripé de vídeo', 'tripe')
-    add(page, 'Monitor 24', 'monitor')
 
     # Erro de treinamento: saída de energia na saída SDI da câmera. Não pode virar cabo.
     pair(page, '[data-uid^="local-tomada#"][data-port="out-ac-1"]', '[data-uid^="cam-fixa#"][data-port="out-sdi-1"]')
@@ -102,9 +101,8 @@ with sync_playwright() as p:
     page.screenshot(path=os.path.join(OUT, 'carreira-inicial-a1-erro.png'))
 
     pair(page, '[data-uid^="local-tomada#"][data-port="out-ac-1"]', '[data-uid^="cam-fixa#"][data-port="in-ac-1"]')
-    pair(page, '[data-uid^="local-tomada#"][data-port="out-ac-2"]', '[data-uid^="monitor#"][data-port="in-ac-1"]')
 
-    check('checklist da A1 fecha em 4/4', page.inner_text('#reqCount').strip() == '4/4')
+    check('checklist da A1 fecha em 2/2', page.inner_text('#reqCount').strip() == '2/2')
     check('instrutor confirma bancada pronta', 'bancada pronta' in page.inner_text('#coach').lower())
     page.evaluate("document.getElementById('bTest').click()")
     page.wait_for_selector('#result.show')
@@ -130,7 +128,7 @@ with sync_playwright() as p:
     page.reload()
     page.wait_for_timeout(700)
     check('A1 retoma depois de recarregar', 'A1' in page.inner_text('#phase'))
-    check('checklist salvo volta 4/4', page.inner_text('#reqCount').strip() == '4/4')
+    check('checklist salvo volta 2/2', page.inner_text('#reqCount').strip() == '2/2')
 
     # Para testar a promoção sem repetir as oito montagens, a carreira é semeada com A1–A7.
     career = {'version': 2, 'xp': 0, 'money': 0, 'cards': 1,

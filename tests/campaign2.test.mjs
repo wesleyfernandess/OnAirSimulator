@@ -81,7 +81,9 @@ test('campanha 2: não reordena INTRO, OPERATOR nem BRIEFINGS', () => {
   assert.deepEqual(ALL_PHASES.slice(INTRO.length, INTRO.length + OPERATOR.length).map((b) => b.id), OPERATOR.map((b) => b.id));
   const start = INTRO.length + OPERATOR.length;
   assert.deepEqual(ALL_PHASES.slice(start, start + BRIEFINGS.length).map((b) => b.id), BRIEFINGS.map((b) => b.id));
-  assert.deepEqual(ALL_PHASES.slice(start + BRIEFINGS.length).map((b) => b.id), CAMPAIGN2.map((b) => b.id));
+  const after = ALL_PHASES.slice(start + BRIEFINGS.length);
+  assert.deepEqual(after.slice(0, CAMPAIGN2.length).map((b) => b.id), CAMPAIGN2.map((b) => b.id));
+  assert.ok(after.length >= CAMPAIGN2.length, 'campanha 2 não pode desaparecer');
 });
 
 test('campanha 2: referência e alternativa usam equipamentos reais e passam em tudo', () => {

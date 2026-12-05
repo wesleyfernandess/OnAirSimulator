@@ -778,7 +778,6 @@ export function referenceA1() {
   const { devices, cables, add, link } = makeReference();
   const tomada = add('local-tomada'); add('local-internet');
   const cam = add('cam-fixa'); link(tomada, 'out-ac-1', cam, 'in-ac-1', 'ac'); add('tripe');
-  const mon = add('monitor'); link(tomada, 'out-ac-2', mon, 'in-ac-1', 'ac');
   return { devices, cables };
 }
 
@@ -788,7 +787,6 @@ export function alternativeA1() {
   const tomada = add('local-tomada'); add('local-internet');
   const cam = add('cam-mirrorless'); const lente = add('lente'); link(lente, 'out-lente-1', cam, 'in-lente-1', 'lente');
   link(tomada, 'out-ac-1', cam, 'in-ac-1', 'ac'); add('tripe');
-  const mon = add('monitor'); link(tomada, 'out-ac-2', mon, 'in-ac-1', 'ac');
   return { devices, cables };
 }
 
@@ -1753,6 +1751,499 @@ export function alternativeC6() {
   return { devices, cables };
 }
 
+// --- Campanha C7–C12: referências e alternativas ---
+
+// C7: telejornal. Switcher híbrido (câmera broadcast em SDI + câmera fixa, playback e GC em HDMI),
+// teleprompter recebendo o corte, áudio da mesa e encoder separado. Energia: câmeras no palco,
+// 2 réguas + 1 tomada direta na régie.
+export function referenceC7() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), palco = add('local-tomada-palco'), net = add('local-internet');
+  const r1 = add('regua'), r2 = add('regua');
+  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac'); link(tomada, 'out-ac-2', r2, 'in-ac-1', 'ac');
+  const slots = [[tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`]), ...[1, 2, 3, 4].map(i => [r2, `out-ac-${i}`])];
+  const power = (uid) => { const [src, port] = slots.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
+
+  const sw = add('switcher-hibrido'); power(sw);
+  const enc = add('encoder-hdmi'); power(enc);
+  const camBcast = add('cam-broadcast'); add('tripe');
+  link(palco, 'out-ac-1', camBcast, 'in-ac-1', 'ac');
+  const camFixa = add('cam-fixa'); add('tripe');
+  link(palco, 'out-ac-2', camFixa, 'in-ac-1', 'ac');
+  const playback = add('servidor-playback'); power(playback);
+  const gc = add('gerador-caracteres'); power(gc);
+  const prompter = add('teleprompter'); power(prompter);
+  const mon = add('monitor-sdi'); power(mon);
+  const mesa = add('mesa-som'); power(mesa);
+
+  link(camBcast, 'out-sdi-1', sw, 'in-sdi-1', 'sdi');
+  link(camFixa, 'out-hdmi-1', sw, 'in-hdmi-1', 'hdmi');
+  link(playback, 'out-hdmi-1', sw, 'in-hdmi-2', 'hdmi');
+  link(gc, 'out-hdmi-1', sw, 'in-hdmi-3', 'hdmi');
+  link(sw, 'out-hdmi-1', enc, 'in-hdmi-1', 'hdmi');
+  link(enc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  link(sw, 'out-hdmi-2', prompter, 'in-hdmi-1', 'hdmi');
+  link(sw, 'out-sdi-1', mon, 'in-sdi-1', 'sdi');
+
+  const lapel = add('mic-lapela'), mf = add('mic-fio');
+  link(lapel, 'out-xlr-1', mesa, 'in-xlr-1', 'xlr'); link(mf, 'out-xlr-1', mesa, 'in-xlr-2', 'xlr');
+  link(mesa, 'out-xlr-1', sw, 'in-xlr-1', 'xlr');
+  add('operador'); add('operador-gc');
+  return { devices, cables };
+}
+
+// Alternativa C7: computador de corte com placa SDI + placa HDMI no lugar do switcher híbrido.
+// O programa sai do PC para um distribuidor: uma cópia vai ao encoder e a outra ao teleprompter.
+export function alternativeC7() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), palco = add('local-tomada-palco'), net = add('local-internet');
+  const r1 = add('regua'), r2 = add('regua');
+  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac'); link(tomada, 'out-ac-2', r2, 'in-ac-1', 'ac');
+  const slots = [[tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`]), ...[1, 2, 3, 4].map(i => [r2, `out-ac-${i}`])];
+  const power = (uid) => { const [src, port] = slots.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
+
+  const pc = add('pc'); power(pc);
+  const capSdi = add('cap-sdi'); link(capSdi, 'out-pcie-1', pc, 'in-pcie-1', 'pcie');
+  const capHdmi = add('cap-hdmi'); link(capHdmi, 'out-pcie-1', pc, 'in-pcie-2', 'pcie');
+  const camBcast = add('cam-broadcast'); add('tripe'); link(palco, 'out-ac-1', camBcast, 'in-ac-1', 'ac');
+  const conv = add('conv-hdmi-sdi'); power(conv);
+  link(camBcast, 'out-hdmi-1', conv, 'in-hdmi-1', 'hdmi');
+  link(conv, 'out-sdi-1', capSdi, 'in-sdi-1', 'sdi');
+  const camFixa = add('cam-fixa'); add('tripe'); link(palco, 'out-ac-2', camFixa, 'in-ac-1', 'ac');
+  link(camFixa, 'out-hdmi-1', capHdmi, 'in-hdmi-1', 'hdmi');
+  const playback = add('servidor-playback'); power(playback); link(playback, 'out-hdmi-1', capHdmi, 'in-hdmi-2', 'hdmi');
+  const gc = add('gerador-caracteres'); power(gc); link(gc, 'out-hdmi-1', capHdmi, 'in-hdmi-3', 'hdmi');
+
+  const dist = add('dist-hdmi'); power(dist); link(pc, 'out-hdmi-1', dist, 'in-hdmi-1', 'hdmi');
+  const enc = add('encoder-hdmi'); power(enc); link(dist, 'out-hdmi-1', enc, 'in-hdmi-1', 'hdmi');
+  link(enc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  const prompter = add('teleprompter'); power(prompter); link(dist, 'out-hdmi-2', prompter, 'in-hdmi-1', 'hdmi');
+  const mon = add('monitor'); power(mon); link(pc, 'out-hdmi-2', mon, 'in-hdmi-1', 'hdmi');
+
+  const mesa = add('mesa-som'); power(mesa);
+  const lapel = add('mic-lapela'), mf = add('mic-fio');
+  link(lapel, 'out-xlr-1', mesa, 'in-xlr-1', 'xlr'); link(mf, 'out-xlr-1', mesa, 'in-xlr-2', 'xlr');
+  link(mesa, 'out-usb-1', pc, 'in-usb-1', 'usb');
+  add('operador'); add('operador-gc');
+  return { devices, cables };
+}
+
+// C8: festival. Painel de LED com o programa, câmera cinema em SDI, PA (2 caixas + sub) e
+// 2 monitores de palco saindo da mesa digital por distribuidores de áudio.
+export function referenceC8() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), palco = add('local-tomada-palco'), net = add('local-internet');
+  const r1 = add('regua'), r2 = add('regua'), r3 = add('regua');
+  link(palco, 'out-ac-1', r1, 'in-ac-1', 'ac');
+  link(tomada, 'out-ac-1', r2, 'in-ac-1', 'ac'); link(tomada, 'out-ac-2', r3, 'in-ac-1', 'ac');
+  const slots = [...[2, 3, 4].map(i => [palco, `out-ac-${i}`]), ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`]),
+    [tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r2, `out-ac-${i}`]), ...[1, 2, 3, 4].map(i => [r3, `out-ac-${i}`])];
+  const power = (uid) => { const [src, port] = slots.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
+
+  const sw = add('switcher-hibrido'); power(sw);
+  const enc = add('encoder-hdmi'); power(enc);
+  const camCine = add('cam-cinema'), lente = add('lente'); add('tripe'); power(camCine);
+  link(lente, 'out-lente-1', camCine, 'in-lente-1', 'lente');
+  const camFixa = add('cam-fixa'); add('tripe'); power(camFixa);
+  const led = add('painel-led'); power(led);
+  const pa1 = add('caixa-ativa'), pa2 = add('caixa-ativa'), sub = add('subwoofer');
+  const ret1 = add('monitor-palco'), ret2 = add('monitor-palco');
+  const mesa = add('mesa-digital-16'); power(mesa);
+  const rx = add('rx-4ch'); power(rx);
+  const amb = add('mic-amb');
+  const distPa = add('dist-audio'); power(distPa);
+  const distRet = add('dist-audio'); power(distRet);
+  const mon = add('monitor-sdi'); power(mon);
+  [pa1, pa2, sub, ret1, ret2].forEach(power);
+
+  link(camCine, 'out-sdi-1', sw, 'in-sdi-1', 'sdi');
+  link(camFixa, 'out-hdmi-1', sw, 'in-hdmi-1', 'hdmi');
+  link(sw, 'out-hdmi-1', enc, 'in-hdmi-1', 'hdmi'); link(enc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  link(sw, 'out-hdmi-2', led, 'in-hdmi-1', 'hdmi');
+  link(sw, 'out-sdi-1', mon, 'in-sdi-1', 'sdi');
+
+  const tx1 = add('mic-sf'), tx2 = add('mic-sf'), pil1 = add('pilhas'), pil2 = add('pilhas');
+  link(pil1, 'out-pilha-1', tx1, 'in-pilha-1', 'pilha'); link(pil2, 'out-pilha-1', tx2, 'in-pilha-1', 'pilha');
+  link(tx1, 'out-rf-1', rx, 'in-rf-1', 'rf'); link(tx2, 'out-rf-1', rx, 'in-rf-2', 'rf');
+  link(rx, 'out-xlr-1', mesa, 'in-xlr-1', 'xlr'); link(rx, 'out-xlr-2', mesa, 'in-xlr-2', 'xlr');
+  link(amb, 'out-xlr-1', mesa, 'in-xlr-3', 'xlr');
+  link(mesa, 'out-xlr-1', sw, 'in-xlr-1', 'xlr');
+  link(mesa, 'out-xlr-2', distPa, 'in-xlr-1', 'xlr');
+  link(distPa, 'out-xlr-1', pa1, 'in-xlr-1', 'xlr'); link(distPa, 'out-xlr-2', pa2, 'in-xlr-1', 'xlr');
+  link(distPa, 'out-xlr-3', sub, 'in-xlr-1', 'xlr');
+  link(mesa, 'out-xlr-3', distRet, 'in-xlr-1', 'xlr');
+  link(distRet, 'out-xlr-1', ret1, 'in-xlr-1', 'xlr'); link(distRet, 'out-xlr-2', ret2, 'in-xlr-1', 'xlr');
+  add('operador'); add('tecnico-audio'); add('tecnico-video');
+  return { devices, cables };
+}
+
+// Alternativa C8: mesa SDI com distribuidor SDI (encoder + monitor) e conversor para o LED.
+// O áudio mantém os dois sem fio do briefing, mas com caixas e retornos em distribuidores de áudio.
+export function alternativeC8() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), palco = add('local-tomada-palco'), net = add('local-internet');
+  const r1 = add('regua'), r2 = add('regua'), r3 = add('regua'), r4 = add('regua');
+  link(palco, 'out-ac-1', r1, 'in-ac-1', 'ac');
+  link(tomada, 'out-ac-1', r2, 'in-ac-1', 'ac'); link(tomada, 'out-ac-2', r3, 'in-ac-1', 'ac');
+  link(r1, 'out-ac-4', r4, 'in-ac-1', 'ac');
+  const slots = [...[2, 3, 4].map(i => [palco, `out-ac-${i}`]), ...[1, 2, 3].map(i => [r1, `out-ac-${i}`]),
+    [tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r4, `out-ac-${i}`]),
+    ...[1, 2, 3, 4].map(i => [r2, `out-ac-${i}`]), ...[1, 2, 3, 4].map(i => [r3, `out-ac-${i}`])];
+  const power = (uid) => { const [src, port] = slots.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
+
+  const sw = add('switcher-sdi'); power(sw);
+  const enc = add('encoder-sdi'); power(enc);
+  const da = add('da-sdi'); power(da);
+  const conv = add('conv-sdi-hdmi'); power(conv);
+  const camCine = add('cam-cinema'), lente = add('lente'); add('tripe'); power(camCine);
+  link(lente, 'out-lente-1', camCine, 'in-lente-1', 'lente');
+  const camPtz = add('cam-ptz'); add('tripe'); power(camPtz);
+  const led = add('painel-led'); power(led);
+  const mon = add('monitor-sdi'); power(mon);
+  const pa1 = add('caixa-ativa'), pa2 = add('caixa-ativa'), sub = add('subwoofer');
+  const ret1 = add('monitor-palco'), ret2 = add('monitor-palco');
+  const mesa = add('mesa-digital-16'); power(mesa);
+  const rx = add('rx-4ch'); power(rx);
+  const amb = add('mic-amb');
+  const distPa = add('dist-audio'); power(distPa);
+  const distRet = add('dist-audio'); power(distRet);
+  [pa1, pa2, sub, ret1, ret2].forEach(power);
+
+  link(camCine, 'out-sdi-1', sw, 'in-sdi-1', 'sdi');
+  link(camPtz, 'out-sdi-1', sw, 'in-sdi-2', 'sdi');
+  link(sw, 'out-sdi-1', da, 'in-sdi-1', 'sdi');
+  link(da, 'out-sdi-1', enc, 'in-sdi-1', 'sdi'); link(enc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  link(da, 'out-sdi-2', conv, 'in-sdi-1', 'sdi'); link(conv, 'out-hdmi-1', led, 'in-hdmi-1', 'hdmi');
+  link(sw, 'out-sdi-2', mon, 'in-sdi-1', 'sdi');
+
+  const tx1 = add('mic-sf'), tx2 = add('mic-sf'), pil1 = add('pilhas'), pil2 = add('pilhas');
+  link(pil1, 'out-pilha-1', tx1, 'in-pilha-1', 'pilha'); link(pil2, 'out-pilha-1', tx2, 'in-pilha-1', 'pilha');
+  link(tx1, 'out-rf-1', rx, 'in-rf-1', 'rf'); link(tx2, 'out-rf-1', rx, 'in-rf-2', 'rf');
+  link(rx, 'out-xlr-1', mesa, 'in-xlr-1', 'xlr'); link(rx, 'out-xlr-2', mesa, 'in-xlr-2', 'xlr');
+  link(amb, 'out-xlr-1', mesa, 'in-xlr-3', 'xlr');
+  link(mesa, 'out-xlr-1', sw, 'in-xlr-1', 'xlr');
+  link(mesa, 'out-xlr-2', distPa, 'in-xlr-1', 'xlr');
+  link(distPa, 'out-xlr-1', pa1, 'in-xlr-1', 'xlr'); link(distPa, 'out-xlr-2', pa2, 'in-xlr-1', 'xlr');
+  link(distPa, 'out-xlr-3', sub, 'in-xlr-1', 'xlr');
+  link(mesa, 'out-xlr-3', distRet, 'in-xlr-1', 'xlr');
+  link(distRet, 'out-xlr-1', ret1, 'in-xlr-1', 'xlr'); link(distRet, 'out-xlr-2', ret2, 'in-xlr-1', 'xlr');
+  add('operador'); add('tecnico-audio'); add('tecnico-video');
+  return { devices, cables };
+}
+
+// C9: unidade móvel. Switcher híbrido com 3 câmeras SDI, replay alimentado pela segunda saída
+// SDI das câmeras broadcast/cinema, GC de placar, narração sem fio e torcida no ambiente.
+export function referenceC9() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), palco = add('local-tomada-palco'), net = add('local-internet');
+  const r1 = add('regua'), r2 = add('regua');
+  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac'); link(tomada, 'out-ac-2', r2, 'in-ac-1', 'ac');
+  const slots = [[tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`]), ...[1, 2, 3, 4].map(i => [r2, `out-ac-${i}`])];
+  const power = (uid) => { const [src, port] = slots.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
+
+  const sw = add('switcher-hibrido'); power(sw);
+  const enc = add('encoder-hdmi'); power(enc);
+  const camBcast = add('cam-broadcast'); add('tripe'); link(palco, 'out-ac-1', camBcast, 'in-ac-1', 'ac');
+  const camCine = add('cam-cinema'), lente = add('lente'); add('tripe'); link(palco, 'out-ac-2', camCine, 'in-ac-1', 'ac');
+  link(lente, 'out-lente-1', camCine, 'in-lente-1', 'lente');
+  const camPtz = add('cam-ptz'); add('tripe'); link(palco, 'out-ac-3', camPtz, 'in-ac-1', 'ac');
+  const replay = add('servidor-replay'); power(replay);
+  const gc = add('gerador-caracteres'); power(gc);
+  const mon = add('monitor-multiview'); power(mon);
+  const mesa = add('mesa-som'); power(mesa);
+  const rx = add('rx-4ch'); power(rx);
+
+  link(camBcast, 'out-sdi-1', sw, 'in-sdi-1', 'sdi'); link(camBcast, 'out-sdi-2', replay, 'in-sdi-1', 'sdi');
+  link(camCine, 'out-sdi-1', sw, 'in-sdi-2', 'sdi'); link(camCine, 'out-sdi-2', replay, 'in-sdi-2', 'sdi');
+  link(camPtz, 'out-sdi-1', sw, 'in-sdi-3', 'sdi');
+  link(replay, 'out-sdi-1', sw, 'in-sdi-4', 'sdi');
+  link(gc, 'out-hdmi-1', sw, 'in-hdmi-1', 'hdmi');
+  link(sw, 'out-hdmi-1', enc, 'in-hdmi-1', 'hdmi'); link(enc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  link(sw, 'out-hdmi-2', mon, 'in-hdmi-1', 'hdmi');
+
+  const tx = add('mic-sf'), pil = add('pilhas'), amb = add('mic-amb');
+  link(pil, 'out-pilha-1', tx, 'in-pilha-1', 'pilha'); link(tx, 'out-rf-1', rx, 'in-rf-1', 'rf');
+  link(rx, 'out-xlr-1', mesa, 'in-xlr-1', 'xlr'); link(amb, 'out-xlr-1', mesa, 'in-xlr-2', 'xlr');
+  link(mesa, 'out-xlr-1', sw, 'in-xlr-1', 'xlr');
+  add('operador'); add('operador-replay'); add('operador-gc'); add('cinegrafista'); add('cinegrafista');
+  return { devices, cables };
+}
+
+// Alternativa C9: workstation com duas placas (SDI + HDMI). As segundas saídas SDI das câmeras
+// alimentam o replay; o resto entra nas placas. O PC entrega o programa ao encoder HDMI.
+export function alternativeC9() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), palco = add('local-tomada-palco'), net = add('local-internet');
+  const r1 = add('regua'), r2 = add('regua');
+  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac'); link(tomada, 'out-ac-2', r2, 'in-ac-1', 'ac');
+  const slots = [[tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`]), ...[1, 2, 3, 4].map(i => [r2, `out-ac-${i}`])];
+  const power = (uid) => { const [src, port] = slots.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
+
+  const pc = add('workstation'); power(pc);
+  const capSdi = add('cap-sdi-8'); link(capSdi, 'out-pcie-1', pc, 'in-pcie-1', 'pcie');
+  const capHdmi = add('cap-hdmi'); link(capHdmi, 'out-pcie-1', pc, 'in-pcie-2', 'pcie');
+  const camBcast = add('cam-broadcast'); add('tripe'); link(palco, 'out-ac-1', camBcast, 'in-ac-1', 'ac');
+  const camCine = add('cam-cinema'), lente = add('lente'); link(lente, 'out-lente-1', camCine, 'in-lente-1', 'lente'); add('tripe'); link(palco, 'out-ac-2', camCine, 'in-ac-1', 'ac');
+  const camPtz = add('cam-ptz'); add('tripe'); link(palco, 'out-ac-3', camPtz, 'in-ac-1', 'ac');
+  const replay = add('servidor-replay'); power(replay);
+  const gc = add('gerador-caracteres'); power(gc);
+  const mon = add('monitor'); power(mon);
+  const enc = add('encoder-hdmi'); power(enc);
+  const mesa = add('mesa-som'); power(mesa);
+  const rx = add('rx-4ch'); power(rx);
+
+  link(camBcast, 'out-sdi-1', capSdi, 'in-sdi-1', 'sdi'); link(camBcast, 'out-sdi-2', replay, 'in-sdi-1', 'sdi');
+  link(camCine, 'out-sdi-1', capSdi, 'in-sdi-2', 'sdi'); link(camCine, 'out-sdi-2', replay, 'in-sdi-2', 'sdi');
+  link(camPtz, 'out-sdi-1', capSdi, 'in-sdi-3', 'sdi');
+  link(replay, 'out-sdi-1', capSdi, 'in-sdi-4', 'sdi');
+  link(gc, 'out-hdmi-1', capHdmi, 'in-hdmi-1', 'hdmi');
+  link(pc, 'out-hdmi-1', enc, 'in-hdmi-1', 'hdmi'); link(enc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  link(pc, 'out-hdmi-2', mon, 'in-hdmi-1', 'hdmi');
+
+  const tx = add('mic-sf'), pil = add('pilhas'), amb = add('mic-amb');
+  link(pil, 'out-pilha-1', tx, 'in-pilha-1', 'pilha'); link(tx, 'out-rf-1', rx, 'in-rf-1', 'rf');
+  link(rx, 'out-xlr-1', mesa, 'in-xlr-1', 'xlr'); link(amb, 'out-xlr-1', mesa, 'in-xlr-2', 'xlr');
+  link(mesa, 'out-usb-1', pc, 'in-usb-1', 'usb');
+  add('operador'); add('operador-replay'); add('operador-gc'); add('cinegrafista'); add('cinegrafista');
+  return { devices, cables };
+}
+
+// C10: externa sem rede do local. Gerador para a energia e modem 4G como único caminho para a internet.
+// Switcher HDMI -> encoder HDMI -> modem 4G; notebook com a cartela, PTZ e POV, lapela + ambiente.
+export function referenceC10() {
+  const { devices, cables, add, link } = makeReference();
+  const gerador = add('gerador'), net = add('modem-4g');
+  const r1 = add('regua'), r2 = add('regua');
+  link(gerador, 'out-ac-1', r1, 'in-ac-1', 'ac'); link(gerador, 'out-ac-2', r2, 'in-ac-1', 'ac');
+  const slots = [[gerador, 'out-ac-3'], [gerador, 'out-ac-4'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`]), ...[1, 2, 3, 4].map(i => [r2, `out-ac-${i}`])];
+  const power = (uid) => { const [src, port] = slots.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
+
+  const sw = add('switcher-hdmi-8'); power(sw);
+  const enc = add('encoder-hdmi'); power(enc);
+  const camPtz = add('cam-ptz'); add('tripe'); power(camPtz);
+  const camPov = add('cam-pov'); add('tripe'); power(camPov);
+  const nb = add('notebook'); power(nb);
+  const mon = add('monitor'); power(mon);
+  const mesa = add('mesa-som'); power(mesa);
+  power(net);
+
+  link(camPtz, 'out-hdmi-1', sw, 'in-hdmi-1', 'hdmi');
+  link(camPov, 'out-hdmi-1', sw, 'in-hdmi-2', 'hdmi');
+  link(nb, 'out-hdmi-1', sw, 'in-hdmi-3', 'hdmi');
+  link(sw, 'out-hdmi-1', enc, 'in-hdmi-1', 'hdmi');
+  link(enc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  link(sw, 'out-hdmi-2', mon, 'in-hdmi-1', 'hdmi');
+
+  const lapel = add('mic-lapela'), amb = add('mic-amb');
+  link(lapel, 'out-xlr-1', mesa, 'in-xlr-1', 'xlr'); link(amb, 'out-xlr-1', mesa, 'in-xlr-2', 'xlr');
+  link(mesa, 'out-xlr-1', sw, 'in-xlr-1', 'xlr');
+  add('operador'); add('operador-streaming');
+  return { devices, cables };
+}
+
+// Alternativa C10: computador de corte com placa HDMI e captura USB para o notebook.
+// Mesmo gerador e mesmo modem 4G: o PC entrega o programa ao encoder HDMI.
+export function alternativeC10() {
+  const { devices, cables, add, link } = makeReference();
+  const gerador = add('gerador'), net = add('modem-4g');
+  const r1 = add('regua'), r2 = add('regua');
+  link(gerador, 'out-ac-1', r1, 'in-ac-1', 'ac'); link(gerador, 'out-ac-2', r2, 'in-ac-1', 'ac');
+  const slots = [[gerador, 'out-ac-3'], [gerador, 'out-ac-4'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`]), ...[1, 2, 3, 4].map(i => [r2, `out-ac-${i}`])];
+  const power = (uid) => { const [src, port] = slots.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
+
+  const pc = add('pc'); power(pc);
+  const capHdmi = add('cap-hdmi'); link(capHdmi, 'out-pcie-1', pc, 'in-pcie-1', 'pcie');
+  const capUsb = add('cap-usb');
+  const camPtz = add('cam-ptz'); add('tripe'); power(camPtz);
+  const camPov = add('cam-pov'); add('tripe'); power(camPov);
+  const nb = add('notebook'); power(nb);
+  const mon = add('monitor'); power(mon);
+  const mesa = add('mesa-som'); power(mesa);
+  const enc = add('encoder-hdmi'); power(enc);
+  power(net);
+
+  link(camPtz, 'out-hdmi-1', capHdmi, 'in-hdmi-1', 'hdmi');
+  link(camPov, 'out-hdmi-1', capHdmi, 'in-hdmi-2', 'hdmi');
+  link(nb, 'out-hdmi-1', capUsb, 'in-hdmi-1', 'hdmi');
+  link(capUsb, 'out-usb-1', pc, 'in-usb-1', 'usb');
+  link(pc, 'out-hdmi-1', enc, 'in-hdmi-1', 'hdmi');
+  link(enc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  link(pc, 'out-hdmi-2', mon, 'in-hdmi-1', 'hdmi');
+
+  const lapel = add('mic-lapela'), amb = add('mic-amb');
+  link(lapel, 'out-xlr-1', mesa, 'in-xlr-1', 'xlr'); link(amb, 'out-xlr-1', mesa, 'in-xlr-2', 'xlr');
+  link(mesa, 'out-usb-1', pc, 'in-usb-2', 'usb');
+  add('operador'); add('operador-streaming');
+  return { devices, cables };
+}
+
+// C11: formatura. Switcher híbrido com a câmera do fundo por SDI, câmera fixa e POV em HDMI,
+// projetor mostrando o programa, áudio do PA do teatro + ambiente e gravação separada.
+export function referenceC11() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), palco = add('local-tomada-palco'), net = add('local-internet');
+  const paTeatro = add('local-mesa-pa');
+  const r1 = add('regua');
+  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac');
+  const slots = [[tomada, 'out-ac-2'], [tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`]),
+    ...[1, 2, 3, 4].map(i => [palco, `out-ac-${i}`])];
+  const power = (uid) => { const [src, port] = slots.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
+
+  const sw = add('switcher-hibrido'); power(sw);
+  const enc = add('encoder-hdmi'); power(enc);
+  const camMirror = add('cam-mirrorless-pro'), lente = add('lente'); add('tripe'); power(camMirror);
+  link(lente, 'out-lente-1', camMirror, 'in-lente-1', 'lente');
+  const camFixa = add('cam-fixa'); add('tripe'); power(camFixa);
+  const camPov = add('cam-pov'); add('tripe'); power(camPov);
+  const mon = add('monitor-sdi'); power(mon);
+  const projetor = add('projetor'); power(projetor);
+  const mesa = add('mesa-som'); power(mesa);
+  const gravador = add('gravador-audio'); power(gravador);
+  const amb = add('mic-amb');
+
+  link(camMirror, 'out-sdi-1', sw, 'in-sdi-1', 'sdi');
+  link(camFixa, 'out-hdmi-1', sw, 'in-hdmi-1', 'hdmi');
+  link(camPov, 'out-hdmi-1', sw, 'in-hdmi-2', 'hdmi');
+  link(sw, 'out-hdmi-1', projetor, 'in-hdmi-1', 'hdmi');
+  link(sw, 'out-hdmi-2', enc, 'in-hdmi-1', 'hdmi'); link(enc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  link(sw, 'out-sdi-1', mon, 'in-sdi-1', 'sdi');
+
+  link(paTeatro, 'out-xlr-1', mesa, 'in-xlr-1', 'xlr'); link(amb, 'out-xlr-1', mesa, 'in-xlr-2', 'xlr');
+  link(mesa, 'out-xlr-1', sw, 'in-xlr-1', 'xlr');
+  link(mesa, 'out-xlr-2', gravador, 'in-xlr-1', 'xlr');
+  add('operador'); add('tecnico-audio');
+  return { devices, cables };
+}
+
+// Alternativa C11: computador de corte com placas SDI + HDMI, distribuidor no programa
+// (encoder + projetor) e monitor ligado direto no PC.
+export function alternativeC11() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), palco = add('local-tomada-palco'), net = add('local-internet');
+  const paTeatro = add('local-mesa-pa');
+  const r1 = add('regua');
+  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac');
+  const slots = [[tomada, 'out-ac-2'], [tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`]),
+    ...[1, 2, 3, 4].map(i => [palco, `out-ac-${i}`])];
+  const power = (uid) => { const [src, port] = slots.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
+
+  const pc = add('pc'); power(pc);
+  const capSdi = add('cap-sdi'); link(capSdi, 'out-pcie-1', pc, 'in-pcie-1', 'pcie');
+  const capHdmi = add('cap-hdmi'); link(capHdmi, 'out-pcie-1', pc, 'in-pcie-2', 'pcie');
+  const camMirror = add('cam-mirrorless-pro'), lente = add('lente'); add('tripe'); power(camMirror);
+  link(lente, 'out-lente-1', camMirror, 'in-lente-1', 'lente');
+  const camFixa = add('cam-fixa'); add('tripe'); power(camFixa);
+  const camPov = add('cam-pov'); add('tripe'); power(camPov);
+  const dist = add('dist-hdmi'); power(dist);
+  const enc = add('encoder-hdmi'); power(enc);
+  const mon = add('monitor'); power(mon);
+  const projetor = add('projetor'); power(projetor);
+  const mesa = add('mesa-som'); power(mesa);
+  const gravador = add('gravador-audio'); power(gravador);
+  const amb = add('mic-amb');
+
+  link(camMirror, 'out-sdi-1', capSdi, 'in-sdi-1', 'sdi');
+  link(camFixa, 'out-hdmi-1', capHdmi, 'in-hdmi-1', 'hdmi');
+  link(camPov, 'out-hdmi-1', capHdmi, 'in-hdmi-2', 'hdmi');
+  link(pc, 'out-hdmi-1', dist, 'in-hdmi-1', 'hdmi');
+  link(dist, 'out-hdmi-1', enc, 'in-hdmi-1', 'hdmi'); link(enc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  link(dist, 'out-hdmi-2', projetor, 'in-hdmi-1', 'hdmi');
+  link(pc, 'out-hdmi-2', mon, 'in-hdmi-1', 'hdmi');
+
+  link(paTeatro, 'out-xlr-1', mesa, 'in-xlr-1', 'xlr'); link(amb, 'out-xlr-1', mesa, 'in-xlr-2', 'xlr');
+  link(mesa, 'out-usb-1', pc, 'in-usb-1', 'usb');
+  link(mesa, 'out-xlr-2', gravador, 'in-xlr-1', 'xlr');
+  add('operador'); add('tecnico-audio');
+  return { devices, cables };
+}
+
+// C12: podcast. Switcher com encoder integrado, mesa digital com 4 saídas: programa, IFB do
+// apresentador, amplificador dos fones e gravador de áudio.
+export function referenceC12() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), net = add('local-internet');
+  const r1 = add('regua'), r2 = add('regua');
+  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac'); link(tomada, 'out-ac-2', r2, 'in-ac-1', 'ac');
+  const slots = [[tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`]), ...[1, 2, 3, 4].map(i => [r2, `out-ac-${i}`])];
+  const power = (uid) => { const [src, port] = slots.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
+
+  const sw = add('switcher-encoder'); power(sw);
+  const camPtz = add('cam-ptz'); add('tripe'); power(camPtz);
+  const camPov = add('cam-pov'); add('tripe'); power(camPov);
+  const mon = add('monitor'); power(mon);
+  const mesa = add('mesa-digital-16'); power(mesa);
+  const ifbTx = add('ifb-tx'); power(ifbTx);
+  const ifbRx = add('ifb-rx'), pil = add('pilhas'), foneIfb = add('fone');
+  const amp = add('amp-fone-rack'); power(amp);
+  const fone1 = add('fone'), fone2 = add('fone');
+  const gravador = add('gravador-audio'); power(gravador);
+
+  link(camPtz, 'out-hdmi-1', sw, 'in-hdmi-1', 'hdmi');
+  link(camPov, 'out-hdmi-1', sw, 'in-hdmi-2', 'hdmi');
+  link(sw, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
+  link(sw, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+
+  const lapel1 = add('mic-lapela'), lapel2 = add('mic-lapela'), headset = add('mic-headset');
+  link(lapel1, 'out-xlr-1', mesa, 'in-xlr-1', 'xlr');
+  link(lapel2, 'out-xlr-1', mesa, 'in-xlr-2', 'xlr');
+  link(headset, 'out-xlr-1', mesa, 'in-xlr-3', 'xlr');
+  link(mesa, 'out-xlr-1', sw, 'in-xlr-1', 'xlr');
+  link(mesa, 'out-xlr-2', ifbTx, 'in-xlr-1', 'xlr');
+  link(ifbTx, 'out-rf-1', ifbRx, 'in-rf-1', 'rf');
+  link(pil, 'out-pilha-1', ifbRx, 'in-pilha-1', 'pilha');
+  link(ifbRx, 'out-fone-1', foneIfb, 'in-fone-1', 'fone');
+  link(mesa, 'out-xlr-3', amp, 'in-xlr-1', 'xlr');
+  link(amp, 'out-fone-1', fone1, 'in-fone-1', 'fone'); link(amp, 'out-fone-2', fone2, 'in-fone-1', 'fone');
+  link(mesa, 'out-xlr-4', gravador, 'in-xlr-1', 'xlr');
+  add('operador'); add('tecnico-audio');
+  return { devices, cables };
+}
+
+// Alternativa C12: PC com placa HDMI no corte, mesa analógica + distribuidor de áudio:
+// programa por USB no PC e uma cópia da master para IFB, amplificador e gravador.
+export function alternativeC12() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), net = add('local-internet');
+  const r1 = add('regua'), r2 = add('regua');
+  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac'); link(tomada, 'out-ac-2', r2, 'in-ac-1', 'ac');
+  const slots = [[tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`]), ...[1, 2, 3, 4].map(i => [r2, `out-ac-${i}`])];
+  const power = (uid) => { const [src, port] = slots.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
+
+  const pc = add('pc'); power(pc);
+  const capHdmi = add('cap-hdmi'); link(capHdmi, 'out-pcie-1', pc, 'in-pcie-1', 'pcie');
+  const camPtz = add('cam-ptz'); add('tripe'); power(camPtz);
+  const camPov = add('cam-pov'); add('tripe'); power(camPov);
+  const mon = add('monitor'); power(mon);
+  const mesa = add('mesa-som'); power(mesa);
+  const dist = add('dist-audio'); power(dist);
+  const ifbTx = add('ifb-tx'); power(ifbTx);
+  const ifbRx = add('ifb-rx'), pil = add('pilhas'), foneIfb = add('fone');
+  const amp = add('amp-fone-rack'); power(amp);
+  const fone1 = add('fone'), fone2 = add('fone');
+  const gravador = add('gravador-audio'); power(gravador);
+
+  link(camPtz, 'out-hdmi-1', capHdmi, 'in-hdmi-1', 'hdmi');
+  link(camPov, 'out-hdmi-1', capHdmi, 'in-hdmi-2', 'hdmi');
+  link(pc, 'out-hdmi-2', mon, 'in-hdmi-1', 'hdmi');
+  link(pc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+
+  const lapel1 = add('mic-lapela'), lapel2 = add('mic-lapela'), headset = add('mic-headset');
+  link(lapel1, 'out-xlr-1', mesa, 'in-xlr-1', 'xlr');
+  link(lapel2, 'out-xlr-1', mesa, 'in-xlr-2', 'xlr');
+  link(headset, 'out-xlr-1', mesa, 'in-xlr-3', 'xlr');
+  link(mesa, 'out-usb-1', pc, 'in-usb-1', 'usb');
+  link(mesa, 'out-xlr-1', dist, 'in-xlr-1', 'xlr');
+  link(dist, 'out-xlr-1', ifbTx, 'in-xlr-1', 'xlr');
+  link(dist, 'out-xlr-2', amp, 'in-xlr-1', 'xlr');
+  link(dist, 'out-xlr-3', gravador, 'in-xlr-1', 'xlr');
+  link(ifbTx, 'out-rf-1', ifbRx, 'in-rf-1', 'rf');
+  link(pil, 'out-pilha-1', ifbRx, 'in-pilha-1', 'pilha');
+  link(ifbRx, 'out-fone-1', foneIfb, 'in-fone-1', 'fone');
+  link(amp, 'out-fone-1', fone1, 'in-fone-1', 'fone'); link(amp, 'out-fone-2', fone2, 'in-fone-1', 'fone');
+  add('operador'); add('tecnico-audio');
+  return { devices, cables };
+}
+
 Object.assign(REFERENCES, {
   'c1-esports': referenceC1,
   'c2-aula-magna': referenceC2,
@@ -1760,6 +2251,12 @@ Object.assign(REFERENCES, {
   'c4-show-acustico': referenceC4,
   'c5-podcast-plateia': referenceC5,
   'c6-treinamento-encoder': referenceC6,
+  'c7-telejornal-gc': referenceC7,
+  'c8-festival-led': referenceC8,
+  'c9-movel-esportiva': referenceC9,
+  'c10-externa-4g': referenceC10,
+  'c11-formatura-telao': referenceC11,
+  'c12-podcast-ifb': referenceC12,
 });
 
 Object.assign(ALTERNATIVES, {
@@ -1769,4 +2266,10 @@ Object.assign(ALTERNATIVES, {
   'c4-show-acustico': alternativeC4,
   'c5-podcast-plateia': alternativeC5,
   'c6-treinamento-encoder': alternativeC6,
+  'c7-telejornal-gc': alternativeC7,
+  'c8-festival-led': alternativeC8,
+  'c9-movel-esportiva': alternativeC9,
+  'c10-externa-4g': alternativeC10,
+  'c11-formatura-telao': alternativeC11,
+  'c12-podcast-ifb': alternativeC12,
 });

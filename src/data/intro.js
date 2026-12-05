@@ -14,30 +14,28 @@ export const INTRO = [
     requires: [],
     budget: null,
     stars: { efficiency: 1.2, mistakes: 3 },
-    skill: 'Identificar câmera, monitor, tripé e energia',
-    summary: 'Seu primeiro dia. O instrutor pede uma bancada mínima para conhecer o equipamento: uma câmera no tripé, um monitor e as duas coisas ligadas na tomada. Ainda não há transmissão nem internet para conferir.',
+    skill: 'Identificar câmera e tripé no catálogo',
+    summary: 'Seu primeiro dia. O instrutor pede só o começo: escolher uma câmera e um tripé no catálogo e colocar os dois na bancada. Ainda não há energia, cabo, monitor, transmissão nem internet.',
     rundown: [
-      ['09:00', 'Chegada', 'O instrutor apresenta a bancada e explica o que é entrada e o que é saída.'],
-      ['09:10', 'Separação', 'Você escolhe a câmera, o tripé e o monitor no catálogo.'],
-      ['09:20', 'Energia', 'Liga a câmera e o monitor na tomada do local.'],
-      ['09:30', 'Conferência', 'O checklist confirma que os dois equipamentos estão ativos.']
+      ['09:00', 'Chegada', 'O instrutor apresenta o catálogo e pede para você reconhecer a câmera.'],
+      ['09:05', 'Separação', 'Você adiciona uma câmera e um tripé à bancada.'],
+      ['09:10', 'Conferência', 'O checklist confirma que os dois itens estão na bancada.'],
+      ['09:15', 'Próximo passo', 'Agora sim: ligar a câmera na energia.']
     ],
     notes: [
-      'Nesta etapa não precisa de cabo de vídeo, internet, computador ou operador.',
-      'A tomada do local tem três saídas; use uma para a câmera e outra para o monitor.',
+      'Esta etapa é só de reconhecimento: câmera e tripé. Não ligue nada ainda.',
+      'Não precisa de monitor, cabo de vídeo, internet, computador ou operador.',
       'O tripé não tem cabo: é só colocar na bancada junto com a câmera.',
       'O checklist do lado direito é o seu supervisor. Ele mostra o próximo passo.'
     ],
     coach: [
-      'Adicione uma câmera, um tripé e um monitor.',
-      'Ligue a câmera na tomada do local.',
-      'Ligue o monitor na tomada do local.',
-      'Confira o checklist: os três itens precisam ficar verdes.'
+      'Abra o catálogo e adicione uma câmera.',
+      'Adicione um tripé para apoiar a câmera.',
+      'Confira o checklist: os dois itens precisam ficar verdes.',
+      'A energia fica para a próxima etapa.'
     ],
     requirements: [
       { id: 'cam', label: 'Câmera na bancada', check: { type: 'count', role: 'camera', min: 1 }, hint: 'Abra o catálogo e adicione uma câmera.' },
-      { id: 'mon', label: 'Monitor na bancada', check: { type: 'count', role: 'monitor', min: 1 }, hint: 'Adicione um monitor profissional para conferir a imagem.' },
-      { id: 'power', label: 'Câmera e monitor ligados', check: { type: 'allActive' }, hint: 'Ligue a câmera e o monitor na tomada do local.' },
       { id: 'tripe', label: 'Tripé na câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'A câmera não fica na mão: adicione um tripé.' }
     ]
   },
