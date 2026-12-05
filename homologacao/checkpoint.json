@@ -10,7 +10,7 @@
   "session": 22,
   "currentTask": "P8-004",
   "nextTask": "P8-004",
-  "lastCommit": "aa269ea",
+  "lastCommit": "61c57e2",
   "lastStableCommit": "9ffc33c",
   "tests": {
     "node": "651/651",
@@ -21,7 +21,7 @@
     "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
   ],
   "notes": "Entrega total do escopo local autorizado no PR #30: 61 fases, 420 itens, 26 portas, 21 exercícios, 10 certificações, formação com slides/quiz/coach, Modo Livre sem pontuação, operação por níveis, produtora completa, planta 2D/visita/docs/presets/comparador, editor declarativo, integrações preparadas, replay host, Supabase local seguro, 651 testes e 751 verificações. Dependências externas (projeto Supabase hospedado, SMTP, software real vMix/OBS e aprovação/merge) seguem bloqueadas e documentadas.",
-  "updatedAt": "2026-12-05T19:06:07.289Z",
+  "updatedAt": "2026-12-05T19:17:48.459Z",
   "autonomy": {
     "supervisorTest": "PASS real OpenCode em 2026-12-05 12:21 (P2-006; limite de passos, trabalho concluído manualmente)",
     "executor": "OpenCode real; Claude Code com auth inválida",
