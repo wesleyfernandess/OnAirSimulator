@@ -1,36 +1,36 @@
 {
-    "version":  1,
-    "project":  "OnAirSimulator",
-    "branch":  "eddy/homologacao-expansao",
-    "baseline":  "a1bfbaa",
-    "status":  "RUNNING",
-    "done":  false,
-    "session":  4,
-    "currentTask":  "P1-002",
-    "nextTask":  "P1-003",
-    "lastCommit":  "f2b4fca",
-    "lastStableCommit":  "f2b4fca",
-    "tests":  {
-                  "node":  "102/102",
-                  "browser":  "14/14 jogo; 17/17 portal"
-              },
-    "blockers":  [
-                     "Claude Code CLI sem autenticacao valida neste ambiente (Invalid API key). Usar perfil OpenCode."
-                 ],
-    "notes":  "4 sessoes autonomas: P1-001 (+5 equipamentos, b70f367) e P1-002 (F11, d59e29b). 102/102 testes, QA 14/14 jogo e 17/17 portal. Proxima frente: P1-003 (F12 leilao + F13 casamento).",
-    "updatedAt":  "2026-12-05T01:25:43.9509888-03:00",
-    "autonomy":  {
-                     "supervisorTest":  "PASS mock (2 sessoes) + PASS real OpenCode (2 sessoes)",
-                     "executor":  "OpenCode real; Claude Code com auth invalida",
-                     "supervisorActive":  false,
-                     "portal":  "http://127.0.0.1:61951/homologacao/index.html",
-                     "evidence":  "homologacao/evidencias/autonomy-test.json"
-                 },
-    "package":  "release-homologacao/OnAirSimulator-Homologacao.zip",
-    "counts":  {
-                   "equipment":  87,
-                   "selectable":  82,
-                   "phases":  11,
-                   "icons":  191
-               }
+    "version": 1,
+    "project": "OnAirSimulator",
+    "branch": "eddy/homologacao-expansao",
+    "baseline": "a1bfbaa",
+    "status": "RUNNING",
+    "done": false,
+    "session": 5,
+    "currentTask": "P1-003",
+    "nextTask": "P2-001",
+    "lastCommit": "fac7783",
+    "lastStableCommit": "fac7783",
+    "tests": {
+        "node": "105/105",
+        "browser": "14/14 jogo; 17/17 portal (sessao anterior; UI nao alterada)"
+    },
+    "blockers": [
+        "Claude Code CLI sem autenticacao valida neste ambiente (Invalid API key). Usar perfil OpenCode."
+    ],
+    "notes": "Sessao 5: P1-003 concluida. F12 (leilao ao vivo: 2 sem fio + ambiente, PA no salao, GC de lote/lance, 2 cameras HDMI) e F13 (casamento: lapela->bodypack->receptor, mao do celebrante, ambiente, gravacao de audio separada) com referencia, alternativa por mesa de corte de hardware e testes. 105/105 testes. Commit fac7783. Proximo: P2-001 (dificuldades reutilizaveis).",
+    "updatedAt": "2026-12-05T01:33:14.470-03:00",
+    "autonomy": {
+        "supervisorTest": "PASS mock (2 sessoes) + PASS real OpenCode (2 sessoes)",
+        "executor": "OpenCode real; Claude Code com auth invalida",
+        "supervisorActive": false,
+        "portal": "http://127.0.0.1:61951/homologacao/index.html",
+        "evidence": "homologacao/evidencias/autonomy-test.json"
+    },
+    "package": "release-homologacao/OnAirSimulator-Homologacao.zip",
+    "counts": {
+        "equipment": 87,
+        "selectable": 82,
+        "phases": 13,
+        "icons": 191
+    }
 }

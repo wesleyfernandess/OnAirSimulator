@@ -1,10 +1,10 @@
 {
   "project": "OnAirSimulator",
   "portal": "Homologacao",
-  "generatedAt": "2026-12-05T04:32:31.673Z",
+  "generatedAt": "2026-12-05T04:33:18.774Z",
   "branch": "eddy/homologacao-expansao",
-  "commit": "4fe1bb5",
-  "commitDate": "2026-12-05T01:25:44-03:00",
+  "commit": "fac7783",
+  "commitDate": "2026-12-05T01:33:00-03:00",
   "baseline": "a1bfbaa",
   "checkpoint": {
     "version": 1,
@@ -13,20 +13,20 @@
     "baseline": "a1bfbaa",
     "status": "RUNNING",
     "done": false,
-    "session": 4,
-    "currentTask": "P1-002",
-    "nextTask": "P1-003",
-    "lastCommit": "f2b4fca",
-    "lastStableCommit": "f2b4fca",
+    "session": 5,
+    "currentTask": "P1-003",
+    "nextTask": "P2-001",
+    "lastCommit": "fac7783",
+    "lastStableCommit": "fac7783",
     "tests": {
-      "node": "102/102",
-      "browser": "14/14 jogo; 17/17 portal"
+      "node": "105/105",
+      "browser": "14/14 jogo; 17/17 portal (sessao anterior; UI nao alterada)"
     },
     "blockers": [
       "Claude Code CLI sem autenticacao valida neste ambiente (Invalid API key). Usar perfil OpenCode."
     ],
-    "notes": "4 sessoes autonomas: P1-001 (+5 equipamentos, b70f367) e P1-002 (F11, d59e29b). 102/102 testes, QA 14/14 jogo e 17/17 portal. Proxima frente: P1-003 (F12 leilao + F13 casamento).",
-    "updatedAt": "2026-12-05T01:25:43.9509888-03:00",
+    "notes": "Sessao 5: P1-003 concluida. F12 (leilao ao vivo: 2 sem fio + ambiente, PA no salao, GC de lote/lance, 2 cameras HDMI) e F13 (casamento: lapela->bodypack->receptor, mao do celebrante, ambiente, gravacao de audio separada) com referencia, alternativa por mesa de corte de hardware e testes. 105/105 testes. Commit fac7783. Proximo: P2-001 (dificuldades reutilizaveis).",
+    "updatedAt": "2026-12-05T01:33:14.470-03:00",
     "autonomy": {
       "supervisorTest": "PASS mock (2 sessoes) + PASS real OpenCode (2 sessoes)",
       "executor": "OpenCode real; Claude Code com auth invalida",
@@ -38,13 +38,13 @@
     "counts": {
       "equipment": 87,
       "selectable": 82,
-      "phases": 11,
+      "phases": 13,
       "icons": 191
     }
   },
   "backlog": {
     "version": 1,
-    "updatedAt": "2026-12-05T01:24:12.9700521-03:00",
+    "updatedAt": "2026-12-05T01:33:14.470-03:00",
     "tasks": [
       {
         "id": "AUTO-001",
@@ -190,7 +190,7 @@
         "area": "campanha",
         "priority": "P1",
         "title": "Adicionar fases com referencia, alternativa e teste",
-        "status": "IMPLEMENTED",
+        "status": "VALIDATED",
         "dependsOn": [
           "P1-001"
         ],
@@ -202,6 +202,7 @@
         "acceptance": "F11 entregue e validada; o lote de fases continua em P1-003.",
         "evidence": [
           "d59e29b",
+          "tests/catalog.test.mjs",
           "src/data/briefings.js",
           "src/data/solutions.js"
         ]
@@ -211,7 +212,7 @@
         "area": "campanha",
         "priority": "P1",
         "title": "Adicionar F12 leilao e F13 casamento com referencia, alternativa e teste",
-        "status": "PENDING",
+        "status": "VALIDATED",
         "dependsOn": [
           "P1-002"
         ],
@@ -221,7 +222,13 @@
           "tests/catalog.test.mjs"
         ],
         "acceptance": "Cada fase passa com 3 estrelas, verba, findProblem nulo e alternativa diferente; evitar sobreposicao com F5 show.",
-        "evidence": []
+        "evidence": [
+          "fac7783",
+          "tests/catalog.test.mjs",
+          "src/data/briefings.js",
+          "src/data/solutions.js",
+          "homologacao/data.json"
+        ]
       },
       {
         "id": "P2-001",
@@ -5693,7 +5700,7 @@
     "pass": 105,
     "fail": 0,
     "command": "npm test",
-    "logTail": "  type: 'test'\n  ...\n1..105\n# tests 105\n# suites 0\n# pass 105\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 152.681\n"
+    "logTail": "  type: 'test'\n  ...\n1..105\n# tests 105\n# suites 0\n# pass 105\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 154.4835\n"
   },
   "browser": {
     "pass": 17,
