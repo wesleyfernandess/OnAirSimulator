@@ -26,8 +26,8 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 
 - Portal navegável em `homologacao/index.html`, gerado de `homologacao/data.json`.
 - `data.json` é produzido por `tools/homologacao/build-data.mjs` a partir do código real:
-  - 82 equipamentos, 77 selecionáveis, 6 categorias;
-  - 10 fases, custos de referência e 3 estrelas;
+  - 87 equipamentos, 82 selecionáveis, 6 categorias;
+  - 11 fases, custos de referência e 3 estrelas;
   - 191 ícones, roles e portas;
   - resultado real de `npm test`;
   - backlog e checkpoint.
@@ -51,7 +51,7 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 
 | Teste | Resultado |
 |---|---|
-| `npm test` | **95/95** |
+| `npm test` | **102/102** |
 | QA do jogo (`tests/e2e/qa_lote1.py`) | **14/14** |
 | QA do portal (`tests/e2e/qa_portal.py`) | **17/17** |
 | Continuidade mock | **PASS** (2 sessões) |
@@ -62,7 +62,17 @@ Resoluções verificadas: 1440×900 e 390×844. Sem erros de console.
 
 ## 3. O que ainda NÃO foi entregue
 
-A meta de 150–200 equipamentos, 40–50 fases, Academia, Sandbox, SOS, dificuldades, enciclopédia completa, capas, vídeos e integração montagem×operação **não foi concluída**. O portal mostra o estado real (82 equipamentos / 10 fases), não a meta. O pacote ZIP local foi gerado, mas não é uma publicação oficial.
+A meta de 150–200 equipamentos, 40–50 fases, Academia, Sandbox, SOS, dificuldades, enciclopédia completa, capas, vídeos e integração montagem×operação **não foi concluída**. O portal mostra o estado real (87 equipamentos / 11 fases), não a meta. O pacote ZIP local foi gerado, mas não é uma publicação oficial.
+
+### O que a sessão autônoma real acrescentou
+
+Quatro sessões do supervisor OpenCode produziram:
+
+- **P1-001:** +5 equipamentos (`dist-audio`, `gravador-audio`, `da-sdi`, `monitor-campo`, `captura-sdi-usb`), commit `b70f367`.
+- **P1-002:** Fase 11 “Formatura no teatro”, com referência (`4303/4950`), alternativa (`4569/4950`), 3 estrelas e testes, commit `d59e29b`.
+- `npm test` passou de 95 para **102/102**.
+- QA do jogo 14/14 e do portal 17/17.
+- O supervisor parou ao atingir o limite de 4 sessões. A próxima tarefa é `P1-003` (F12 leilão e F13 casamento).
 
 O backlog em `homologacao/backlog.json` organiza o restante:
 

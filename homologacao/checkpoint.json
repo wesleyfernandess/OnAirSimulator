@@ -8,8 +8,8 @@
     "session":  4,
     "currentTask":  "P1-002",
     "nextTask":  "P1-003",
-    "lastCommit":  "d59e29b",
-    "lastStableCommit":  "d59e29b",
+    "lastCommit":  "f2b4fca",
+    "lastStableCommit":  "f2b4fca",
     "tests":  {
                   "node":  "102/102",
                   "browser":  "14/14 jogo; 17/17 portal"
@@ -17,8 +17,8 @@
     "blockers":  [
                      "Claude Code CLI sem autenticacao valida neste ambiente (Invalid API key). Usar perfil OpenCode."
                  ],
-    "notes":  "4 sessoes autonomas: P1-001 (+5 equipamentos, commit b70f367) e P1-002 (Fase 11 com referencia/alternativa, commit d59e29b). 102/102 testes, QA 14/14 jogo e 17/17 portal. Proxima frente: P1-003 (mais fases).",
-    "updatedAt":  "2026-12-05T01:24:04.6034918-03:00",
+    "notes":  "4 sessoes autonomas: P1-001 (+5 equipamentos, b70f367) e P1-002 (F11, d59e29b). 102/102 testes, QA 14/14 jogo e 17/17 portal. Proxima frente: P1-003 (F12 leilao + F13 casamento).",
+    "updatedAt":  "2026-12-05T01:25:43.9509888-03:00",
     "autonomy":  {
                      "supervisorTest":  "PASS mock (2 sessoes) + PASS real OpenCode (2 sessoes)",
                      "executor":  "OpenCode real; Claude Code com auth invalida",
