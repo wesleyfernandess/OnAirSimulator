@@ -1,6 +1,6 @@
 # Relatório de QA — frente de replay
 
-Data: 2026-12-05. Branch `eddy/simulacao-replay`, base `6051510`. Nenhuma alteração na `main`, nenhum merge e nenhum PR concorrente.
+Data: 2026-12-05. Branch `eddy/simulacao-replay`, base `6051510`, commit de entrega `3befe73`. Nenhuma alteração na `main`, nenhum merge e nenhum PR concorrente.
 
 ## Testes automatizados
 
@@ -21,6 +21,10 @@ Cobertura:
 - IN/OUT, quadro a quadro, retorno ao vivo;
 - comandos do diretor vinculados ao estado;
 - avaliação do nível 1 com ações reais.
+
+### Suíte completa do repositório
+
+`npm test` na árvore isolada: **241 testes, 240 aprovados, 1 falha preexistente**. A falha é `edge-engine.test.mjs` — `manifest.json desatualizado: rode node tools/homologacao/build-edge-engine.mjs` — presente no commit base `6051510` e fora da área desta frente (nenhum arquivo de `tools/homologacao` foi alterado aqui). Registrada para o agente principal; os 18 testes desta frente passam.
 
 ## QA de navegador
 
