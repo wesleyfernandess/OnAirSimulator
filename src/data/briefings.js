@@ -195,9 +195,240 @@ export const BRIEFINGS = [
       { id: 'op', label: 'Operador contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa operar o corte no dia.' },
       { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'Captura não precisa ser placa cara: para uma fonte HDMI só, uma captura USB simples resolve.' }
     ]
+  },
+  {
+    id: 'f5-show',
+    title: 'Fase 5 · Show com câmeras longe da house mix',
+    client: 'Produtora do festival (palco principal)',
+    minLevel: 5,
+    budget: 5000,
+    stars: { efficiency: 1.05, mistakes: 1 },
+    venue: ['local-tomada', 'local-tomada-palco', 'local-internet', 'local-mesa-pa'],
+    summary: 'Show de 3 horas num palco aberto, com 4 câmeras espalhadas e o áudio da banda vindo da mesa do PA. A house mix fica a 30 m do palco e o programa precisa ir para a internet e para duas TVs de retorno.',
+    rundown: [
+      ['19:00', 'Abertura', 'Cartela do festival e contagem regressiva no telão e na live.'],
+      ['19:10', 'Banda principal', 'Banda toca por 1h30. O áudio já sai mixado da mesa do PA; a produção só precisa pegar a saída auxiliar.'],
+      ['19:10', '4 câmeras', 'Plano geral do palco, câmera na passarela, câmera no público e câmera de detalhe. Três ficam a mais de 25 m da house mix.'],
+      ['20:40', 'Troca de palco', 'Intervalo com vídeo de patrocinadores rodando do servidor de playback.'],
+      ['21:00', 'Atração principal', 'Segunda banda, com dois vocalistas usando retorno in-ear ou fone com fio.'],
+      ['22:00', 'Encerramento', 'Agradecimento, cartela final e saída do ar.']
+    ],
+    notes: [
+      'O palco tem 4 tomadas e a house mix tem 3. Não puxe extensão de 30 m: cada equipamento deve pegar energia do lado mais próximo.',
+      'As câmeras 2, 3 e 4 ficam longe da house mix. HDMI não chega com sinal a 25 m; leve SDI até a régie.',
+      'O áudio da banda já está mixado na mesa do PA. Peça uma saída auxiliar em vez de microfonear tudo de novo. A plateia precisa de um microfone ambiente.',
+      'Duas TVs no chão do palco mostram o programa para a banda acompanhar o que está no ar. As duas precisam receber o corte, não uma câmera solta.',
+      'Os vocalistas precisam de retorno. Uma saída auxiliar da mesa alimenta um amplificador de fones ou um sistema in-ear.',
+      'A produtora reservou $ 5.000 para o show. O que sobrar depois de equipamentos, cabos e equipe é o lucro.'
+    ],
+    requirements: [
+      { id: 'cams', label: '4 câmeras chegando no ar', check: { type: 'reach', role: 'camera', min: 4 }, hint: 'Uma placa de captura com 4 entradas SDI resolve as 4 câmeras num computador de corte.' },
+      { id: 'sdi', label: '3 câmeras longe chegando por SDI', check: { type: 'via', role: 'camera', cable: 'sdi', min: 3 }, hint: 'Câmera com saída SDI direto na captura, ou câmera HDMI + conversor HDMI → SDI ao lado dela.' },
+      { id: 'mixer', label: 'Corte no computador ou mesa', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'O corte junta as câmeras e manda o programa para a internet.' },
+      { id: 'pa', label: 'Áudio da mesa do PA no ar', check: { type: 'reach', role: 'pa-feed', min: 1 }, hint: 'A mesa do PA já está na bancada. Leve a saída auxiliar XLR dela para a sua mesa ou interface.' },
+      { id: 'amb', label: 'Público (ambiente) no ar', check: { type: 'reach', role: 'mic-ambient', min: 1 }, hint: 'Microfone condensador apontado para a plateia, entrando na sua mesa de som.' },
+      { id: 'retorno', label: 'Retorno para 2 vocalistas', check: { type: 'fed', role: 'headphone', min: 2 }, hint: 'A saída auxiliar da mesa vai para um amplificador de fones ou transmissor in-ear. Fone não liga direto no microfone.' },
+      { id: 'tv', label: '2 TVs de retorno mostrando o programa', check: { type: 'shows', role: 'return-tv', source: 'mixer', min: 2 }, hint: 'O corte tem uma saída só para as duas TVs? Distribua o programa com um distribuidor HDMI.' },
+      { id: 'mv', label: 'Multiview para o operador', check: { type: 'monitor' }, hint: 'Ligue um monitor numa saída do computador ou da mesa de corte.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Separe a energia da house mix da energia do palco. Cada lado tem um número limitado de tomadas.' },
+      { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Adicione tripés, pedestais ou monopés do catálogo.' },
+      { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa operar o corte durante o show.' },
+      { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'A mesa do PA e o microfone ambiente são mais baratos que microfonear a banda inteira.' }
+    ]
+  },
+  {
+    id: 'f6-futsal',
+    title: 'Fase 6 · Final de futsal no ginásio',
+    client: 'Liga regional de futsal',
+    minLevel: 6,
+    budget: 6000,
+    stars: { efficiency: 1.05, mistakes: 1 },
+    venue: ['local-tomada', 'local-tomada-palco', 'local-internet'],
+    summary: 'Final do campeonato regional de futsal, transmitida ao vivo para a internet. São 3 câmeras, narração, som da torcida e replay do lance. O ginásio tem internet cabeada perto da mesa de arbitragem e tomadas nas laterais.',
+    rundown: [
+      ['19:00', 'Abertura', 'Cartela da liga e apresentação das equipes.'],
+      ['19:10', 'Primeiro tempo', 'Jogo corrido, com narração e som da torcida. O operador corta entre o plano geral, o acompanhamento e a câmera do gol.'],
+      ['19:35', 'Intervalo', 'Entrevista rápida na beira da quadra e replay dos melhores lances.'],
+      ['19:50', 'Segundo tempo', 'Mesma estrutura, com replay imediato dos gols.'],
+      ['20:30', 'Premiação', 'Discurso da organização, entrega da taça e encerramento.']
+    ],
+    notes: [
+      'Duas câmeras ficam do outro lado da quadra, a mais de 25 m da house mix. Use SDI ou conversor ao lado da câmera.',
+      'A narração usa microfone sem fio. Ele precisa de pilha e de receptor; o receptor entrega XLR para a mesa.',
+      'O som da torcida é parte da transmissão: sem microfone ambiente, o jogo parece uma partida silenciosa.',
+      'O cliente quer replay dos gols. O servidor de replay recebe as câmeras por SDI e devolve o lance para o corte.',
+      'O ginásio libera 3 tomadas perto da house mix e 4 na lateral da quadra. O link de internet é cabeado.',
+      'A liga paga $ 6.000 pela transmissão. Equipe, equipamentos e cabos saem desse valor.'
+    ],
+    requirements: [
+      { id: 'cams', label: '3 câmeras chegando no ar', check: { type: 'reach', role: 'camera', min: 3 }, hint: 'Plano geral, acompanhamento e câmera do gol: três fontes de vídeo no corte.' },
+      { id: 'sdi', label: '2 câmeras longe chegando por SDI', check: { type: 'via', role: 'camera', cable: 'sdi', min: 2 }, hint: 'As câmeras do outro lado da quadra precisam de SDI. Câmera HDMI + conversor também resolve.' },
+      { id: 'mixer', label: 'Corte no computador ou mesa', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'O corte recebe as câmeras e o replay e manda o programa para a internet.' },
+      { id: 'narra', label: 'Narração no ar', check: { type: 'reach', role: 'mic-wireless', min: 1 }, hint: 'Microfone sem fio + pilha + receptor + entrada XLR na mesa.' },
+      { id: 'torcida', label: 'Som da torcida no ar', check: { type: 'reach', role: 'mic-ambient', min: 1 }, hint: 'Um microfone ambiente apontado para a arquibancada.' },
+      { id: 'replay', label: 'Replay chegando no ar', check: { type: 'reach', role: 'replay', min: 1 }, hint: 'O servidor de replay precisa estar ligado e com a saída SDI/HDMI entrando no corte.' },
+      { id: 'mv', label: 'Multiview para o operador', check: { type: 'monitor' }, hint: 'Ligue um monitor numa saída do corte.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Conte as tomadas da house mix e da lateral da quadra separadamente.' },
+      { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Adicione tripés ou pedestais para as 3 câmeras.' },
+      { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa cortar o jogo no dia.' },
+      { id: 'crew', label: '2 cinegrafistas para as câmeras', check: { type: 'count', role: 'camera-operator', min: 2 }, hint: 'Com 3 câmeras e uma casa cheia, duas pessoas acompanhando a ação fazem diferença.' },
+      { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'Replay e equipe pesam no orçamento. Corte os equipamentos que não entram no checklist.' }
+    ]
+  },
+  {
+    id: 'f7-webinar',
+    title: 'Fase 7 · Webinar corporativo',
+    client: 'Empresa de tecnologia (área de RH)',
+    minLevel: 7,
+    budget: 2000,
+    stars: { efficiency: 1.05, mistakes: 2 },
+    summary: 'Webinar de 1 hora para 300 funcionários, transmitido pela internet. Uma apresentadora fala ao microfone, um notebook passa os slides e uma câmera mostra o estúdio. Produção pequena, verba apertada e nenhum espaço para equipamento sobrando.',
+    rundown: [
+      ['14:00', 'Abertura', 'Cartela com o logo do webinar, gerada no notebook de slides.'],
+      ['14:02', 'Apresentação', 'A apresentadora conduz a pauta com microfone headset e slides passando ao lado.'],
+      ['14:40', 'Perguntas', 'Perguntas do chat lidas pela apresentadora. O áudio é só a voz dela.'],
+      ['15:00', 'Encerramento', 'Cartela final e saída do ar.']
+    ],
+    notes: [
+      'É uma produção enxuta: uma câmera, um notebook e um microfone. Não adicione equipamento que não entra no checklist.',
+      'A mesa de corte de hardware corta as duas fontes (câmera e notebook) e transmite pela rede. Não precisa de computador de corte.',
+      'O microfone headset é XLR e entra direto numa entrada de áudio da mesa de corte.',
+      'O local tem 3 tomadas e um ponto de internet cabeada. Uma régua resolve o resto.',
+      'A empresa paga $ 2.000 pelo webinar. A verba é apertada: cada equipamento extra sai do lucro.'
+    ],
+    requirements: [
+      { id: 'cam', label: 'Câmera chegando no ar', check: { type: 'reach', role: 'camera', min: 1 }, hint: 'Uma câmera HDMI já basta para o estúdio.' },
+      { id: 'slides', label: 'Slides do notebook no ar', check: { type: 'reach', role: 'slides', min: 1 }, hint: 'Ligue a saída HDMI do notebook numa entrada da mesa de corte.' },
+      { id: 'mic', label: 'Microfone da apresentadora no ar', check: { type: 'reach', role: 'mic', min: 1 }, hint: 'O headset tem saída XLR: entra direto na mesa de corte.' },
+      { id: 'mixer', label: 'Corte e transmissão funcionando', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'A mesa de corte precisa estar ligada e com o cabo de rede indo para a internet.' },
+      { id: 'mv', label: 'Monitor para o operador', check: { type: 'monitor' }, hint: 'Ligue um monitor na saída HDMI da mesa de corte.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'São 4 equipamentos na tomada e só 3 tomadas: uma régua resolve.' },
+      { id: 'tripe', label: 'Tripé para a câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Câmera na mão por 1 hora cansa e treme. Use um tripé.' },
+      { id: 'op', label: 'Operador contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa operar o corte e acompanhar o chat.' },
+      { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'Não precisa de computador de corte nem de placa de captura: a mesa HDMI resolve.' }
+    ]
+  },
+  {
+    id: 'f8-camara',
+    title: 'Fase 8 · Sessão da Câmara Municipal',
+    client: 'Câmara Municipal',
+    minLevel: 8,
+    budget: 3800,
+    stars: { efficiency: 1.05, mistakes: 1 },
+    summary: 'Sessão ordinária de 3 horas, transmitida ao vivo pelo site da Câmara. Duas câmeras cobrem a mesa e o plenário, quatro microfones captam os vereadores e o presidente, e a sessão precisa ficar gravada para a ata.',
+    rundown: [
+      ['09:00', 'Abertura', 'Presidente abre a sessão no púlpito, com microfone fixo.'],
+      ['09:05', 'Leitura da pauta', 'Secretário lê os projetos. Câmera aberta no plenário.'],
+      ['09:20', 'Discussão', 'Vereadores falam em microfones individuais. O operador corta entre a mesa e o plenário.'],
+      ['11:30', 'Votação', 'Chamada nominal dos vereadores, com áudio de cada um.'],
+      ['12:00', 'Encerramento', 'Presidente encerra a sessão e a gravação é finalizada.']
+    ],
+    notes: [
+      'A Câmara não tem equipe de transmissão: a produtora leva câmeras, áudio e gravação.',
+      'São 4 microfones com fio: três na mesa dos vereadores e um de púlpito para o presidente. Cada um entra num canal da mesa de som.',
+      'A sessão precisa ser gravada em arquivo para a ata, além de ir ao vivo. O gravador fica fora do caminho da live.',
+      'O plenário tem 3 tomadas e um ponto de internet cabeada. A mesa de som e o computador ficam na régie, no fundo da sala.',
+      'A Câmara paga $ 3.800 pela sessão. A gravação e a mesa de som precisam caber na verba.'
+    ],
+    requirements: [
+      { id: 'cams', label: '2 câmeras chegando no ar', check: { type: 'reach', role: 'camera', min: 2 }, hint: 'Uma câmera aberta no plenário e outra na mesa. As duas precisam entrar no corte.' },
+      { id: 'mics', label: '4 microfones no ar', check: { type: 'reach', role: 'mic', min: 4 }, hint: 'Três microfones de mesa e um de púlpito, cada um num canal da mesa de som.' },
+      { id: 'podium', label: 'Microfone de púlpito no ar', check: { type: 'reach', role: 'mic-podium', min: 1 }, hint: 'O presidente fala no púlpito. Use um microfone de púlpito, não um lapela.' },
+      { id: 'audio', label: 'Mesa de som da Câmara no ar', check: { type: 'reach', role: 'audio-mixer', min: 1 }, hint: 'A mesa junta os 4 microfones e manda a mixagem para o computador de corte por USB.' },
+      { id: 'mixer', label: 'Corte no computador ou mesa', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'O corte recebe as câmeras e o áudio e transmite pela internet.' },
+      { id: 'rec', label: 'Gravador de programa na bancada', check: { type: 'count', role: 'recorder', min: 1 }, hint: 'A sessão precisa de arquivo para a ata. Adicione um gravador SDI/HDMI.' },
+      { id: 'mv', label: 'Monitor para o operador', check: { type: 'monitor' }, hint: 'Ligue um monitor numa saída do corte.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'São 6 equipamentos na tomada e 3 tomadas na parede: uma régua resolve.' },
+      { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Adicione tripés para as 2 câmeras.' },
+      { id: 'op', label: 'Operador contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa cortar e acompanhar a sessão.' },
+      { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'A mesa analógica de 8 canais já dá conta dos 4 microfones. Não precisa de mesa digital de 32.' }
+    ]
+  },
+  {
+    id: 'f9-telejornal',
+    title: 'Fase 9 · Telejornal ao vivo',
+    client: 'Emissora de TV local',
+    minLevel: 9,
+    budget: 6500,
+    stars: { efficiency: 1.05, mistakes: 0 },
+    venue: ['local-tomada', 'local-tomada-palco', 'local-internet'],
+    summary: 'Telejornal diário de 1 hora, ao vivo. Três câmeras no estúdio, âncora e convidado com microfones, teleprompter, GC com o nome dos entrevistados e um servidor de playback para as matérias. O programa vai para a internet por um encoder separado do corte.',
+    rundown: [
+      ['18:00', 'Abertura', 'Vinheta do telejornal rodando do servidor de playback.'],
+      ['18:01', 'Manchetes', 'Âncora lê o texto no teleprompter, com GC de nome e cargo.'],
+      ['18:10', 'Entrevista', 'Convidado entra no estúdio. Câmera 2 fecha no convidado e a 3 pega o plano de dois.'],
+      ['18:30', 'Matéria externa', 'Vídeo gravado roda do servidor de playback enquanto a âncora comenta.'],
+      ['18:50', 'Previsão do tempo', 'GC com mapa e temperatura.'],
+      ['19:00', 'Encerramento', 'Créditos e saída do ar.']
+    ],
+    notes: [
+      'O teleprompter recebe o texto do computador de corte por HDMI. O âncora precisa olhar para a lente, não para o papel.',
+      'O GC é mais uma fonte de vídeo: a saída HDMI dele entra numa captura do computador de corte.',
+      'O servidor de playback roda as matérias e a vinheta. A saída HDMI dele também entra no corte.',
+      'O programa vai para a internet por um encoder separado. O computador de corte não se liga direto na internet: se ele reiniciar, a live continua.',
+      'A régie tem 3 tomadas e o estúdio tem 4, além do ponto de internet cabeada. São muitos equipamentos: planeje as réguas.',
+      'A emissora paga $ 6.500 pelo telejornal. Equipe e equipamentos precisam caber na verba.'
+    ],
+    requirements: [
+      { id: 'cams', label: '3 câmeras chegando no ar', check: { type: 'reach', role: 'camera', min: 3 }, hint: 'Plano do âncora, close do convidado e plano de dois. Use uma captura com 3 entradas SDI.' },
+      { id: 'mics', label: '2 microfones no ar', check: { type: 'reach', role: 'mic', min: 2 }, hint: 'Um microfone para o âncora e outro para o convidado, cada um num canal da mesa.' },
+      { id: 'playback', label: 'Servidor de playback no ar', check: { type: 'reach', role: 'playback', min: 1 }, hint: 'A saída HDMI do servidor entra numa captura USB do computador de corte.' },
+      { id: 'gc', label: 'GC no ar', check: { type: 'reach', role: 'graphics', min: 1 }, hint: 'O gerador de caracteres é uma fonte de vídeo: HDMI dele para uma captura do corte.' },
+      { id: 'encoder', label: 'Programa indo pelo encoder separado', check: { type: 'through', role: 'mixer', via: 'encoder', min: 1 }, hint: 'O corte manda o programa para o encoder, e só o encoder vai para a internet. Nada de cabo de rede saindo do computador de corte.' },
+      { id: 'prompter', label: 'Teleprompter na bancada', check: { type: 'count', role: 'prompter', min: 1 }, hint: 'Adicione um teleprompter e ligue a saída HDMI do computador nele.' },
+      { id: 'mv', label: 'Monitor para o operador', check: { type: 'monitor' }, hint: 'Ligue um monitor numa saída do corte.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'São 11 equipamentos na tomada. Use as 3 tomadas da parede e duas réguas, sem ligar régua em régua.' },
+      { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Adicione tripés para as 3 câmeras.' },
+      { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa cortar o telejornal no dia.' },
+      { id: 'crew', label: '2 cinegrafistas no estúdio', check: { type: 'count', role: 'camera-operator', min: 2 }, hint: 'Com 3 câmeras e convidado entrando ao vivo, duas pessoas operando evitam câmera parada.' },
+      { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'A mesa analógica de 8 canais resolve o áudio; o dinheiro extra vai para o encoder e o playback.' }
+    ]
+  },
+  {
+    id: 'f10-debate',
+    title: 'Fase 10 · Debate eleitoral',
+    client: 'Emissora de TV (coordenação de eleições)',
+    minLevel: 10,
+    budget: 7000,
+    stars: { efficiency: 1.05, mistakes: 0 },
+    venue: ['local-tomada', 'local-tomada-palco', 'local-internet'],
+    summary: 'Debate eleitoral de 2 horas, ao vivo, com 4 candidatos no estúdio. Cada candidato tem microfone e retorno de fone, o programa vai para a internet por um encoder separado e uma TV de retorno mostra o que está no ar.',
+    rundown: [
+      ['20:00', 'Abertura', 'Vinheta e apresentação dos candidatos, com GC de nome e partido.'],
+      ['20:05', 'Regras', 'Apresentador explica os blocos. Os 4 candidatos já estão com microfone e fone.'],
+      ['20:10', 'Primeiro bloco', 'Perguntas do mediador e respostas. O operador corta entre os planos e abre o microfone de quem fala.'],
+      ['21:00', 'Intervalo', 'GC com o tempo de cada bloco e replays curtos.'],
+      ['21:10', 'Blocos finais', 'Considerações finais de cada candidato.'],
+      ['22:00', 'Encerramento', 'Agradecimento e saída do ar.']
+    ],
+    notes: [
+      'São 4 candidatos, cada um com microfone com fio e retorno de fone. O retorno ajuda a ouvir o mediador e a própria voz.',
+      'A mesa de som precisa de pelo menos 4 canais de microfone e uma saída auxiliar para o amplificador de fones.',
+      'O GC mostra nome e partido. A saída HDMI dele entra numa captura do computador de corte.',
+      'Uma TV de retorno virada para os candidatos mostra o programa. Ela precisa receber o corte, não uma câmera solta.',
+      'O programa vai para a internet por um encoder separado. O computador de corte não pode ter caminho direto para a internet.',
+      'A régie tem 3 tomadas e o estúdio tem 4, além do ponto de internet. São 11 equipamentos na tomada: duas réguas na régie, sem ligar régua em régua.',
+      'A emissora reservou $ 7.000 para o debate. A equipe e o encoder pesam no orçamento.'
+    ],
+    requirements: [
+      { id: 'cams', label: '3 câmeras chegando no ar', check: { type: 'reach', role: 'camera', min: 3 }, hint: 'Plano geral, câmera do mediador e câmera dos candidatos. Captura com 3 entradas SDI.' },
+      { id: 'mics', label: '4 microfones no ar', check: { type: 'reach', role: 'mic', min: 4 }, hint: 'Um microfone por candidato, cada um num canal da mesa de som.' },
+      { id: 'retorno', label: 'Retorno nos 4 fones', check: { type: 'fed', role: 'headphone', min: 4 }, hint: 'A saída auxiliar da mesa vai para um amplificador de fones. Um fone por candidato.' },
+      { id: 'gc', label: 'GC com nome e partido no ar', check: { type: 'reach', role: 'graphics', min: 1 }, hint: 'O gerador de caracteres é uma fonte HDMI que precisa entrar numa captura do corte.' },
+      { id: 'tv', label: 'TV de retorno mostrando o programa', check: { type: 'shows', role: 'return-tv', source: 'mixer', min: 1 }, hint: 'Ligue a TV numa saída do corte ou num distribuidor que venha do corte.' },
+      { id: 'encoder', label: 'Programa indo pelo encoder separado', check: { type: 'through', role: 'mixer', via: 'encoder', min: 1 }, hint: 'O corte manda o programa para o encoder, e só o encoder vai para a internet. Sem caminho direto do corte para a rede.' },
+      { id: 'mv', label: 'Monitor para o operador', check: { type: 'monitor' }, hint: 'Ligue um monitor numa saída do corte.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Conte os equipamentos da régie: PC, 3 câmeras, mesa, amplificador, GC, distribuidor, TV, monitor e encoder. Duas réguas nas 3 tomadas.' },
+      { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Adicione tripés para as 3 câmeras.' },
+      { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa cortar o debate no dia.' },
+      { id: 'audio', label: 'Técnico de áudio contratado', check: { type: 'count', role: 'audio-tech', min: 1 }, hint: 'Quatro microfones e quatro retornos ao vivo pedem alguém dedicado ao áudio.' },
+      { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'A mesa analógica de 8 canais cobre os 4 microfones. O dinheiro extra vai para o encoder e a equipe.' }
+    ]
   }
 ];
 
 export const UPCOMING = [
-  { id: 'f5-show',    title: 'Fase 5 · Show com câmeras longe da house mix', minLevel: 5 },
+  { id: 'f11-formatura', title: 'Fase 11 · Formatura', minLevel: 11 },
+  { id: 'f12-festival',  title: 'Fase 12 · Festival musical', minLevel: 12 },
+  { id: 'f13-remoto',    title: 'Fase 13 · Produção remota', minLevel: 13 },
 ];

@@ -147,4 +147,195 @@ export function referenceF4() {
   return { devices, cables };
 }
 
-export const REFERENCES = { 'f1-forum': referenceF1, 'f2-podcast': referenceF2, 'f3-culto': referenceF3, 'f4-culto-completo': referenceF4 };
+// Construtor das referências novas (F5–F10). Mesmo formato das anteriores:
+// devices com posição zero (a bancada posiciona) e cabos com id estável.
+function makeReference() {
+  const devices = [], cables = [];
+  let n = 0, c = 0;
+  const add = (type) => { const uid = `${type}#${++n}`; devices.push({ uid, type, x: 0, y: 0 }); return uid; };
+  const link = (fu, fp, tu, tp, type) => cables.push({ id: `r${c++}`, from: { uid: fu, port: fp }, to: { uid: tu, port: tp }, type });
+  return { devices, cables, add, link };
+}
+
+// Fase 5: show com 4 câmeras, 3 longe por SDI, áudio do PA + ambiente, retorno em fone e 2 TVs de programa.
+// Energia: house mix (PC, monitor, distribuidor, mesa, amp = 5) em 1 régua + 1 tomada direta;
+// palco (4 câmeras + 2 TVs = 6) em 3 tomadas diretas + 1 régua.
+export function referenceF5() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), palco = add('local-tomada-palco'), net = add('local-internet'), pa = add('local-mesa-pa');
+  const r1 = add('regua'); link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac');
+  const house = [[tomada, 'out-ac-2'], [tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`])];
+  const power = (uid) => { const [src, port] = house.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
+  const r2 = add('regua'); link(palco, 'out-ac-4', r2, 'in-ac-1', 'ac');
+  const stage = [[palco, 'out-ac-1'], [palco, 'out-ac-2'], [palco, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r2, `out-ac-${i}`])];
+  const powerStage = (uid) => { const [src, port] = stage.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
+
+  const pc = add('pc'); power(pc);
+  const cap = add('cap-sdi'); link(cap, 'out-pcie-1', pc, 'in-pcie-1', 'pcie');
+  for (let i = 1; i <= 4; i++) { const c = add('cam-fixa'); powerStage(c); link(c, 'out-sdi-1', cap, `in-sdi-${i}`, 'sdi'); add('tripe'); }
+
+  const mesa = add('mesa-som'); power(mesa);
+  link(pa, 'out-xlr-1', mesa, 'in-xlr-1', 'xlr');
+  const amb = add('mic-amb'); link(amb, 'out-xlr-1', mesa, 'in-xlr-2', 'xlr');
+  link(mesa, 'out-usb-1', pc, 'in-usb-1', 'usb');
+  const amp = add('amp-fone'); power(amp); link(mesa, 'out-xlr-2', amp, 'in-xlr-1', 'xlr');
+  for (let i = 1; i <= 2; i++) { const f = add('fone'); link(amp, `out-fone-${i}`, f, 'in-fone-1', 'fone'); }
+
+  const mon = add('monitor'); power(mon); link(pc, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
+  const dist = add('dist-hdmi'); power(dist); link(pc, 'out-hdmi-2', dist, 'in-hdmi-1', 'hdmi');
+  for (let i = 1; i <= 2; i++) { const tv = add('tv-retorno'); powerStage(tv); link(dist, `out-hdmi-${i}`, tv, 'in-hdmi-1', 'hdmi'); }
+  link(pc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  add('operador');
+  return { devices, cables };
+}
+
+// Fase 6: futsal. Replay recebe a câmera 1 e devolve para o corte; câmeras 2 e 3 entram direto na placa SDI.
+// Áudio: narração sem fio + ambiente na mesa; energia da house mix em 1 régua + 2 tomadas, câmeras no palco.
+export function referenceF6() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), palco = add('local-tomada-palco'), net = add('local-internet');
+  const r1 = add('regua'); link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac');
+  const house = [[tomada, 'out-ac-2'], [tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`])];
+  const power = (uid) => { const [src, port] = house.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
+  const cams = [];
+  for (let i = 1; i <= 3; i++) { const c = add('cam-fixa'); link(palco, `out-ac-${i}`, c, 'in-ac-1', 'ac'); cams.push(c); add('tripe'); }
+
+  const pc = add('pc'); power(pc);
+  const cap = add('cap-sdi'); link(cap, 'out-pcie-1', pc, 'in-pcie-1', 'pcie');
+  const replay = add('servidor-replay'); power(replay);
+  link(cams[0], 'out-sdi-1', replay, 'in-sdi-1', 'sdi');
+  link(replay, 'out-sdi-1', cap, 'in-sdi-1', 'sdi');
+  link(cams[1], 'out-sdi-1', cap, 'in-sdi-2', 'sdi');
+  link(cams[2], 'out-sdi-1', cap, 'in-sdi-3', 'sdi');
+
+  const mesa = add('mesa-som'); power(mesa);
+  const tx = add('mic-sf'), pil = add('pilhas'), rx = add('mic-rx'); power(rx);
+  link(pil, 'out-pilha-1', tx, 'in-pilha-1', 'pilha');
+  link(tx, 'out-rf-1', rx, 'in-rf-1', 'rf');
+  link(rx, 'out-xlr-1', mesa, 'in-xlr-1', 'xlr');
+  const amb = add('mic-amb'); link(amb, 'out-xlr-1', mesa, 'in-xlr-2', 'xlr');
+  link(mesa, 'out-usb-1', pc, 'in-usb-1', 'usb');
+
+  const mon = add('monitor'); power(mon); link(pc, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
+  link(pc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  add('operador'); add('cinegrafista'); add('cinegrafista');
+  return { devices, cables };
+}
+
+// Fase 7: webinar. Mesa de corte HDMI + notebook + headset, sem computador de corte.
+export function referenceF7() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), net = add('local-internet');
+  const r1 = add('regua'); link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac');
+  const outs = [[tomada, 'out-ac-2'], [tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`])];
+  const power = (uid) => { const [src, port] = outs.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
+
+  const sw = add('switcher'); power(sw);
+  const cam = add('cam-fixa'); power(cam); link(cam, 'out-hdmi-1', sw, 'in-hdmi-1', 'hdmi'); add('tripe');
+  const nb = add('notebook'); power(nb); link(nb, 'out-hdmi-1', sw, 'in-hdmi-2', 'hdmi');
+  const mic = add('mic-headset'); link(mic, 'out-xlr-1', sw, 'in-xlr-1', 'xlr');
+  const mon = add('monitor'); power(mon); link(sw, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
+  link(sw, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  add('operador');
+  return { devices, cables };
+}
+
+// Fase 8: Câmara Municipal. 2 câmeras SDI, 4 microfones (3 de mesa + 1 de púlpito) e gravação do programa.
+export function referenceF8() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), net = add('local-internet');
+  const r1 = add('regua'); link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac');
+  const outs = [[tomada, 'out-ac-2'], [tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`])];
+  const power = (uid) => { const [src, port] = outs.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
+
+  const pc = add('pc'); power(pc);
+  const cap = add('cap-sdi'); link(cap, 'out-pcie-1', pc, 'in-pcie-1', 'pcie');
+  for (let i = 1; i <= 2; i++) { const c = add('cam-fixa'); power(c); link(c, 'out-sdi-1', cap, `in-sdi-${i}`, 'sdi'); add('tripe'); }
+
+  const mesa = add('mesa-som'); power(mesa);
+  for (let i = 1; i <= 3; i++) { const m = add('mic-fio'); link(m, 'out-xlr-1', mesa, `in-xlr-${i}`, 'xlr'); }
+  const podium = add('mic-pulpito'); link(podium, 'out-xlr-1', mesa, 'in-xlr-4', 'xlr');
+  link(mesa, 'out-usb-1', pc, 'in-usb-1', 'usb');
+
+  const mon = add('monitor'); power(mon); link(pc, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
+  const rec = add('gravador-sdi'); power(rec); link(pc, 'out-hdmi-2', rec, 'in-hdmi-1', 'hdmi');
+  link(pc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  add('operador');
+  return { devices, cables };
+}
+
+// Fase 9: telejornal. 3 câmeras SDI, 2 microfones, playback + GC em capturas USB, teleprompter e encoder separado.
+// Energia: 11 equipamentos em 2 réguas + 3 tomadas diretas (sem régua em régua).
+export function referenceF9() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), palco = add('local-tomada-palco'), net = add('local-internet');
+  const r1 = add('regua'), r2 = add('regua');
+  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac'); link(tomada, 'out-ac-2', r2, 'in-ac-1', 'ac');
+  const outs = [[tomada, 'out-ac-3'], ...[r1, r2].flatMap(r => [1, 2, 3, 4].map(i => [r, `out-ac-${i}`]))];
+  const power = (uid) => { const [src, port] = outs.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
+  const stageOut = [1, 2, 3, 4];
+  const powerStage = (uid) => { const i = stageOut.shift(); link(palco, `out-ac-${i}`, uid, 'in-ac-1', 'ac'); };
+
+  const pc = add('pc'); power(pc);
+  const cap = add('cap-sdi'); link(cap, 'out-pcie-1', pc, 'in-pcie-1', 'pcie');
+  for (let i = 1; i <= 3; i++) { const c = add('cam-fixa'); powerStage(c); link(c, 'out-sdi-1', cap, `in-sdi-${i}`, 'sdi'); add('tripe'); }
+
+  const mesa = add('mesa-som'); power(mesa);
+  for (let i = 1; i <= 2; i++) { const m = add('mic-fio'); link(m, 'out-xlr-1', mesa, `in-xlr-${i}`, 'xlr'); }
+  link(mesa, 'out-usb-1', pc, 'in-usb-1', 'usb');
+
+  const play = add('servidor-playback'); power(play);
+  const cap1 = add('cap-usb'); link(play, 'out-hdmi-1', cap1, 'in-hdmi-1', 'hdmi'); link(cap1, 'out-usb-1', pc, 'in-usb-2', 'usb');
+  const gc = add('gerador-caracteres'); power(gc);
+  const cap2 = add('cap-usb'); link(gc, 'out-hdmi-1', cap2, 'in-hdmi-1', 'hdmi'); link(cap2, 'out-usb-1', pc, 'in-usb-3', 'usb');
+
+  const mon = add('monitor'); power(mon); link(pc, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
+  const enc = add('encoder-hdmi'); power(enc);
+  const tp = add('teleprompter'); powerStage(tp);
+  const dist = add('dist-hdmi'); power(dist); link(pc, 'out-hdmi-2', dist, 'in-hdmi-1', 'hdmi');
+  link(dist, 'out-hdmi-1', tp, 'in-hdmi-1', 'hdmi');
+  link(dist, 'out-hdmi-2', enc, 'in-hdmi-1', 'hdmi');
+  link(enc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  add('operador'); add('cinegrafista'); add('cinegrafista');
+  return { devices, cables };
+}
+
+// Fase 10: debate. 4 microfones + 4 fones, GC, TV de retorno com o programa e encoder separado.
+export function referenceF10() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), palco = add('local-tomada-palco'), net = add('local-internet');
+  const r1 = add('regua'), r2 = add('regua');
+  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac'); link(tomada, 'out-ac-2', r2, 'in-ac-1', 'ac');
+  const outs = [[tomada, 'out-ac-3'], ...[r1, r2].flatMap(r => [1, 2, 3, 4].map(i => [r, `out-ac-${i}`]))];
+  const power = (uid) => { const [src, port] = outs.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
+  const stageOut = [1, 2, 3, 4];
+  const powerStage = (uid) => { const i = stageOut.shift(); link(palco, `out-ac-${i}`, uid, 'in-ac-1', 'ac'); };
+
+  const pc = add('pc'); power(pc);
+  const cap = add('cap-sdi'); link(cap, 'out-pcie-1', pc, 'in-pcie-1', 'pcie');
+  for (let i = 1; i <= 3; i++) { const c = add('cam-fixa'); powerStage(c); link(c, 'out-sdi-1', cap, `in-sdi-${i}`, 'sdi'); add('tripe'); }
+
+  const mesa = add('mesa-som'); power(mesa);
+  for (let i = 1; i <= 4; i++) { const m = add('mic-fio'); link(m, 'out-xlr-1', mesa, `in-xlr-${i}`, 'xlr'); }
+  link(mesa, 'out-usb-1', pc, 'in-usb-1', 'usb');
+  const amp = add('amp-fone'); power(amp); link(mesa, 'out-xlr-2', amp, 'in-xlr-1', 'xlr');
+  for (let i = 1; i <= 4; i++) { const f = add('fone'); link(amp, `out-fone-${i}`, f, 'in-fone-1', 'fone'); }
+
+  const gc = add('gerador-caracteres'); power(gc);
+  const capGc = add('cap-usb'); link(gc, 'out-hdmi-1', capGc, 'in-hdmi-1', 'hdmi'); link(capGc, 'out-usb-1', pc, 'in-usb-2', 'usb');
+
+  const mon = add('monitor'); power(mon); link(pc, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
+  const tv = add('tv-retorno'); power(tv);
+  const dist = add('dist-hdmi'); power(dist); link(pc, 'out-hdmi-2', dist, 'in-hdmi-1', 'hdmi');
+  link(dist, 'out-hdmi-1', tv, 'in-hdmi-1', 'hdmi');
+  const enc = add('encoder-hdmi'); power(enc); link(dist, 'out-hdmi-2', enc, 'in-hdmi-1', 'hdmi');
+  link(enc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  add('operador'); add('tecnico-audio'); add('cinegrafista'); add('cinegrafista');
+  return { devices, cables };
+}
+
+export const REFERENCES = {
+  'f1-forum': referenceF1, 'f2-podcast': referenceF2, 'f3-culto': referenceF3, 'f4-culto-completo': referenceF4,
+  'f5-show': referenceF5, 'f6-futsal': referenceF6, 'f7-webinar': referenceF7, 'f8-camara': referenceF8,
+  'f9-telejornal': referenceF9, 'f10-debate': referenceF10,
+};
