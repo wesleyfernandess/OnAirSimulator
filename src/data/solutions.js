@@ -337,8 +337,81 @@ export function referenceF10() {
   return { devices, cables };
 }
 
+// Fase 11: formatura no teatro. O cerimonial do teatro já opera o PA: a produção só pega a saída auxiliar.
+// Vídeo: 3 câmeras SDI (fundo do teatro, palco e plateia) -> placa de captura no computador de corte.
+// Áudio: mesa do PA + microfone ambiente -> mesa de som -> USB do corte.
+// A mesma mesa entrega o master em XLR para o gravador de áudio (backup da leitura dos nomes) e o auxiliar
+// para um amplificador de fones da mestre de cerimônias: as duas saídas XLR da mesa vão para lugares diferentes.
+// Energia: house mix (PC, monitor, mesa, gravador e amplificador = 5) em 1 régua + 2 tomadas; câmeras no palco.
+export function referenceF11() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), palco = add('local-tomada-palco'), net = add('local-internet'), pa = add('local-mesa-pa');
+  const r1 = add('regua'); link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac');
+  const house = [[tomada, 'out-ac-2'], [tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`])];
+  const power = (uid) => { const [src, port] = house.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
+
+  const pc = add('pc'); power(pc);
+  const cap = add('cap-sdi'); link(cap, 'out-pcie-1', pc, 'in-pcie-1', 'pcie');
+  for (let i = 1; i <= 3; i++) {
+    const c = add('cam-fixa'); link(palco, `out-ac-${i}`, c, 'in-ac-1', 'ac'); add('tripe');
+    link(c, 'out-sdi-1', cap, `in-sdi-${i}`, 'sdi');
+  }
+
+  const mesa = add('mesa-som'); power(mesa);
+  link(pa, 'out-xlr-1', mesa, 'in-xlr-1', 'xlr');
+  const amb = add('mic-amb'); link(amb, 'out-xlr-1', mesa, 'in-xlr-2', 'xlr');
+  link(mesa, 'out-usb-1', pc, 'in-usb-1', 'usb');
+
+  const rec = add('gravador-audio'); power(rec); link(mesa, 'out-xlr-1', rec, 'in-xlr-1', 'xlr');
+  const amp = add('amp-fone'); power(amp); link(mesa, 'out-xlr-2', amp, 'in-xlr-1', 'xlr');
+  const fone = add('fone'); link(amp, 'out-fone-1', fone, 'in-fone-1', 'fone');
+
+  const mon = add('monitor'); power(mon); link(pc, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
+  link(pc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  add('operador'); add('cinegrafista'); add('cinegrafista'); add('tecnico-audio');
+  return { devices, cables };
+}
+
+// Alternativa da Fase 11: mesma cerimônia montada com mesa de corte SDI de hardware no lugar do computador.
+// As câmeras entram direto na mesa; o multiview usa um monitor SDI (a mesa não tem saída HDMI).
+// O master da mesa de som passa por um distribuidor de áudio: uma cópia vai para o corte e outra para o
+// gravador, porque a mesa tem só duas saídas XLR e o auxiliar já alimenta o amplificador de fones.
+export function alternativeF11() {
+  const { devices, cables, add, link } = makeReference();
+  const tomada = add('local-tomada'), palco = add('local-tomada-palco'), net = add('local-internet'), pa = add('local-mesa-pa');
+  const r1 = add('regua'); link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac');
+  const house = [[tomada, 'out-ac-2'], [tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`])];
+  const power = (uid) => { const [src, port] = house.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
+
+  const sw = add('switcher-sdi'); power(sw);
+  for (let i = 1; i <= 3; i++) {
+    const c = add('cam-fixa'); link(palco, `out-ac-${i}`, c, 'in-ac-1', 'ac'); add('tripe');
+    link(c, 'out-sdi-1', sw, `in-sdi-${i}`, 'sdi');
+  }
+  const mon = add('monitor-sdi'); power(mon); link(sw, 'out-sdi-1', mon, 'in-sdi-1', 'sdi');
+
+  const mesa = add('mesa-som'); power(mesa);
+  link(pa, 'out-xlr-1', mesa, 'in-xlr-1', 'xlr');
+  const amb = add('mic-amb'); link(amb, 'out-xlr-1', mesa, 'in-xlr-2', 'xlr');
+  const dist = add('dist-audio'); power(dist); link(mesa, 'out-xlr-1', dist, 'in-xlr-1', 'xlr');
+  link(dist, 'out-xlr-1', sw, 'in-xlr-1', 'xlr');
+  const rec = add('gravador-audio'); power(rec); link(dist, 'out-xlr-2', rec, 'in-xlr-1', 'xlr');
+  const amp = add('amp-fone'); power(amp); link(mesa, 'out-xlr-2', amp, 'in-xlr-1', 'xlr');
+  const fone = add('fone'); link(amp, 'out-fone-1', fone, 'in-fone-1', 'fone');
+
+  link(sw, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  add('operador'); add('cinegrafista'); add('cinegrafista'); add('tecnico-audio');
+  return { devices, cables };
+}
+
 export const REFERENCES = {
   'f1-forum': referenceF1, 'f2-podcast': referenceF2, 'f3-culto': referenceF3, 'f4-culto-completo': referenceF4,
   'f5-show': referenceF5, 'f6-futsal': referenceF6, 'f7-webinar': referenceF7, 'f8-camara': referenceF8,
-  'f9-telejornal': referenceF9, 'f10-debate': referenceF10,
+  'f9-telejornal': referenceF9, 'f10-debate': referenceF10, 'f11-formatura': referenceF11,
+};
+
+// Montagem alternativa por fase: outro caminho que também cumpre todos os requisitos e cabe na verba.
+// Serve para provar que a fase não está presa a um único equipamento (testado em tests/catalog.test.mjs).
+export const ALTERNATIVES = {
+  'f11-formatura': alternativeF11,
 };

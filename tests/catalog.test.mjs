@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { CATALOG, CATEGORIES, EQUIPMENT } from '../src/data/equipment.js';
 import { ROLES } from '../src/data/roles.js';
 import { BRIEFINGS, UPCOMING } from '../src/data/briefings.js';
-import { REFERENCES } from '../src/data/solutions.js';
+import { REFERENCES, ALTERNATIVES } from '../src/data/solutions.js';
 import { PORTS } from '../src/data/ports.js';
 import { bill, evaluate, stars, findProblem, canConnect, computeActive, fedFromMics, missing, onAir } from '../src/engine/graph.js';
 
@@ -14,6 +14,24 @@ const iconIndex = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/icons
 const iconPaths = new Set(Object.entries(iconIndex).flatMap(([cat, names]) => names.map((name) => `${cat}/${name}`)));
 const CHECK_TYPES = new Set(['reach', 'count', 'perRole', 'fed', 'via', 'shows', 'through', 'monitor', 'budget', 'allActive']);
 const OLD_PHASES = ['f1-forum', 'f2-podcast', 'f3-culto', 'f4-culto-completo'];
+
+// Montagem de referência ou alternativa: equipamentos e cabos precisam existir de verdade no catálogo.
+const assertMount = (state, tag) => {
+  const byUid = new Map(state.devices.map((d) => [d.uid, d]));
+  for (const d of state.devices) assert.ok(CATALOG[d.type], `${tag}: equipamento inexistente (${d.type})`);
+  for (const c of state.cables) {
+    const from = byUid.get(c.from.uid), to = byUid.get(c.to.uid);
+    assert.ok(from && to, `${tag}/${c.id}: cabo aponta para equipamento inexistente`);
+    const pf = CATALOG[from.type].ports.find((p) => p.id === c.from.port);
+    const pt = CATALOG[to.type].ports.find((p) => p.id === c.to.port);
+    assert.ok(pf, `${tag}/${c.id}: porta de origem inexistente`);
+    assert.ok(pt, `${tag}/${c.id}: porta de destino inexistente`);
+    assert.equal(pf.dir, 'out', `${tag}/${c.id}: origem não é saída`);
+    assert.equal(pt.dir, 'in', `${tag}/${c.id}: destino não é entrada`);
+    assert.equal(pf.type, pt.type, `${tag}/${c.id}: tipos diferentes`);
+    assert.equal(c.type, pf.type, `${tag}/${c.id}: tipo do cabo não bate com a porta`);
+  }
+};
 
 test('catálogo: ids únicos e categorias válidas', () => {
   const ids = new Set();
@@ -150,20 +168,7 @@ test('fases: toda referência existe, usa equipamentos/portas reais e passa em t
     assert.equal(typeof ref, 'function', `${b.id}: sem solução de referência`);
     const state = ref();
     assert.ok(state.devices.length > 0, `${b.id}: referência vazia`);
-    const byUid = new Map(state.devices.map((d) => [d.uid, d]));
-    for (const d of state.devices) assert.ok(CATALOG[d.type], `${b.id}: equipamento inexistente (${d.type})`);
-    for (const c of state.cables) {
-      const from = byUid.get(c.from.uid), to = byUid.get(c.to.uid);
-      assert.ok(from && to, `${b.id}/${c.id}: cabo aponta para equipamento inexistente`);
-      const pf = CATALOG[from.type].ports.find((p) => p.id === c.from.port);
-      const pt = CATALOG[to.type].ports.find((p) => p.id === c.to.port);
-      assert.ok(pf, `${b.id}/${c.id}: porta de origem inexistente`);
-      assert.ok(pt, `${b.id}/${c.id}: porta de destino inexistente`);
-      assert.equal(pf.dir, 'out', `${b.id}/${c.id}: origem não é saída`);
-      assert.equal(pt.dir, 'in', `${b.id}/${c.id}: destino não é entrada`);
-      assert.equal(pf.type, pt.type, `${b.id}/${c.id}: tipos diferentes`);
-      assert.equal(c.type, pf.type, `${b.id}/${c.id}: tipo do cabo não bate com a porta`);
-    }
+    assertMount(state, b.id);
     const ev = evaluate(CATALOG, state, b);
     for (const r of ev.reqs) assert.ok(r.ok, `${b.id}: falhou ${r.label} (${r.detail})`);
     const custo = bill(CATALOG, state).total;
@@ -171,6 +176,47 @@ test('fases: toda referência existe, usa equipamentos/portas reais e passa em t
     assert.equal(stars(CATALOG, state, b, { refCost: custo, mistakes: 0 }).stars, 3, `${b.id}: referência não tira 3 estrelas`);
     assert.equal(findProblem(CATALOG, state, b), null, `${b.id}: findProblem aponta erro na referência`);
   }
+});
+
+test('fases: montagem alternativa cumpre tudo, cabe na verba e não é cópia da referência', () => {
+  const ids = Object.keys(ALTERNATIVES);
+  assert.ok(ids.length > 0, 'nenhuma montagem alternativa registrada');
+  for (const id of ids) {
+    const b = BRIEFINGS.find((x) => x.id === id);
+    assert.ok(b, `${id}: alternativa de fase inexistente`);
+    const state = ALTERNATIVES[id]();
+    assert.ok(state.devices.length > 0, `${id}: alternativa vazia`);
+    assertMount(state, 'alternativa');
+    const ev = evaluate(CATALOG, state, b);
+    for (const r of ev.reqs) assert.ok(r.ok, `${id}: alternativa falhou ${r.label} (${r.detail})`);
+    const custo = bill(CATALOG, state).total;
+    assert.ok(custo <= b.budget, `${id}: alternativa custa ${custo}, acima da verba ${b.budget}`);
+    assert.equal(stars(CATALOG, state, b, { refCost: custo, mistakes: 0 }).stars, 3, `${id}: alternativa não tira 3 estrelas`);
+    assert.equal(findProblem(CATALOG, state, b), null, `${id}: findProblem aponta erro na alternativa`);
+    const refTipos = [...new Set(REFERENCES[id]().devices.map((d) => d.type))].sort();
+    const altTipos = [...new Set(state.devices.map((d) => d.type))].sort();
+    assert.notDeepEqual(altTipos, refTipos, `${id}: alternativa usa exatamente os mesmos equipamentos da referência`);
+  }
+});
+
+test('fases: fase nova tem referência e alternativa de montagem', () => {
+  const novas = BRIEFINGS.filter((b) => b.minLevel >= 11);
+  assert.ok(novas.length > 0, 'o lote precisa liberar ao menos uma fase nova');
+  for (const b of novas) {
+    assert.equal(typeof REFERENCES[b.id], 'function', `${b.id}: sem solução de referência`);
+    assert.equal(typeof ALTERNATIVES[b.id], 'function', `${b.id}: sem montagem alternativa`);
+  }
+});
+
+test('negativo: sem o distribuidor de áudio a gravação da Fase 11 perde o som', () => {
+  const b = BRIEFINGS.find((x) => x.id === 'f11-formatura');
+  const state = ALTERNATIVES[b.id]();
+  const dist = state.devices.find((d) => d.type === 'dist-audio');
+  assert.ok(dist, 'a alternativa precisa do distribuidor de áudio');
+  state.devices = state.devices.filter((d) => d.uid !== dist.uid);
+  state.cables = state.cables.filter((c) => c.from.uid !== dist.uid && c.to.uid !== dist.uid);
+  const req = evaluate(CATALOG, state, b).reqs.find((r) => r.id === 'rec-audio');
+  assert.equal(req.ok, false, 'sem o distribuidor a mesa não entrega o master para o gravador');
 });
 
 test('fases: UPCOMING não duplica fase implementada', () => {

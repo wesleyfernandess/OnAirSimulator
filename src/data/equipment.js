@@ -69,7 +69,7 @@ export const EQUIPMENT = [
       { id: 'out-xlr-1', dir: 'out', type: 'xlr', req: false, label: 'Master PGM' },
       { id: 'out-xlr-2', dir: 'out', type: 'xlr', req: false, label: 'Aux (retorno)' },
       ...P('out', 'usb'), ...AC] },
-  { id: 'amp-fone', cat: 'Áudio', icon: 'iface', img: 'audio/distribuidor-audio', name: 'Amplificador de fones (4 saídas)', price: 60, roles: [],
+  { id: 'amp-fone', cat: 'Áudio', icon: 'iface', img: 'audio/interface-audio', name: 'Amplificador de fones (4 saídas)', price: 60, roles: [],
     desc: 'Recebe a saída da mesa de som (XLR) e distribui o retorno para até 4 fones, cada um com volume próprio.', ports: [...P('in', 'xlr'), ...P('out', 'fone', 4), ...AC] },
   { id: 'fone', cat: 'Áudio', icon: 'mic', img: 'audio/fone-ouvido', name: 'Fone de ouvido fechado', price: 15, roles: ['headphone'],
     desc: 'Retorno do participante: ouve a si e aos outros. Fechado para o som não vazar no microfone.', ports: [...P('in', 'fone')] },

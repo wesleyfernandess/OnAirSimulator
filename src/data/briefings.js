@@ -434,11 +434,53 @@ export const BRIEFINGS = [
       { id: 'audio', label: 'Técnico de áudio contratado', check: { type: 'count', role: 'audio-tech', min: 1 }, hint: 'Quatro microfones e quatro retornos ao vivo pedem alguém dedicado ao áudio.' },
       { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'A mesa analógica de 8 canais cobre os 4 microfones. O dinheiro extra vai para o encoder e a equipe.' }
     ]
+  },
+  {
+    id: 'f11-formatura',
+    title: 'Fase 11 · Formatura no teatro',
+    client: 'Faculdade São Rafael · cerimônia de colação de grau',
+    minLevel: 11,
+    budget: 4950,
+    stars: { efficiency: 1.05, mistakes: 0 },
+    venue: ['local-tomada', 'local-tomada-palco', 'local-internet', 'local-mesa-pa'],
+    summary: 'Colação de grau de 2h30 no teatro da cidade, com 60 formandos e a família na plateia. O cerimonial do teatro já opera o som das falas e da banda; a produtora leva as câmeras, o corte, a transmissão e a gravação em áudio da leitura dos nomes.',
+    rundown: [
+      ['19:00', 'Abertura', 'Hino e fala de abertura do mestre de cerimônias, com o áudio saindo do PA do teatro.'],
+      ['19:15', 'Entrada dos formandos', 'Os 60 formandos entram em fila pela plateia. A câmera do fundo do teatro pega o corredor.'],
+      ['19:40', 'Entrega dos diplomas', 'Cada nome é chamado no microfone do cerimonial. O operador alterna entre o plano do palco e o da plateia.'],
+      ['20:30', 'Discurso do orador', 'O orador fala no púlpito por uns 15 minutos, sob os aplausos das famílias.'],
+      ['21:00', 'Banda e encerramento', 'Banda ao vivo no palco, juramento e cartela final.'],
+      ['21:30', 'Saída do ar', 'A transmissão termina e a gravação de conferência é encerrada.']
+    ],
+    notes: [
+      'O teatro tem técnico de som próprio: as falas, o hino e a banda já saem mixados na mesa do PA. Peça a saída auxiliar em XLR em vez de microfonear o palco de novo.',
+      'Aplausos e reação das famílias fazem parte da cerimônia: um microfone ambiente apontado para a plateia evita uma live muda.',
+      'A câmera do fundo do teatro e a da plateia ficam a mais de 25 m da house mix. HDMI não chega com sinal a essa distância: leve SDI até a régie.',
+      'A faculdade quer uma gravação em áudio da cerimônia para conferir a leitura dos nomes. Ela fica fora do caminho da live: se a transmissão cair, a gravação continua.',
+      'A mestre de cerimônias acompanha o programa num fone, para não falar por cima do que já está no ar.',
+      'Energia: 3 tomadas perto da house mix e 4 na frente do palco, além do ponto de internet cabeada. Cada equipamento pega energia do lado mais próximo.',
+      'A faculdade reservou $ 4.950 para a colação. O que sobrar depois de equipamentos, cabos e equipe é o lucro da produtora.'
+    ],
+    requirements: [
+      { id: 'cams', label: '3 câmeras chegando no ar', check: { type: 'reach', role: 'camera', min: 3 }, hint: 'Plano geral do fundo do teatro, câmera do palco e câmera da plateia: três fontes de vídeo no corte.' },
+      { id: 'sdi', label: '2 câmeras longe chegando por SDI', check: { type: 'via', role: 'camera', cable: 'sdi', min: 2 }, hint: 'As câmeras do fundo do teatro e da plateia estão longe da house mix. Câmera com saída SDI direto na captura, ou câmera HDMI + conversor HDMI → SDI ao lado dela.' },
+      { id: 'mixer', label: 'Corte no computador ou mesa', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'Alguém precisa juntar as três câmeras e mandar o programa para a internet.' },
+      { id: 'pa', label: 'Áudio do PA do teatro no ar', check: { type: 'reach', role: 'pa-feed', min: 1 }, hint: 'A mesa do PA já está na bancada. Leve a saída auxiliar XLR dela até a sua mesa de som.' },
+      { id: 'amb', label: 'Aplausos da plateia no ar', check: { type: 'reach', role: 'mic-ambient', min: 1 }, hint: 'Microfone condensador apontado para a plateia, entrando na sua mesa de som.' },
+      { id: 'rec-audio', label: 'Gravação em áudio da cerimônia', check: { type: 'fed', role: 'audio-recorder', min: 1 }, hint: 'O gravador de áudio precisa receber som que saiu de um microfone, passando pela sua mesa: grave a mixagem da cerimônia, não uma entrada isolada.' },
+      { id: 'retorno', label: 'Retorno no fone da mestre de cerimônias', check: { type: 'fed', role: 'headphone', min: 1 }, hint: 'Fone não liga direto na mesa de som: a saída auxiliar XLR vai para um amplificador de fones, e o fone liga no amplificador.' },
+      { id: 'mv', label: 'Multiview para o operador', check: { type: 'monitor' }, hint: 'Ligue um monitor numa saída do computador ou da mesa de corte. Se a mesa só tem saída SDI, use um monitor com entrada SDI.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Conte separado o que fica na house mix (computador/mesa, monitor, mesa de som, gravador, amplificador) e o que fica no palco (câmeras).' },
+      { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'A cerimônia é longa: nenhuma câmera fica na mão.' },
+      { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa cortar entre palco, plateia e fundo do teatro durante a chamada dos nomes.' },
+      { id: 'crew', label: '2 cinegrafistas para as câmeras', check: { type: 'count', role: 'camera-operator', min: 2 }, hint: 'Com palco e plateia acontecendo ao mesmo tempo, duas pessoas operando evitam câmera parada.' },
+      { id: 'audio', label: 'Técnico de áudio contratado', check: { type: 'count', role: 'audio-tech', min: 1 }, hint: 'PA, microfone ambiente, gravação e retorno no fone: alguém precisa cuidar do áudio e conferir a gravação.' },
+      { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'Você não paga pelos microfones do palco (o PA do teatro entrega) nem pelo telão. Gaste em câmeras SDI, gravação e equipe.' }
+    ]
   }
 ];
 
 export const UPCOMING = [
-  { id: 'f11-formatura', title: 'Fase 11 · Formatura', minLevel: 11 },
   { id: 'f12-festival',  title: 'Fase 12 · Festival musical', minLevel: 12 },
   { id: 'f13-remoto',    title: 'Fase 13 · Produção remota', minLevel: 13 },
 ];
