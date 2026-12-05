@@ -1,0 +1,120 @@
+{
+  "project": "OnAirSimulator",
+  "front": "simulacao-replay",
+  "branch": "eddy/simulacao-replay",
+  "base": "6051510",
+  "updatedAt": "2026-12-05T00:00:00.000Z",
+  "commit": null,
+  "tasks": [
+    {
+      "id": "R-P0-01",
+      "title": "Auditoria de licenças e POC comparativa",
+      "deps": [],
+      "status": "done",
+      "files": ["docs/replay/third-party-audit.md"],
+      "acceptance": "Licenças e commits registrados de fontes oficiais; POC executada em Soccer JS e 2D Soccer AI",
+      "tests": "npm build/test headless + drivers Node/Playwright em diretório temporário",
+      "evidence": "docs/replay/third-party-audit.md",
+      "commit": null
+    },
+    {
+      "id": "R-P0-02",
+      "title": "Estado canônico, determinismo e cenários",
+      "deps": ["R-P0-01"],
+      "status": "done",
+      "files": ["simulador-replay/src/core", "simulador-replay/src/world/match.js", "tests/replay-world.test.mjs"],
+      "acceptance": "Mesma semente produz estado idêntico; gol e defesa reproduzíveis",
+      "tests": "node --test tests/replay-world.test.mjs",
+      "evidence": "18/18 testes",
+      "commit": null
+    },
+    {
+      "id": "R-P0-03",
+      "title": "Quatro câmeras sobre a mesma partida",
+      "deps": ["R-P0-02"],
+      "status": "done",
+      "files": ["simulador-replay/src/cameras"],
+      "acceptance": "Quatro projeções distintas no mesmo tick",
+      "tests": "teste de projeções + captura 01-partida-e-gol.png",
+      "evidence": "evidencias/qa-browser.json",
+      "commit": null
+    },
+    {
+      "id": "R-P1-01",
+      "title": "Buffer circular e eventos fixados",
+      "deps": ["R-P0-02"],
+      "status": "done",
+      "files": ["simulador-replay/src/recording"],
+      "acceptance": "30/60/120/180 s; evento sobrevive ao avanço do anel",
+      "tests": "node --test tests/replay-buffer.test.mjs",
+      "evidence": "4/4 testes de buffer",
+      "commit": null
+    },
+    {
+      "id": "R-P1-02",
+      "title": "Replay A/B, timeline, IN/OUT, velocidade e diretor",
+      "deps": ["R-P1-01"],
+      "status": "done",
+      "files": ["simulador-replay/src/replay", "simulador-replay/src/ui/app.js"],
+      "acceptance": "Velocidade altera playhead; players independentes; retorno ao vivo",
+      "tests": "node --test tests/replay-engine.test.mjs",
+      "evidence": "capturas 02 a 06",
+      "commit": null
+    },
+    {
+      "id": "R-P2-01",
+      "title": "Níveis 1 a 5 e avaliação",
+      "deps": ["R-P1-02"],
+      "status": "done",
+      "files": ["simulador-replay/src/training/levels.js"],
+      "acceptance": "Avaliação usa ações reais do motor",
+      "tests": "teste de nível 1 + captura 07-avaliacao-nivel1.png",
+      "evidence": "100/100 no navegador",
+      "commit": null
+    },
+    {
+      "id": "R-P2-02",
+      "title": "Níveis 6 e 7 completos, playlists persistentes e falhas de fonte",
+      "deps": ["R-P2-01"],
+      "status": "pending",
+      "files": ["simulador-replay/src/training/levels.js", "simulador-replay/src/replay"],
+      "acceptance": "Oito fontes, contingência e certificação",
+      "tests": "a criar",
+      "evidence": "—",
+      "commit": null
+    },
+    {
+      "id": "R-P3-01",
+      "title": "Integração corte × replay × GC × áudio × streaming",
+      "deps": ["R-P2-02"],
+      "status": "pending",
+      "files": ["a coordenar com o agente principal"],
+      "acceptance": "Mesmo relógio e estado alimentando todos os módulos",
+      "tests": "a criar",
+      "evidence": "—",
+      "commit": null
+    },
+    {
+      "id": "R-P4-01",
+      "title": "Adaptadores vMix/OBS, Stream Deck/MIDI e fontes externas",
+      "deps": ["R-P3-01"],
+      "status": "pending",
+      "files": ["simulador-replay/src/integrations"],
+      "acceptance": "Conexão explícita, mocks separados de homologação real",
+      "tests": "a criar",
+      "evidence": "—",
+      "commit": null
+    },
+    {
+      "id": "R-P5-01",
+      "title": "Teste prolongado, vídeo e integração na homologação",
+      "deps": ["R-P3-01", "R-P4-01"],
+      "status": "pending",
+      "files": ["docs/replay/qa-report.md", "simulador-replay/evidencias"],
+      "acceptance": "30 min contínuos, vídeo real e incorporação pelo agente principal",
+      "tests": "npm test completo + QA de navegador",
+      "evidence": "parcial",
+      "commit": null
+    }
+  ]
+}

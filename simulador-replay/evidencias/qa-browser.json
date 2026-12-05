@@ -1,0 +1,179 @@
+{
+  "console_errors": [],
+  "steps": [
+    {
+      "selected": "A",
+      "outputSource": "live",
+      "outputCamera": "cam-1",
+      "liveTick": 83,
+      "buffer": {
+        "capacity": 1800,
+        "count": 84,
+        "oldestTick": 0,
+        "newestTick": 83,
+        "seconds": 2.8,
+        "pinnedEvents": 0,
+        "bytes": 1058400
+      },
+      "players": {
+        "A": {
+          "mode": "live",
+          "name": "Ao vivo",
+          "eventId": null,
+          "inTick": null,
+          "outTick": null,
+          "playhead": 0,
+          "cameraId": "cam-1",
+          "speed": 1,
+          "playing": false
+        },
+        "B": {
+          "mode": "live",
+          "name": "Ao vivo",
+          "eventId": null,
+          "inTick": null,
+          "outTick": null,
+          "playhead": 0,
+          "cameraId": "cam-1",
+          "speed": 1,
+          "playing": false
+        }
+      },
+      "actions": {
+        "markedIn": false,
+        "markedOut": false,
+        "played": false,
+        "slowMotion": false,
+        "speedChanged": false,
+        "inTick": null,
+        "outTick": null,
+        "cameraSwitches": 0,
+        "returnedLive": false,
+        "preparedPlayers": 0,
+        "directorCommands": 0,
+        "frameSteps": 0,
+        "eventsCreated": 0
+      }
+    },
+    {
+      "selected": "A",
+      "outputSource": "A",
+      "outputCamera": "cam-1",
+      "liveTick": 109,
+      "buffer": {
+        "capacity": 1800,
+        "count": 110,
+        "oldestTick": 0,
+        "newestTick": 109,
+        "seconds": 3.6666666666666665,
+        "pinnedEvents": 1,
+        "bytes": 1058400
+      },
+      "players": {
+        "A": {
+          "mode": "event",
+          "name": "Gol",
+          "eventId": "event-003",
+          "inTick": 35,
+          "outTick": 84,
+          "playhead": 47,
+          "cameraId": "cam-1",
+          "speed": 0.5,
+          "playing": true
+        },
+        "B": {
+          "mode": "live",
+          "name": "Ao vivo",
+          "eventId": null,
+          "inTick": null,
+          "outTick": null,
+          "playhead": 0,
+          "cameraId": "cam-1",
+          "speed": 1,
+          "playing": false
+        }
+      },
+      "actions": {
+        "markedIn": false,
+        "markedOut": false,
+        "played": true,
+        "slowMotion": true,
+        "speedChanged": true,
+        "inTick": null,
+        "outTick": null,
+        "cameraSwitches": 0,
+        "returnedLive": false,
+        "preparedPlayers": 1,
+        "directorCommands": 0,
+        "frameSteps": 0,
+        "eventsCreated": 0
+      }
+    },
+    {
+      "antes": {
+        "tick": 47,
+        "playhead": 47.24899999999988
+      },
+      "depois": {
+        "tick": 47,
+        "playhead": 47.24899999999988
+      }
+    }
+  ],
+  "avaliacao": "Nota 100/100 · APROVADO\n✓ Gol identificado na simulação\n✓ IN marcado\n✓ OUT marcado\n✓ Reprodução executada\n✓ Velocidade realmente alterada\n✓ Retorno ao vivo",
+  "status_final": {
+    "selected": "B",
+    "outputSource": "live",
+    "outputCamera": "cam-2",
+    "liveTick": 159,
+    "buffer": {
+      "capacity": 1800,
+      "count": 160,
+      "oldestTick": 0,
+      "newestTick": 159,
+      "seconds": 5.333333333333333,
+      "pinnedEvents": 2,
+      "bytes": 1058400
+    },
+    "players": {
+      "A": {
+        "mode": "event",
+        "name": "Últimos 10s",
+        "eventId": "event-004",
+        "inTick": 0,
+        "outTick": 124,
+        "playhead": 0,
+        "cameraId": "cam-3",
+        "speed": 0.5,
+        "playing": false
+      },
+      "B": {
+        "mode": "live",
+        "name": "Ao vivo",
+        "eventId": null,
+        "inTick": 35,
+        "outTick": 110,
+        "playhead": 147,
+        "cameraId": "cam-2",
+        "speed": 0.25,
+        "playing": false
+      }
+    },
+    "actions": {
+      "markedIn": true,
+      "markedOut": true,
+      "played": true,
+      "slowMotion": true,
+      "speedChanged": true,
+      "inTick": 0,
+      "outTick": 124,
+      "cameraSwitches": 2,
+      "returnedLive": true,
+      "preparedPlayers": 3,
+      "directorCommands": 2,
+      "frameSteps": 0,
+      "eventsCreated": 1
+    }
+  },
+  "fps": "60 fps · 1034 KB buffer · 5 eventos"
+}
