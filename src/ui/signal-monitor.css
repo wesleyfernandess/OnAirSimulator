@@ -1,0 +1,253 @@
+/* MOD-06 — painel visual de sinal. Tokens canônicos do OnAirSimulator com
+   fallback para montagens isoladas (QA, testes e páginas de homologação).
+   O módulo JS não importa este arquivo: inclua <link> ou add_style_tag(). */
+.sm-monitor {
+  --sm-ink: var(--ink, #e9ecf1);
+  --sm-mute: var(--mute, #8d96a3);
+  --sm-line: var(--line, #2b3139);
+  --sm-card: var(--card, #1e2229);
+  --sm-amb: var(--amb, #ffb21e);
+  --sm-grn: var(--grn, #7ee787);
+  --sm-red: var(--red, #ec3b32);
+  --sm-graph: #151a20;
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  max-width: 920px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 16px;
+  border: 1px solid var(--sm-line);
+  border-radius: 12px;
+  background: var(--sm-card);
+  color: var(--sm-ink);
+  font-family: var(--font-ui, system-ui, sans-serif);
+}
+
+.sm-monitor__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  min-width: 0;
+}
+
+.sm-monitor__badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 10px;
+  border: 1px solid var(--sm-line);
+  border-radius: 999px;
+  color: var(--sm-mute);
+  font: 700 12px "Barlow Condensed", system-ui, sans-serif;
+  letter-spacing: .09em;
+  white-space: nowrap;
+}
+
+.sm-monitor[data-status="live"] .sm-monitor__badge {
+  border-color: var(--sm-grn);
+  background: #16261c;
+  color: var(--sm-grn);
+}
+
+.sm-monitor[data-status="no-signal"] .sm-monitor__badge {
+  border-color: var(--sm-amb);
+  background: #2a2213;
+  color: var(--sm-amb);
+}
+
+.sm-monitor[data-status="no-power"] .sm-monitor__badge {
+  border-color: var(--sm-red);
+  background: #281616;
+  color: #ff8a80;
+}
+
+.sm-monitor__title {
+  margin: 0;
+  font: 700 20px/1.2 "Barlow Condensed", system-ui, sans-serif;
+}
+
+.sm-monitor__summary {
+  flex: 1 1 220px;
+  margin: 0;
+  color: var(--sm-mute);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.sm-monitor__buses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sm-monitor__bus {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 5px 10px;
+  border: 1px solid var(--sm-line);
+  border-radius: 8px;
+  background: #20262d;
+  font-size: 12px;
+}
+
+.sm-monitor__bus-name {
+  color: var(--sm-amb);
+  font: 700 13px "Barlow Condensed", system-ui, sans-serif;
+  letter-spacing: .06em;
+}
+
+.sm-monitor__bus.is-live .sm-monitor__bus-name { color: var(--sm-grn); }
+.sm-monitor__bus-source { color: var(--sm-ink); overflow-wrap: anywhere; }
+
+.sm-monitor__graph {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--sm-line);
+  border-radius: 10px;
+  background: var(--sm-graph);
+}
+
+.sm-monitor__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 90px;
+}
+
+.sm-monitor__link--live { fill: none; stroke: var(--sm-grn); stroke-width: 3; }
+.sm-monitor__link--energized { fill: none; stroke: var(--sm-amb); stroke-width: 2; stroke-dasharray: 6 5; }
+.sm-monitor__link--off { fill: none; stroke: var(--sm-red); stroke-width: 1.5; opacity: .6; }
+.sm-monitor__node--live { fill: var(--sm-grn); stroke: #0d1b13; stroke-width: 2; }
+.sm-monitor__node--energized { fill: var(--sm-amb); stroke: #2a2213; stroke-width: 2; }
+.sm-monitor__node--off { fill: #4a525e; stroke: #2b3139; stroke-width: 2; }
+.sm-monitor__terminal { fill: #10251a; stroke: var(--sm-grn); stroke-width: 2; }
+.sm-monitor__svg-label,
+.sm-monitor__svg-terminal,
+.sm-monitor__svg-empty {
+  fill: var(--sm-ink);
+  font: 600 12px "Barlow Condensed", system-ui, sans-serif;
+}
+.sm-monitor__svg-terminal { fill: var(--sm-grn); font-size: 11px; letter-spacing: .06em; }
+.sm-monitor__svg-empty { fill: var(--sm-mute); font-size: 13px; }
+
+.sm-monitor__sources,
+.sm-monitor__cables,
+.sm-monitor__legend {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sm-monitor__sources { grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); }
+.sm-monitor__source,
+.sm-monitor__cable {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 7px 9px;
+  border: 1px solid var(--sm-line);
+  border-radius: 8px;
+  background: #20262d;
+  font-size: 13px;
+}
+
+.sm-monitor__source--live { border-color: #2c6b45; background: #16261c; }
+.sm-monitor__source--off { border-color: #6b2c2c; background: #281616; }
+.sm-monitor__source-name,
+.sm-monitor__cable-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sm-monitor__source-role {
+  flex: none;
+  color: var(--sm-mute);
+  font: 600 10px "Barlow Condensed", system-ui, sans-serif;
+  letter-spacing: .04em;
+}
+.sm-monitor__source--live .sm-monitor__source-role { color: var(--sm-grn); }
+.sm-monitor__source--off .sm-monitor__source-role { color: #ff8a80; }
+
+.sm-monitor__dot {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #59606b;
+}
+.sm-monitor__dot--live { background: var(--sm-grn); box-shadow: 0 0 0 3px #7ee78722; }
+.sm-monitor__dot--energized { background: var(--sm-amb); }
+.sm-monitor__dot--on { background: var(--sm-amb); }
+.sm-monitor__dot--off { background: var(--sm-red); }
+.sm-monitor__dot--idle { background: #59606b; }
+
+.sm-monitor__cable--live { border-color: #2c6b45; }
+.sm-monitor__cable--energized { border-color: #6b5520; }
+.sm-monitor__cables { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+
+.sm-monitor__power,
+.sm-monitor__note {
+  margin: 0;
+  color: var(--sm-mute);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.sm-monitor__power { font-weight: 600; color: var(--sm-ink); }
+.sm-monitor__power.is-alert { color: #ff8a80; }
+.sm-monitor__power-reason { display: block; color: var(--sm-mute); font-weight: 400; }
+
+.sm-monitor__problem {
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--sm-amb);
+  border-radius: 6px;
+  background: #2a2213;
+  color: #e7dfcb;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.sm-monitor__problem--inactive { border-left-color: var(--sm-red); background: #281616; color: #f3c9c5; }
+.sm-monitor__problem--signal { border-left-color: var(--sm-amb); }
+.sm-monitor__problem--missing { border-left-color: #4aa3ff; background: #16202c; color: #cfe4ff; }
+
+.sm-monitor__legend { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.sm-monitor__legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--sm-mute);
+  font-size: 11px;
+}
+
+/* Modo compacto: mantém fonte, mapa e status; esconde listas auxiliares. */
+.sm-monitor--compact { gap: 7px; padding: 12px; max-width: 560px; }
+.sm-monitor--compact .sm-monitor__title { font-size: 17px; }
+.sm-monitor--compact .sm-monitor__summary { flex-basis: 100%; font-size: 12px; }
+.sm-monitor--compact .sm-monitor__svg { min-height: 70px; }
+.sm-monitor--compact .sm-monitor__source { padding: 5px 7px; }
+
+@media (max-width: 480px) {
+  .sm-monitor { padding: 12px; max-width: 100%; }
+  .sm-monitor__title { font-size: 18px; }
+  .sm-monitor__summary { flex-basis: 100%; }
+  .sm-monitor__sources,
+  .sm-monitor__cables,
+  .sm-monitor__legend { grid-template-columns: 1fr; }
+  .sm-monitor__source-role { display: none; }
+  .sm-monitor__svg { min-height: 70px; }
+}

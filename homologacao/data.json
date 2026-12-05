@@ -1,10 +1,10 @@
 {
   "project": "OnAirSimulator",
   "portal": "Homologacao",
-  "generatedAt": "2026-12-05T19:16:50.714Z",
+  "generatedAt": "2026-12-05T19:42:04.656Z",
   "branch": "eddy/homologacao-expansao",
-  "commit": "7e9a2b6",
-  "commitDate": "2026-12-05T16:06:07-03:00",
+  "commit": "9d0f3fa",
+  "commitDate": "2026-12-05T16:19:50-03:00",
   "baseline": "a1bfbaa",
   "checkpoint": {
     "version": 1,
@@ -15,27 +15,34 @@
     "prUrl": "https://github.com/wesleyfernandess/OnAirSimulator/pull/30",
     "status": "READY_FOR_REVIEW",
     "done": false,
-    "session": 22,
+    "session": 23,
     "currentTask": "P8-004",
     "nextTask": "P8-004",
-    "lastCommit": "aa269ea",
+    "lastCommit": "61c57e2",
     "lastStableCommit": "9ffc33c",
     "tests": {
-      "node": "651/651",
-      "browser": "752/752 (32 QAs; catálogo 23/23 com todas as artes)"
+      "node": "726/726",
+      "browser": "820/820 (36 QAs)"
     },
     "blockers": [
       "Claude Code CLI sem autenticação válida neste ambiente (Invalid API key). Executor real: OpenCode.",
       "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
     ],
     "notes": "Entrega total do escopo local autorizado no PR #30: 61 fases, 420 itens, 26 portas, 21 exercícios, 10 certificações, formação com slides/quiz/coach, Modo Livre sem pontuação, operação por níveis, produtora completa, planta 2D/visita/docs/presets/comparador, editor declarativo, integrações preparadas, replay host, Supabase local seguro, 651 testes e 751 verificações. Dependências externas (projeto Supabase hospedado, SMTP, software real vMix/OBS e aprovação/merge) seguem bloqueadas e documentadas.",
-    "updatedAt": "2026-12-05T19:06:07.289Z",
+    "updatedAt": "2026-12-05T19:41:33.165Z",
     "autonomy": {
       "supervisorTest": "PASS real OpenCode em 2026-12-05 12:21 (P2-006; limite de passos, trabalho concluído manualmente)",
       "executor": "OpenCode real; Claude Code com auth inválida",
       "supervisorActive": false,
+      "status": "CONFIG_READY_NOT_RUNNING",
+      "configReady": true,
+      "processRunning": false,
+      "windowMinutes": 15,
+      "maxSessions": 1,
+      "sessionTimeoutMinutes": 5,
+      "lastCheckedAt": "2026-12-05T19:33:34Z",
       "portal": "http://127.0.0.1:61951/homologacao/index.html",
-      "evidence": "tools/autonomy/logs/supervisor-20261205-122113.log; homologacao/evidencias/assets-audit.md",
+      "evidence": "tools/autonomy/config.json (windowHours=0.25, maxSessions=1, sessionTimeoutMinutes=5); tools/autonomy/resume-prompt.md (backlog final); tools/autonomy/status.ps1 => PID file presente sem lock, running=False, ultimo exit=0; tests/event-cycle.test.mjs 29/29; tests/e2e/qa_ciclo.py 30/30",
       "nextTask": "ONLINE-002"
     },
     "package": "release-homologacao/OnAirSimulator-Homologacao.zip",
@@ -38232,15 +38239,15 @@
   ],
   "tests": {
     "ok": true,
-    "pass": 651,
+    "pass": 726,
     "fail": 0,
     "command": "npm test",
-    "logTail": "  type: 'test'\n  ...\n1..651\n# tests 651\n# suites 0\n# pass 651\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 801.2487\n"
+    "logTail": "  type: 'test'\n  ...\n1..726\n# tests 726\n# suites 0\n# pass 726\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 864.5555\n"
   },
   "browser": {
-    "pass": 752,
+    "pass": 820,
     "fail": 0,
-    "note": "32 QAs: 36 carreira inicial; 18 operador; 23 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 27 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte; 52 bancada; 47 operação; 12 cronômetro/idioma; 9 financeiro; 49 dia/loja; 6 ensaio; 49 formação; 49 estações; 41 gestão; 42 planejamento; 31 editor; 30 integrações; 19 replay host; 7 desempenho.",
+    "note": "36 QAs: 36 carreira inicial; 18 operador; 23 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 27 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte; 52 bancada; 47 operação; 12 cronômetro/idioma; 9 financeiro; 49 dia/loja; 6 ensaio; 49 formação; 49 estações; 41 gestão; 42 planejamento; 31 editor; 30 integrações; 19 replay host; 7 desempenho. Competências 13, capas 6, sinal visual 19, ciclo 30.",
     "portal": {
       "pass": 27,
       "fail": 0
@@ -38337,7 +38344,7 @@
       "pass": 6,
       "fail": 0
     },
-    "date": "2026-12-06T12:00:00.000Z",
+    "date": "2026-12-06T14:00:00.000Z",
     "formacao": {
       "pass": 49,
       "fail": 0
@@ -38368,6 +38375,22 @@
     },
     "desempenho": {
       "pass": 7,
+      "fail": 0
+    },
+    "competencias": {
+      "pass": 13,
+      "fail": 0
+    },
+    "covers": {
+      "pass": 6,
+      "fail": 0
+    },
+    "sinalVisual": {
+      "pass": 19,
+      "fail": 0
+    },
+    "ciclo": {
+      "pass": 30,
       "fail": 0
     }
   }

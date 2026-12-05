@@ -64,6 +64,11 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 - **Operação por níveis:** sete estações compartilhando sessão (corte, replay, GC, áudio, streaming, PTZ e diretor), de Iniciação a Direção.
 - **Produtora:** contratos com semente reproduzível, agenda com conflitos, patrimônio físico, equipe, logística, manutenção e eventos simultâneos.
 - **Assets:** arte própria para os 420 equipamentos (todas do acervo original, sem estilo divergente), índice atualizado e zero itens com fallback genérico.
+- **Capas:** 61 capas 16:9 no mesmo padrão visual, com contato sheet de revisão.
+- **Competências:** avaliações por capítulo, cargos por competência, unlock de equipamentos e migração versionada de saves.
+- **Monitor visual:** painel de sinal com PGM/PVW, energia e problema real do motor.
+- **Ciclo do evento:** 17 etapas integráveis, do briefing ao fechamento financeiro; supervisor com config pronta.
+- **i18n contratual:** `strings.js` com pt/en/es lado a lado, `t()`/`tx()` e testes de chave, placeholder e vocabulário.
 - **House mix:** terminologia padronizada em toda a interface e nos dados editados.
 - **Planejamento:** planta 2D, visita técnica com consequências, documentação automática (SVG/JSON/CSV/HTML), 8 presets e comparador de soluções.
 - **Editor:** cenários declarativos validados, import/export JSON e treinamentos personalizados sem código arbitrário.
@@ -96,8 +101,8 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 | Chamados SOS | **20** |
 | Certificações internas | **10** |
 | Ícones | **191** |
-| Testes Node | **651/651** |
-| Verificações de navegador | **752/752** |
+| Testes Node | **726/726** |
+| Verificações de navegador | **820/820** |
 
 As metas de **61 fases** e **420 itens** foram atingidas com referências, alternativas, testes de integridade e QA de navegador. O backlog em `homologacao/backlog.json` mantém o que ainda falta em operação integrada, avaliações de capítulo, online hospedado e conteúdo avançado.
 
@@ -105,7 +110,7 @@ As metas de **61 fases** e **420 itens** foram atingidas com referências, alter
 
 | Teste | Resultado |
 |---|---|
-| `npm test` | **651/651** |
+| `npm test` | **726/726** |
 | QA carreira inicial (`qa_carreira_inicial.py`) | **36/36** |
 | QA operador (`qa_operador.py`) | **18/18** |
 | QA catálogo (`qa_catalogo.py`) | **23/23** |

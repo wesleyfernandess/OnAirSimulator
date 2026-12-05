@@ -8,6 +8,11 @@ import { mountPlan } from './plan.js';
 import { mountComparator } from './comparator.js';
 import { mountEditor } from './editor.js';
 import { mountReplayHost } from './replay-host.js';
+import { mountSignalMonitor } from './signal-monitor.js';
+import { mountAssessments } from './assessments.js';
+import { mountEventCycle } from './event-cycle.js';
+import { CATALOG } from '../data/equipment.js';
+import { coverFor } from '../data/covers.js';
 
 function phaseId() {
   try { return localStorage.getItem('onair-fase-atual') || 'f1-forum'; } catch { return 'f1-forum'; }
@@ -107,6 +112,18 @@ function boot() {
     addButton('bComparador', 'Comparar', 'Comparar duas soluções de montagem', () => openModule('comparador', (host) => mountComparator({ host, getBench: currentBench, getSolutions: () => [] })));
     addButton('bEditor', 'Editor', 'Editor declarativo de cenários e treinamento', () => openModule('editor', (host) => mountEditor({ host })));
     addButton('bReplayHost', 'Replay', 'Ponte com a frente externa de replay/simulação esportiva', () => openModule('replay', async (host) => mountReplayHost({ mount: host })));
+    addButton('bSinal', 'Sinal', 'Monitor visual de sinal da bancada', () => openModule('sinal', (host) => mountSignalMonitor({ host, catalog: CATALOG, getState: currentBench, getPhase: () => phaseId() })));
+    addButton('bCompetencias', 'Competências', 'Avaliações por capítulo e competências', () => openModule('competencias', (host) => mountAssessments({ host })));
+    addButton('bCiclo', 'Ciclo', 'Ciclo completo do evento', () => openModule('ciclo', (host) => mountEventCycle({ host, phaseId: phaseId() })));
+    addButton('bCapa', 'Capa', 'Capa da fase atual', () => openModule('capa', (host) => {
+      const src = coverFor(phaseId());
+      if (!src) { host.textContent = 'Sem capa para esta fase.'; return { destroy: () => {} }; }
+      const img = document.createElement('img');
+      img.src = src; img.alt = 'Capa da fase';
+      img.style.cssText = 'width:100%;max-width:1280px;border-radius:10px';
+      host.appendChild(img);
+      return { destroy: () => {} };
+    }));
   } catch (err) { console.warn('Módulos avançados indisponíveis', err); }
   document.addEventListener('onair:phase', (e) => mountDay(e.detail?.id || phaseId()));
 }

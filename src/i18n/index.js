@@ -6,6 +6,7 @@ import en from './en.js';
 import es from './es.js';
 import REQUIREMENTS_EN from './requirements-en.js';
 import REQUIREMENTS_ES from './requirements-es.js';
+import STRINGS from './strings.js';
 
 export const SUPPORTED = Object.freeze(['pt', 'en', 'es']);
 export const DEFAULT_LANGUAGE = 'en';
@@ -13,6 +14,25 @@ export const STORAGE_KEY = 'onair-lang';
 
 const DICTIONARIES = Object.freeze({ pt, en, es });
 const REQUIREMENT_MAPS = Object.freeze({ en: REQUIREMENTS_EN, es: REQUIREMENTS_ES });
+
+let currentLanguage = 'pt';
+export function setCurrentLanguage(lang) { currentLanguage = normalizeLanguage(lang) || DEFAULT_LANGUAGE; return currentLanguage; }
+export function getCurrentLanguage() { return currentLanguage; }
+
+// tx: lê um campo multilíngue (objeto {pt,en,es}) com fallback en → pt.
+// Textos antigos em string simples continuam funcionando.
+export function tx(field, lang = currentLanguage) {
+  if (field == null) return field;
+  if (typeof field === 'string') return field;
+  if (typeof field !== 'object') return String(field);
+  const wanted = normalizeLanguage(lang);
+  const value = field[wanted];
+  if (isText(value)) return value;
+  if (isText(field.en)) return field.en;
+  if (isText(field.pt)) return field.pt;
+  const first = Object.values(field).find(isText);
+  return first || '';
+}
 
 // HTML lang usa BCP 47: português brasileiro é pt-BR, inglês e espanhol não precisam de região.
 const DOCUMENT_LANGUAGE = Object.freeze({ pt: 'pt-BR', en: 'en', es: 'es' });
@@ -136,7 +156,15 @@ export function saveLanguage(storage, lang) {
  * Placeholders sem variável correspondente são preservados.
  */
 export function t(lang, key, vars = {}) {
-  const value = localizedValue(lang, key);
+  const language = normalizeLanguage(lang);
+  const entry = STRINGS[key];
+  if (entry) {
+    const value = isText(entry[language]) ? entry[language]
+      : isText(entry.en) ? entry.en
+        : isText(entry.pt) ? entry.pt : '';
+    if (value) return interpolate(value, vars);
+  }
+  const value = localizedValue(language, key);
   if (!isText(value)) return key;
   return interpolate(value, vars);
 }

@@ -2618,7 +2618,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "orquestradora",
-      "state": "PARTIAL",
+      "state": "VALIDATED",
       "files": [
         "src/data/career.js"
       ],
@@ -2699,7 +2699,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "orquestradora",
-      "state": "PARTIAL",
+      "state": "VALIDATED",
       "files": [
         "src/services/progress.js"
       ],
@@ -2890,7 +2890,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "orquestradora",
-      "state": "PARTIAL",
+      "state": "VALIDATED",
       "files": [
         "src/data/intro.js"
       ],
@@ -3136,7 +3136,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "orquestradora",
-      "state": "PENDING",
+      "state": "VALIDATED",
       "files": [
         "src/data/equipment.js"
       ],
@@ -3186,7 +3186,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "orquestradora",
-      "state": "PENDING",
+      "state": "VALIDATED",
       "files": [],
       "commits": [],
       "tests": [],
@@ -3396,7 +3396,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "orquestradora",
-      "state": "PENDING",
+      "state": "VALIDATED",
       "files": [
         "src/ui/app.js"
       ],
@@ -3494,7 +3494,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "orquestradora",
-      "state": "PENDING",
+      "state": "VALIDATED",
       "files": [],
       "commits": [],
       "tests": [],
@@ -3713,7 +3713,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "orquestradora",
-      "state": "PENDING",
+      "state": "VALIDATED",
       "files": [
         "src/engine/graph.js"
       ],

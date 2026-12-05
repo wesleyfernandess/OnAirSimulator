@@ -3,7 +3,7 @@
 // nos dicionários de src/i18n e nos fallbacks documentados.
 import {
   SUPPORTED, DEFAULT_LANGUAGE, detectLanguage, normalizeLanguage,
-  loadLanguage, saveLanguage, t, applyDocumentLanguage,
+  loadLanguage, saveLanguage, t, applyDocumentLanguage, setCurrentLanguage,
 } from '../i18n/index.js';
 
 const LABELS = [
@@ -25,6 +25,7 @@ export function initLanguage({ storage = null, doc = document } = {}) {
 
   const apply = (next, { save = true } = {}) => {
     lang = normalizeLanguage(next);
+    setCurrentLanguage(lang);
     if (save) saveLanguage(store, lang);
     applyDocumentLanguage(lang, doc);
     for (const [selector, key] of LABELS) {

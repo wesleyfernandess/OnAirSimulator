@@ -3,6 +3,7 @@
 // do primeiro dia (INTRO). Cargos seguintes continuam exigindo nível e fases de competência.
 // Carreiras antigas (version 1) mantêm a regra anterior para não perderem o cargo no meio do save.
 import { INTRO_IDS } from './intro.js';
+import { assessmentById } from './assessments.js';
 
 export const CAREER_ROLES = [
   {
@@ -43,6 +44,7 @@ export const CAREER_ROLES = [
   },
 ];
 
+const isObj = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 const done = (career, id) => !!career?.phases?.[id];
 export const introDone = (career) => INTRO_IDS.every((id) => done(career, id));
 
@@ -110,4 +112,76 @@ export function nextRoleHint(career, level = 1) {
   const levels = Math.max(0, role.minLevel - level);
   const cutRequired = role.name === 'Operador de corte' && !isLegacy(career) && !cutPassed(career);
   return { role: role.name, missing, levels, cutRequired };
+}
+
+/* ---------- CAR-09: cargos por competência ---------- */
+// Competência (fases + avaliações de capítulo + teste de corte) manda; nível é só
+// uma tolerância mínima, não o motor da promoção. Saves antigos ficam na regra antiga.
+export const LEVEL_TOLERANCE = 2;
+
+const COMPETENCE_REQUIREMENTS = {
+  'Assistente de montagem': { phases: [], assessments: [], cut: false, minLevel: 1 },
+  'Operador de montagem': { phases: INTRO_IDS, assessments: [], cut: false, minLevel: 1 },
+  'Operador de corte': { phases: ['f1-forum', 'f6-futsal'], assessments: ['video'], cut: true, minLevel: 3 },
+  'Técnico de vídeo': { phases: ['f7-webinar', 'f8-camara'], assessments: ['video', 'rede'], cut: true, minLevel: 5 },
+  'Coordenador técnico': { phases: ['f4-culto-completo', 'f10-debate'], assessments: ['producao-corporativa', 'energia'], cut: true, minLevel: 7 },
+  'Diretor técnico': { phases: ['f10-debate', 'f19-futebol'], assessments: ['broadcast', 'redundancia'], cut: true, minLevel: 10 }
+};
+
+// Requisitos normalizados de um cargo. `requiredLevel` já desconta a tolerância.
+export function promotionRequirements(role) {
+  if (typeof role !== 'string') return null;
+  const found = CAREER_ROLES.find((r) => r.name === role);
+  const req = found && COMPETENCE_REQUIREMENTS[role];
+  if (!found || !req) return null;
+  return {
+    role: found.name,
+    phases: req.phases.slice(),
+    assessments: req.assessments.slice(),
+    cut: req.cut,
+    minLevel: found.minLevel,
+    requiredLevel: Math.max(1, found.minLevel - LEVEL_TOLERANCE)
+  };
+}
+
+const hasAssessment = (career, id) =>
+  career?.assessments?.[id]?.passed === true || career?.competencies?.[id] === true;
+
+// Tudo que falta para o cargo, em objetos `{ kind, id, label }`. Nunca mutate a carreira.
+export function missingCompetencies(career, role, level = 1) {
+  const req = promotionRequirements(role);
+  if (!req) return [];
+  const missing = [];
+  for (const id of req.phases) {
+    if (!done(career, id)) missing.push({ kind: 'phase', id, label: `Fase ${id}` });
+  }
+  for (const id of req.assessments) {
+    if (!hasAssessment(career, id)) {
+      const label = assessmentById(id)?.name || id;
+      missing.push({ kind: 'assessment', id, label: `Avaliação de ${label}` });
+    }
+  }
+  if (req.cut && !cutPassed(career)) {
+    missing.push({ kind: 'cut', id: 'cut', label: 'Teste prático de corte' });
+  }
+  const floor = isLegacy(career) ? req.minLevel : req.requiredLevel;
+  if (Number(level) < floor) {
+    missing.push({ kind: 'level', id: `level-${floor}`, label: `Nível ${floor}`, need: floor - Number(level) });
+  }
+  return missing;
+}
+
+export function roleForCompetence(career, level = 1) {
+  if (!isObj(career)) return CAREER_ROLES[0].name;
+  // Save antigo: mantém exatamente o cargo da regra anterior por tutorial/nível.
+  if (isLegacy(career)) return roleFor(career, level);
+  let idx = 0;
+  for (let i = 0; i < CAREER_ROLES.length; i += 1) {
+    if (missingCompetencies(career, CAREER_ROLES[i].name, level).length) break;
+    idx = i;
+  }
+  // Cargo já conquistado em save migrado nunca é rebaixado por falta de evidência nova.
+  const stored = CAREER_ROLES.findIndex((r) => r.name === career.role);
+  if (stored > idx) idx = stored;
+  return CAREER_ROLES[idx].name;
 }
