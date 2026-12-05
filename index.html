@@ -122,6 +122,10 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 .catsearch input{width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:7px;color:inherit;font-family:Barlow,sans-serif;font-size:14px;padding:7px 9px}
 .catsearch input:focus{outline:2px solid var(--amb);outline-offset:1px}
 .catsearch .ccount{display:block;font-size:11px;color:var(--mute);margin-top:4px;min-height:13px}
+/* Enciclopédia: abre a consulta completa (mesmos dados do catálogo) sem sair da bancada. */
+.catency{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin-top:6px;border:1px dashed #47505c;border-radius:7px;background:transparent;color:var(--mute);font:600 15px "Barlow Condensed",sans-serif}
+.catency:hover{border-color:var(--amb);color:var(--amb)}
+.catency .ic{display:inline-flex;color:var(--amb)}
 .catEmpty{font-size:13px;color:var(--mute);padding:10px 0}
 .item{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:2px 8px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:6px;font-family:Barlow,sans-serif}
 .item:hover{border-color:#47505c}
@@ -161,7 +165,7 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 <div class="wrap">
   <aside class="pane pane-l" id="paneCat" aria-label="Catálogo de equipamentos">
     <div class="phd"><h2>Catálogo</h2><button class="ptog" id="tCat" aria-controls="cat" aria-expanded="true"><span class="ic"></span><span class="lbl"></span></button></div>
-    <div class="catsearch"><input id="catQ" type="search" placeholder="Buscar equipamento…" aria-label="Buscar equipamento no catálogo" autocomplete="off"><span class="ccount" id="catCount" aria-live="polite"></span></div>
+    <div class="catsearch"><input id="catQ" type="search" placeholder="Buscar equipamento…" aria-label="Buscar equipamento no catálogo" autocomplete="off"><span class="ccount" id="catCount" aria-live="polite"></span><button class="catency" id="bEncy" type="button" aria-haspopup="dialog" title="Enciclopédia de equipamentos: portas, cabos e papéis (mesmo catálogo)"><span class="ic"></span><span>Enciclopédia</span></button></div>
     <div class="pbody cat" id="cat"></div>
     <div class="rail" id="railCat" aria-hidden="true"><span class="vt">Catálogo</span></div>
   </aside>
@@ -387,12 +391,77 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;background:#2a2f37;border:1px solid #3a414b;border-radius:10px;padding:10px 14px;display:none;gap:12px;align-items:center;max-width:calc(100% - 24px);box-shadow:0 10px 30px #000a}
 #toast{width:max-content}#toast.show{display:flex}#toast.err{border-color:var(--red)}
 #toast button{flex:none;min-height:44px;border:0;background:none;color:var(--amb);font-size:16px;font-weight:700}
+/* Enciclopédia de equipamentos: consulta derivada do mesmo catálogo da bancada. */
+#encyclopedia{z-index:28;background:#000d}
+#encyclopedia .sheet{max-width:1020px;padding:20px;display:flex;flex-direction:column;max-height:calc(100vh - 32px);max-height:calc(100svh - 32px)}
+.ec-head{display:flex;align-items:flex-start;gap:12px}
+.ec-head h2{margin:0;font-size:32px;line-height:1.05}
+.ec-head .cl{margin:0 0 2px}
+.ec-head .btn{margin-left:auto;flex:none}
+.ec-note{margin:6px 0 0}
+.ec-controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.ec-controls input{flex:1 1 240px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:#101215;color:var(--ink);font:500 15px Barlow,sans-serif;padding:0 12px}
+.ec-controls select{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px Barlow,sans-serif;padding:0 8px}
+.ec-controls input:focus,.ec-controls select:focus{outline:2px solid var(--amb);outline-offset:1px}
+.ec-controls .tag{align-self:center}
+.ec-body{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:14px;min-height:0;flex:1}
+.ec-listwrap{min-height:0;display:flex;flex-direction:column}
+.ec-list{list-style:none;margin:0;padding:0 4px 0 0;display:grid;gap:6px;align-content:start;overflow:auto;max-height:min(58vh,540px)}
+.ec-item{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center;width:100%;min-height:48px;padding:5px 8px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;font-family:Barlow,sans-serif}
+.ec-item:hover{border-color:#47505c}
+.ec-item[aria-current="true"]{border-color:var(--amb);box-shadow:0 0 0 1px var(--amb)}
+.ec-th{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;color:var(--amb)}
+.ec-th .ec-art{width:40px;height:40px;object-fit:contain}
+.ec-item b{display:block;font:600 15px/1.15 "Barlow Condensed",sans-serif;color:var(--ink)}
+.ec-item small{display:block;color:var(--mute);font-size:12px}
+.ec-card{overflow:auto;max-height:min(58vh,540px);background:#14171b;border:1px solid var(--line);border-radius:12px;padding:14px}
+.ec-top{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:start}
+.ec-thbig{display:flex;align-items:center;justify-content:center;width:76px;height:76px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--amb)}
+.ec-thbig .ec-art{width:64px;height:64px;object-fit:contain}
+.ec-top h3{margin:4px 0 2px;font:700 27px/1.05 "Barlow Condensed",sans-serif}
+.ec-desc{margin:4px 0;color:#c3cad4;font-size:14px}
+.ec-price{margin:0;color:var(--amb);font:700 18px "Barlow Condensed",sans-serif}
+.ec-sec{margin-top:16px}
+.ec-sec h4{margin:0 0 6px;color:var(--mute);font:600 12px Barlow,sans-serif;letter-spacing:.09em;text-transform:uppercase}
+.ec-roles{display:flex;flex-wrap:wrap;gap:6px}
+.ec-role{display:block;padding:5px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);text-align:left;font-family:Barlow,sans-serif}
+.ec-role:hover{border-color:var(--amb)}
+.ec-role b{display:block;color:var(--ink);font:600 14px/1.2 "Barlow Condensed",sans-serif}
+.ec-role small{display:block;color:var(--mute);font-size:12px;max-width:240px}
+.ec-ports{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.ec-port{display:grid;grid-template-columns:46px 14px minmax(0,1fr) auto;gap:7px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:13px}
+.ec-port .k{font:700 11px Barlow,sans-serif;letter-spacing:.08em;color:var(--mute)}
+.ec-port .dot{width:12px;height:12px;border-radius:50%;background:var(--c);border:1px solid #0007}
+.ec-port .lbl b{font:600 15px "Barlow Condensed",sans-serif;color:var(--ink)}
+.ec-port .req{color:var(--amb);font:700 10.5px Barlow,sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.ec-port p{grid-column:1/-1;margin:0;color:var(--mute);font-size:12.5px}
+.ec-port .ec-hint{color:#c3cad4}
+.ec-notes{margin:0;padding-left:18px;color:#c3cad4;font-size:13px}
+.ec-notes li{margin:2px 0}
+.ec-gloss{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.ec-gloss summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font:600 16px "Barlow Condensed",sans-serif;color:var(--mute)}
+.ec-gloss summary::before{content:"";flex:none;width:7px;height:7px;margin:0 10px 0 2px;border:solid var(--amb);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+.ec-gloss[open] summary::before{transform:rotate(45deg)}
+.ec-gloss ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px;color:#c3cad4;max-height:30vh;overflow:auto}
+.ec-gloss li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:7px;align-items:start}
+.ec-gloss .dot{width:12px;height:12px;margin-top:2px;border-radius:50%;background:var(--c);border:1px solid #0007}
+.ec-empty{padding:8px 2px;color:var(--mute);font-size:14px;margin:0}
+@media(max-width:760px){
+  .ec-body{grid-template-columns:minmax(0,1fr)}
+  .ec-list{max-height:30vh}
+  .ec-card{max-height:none}
+  #encyclopedia .sheet{padding:14px;max-height:calc(100svh - 16px)}
+  .ec-head h2{font-size:26px}
+  .ec-top{grid-template-columns:60px minmax(0,1fr)}
+  .ec-thbig{width:60px;height:60px}.ec-thbig .ec-art{width:50px;height:50px}
+}
 </style>
 <div class="modal" id="brief" role="dialog" aria-modal="true" aria-labelledby="bT"><div class="sheet" id="briefBody"></div></div>
 <div class="modal" id="result" role="dialog" aria-modal="true" aria-labelledby="rT"><div class="sheet" id="resBody"></div></div>
 <div class="modal" id="career" role="dialog" aria-modal="true" aria-labelledby="cT"><div class="sheet" id="careerBody"></div></div>
 <div class="modal" id="fases" role="dialog" aria-modal="true" aria-labelledby="fT"><div class="sheet" id="fasesBody"></div></div>
 <div class="modal" id="report" role="dialog" aria-modal="true" aria-labelledby="rpT"><div class="sheet" id="reportBody" tabindex="-1"></div></div>
+<div class="modal" id="encyclopedia" role="dialog" aria-modal="true" aria-labelledby="eT"><div class="sheet" id="encyclopediaBody"></div></div>
 <div id="toast" role="status"><span id="tMsg"></span><button id="tAct"></button></div>
 
 <script type="module" src="src/ui/app.js"></script>

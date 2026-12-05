@@ -30,6 +30,8 @@ const I = {
   helpCard: '<rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><path d="M12 16.8v.01"/>',
   // Reportar: balão de conversa com exclamação.
   report:   '<path d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-4.5 3.5V16.5H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z"/><path d="M12 7.5v4.5"/><path d="M12 14.6v.01"/>',
+  // Enciclopédia: livro aberto com marcador.
+  book:     '<path d="M12 6.5C10 4.9 7.6 4.5 4 4.5v13c3.6 0 6 .4 8 2 2-1.6 4.4-2 8-2v-13c-3.6 0-6 .4-8 2z"/><path d="M12 6.5v13"/><path d="M18 4.5v6l-2-1.4-2 1.4v-6"/>',
   mail:     '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/>',
   // GitHub genérico: chave de código (sem logotipo de marca).
   code:     '<path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 5l-3 14"/>',

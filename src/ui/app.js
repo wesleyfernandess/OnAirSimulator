@@ -5,6 +5,7 @@ import { BRIEFINGS, UPCOMING, DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/b
 import { REFERENCES } from '../data/solutions.js';
 import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
 import { icon, starIcon } from './icons.js';
+import { openEncyclopedia, closeEncyclopedia, encyclopediaOpen } from './encyclopedia.js';
 import { routeCables, roundedPath } from './route.js';
 
 // Ícone ilustrado quando existe; senão, o ícone de traço.
@@ -114,6 +115,9 @@ function phaseHeader() {
 }
 $('bFases').querySelector('.ic').innerHTML = icon('phases', 22);
 phaseHeader();
+// Enciclopédia: consulta didática do mesmo catálogo, aberta pela lateral do catálogo.
+$('bEncy').querySelector('.ic').innerHTML = icon('book', 18);
+$('bEncy').onclick = openEncyclopedia;
 // Busca local do catálogo: filtra por nome, descrição e categoria, sem acento e sem caixa.
 // O catálogo cresceu para 77 itens; a lista completa continua igual, só ganhou um filtro.
 const catAll = EQUIPMENT.filter((e) => !e.fixed);
@@ -956,6 +960,7 @@ $('report').addEventListener('click', (e) => { if (e.target === $('report')) clo
 
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
+  if (encyclopediaOpen()) { closeEncyclopedia(); return; }
   if ($('report').classList.contains('show')) { closeReport(); return; }
   if ($('fases').classList.contains('show')) { closeFases(); return; }
   if ($('career').classList.contains('show')) closeCareer();
