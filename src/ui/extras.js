@@ -17,6 +17,7 @@ import { ALL_PHASES } from '../data/briefings.js';
 import { REFERENCES } from '../data/solutions.js';
 import { renderReplayHost } from './replay-host.js';
 import { mountIntegratedProduction } from './production-flow.js';
+import { mountProductionPlay } from './production-play.js';
 
 function phaseId() {
   try { return localStorage.getItem('onair-fase-atual') || 'f1-forum'; } catch { return 'f1-forum'; }
@@ -174,9 +175,15 @@ function boot() {
       const api = mountEventCycle({ host, phaseId: phase.id, chapter: phase.chapter, seed: 1 });
       return api;
     }));
-    addButton('bProducao', 'Produção', 'Demonstração integrada de futebol/futsal', () => {
-      const sport = /futsal/i.test(phaseId()) ? 'futsal' : 'futebol';
-      return openModule('producao', (host) => mountIntegratedProduction({ host, sport }));
+    const playSport = () => (/futsal/i.test(phaseId()) ? 'futsal' : 'futebol');
+    addButton('bProducaoJogavel', 'Jogar produção', 'Produção de futebol/futsal executada pelo jogador', () => {
+      const sport = playSport();
+      return openModule('producao-jogavel', (host) => mountProductionPlay({
+        host, sport, seed: 1, getBench: currentBench, storage: localStorage,
+      }));
+    });
+    addButton('bProducao', 'Demonstração', 'Demonstração automática integrada de futebol/futsal', () => {
+      return openModule('producao', (host) => mountIntegratedProduction({ host, sport: playSport() }));
     });
     addButton('bCapa', 'Capa', 'Capa da fase atual', () => openModule('capa', (host) => {
       const src = coverFor(phaseId());
