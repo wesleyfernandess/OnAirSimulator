@@ -2,8 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CATALOG } from '../src/data/equipment.js';
-import { BRIEFINGS } from '../src/data/briefings.js';
-import { canConnect, computeActive, onAir, evaluate, bill, stars, levelFor, applyResult, XP_PER_LEVEL, showing, reachedThrough, sourcesOf, MAX_CARDS, cardsOf, useCard, findProblem, TRANSPARENT_ROLES, liveCables } from '../src/engine/graph.js';
+import { BRIEFINGS, DIFFICULTIES, DEFAULT_DIFFICULTY } from '../src/data/briefings.js';
+import { canConnect, computeActive, onAir, evaluate, bill, stars, levelFor, applyResult, XP_PER_LEVEL, showing, reachedThrough, sourcesOf, MAX_CARDS, cardsOf, useCard, findProblem, TRANSPARENT_ROLES, liveCables, applyDifficulty, savedDifficulty } from '../src/engine/graph.js';
 import { referenceF1, REFERENCES } from '../src/data/solutions.js';
 
 const F1 = BRIEFINGS[0];
@@ -778,4 +778,94 @@ test('shows: TV ← conversor ← distribuidor ← PC de projeção atravessa os
   assert.deepEqual([...sourcesOf(FX, s, ids.tv)], [ids.proj]);
   unplug('conv');
   assert.equal(fxEval(s, [SHOWS]).tv.ok, false, 'conversor sem energia não repassa');
+});
+
+// ---- dificuldades reutilizáveis (motor do Eddy, PR 2) ----
+// Perfis reais de src/data/briefings.js (DIFFICULTIES, DEFAULT_DIFFICULTY).
+const DIFF = Object.fromEntries(DIFFICULTIES.map(d => [d.id, d]));
+const diff = id => DIFF[id];
+
+test('dificuldades: três perfis fixos, ids únicos e resumo didático', () => {
+  assert.deepEqual(DIFFICULTIES.map(d => d.id), ['facil', 'normal', 'profissional']);
+  assert.deepEqual(DIFFICULTIES.map(d => d.name), ['Fácil', 'Normal', 'Profissional']);
+  assert.equal(DEFAULT_DIFFICULTY, 'normal');
+  const ids = new Set(DIFFICULTIES.map(d => d.id));
+  assert.equal(ids.size, DIFFICULTIES.length);
+  for (const d of DIFFICULTIES) {
+    assert.ok(d.summary && d.summary.length > 10, `${d.id} sem resumo`);
+    assert.equal(typeof d.hints, 'boolean', `${d.id} sem a flag de dicas`);
+  }
+  // Normal é neutra: não muda nada da fase.
+  assert.equal(diff('normal').budgetFactor, 1);
+  assert.equal(diff('normal').efficiencyDelta, 0);
+  assert.equal(diff('normal').mistakesDelta, 0);
+});
+
+test('applyDifficulty: verba arredondada, estrelas e erros ajustados, sem mutar o briefing', () => {
+  const b = BRIEFINGS.find(x => x.id === 'f1-forum');
+  assert.equal(b.budget, 4000);
+  assert.deepEqual(b.stars, { efficiency: 1.05, mistakes: 3 });
+  const snap = clone(b);
+  const easy = applyDifficulty(b, DIFF.facil);
+  assert.equal(easy.budget, 4200, '4000 × 1,05 arredondado a $ 10');
+  assert.equal(easy.stars.efficiency, 1.15);
+  assert.equal(easy.stars.mistakes, 5);
+  assert.deepEqual(easy.difficulty, { id: 'facil', name: 'Fácil', summary: DIFF.facil.summary, hints: true });
+  assert.deepEqual(b, snap, 'o briefing original não muda');
+
+  const pro = applyDifficulty(b, DIFF.profissional);
+  assert.equal(pro.budget, 3880, '4000 × 0,97 arredondado a $ 10');
+  assert.equal(pro.stars.efficiency, 1, 'profissional exige custo até a referência');
+  assert.equal(pro.stars.mistakes, 0, 'profissional não tolera encaixe recusado');
+  assert.equal(pro.difficulty.hints, false);
+});
+
+test('applyDifficulty: sem perfil devolve o briefing; normal mantém os números; sem verba continua sem verba', () => {
+  assert.equal(applyDifficulty(F1, undefined), F1);
+  assert.equal(applyDifficulty(F1, null), F1);
+  const n = applyDifficulty(F1, DIFF.normal);
+  assert.equal(n.budget, F1.budget);
+  assert.deepEqual(n.stars, F1.stars);
+  assert.equal(n.difficulty.hints, true);
+  const semVerba = { ...F1, budget: null, stars: { efficiency: 1.05, mistakes: 1 } };
+  const r = applyDifficulty(semVerba, DIFF.facil);
+  assert.equal(r.budget, null);
+  assert.equal(r.stars.mistakes, 3);
+});
+
+test('applyDifficulty: limites (efficiency >= 0,5, mistakes >= 0, verba >= 0) e defaults de stars()', () => {
+  const b = { ...F1, budget: 100, stars: undefined };
+  const r = applyDifficulty(b, { id: 'x', name: 'X', summary: 's', budgetFactor: -1, efficiencyDelta: -5, mistakesDelta: -3 });
+  assert.equal(r.budget, 0);
+  assert.equal(r.stars.efficiency, 0.5);
+  assert.equal(r.stars.mistakes, 0);
+  const d = applyDifficulty(b, { id: 'y', name: 'Y', summary: 's' });
+  assert.deepEqual(d.stars, { efficiency: 1.05, mistakes: 0 }, 'mesmos padrões de stars()');
+  assert.equal(d.budget, 100);
+  assert.equal(d.difficulty.hints, true, 'dicas ligadas se o perfil não disser nada');
+});
+
+test('savedDifficulty: save antigo ou desconhecido cai no padrão; id salvo é mantido', () => {
+  const ids = Object.keys(DIFF);
+  assert.equal(savedDifficulty(undefined, ids), 'normal');
+  assert.equal(savedDifficulty(null, ids), 'normal');
+  assert.equal(savedDifficulty('profissional', ids), 'normal', 'só lê objeto de bancada');
+  // Formato antigo da bancada: { state, seen }, sem dificuldade.
+  assert.equal(savedDifficulty({ state: { devices: [], cables: [] }, seen: true }, ids), 'normal');
+  assert.equal(savedDifficulty({ state: {}, seen: true, difficulty: 'profissional' }, ids), 'profissional');
+  assert.equal(savedDifficulty({ difficulty: 'impossivel' }, ids), 'normal');
+  assert.equal(savedDifficulty({ difficulty: 'impossivel' }, ids, 'facil'), 'facil');
+});
+
+test('cada dificuldade mantém a referência de toda fase no ar, dentro da verba e com 3 estrelas', () => {
+  for (const b of BRIEFINGS) {
+    for (const d of Object.values(DIFF)) {
+      const briefing = applyDifficulty(b, d);
+      const s = REFERENCES[b.id]();
+      const r = stars(CATALOG, s, briefing, { refCost: bill(CATALOG, s).total });
+      assert.equal(r.stars, 3, `${b.id} na dificuldade ${d.id}`);
+      assert.ok(r.withinBudget, `${b.id}: verba ${r.budget} não cabe a referência ${r.cost} (${d.id})`);
+      assert.equal(findProblem(CATALOG, s, briefing), null, `${b.id} (${d.id}): referência sem problema`);
+    }
+  }
 });

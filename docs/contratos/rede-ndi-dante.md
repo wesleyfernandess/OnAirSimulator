@@ -22,4 +22,4 @@ O jogo mostra **o que está passando** em cada cabo de rede (NDI, Dante, dados/i
 
 ## Onde entra
 PR próprio "Rede: NDI, Dante e PoE", junto com a câmera PTZ da issue #22 (Pedro) e uma fase que ensine rede.
-Depois do PR 2 (motor do Eddy), que já tem regras de rede que podem ser aproveitadas.
+Implementação nova (o motor do Eddy não traz regras de rede, PoE nem fluxos).
