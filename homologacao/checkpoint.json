@@ -8,8 +8,8 @@
   "session": 14,
   "currentTask": "ONLINE-003",
   "nextTask": "P5-002",
-  "lastCommit": "94a1443",
-  "lastStableCommit": "94a1443",
+  "lastCommit": "9ffc33c",
+  "lastStableCommit": "9ffc33c",
   "tests": {
     "node": "195/195",
     "browser": "224/224 (36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 jogo; 21 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online)"
