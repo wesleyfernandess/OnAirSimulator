@@ -12,7 +12,18 @@ import {
   cut,
   applyCommand,
   operationResult,
-  parseBench
+  parseBench,
+  benchSetup,
+  audioStatus,
+  setFader,
+  setMaster,
+  toggleMute,
+  setGc,
+  toggleGc,
+  markReplay,
+  returnFromReplay,
+  ptzFor,
+  setPtz
 } from './operacao-core.js';
 
 export {
@@ -28,7 +39,23 @@ export {
   applyCommand,
   operationResult,
   parseBench,
-  rundownSeconds
+  rundownSeconds,
+  benchSetup,
+  audioFromBench,
+  audioSourcesFromBench,
+  audioStatus,
+  setFader,
+  setMaster,
+  toggleMute,
+  gcFromBench,
+  setGc,
+  toggleGc,
+  replayFromBench,
+  markReplay,
+  returnFromReplay,
+  tallyFromBench,
+  ptzFor,
+  setPtz
 } from './operacao-core.js';
 
 const HAS_DOM = typeof window !== 'undefined' && typeof document !== 'undefined';
@@ -64,8 +91,36 @@ function init() {
     pgm: $('pgm'),
     pvwName: $('pvwName'),
     pgmName: $('pgmName'),
+    pgmAudio: $('pgmAudio'),
+    pgmGcOverlay: $('pgmGcOverlay'),
+    pgmGcName: $('pgmGcName'),
+    pgmGcRole: $('pgmGcRole'),
     cut: $('cut'),
     take: $('take'),
+    gcBtn: $('gcBtn'),
+    replayBtn: $('replayBtn'),
+    gcPanel: $('gcPanel'),
+    gcName: $('gcName'),
+    gcRole: $('gcRole'),
+    gcApply: $('gcApply'),
+    gcClose: $('gcClose'),
+    gcHint: $('gcHint'),
+    ptzPanel: $('ptzPanel'),
+    ptzTarget: $('ptzTarget'),
+    ptzPan: $('ptzPan'),
+    ptzPanVal: $('ptzPanVal'),
+    ptzTilt: $('ptzTilt'),
+    ptzTiltVal: $('ptzTiltVal'),
+    ptzZoom: $('ptzZoom'),
+    ptzZoomVal: $('ptzZoomVal'),
+    ptzReset: $('ptzReset'),
+    tallyMode: $('tallyMode'),
+    tallyNote: $('tallyNote'),
+    audioStatus: $('audioStatus'),
+    audioChannels: $('audioChannels'),
+    masterFader: $('masterFader'),
+    masterVal: $('masterVal'),
+    audioNote: $('audioNote'),
     cue: $('cue'),
     bar: $('bar'),
     start: $('start'),
@@ -80,6 +135,12 @@ function init() {
     resHits: $('resHits'),
     resErrors: $('resErrors'),
     resTotal: $('resTotal'),
+    resMissed: $('resMissed'),
+    resGc: $('resGc'),
+    resReplay: $('resReplay'),
+    resAudio: $('resAudio'),
+    resAssembly: $('resAssembly'),
+    resTally: $('resTally'),
     resNote: $('resNote'),
     resAgain: $('resAgain'),
     toast: $('toast')
@@ -93,11 +154,13 @@ function init() {
   let phase = ALL_PHASES[0];
   let sources = [];
   let commands = [];
+  let setup = { audio: null, gc: null, replay: null, tally: null };
   let operation = null;
   let running = false;
   let activeCue = null;
   let cueTimer = null;
   let nextTimer = null;
+  let replayTimer = null;
   let barFrame = null;
   let toastTimer = null;
   let logEntries = [];
@@ -147,8 +210,14 @@ function init() {
     operation = null;
     sources = [];
     commands = [];
+    setup = { audio: null, gc: null, replay: null, tally: null };
+    clearReplayTimer();
     logEntries = [];
     resultShown = false;
+    el.gcPanel.hidden = true;
+    el.ptzPanel.hidden = true;
+    el.pgmAudio.hidden = true;
+    el.pgmGcOverlay.hidden = true;
     el.main.hidden = true;
     el.empty.hidden = false;
     el.result.hidden = true;
@@ -216,19 +285,30 @@ function init() {
     if (!bench) { showEmpty('invalid'); phaseHeader(); return; }
     if (!bench.devices.length) { showEmpty('empty'); phaseHeader(); return; }
 
-    const derived = sourcesFromBench(bench);
-    if (!derived.length) { showEmpty('nosources'); phaseHeader(); return; }
+    const derived = benchSetup(bench);
+    if (!derived.sources.length) { showEmpty('nosources'); phaseHeader(); return; }
 
-    sources = derived;
+    sources = derived.sources;
+    setup = { audio: derived.audio, gc: derived.gc, replay: derived.replay, tally: derived.tally };
     commands = commandsFromRundown(phase, sources);
-    operation = createOperation({ sources, commands });
+    operation = createOperation({ sources, commands, ...setup });
     logEntries = [{
       cls: 'cue',
       text: `Montagem carregada: ${sources.length} fonte${sources.length === 1 ? '' : 's'}`,
       right: `${sources.filter((s) => s.available).length} disponível${sources.filter((s) => s.available).length === 1 ? '' : 'is'}`
     }];
+    if (setup.audio?.channels?.length) {
+      logEntries.unshift({
+        cls: 'cue',
+        text: `Áudio da montagem: ${setup.audio.channels.length} canal${setup.audio.channels.length === 1 ? '' : 'is'}`,
+        right: setup.audio.console?.label || ''
+      });
+    }
     resultShown = false;
     el.result.hidden = true;
+    el.gcPanel.hidden = true;
+    el.gcName.value = '';
+    el.gcRole.value = '';
     showMain();
     phaseHeader();
     renderSources();
@@ -286,10 +366,15 @@ function init() {
 
   function renderAll() {
     renderTiles();
+    paintTiles();
     renderMonitors();
     renderScore();
     renderLog();
     renderControls();
+    renderTools();
+    renderPtz();
+    renderGc();
+    renderAudio();
     const available = sources.filter((s) => s.available).length;
     el.mvCount.textContent = `${sources.length} fonte${sources.length === 1 ? '' : 's'} · ${available} disponível${available === 1 ? '' : 'is'}`;
     el.benchMeta.textContent = `${sources.length} fonte${sources.length === 1 ? '' : 's'} na montagem`;
@@ -318,11 +403,13 @@ function init() {
       tile.innerHTML = `
         <canvas width="320" height="180" aria-hidden="true"></canvas>
         <span class="tally pgm" aria-hidden="true">PGM</span>
+        <span class="tally noar" aria-hidden="true">NO AR</span>
         <span class="tally pvw" aria-hidden="true">PVW</span>
         <span class="tile-top">
           <span class="kind">${esc(SOURCE_KIND_LABEL[source.kind] || source.kind)}</span>
           <span class="sk">${index < 9 ? index + 1 : ''}</span>
         </span>
+        ${source.ptz ? '<span class="tile-ptz" aria-hidden="true">PTZ</span>' : ''}
         <span class="tile-label">${esc(source.label)}</span>
         ${showDevice ? `<span class="tile-device">${esc(source.deviceName)}</span>` : ''}
         ${source.available ? '' : '<span class="tile-ns">SEM SINAL</span>'}
@@ -344,10 +431,13 @@ function init() {
     if (!el.mv) return;
     for (const tile of el.mv.querySelectorAll('.tile')) {
       const id = tile.dataset.id;
+      const source = sourceOf(id);
       const isPgm = Boolean(operation && operation.program === id);
       const isPvw = Boolean(operation && operation.preview === id && !isPgm);
       tile.classList.toggle('pgm', isPgm);
       tile.classList.toggle('pvw', isPvw);
+      // NO AR só para câmera ativa no programa. Sem central de tally ele é local.
+      tile.classList.toggle('onair-camera', Boolean(isPgm && source?.kind === 'camera' && source.available));
       tile.setAttribute('aria-pressed', isPvw ? 'true' : 'false');
     }
   }
@@ -364,6 +454,7 @@ function init() {
       renderTiles();
       renderMonitors();
       renderControls();
+      renderPtz();
     }
   }
 
@@ -383,6 +474,20 @@ function init() {
     el.pgmBox.classList.toggle('live', Boolean(program && program.available));
     el.pvwBox.setAttribute('aria-label', preview ? `Preview: ${preview.label}` : 'Preview: preto');
     el.pgmBox.setAttribute('aria-label', program ? `Program: ${program.label}` : 'Program: preto');
+    paintAudioStatus();
+    renderGcOverlay();
+  }
+
+  // Badge de áudio sobre o programa. Sem caminho de microfone/mesa, o PGM fica "SEM ÁUDIO".
+  function paintAudioStatus() {
+    if (!el.pgmAudio) return;
+    const program = sourceOf(operation?.program);
+    const audio = audioStatus(operation);
+    el.pgmAudio.hidden = !program;
+    el.pgmAudio.textContent = audio.onAir ? `ÁUDIO ${audio.level}%` : 'SEM ÁUDIO';
+    el.pgmAudio.classList.toggle('on', Boolean(program && audio.onAir));
+    el.pgmAudio.classList.toggle('off', Boolean(program && !audio.onAir));
+    el.pgmAudio.title = audio.reason || (audio.onAir ? 'Áudio do programa no ar' : '');
   }
 
   /* ---------- operação e diretor ---------- */
@@ -407,11 +512,21 @@ function init() {
   function startProgram() {
     if (!operation || !commands.length) return;
     clearTimers();
-    operation = createOperation({ sources, commands });
+    clearReplayTimer();
+    const keepAudio = operation.audio || setup.audio;
+    operation = createOperation({
+      sources,
+      commands,
+      audio: keepAudio,
+      gc: setup.gc,
+      replay: setup.replay,
+      tally: setup.tally
+    });
     running = true;
     activeCue = null;
     resultShown = false;
     el.result.hidden = true;
+    el.gcPanel.hidden = true;
     logEntries = [];
     el.cue.classList.remove('alarm');
     el.bar.style.width = '0%';
@@ -493,6 +608,10 @@ function init() {
     renderResult();
     renderScore();
     renderControls();
+    renderTools();
+    renderPtz();
+    renderGc();
+    renderAudio();
   }
 
   function stopProgram({ silent = false } = {}) {
@@ -500,6 +619,7 @@ function init() {
     running = false;
     activeCue = null;
     clearTimers();
+    clearReplayTimer();
     el.bar.style.width = '0%';
     el.stop.hidden = true;
     if (!silent && wasRunning) {
@@ -516,10 +636,41 @@ function init() {
       return;
     }
     flash(mode);
+    const program = sourceOf(operation.program);
+    if (program?.kind === 'replay') {
+      pushLog(`Replay no ar: ${program.label}`, 'cue', '');
+      scheduleReplayReturn();
+    }
     renderTiles();
     renderMonitors();
     renderControls();
+    renderTools();
+    renderPtz();
     if (running && activeCue) resolveCue();
+  }
+
+  // O replay toca uma vez e volta sozinho para o programa que estava no ar.
+  function scheduleReplayReturn() {
+    clearReplayTimer();
+    const playing = operation?.program;
+    if (!playing || sourceOf(playing)?.kind !== 'replay') return;
+    replayTimer = setTimeout(() => {
+      replayTimer = null;
+      if (!operation || operation.program !== playing) return;
+      const back = operation.replay?.returnTo ? sourceOf(operation.replay.returnTo) : null;
+      if (returnFromReplay(operation)) {
+        pushLog(`Replay voltou para ${back?.label || 'o programa'}`, 'cue', '');
+        renderTiles();
+        renderMonitors();
+        renderControls();
+        renderPtz();
+        renderTools();
+      }
+    }, 3000);
+  }
+
+  function clearReplayTimer() {
+    if (replayTimer) { clearTimeout(replayTimer); replayTimer = null; }
   }
 
   function flash(mode) {
@@ -538,6 +689,14 @@ function init() {
     el.resHits.textContent = result.hits;
     el.resErrors.textContent = result.errors;
     el.resTotal.textContent = result.total;
+    el.resMissed.textContent = result.missed;
+    el.resGc.textContent = result.gcUsed ? 'sim' : 'não';
+    el.resReplay.textContent = result.replayUsed ? 'sim' : 'não';
+    el.resAudio.textContent = result.audioOnAir ? `${result.audioLevel}%` : 'fora';
+    el.resAssembly.textContent = result.assemblyLine;
+    el.resTally.textContent = result.tallyMode === 'oficial'
+      ? `Tally oficial · ${operation?.tally?.deviceName || 'central de tally ativa'}`
+      : 'Tally local · sem central de tally na montagem';
     el.resNote.textContent = `Operação · ${phase.title}. Este placar não altera estrelas, XP, dinheiro nem a carreira.`;
   }
 
@@ -554,6 +713,165 @@ function init() {
     el.toast.classList.add('show');
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2600);
+  }
+
+  /* ---------- áudio, GC, replay e PTZ (painéis da bancada) ---------- */
+  function renderTools() {
+    const gc = operation?.gc;
+    el.gcBtn.disabled = !gc?.available;
+    el.gcBtn.classList.toggle('on', Boolean(gc?.active));
+    el.gcBtn.title = gc?.available
+      ? 'Abrir o gerador de caracteres'
+      : 'Sem gerador de caracteres ativo na montagem';
+    if (!gc?.available) el.gcPanel.hidden = true;
+
+    const replay = operation?.replay;
+    el.replayBtn.disabled = !replay?.available || !replay?.lastCut;
+    el.replayBtn.classList.toggle('on', Boolean(operation && operation.program === 'replay:clip'));
+    el.replayBtn.title = !replay?.available
+      ? 'Sem servidor de replay ativo na montagem'
+      : (!replay?.lastCut ? 'Faça um corte para marcar o clipe' : 'Marcar o último corte como clipe');
+
+    const official = Boolean(operation?.tally?.official);
+    el.tallyMode.textContent = official
+      ? `Tally oficial · ${operation.tally.deviceName}`
+      : 'Tally local · sem central';
+    el.tallyMode.className = official ? 'official' : 'local';
+    el.tallyNote.textContent = official
+      ? 'A central de tally acende o NO AR das câmeras.'
+      : 'O NO AR do tile é local; sem central de tally ele não conta como tally oficial.';
+  }
+
+  function renderGc() {
+    const gc = operation?.gc;
+    if (!gc) return;
+    if (document.activeElement !== el.gcName) el.gcName.value = gc.name;
+    if (document.activeElement !== el.gcRole) el.gcRole.value = gc.role;
+    el.gcApply.textContent = gc.active ? 'Tirar do ar' : 'Colocar no ar';
+    el.gcApply.disabled = !gc.available;
+    el.gcHint.textContent = !gc.available
+      ? 'Sem gerador de caracteres ativo: o botão GC fica indisponível.'
+      : (gc.active
+        ? 'GC no ar como overlay do programa.'
+        : 'O GC entra como tarja sobre o programa, sem virar fonte do multiview.');
+    renderGcOverlay();
+  }
+
+  function renderGcOverlay() {
+    const gc = operation?.gc;
+    const program = sourceOf(operation?.program);
+    const show = Boolean(gc?.active && program);
+    el.pgmGcOverlay.hidden = !show;
+    if (!show) return;
+    const name = gc.name.trim();
+    const role = gc.role.trim();
+    el.pgmGcName.textContent = name || role || 'GC';
+    el.pgmGcRole.textContent = name ? role : '';
+  }
+
+  function updateAudioUI() {
+    const status = audioStatus(operation);
+    el.audioStatus.textContent = status.onAir ? `NO AR · ${status.level}%` : 'SEM ÁUDIO';
+    el.audioStatus.classList.toggle('on', status.onAir);
+    el.audioStatus.classList.toggle('off', !status.onAir);
+    el.audioStatus.title = status.reason || '';
+    const audio = operation?.audio;
+    const mics = audio?.channels.filter(c => c.kind === 'mic').length || 0;
+    el.audioNote.textContent = status.reason
+      || (audio?.console
+        ? `${audio.console.label} · ${audio.console.deviceName} · ${mics} mic${mics === 1 ? '' : 's'} na montagem.`
+        : 'A montagem não tem mesa de som ou interface de áudio ativa.');
+    paintAudioStatus();
+  }
+
+  function renderAudio() {
+    const audio = operation?.audio;
+    const channels = audio?.channels || [];
+    el.masterFader.disabled = !audio?.console;
+    el.masterFader.value = String(audio?.master ?? 80);
+    el.masterVal.textContent = String(audio?.master ?? 80);
+
+    if (!channels.length) {
+      el.audioChannels.innerHTML = `<p class="audio-empty">${esc(audioStatus(operation).reason || 'Sem canais de áudio na montagem.')}</p>`;
+      updateAudioUI();
+      return;
+    }
+
+    el.audioChannels.innerHTML = channels.map((channel) => `
+      <div class="ch ${channel.kind}${channel.mute ? ' mute' : ''}" data-id="${esc(channel.id)}">
+        <div class="ch-top"><span>${esc(channel.label)}</span><b>${channel.level}</b></div>
+        <div class="ch-controls">
+          <input class="ch-fader" type="range" min="0" max="100" step="1" value="${channel.level}" aria-label="Fader de ${esc(channel.label)}">
+          <button class="ch-mute${channel.mute ? ' on' : ''}" type="button" aria-pressed="${channel.mute ? 'true' : 'false'}">MUTE</button>
+        </div>
+      </div>
+    `).join('');
+
+    for (const row of el.audioChannels.querySelectorAll('.ch')) {
+      const id = row.dataset.id;
+      const fader = row.querySelector('.ch-fader');
+      const value = row.querySelector('.ch-top b');
+      const mute = row.querySelector('.ch-mute');
+      fader.addEventListener('input', () => {
+        setFader(operation, id, Number(fader.value));
+        value.textContent = fader.value;
+        updateAudioUI();
+      });
+      mute.addEventListener('click', () => {
+        toggleMute(operation, id);
+        renderAudio();
+      });
+    }
+    updateAudioUI();
+  }
+
+  function ptzSource() {
+    if (!operation) return null;
+    const candidates = [sourceOf(operation.preview), sourceOf(operation.program)];
+    return candidates.find(s => s?.ptz && s.available)
+      || operation.sources.find(s => s.ptz && s.available)
+      || null;
+  }
+
+  function syncPtzOutputs(view) {
+    el.ptzPanVal.textContent = String(view.pan);
+    el.ptzTiltVal.textContent = String(view.tilt);
+    el.ptzZoomVal.textContent = `${Number(view.zoom).toFixed(1)}x`;
+  }
+
+  function renderPtz() {
+    const target = ptzSource();
+    el.ptzPanel.hidden = !target;
+    if (!target) return;
+    el.ptzPanel.dataset.source = target.id;
+    el.ptzTarget.textContent = target.label;
+    const view = ptzFor(operation, target.id);
+    el.ptzPan.value = String(view.pan);
+    el.ptzTilt.value = String(view.tilt);
+    el.ptzZoom.value = String(view.zoom);
+    syncPtzOutputs(view);
+  }
+
+  function applyPtz() {
+    if (!operation) return;
+    const id = el.ptzPanel.dataset.source;
+    if (!id) return;
+    setPtz(operation, id, {
+      pan: Number(el.ptzPan.value),
+      tilt: Number(el.ptzTilt.value),
+      zoom: Number(el.ptzZoom.value)
+    });
+    const view = ptzFor(operation, id);
+    syncPtzOutputs(view);
+    paintTiles();
+    renderMonitors();
+  }
+
+  function paintTiles() {
+    for (const tile of el.mv.querySelectorAll('.tile')) {
+      const source = sourceOf(tile.dataset.id);
+      if (source) paint(tile.querySelector('canvas'), source, false);
+    }
   }
 
   /* ---------- pintura dos monitores (canvas, sem dependências) ---------- */
@@ -576,7 +894,7 @@ function init() {
       return;
     }
     const seed = hash(source.id);
-    if (source.kind === 'camera') drawCamera(ctx, w, h, seed);
+    if (source.kind === 'camera') drawCamera(ctx, w, h, seed, ptzFor(operation, source.id));
     else if (source.kind === 'slides') drawSlides(ctx, w, h, seed);
     else if (source.kind === 'playback') drawPlayback(ctx, w, h, seed);
     else if (source.kind === 'graphics') drawGraphics(ctx, w, h, seed);
@@ -619,7 +937,18 @@ function init() {
     ctx.fillText('PRETO', w / 2, h * 0.54);
   }
 
-  function drawCamera(ctx, w, h, seed) {
+  function drawCamera(ctx, w, h, seed, view = { pan: 0, tilt: 0, zoom: 1 }) {
+    // Enquadramento PTZ: pan/tilt deslocam e zoom aproxima o desenho da câmera.
+    const zoom = clamp(Number(view.zoom) || 1, 1, 8);
+    const pan = clamp(Number(view.pan) || 0, -100, 100);
+    const tilt = clamp(Number(view.tilt) || 0, -100, 100);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, w, h);
+    ctx.clip();
+    ctx.translate(w / 2 + pan * w * 0.0018, h / 2 + tilt * h * 0.0018);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-w / 2, -h / 2);
     const hue = 205 + (seed % 34);
     const sky = ctx.createLinearGradient(0, 0, 0, h);
     sky.addColorStop(0, `hsl(${hue} 42% 20%)`);
@@ -691,6 +1020,7 @@ function init() {
     ctx.beginPath();
     ctx.arc(w * 0.052, h * 0.085, h * 0.012, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
   }
 
   function drawSlides(ctx, w, h, seed) {
@@ -851,6 +1181,70 @@ function init() {
   el.cut.addEventListener('click', () => cutNow('cut'));
   el.take.addEventListener('click', () => cutNow('take'));
   el.resAgain.addEventListener('click', startProgram);
+
+  el.gcBtn.addEventListener('click', () => {
+    if (!operation?.gc?.available) return;
+    el.gcPanel.hidden = !el.gcPanel.hidden;
+    if (!el.gcPanel.hidden) el.gcName.focus();
+  });
+  el.gcClose.addEventListener('click', () => { el.gcPanel.hidden = true; });
+  el.gcApply.addEventListener('click', () => {
+    if (!operation?.gc?.available) return;
+    setGc(operation, { name: el.gcName.value, role: el.gcRole.value });
+    if (!toggleGc(operation, !operation.gc.active)) {
+      toast('Preencha o nome ou a função para colocar o GC no ar.');
+      return;
+    }
+    toast(operation.gc.active
+      ? `GC no ar: ${operation.gc.name || operation.gc.role}`
+      : 'GC fora do ar.');
+    renderGc();
+    renderTools();
+    renderMonitors();
+  });
+  const inputGc = () => {
+    if (!operation?.gc?.available) return;
+    setGc(operation, { name: el.gcName.value, role: el.gcRole.value });
+    renderGcOverlay();
+  };
+  el.gcName.addEventListener('input', inputGc);
+  el.gcRole.addEventListener('input', inputGc);
+
+  el.replayBtn.addEventListener('click', () => {
+    if (!operation?.replay?.available) return;
+    if (!markReplay(operation)) {
+      toast(operation.replay.lastCut
+        ? 'O último corte não tem uma fonte disponível para o clipe.'
+        : 'Faça um corte primeiro para marcar o clipe.');
+      return;
+    }
+    toast(`Clipe marcado: ${operation.replay.clip?.label || 'Replay'}`);
+    renderTiles();
+    renderMonitors();
+    renderControls();
+    renderTools();
+    renderPtz();
+  });
+
+  el.masterFader.addEventListener('input', () => {
+    if (!operation) return;
+    setMaster(operation, Number(el.masterFader.value));
+    el.masterVal.textContent = el.masterFader.value;
+    updateAudioUI();
+  });
+
+  [el.ptzPan, el.ptzTilt, el.ptzZoom].forEach((control) => {
+    control.addEventListener('input', applyPtz);
+  });
+  el.ptzReset.addEventListener('click', () => {
+    if (!operation) return;
+    const id = el.ptzPanel.dataset.source;
+    if (!id) return;
+    setPtz(operation, id, { pan: 0, tilt: 0, zoom: 1 });
+    renderPtz();
+    paintTiles();
+    renderMonitors();
+  });
 
   document.addEventListener('keydown', (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;

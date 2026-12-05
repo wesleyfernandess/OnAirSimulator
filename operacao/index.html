@@ -62,6 +62,10 @@
       <figure class="monitor program" id="pgmBox">
         <div class="mon-head"><span>PROGRAM</span><b id="pgmName">PRETO</b></div>
         <canvas id="pgm" width="640" height="360" aria-hidden="true"></canvas>
+        <div class="pgm-gc" id="pgmGcOverlay" hidden>
+          <b id="pgmGcName"></b><span id="pgmGcRole"></span>
+        </div>
+        <span class="pgm-audio off" id="pgmAudio" hidden>SEM ÁUDIO</span>
       </figure>
     </div>
 
@@ -73,6 +77,55 @@
         <span>O programa só muda quando você corta. O placar começa quando o diretor chama.</span>
       </div>
     </div>
+
+    <section class="tools" aria-label="Recursos da bancada">
+      <div class="tool-row">
+        <button class="tool" id="gcBtn" type="button" disabled>GC<small>Gerador de caracteres</small></button>
+        <button class="tool" id="replayBtn" type="button" disabled>REPLAY<small>Último corte</small></button>
+        <div class="tally-box">
+          <b id="tallyMode">Tally local</b>
+          <span id="tallyNote">O NO AR do tile é local até existir uma central de tally.</span>
+        </div>
+      </div>
+
+      <section class="gc-panel" id="gcPanel" hidden aria-label="Gerador de caracteres">
+        <div class="panel-head">
+          <b>Gerador de caracteres</b>
+          <button class="icon-btn" id="gcClose" type="button" aria-label="Fechar GC">×</button>
+        </div>
+        <div class="gc-fields">
+          <label>Nome<input id="gcName" type="text" maxlength="40" placeholder="Quem está no palco" autocomplete="off"></label>
+          <label>Função<input id="gcRole" type="text" maxlength="40" placeholder="Cargo ou função" autocomplete="off"></label>
+          <button class="btn go" id="gcApply" type="button">Colocar no ar</button>
+        </div>
+        <p class="panel-hint" id="gcHint">O GC entra como tarja sobre o programa, sem virar fonte do multiview.</p>
+      </section>
+
+      <section class="ptz-panel" id="ptzPanel" hidden aria-label="Controle PTZ">
+        <div class="panel-head">
+          <b>PTZ <span id="ptzTarget">Câmera</span></b>
+          <button class="btn slim" id="ptzReset" type="button">Centralizar</button>
+        </div>
+        <div class="ptz-grid">
+          <label for="ptzPan">Pan<input id="ptzPan" type="range" min="-100" max="100" step="1" value="0"><output id="ptzPanVal" for="ptzPan">0</output></label>
+          <label for="ptzTilt">Tilt<input id="ptzTilt" type="range" min="-100" max="100" step="1" value="0"><output id="ptzTiltVal" for="ptzTilt">0</output></label>
+          <label for="ptzZoom">Zoom<input id="ptzZoom" type="range" min="1" max="8" step="0.1" value="1"><output id="ptzZoomVal" for="ptzZoom">1.0x</output></label>
+        </div>
+      </section>
+
+      <section class="audio-card" id="audioCard" aria-label="Áudio da operação">
+        <div class="panel-head">
+          <b>Áudio</b>
+          <span class="audio-badge off" id="audioStatus">—</span>
+        </div>
+        <div class="channels" id="audioChannels"></div>
+        <label class="master-row" for="masterFader">Master
+          <input id="masterFader" type="range" min="0" max="100" step="1" value="80">
+          <output id="masterVal" for="masterFader">80</output>
+        </label>
+        <p class="panel-hint" id="audioNote">O áudio vem da mesa e dos microfones da montagem.</p>
+      </section>
+    </section>
 
     <section class="mv-wrap" aria-labelledby="mvTitle">
       <div class="mv-head">
@@ -115,6 +168,14 @@
         <div><b id="resErrors">0</b><span>erros</span></div>
         <div><b id="resTotal">0</b><span>comandos</span></div>
       </div>
+      <div class="res-extra">
+        <div><b id="resMissed">0</b><span>perdidos</span></div>
+        <div><b id="resGc">—</b><span>GC usado</span></div>
+        <div><b id="resReplay">—</b><span>replay usado</span></div>
+        <div><b id="resAudio">—</b><span>áudio no ar</span></div>
+      </div>
+      <p class="res-assembly" id="resAssembly"></p>
+      <p class="res-tally" id="resTally"></p>
       <p class="res-note" id="resNote"></p>
       <button class="btn go" id="resAgain" type="button">Operar de novo</button>
     </section>
@@ -124,7 +185,9 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <footer class="foot">
-  A Operação deriva as fontes da bancada salva e avalia só o corte. A montagem e a carreira não são alteradas.
+  A Operação deriva as fontes de vídeo e áudio da bancada salva e avalia só o corte. O NO AR do tile é local
+  quando a montagem não tem central de tally; sem a central ele não conta como tally oficial. A montagem e a
+  carreira não são alteradas.
 </footer>
 
 <noscript><p class="noscript">A Operação precisa de JavaScript ativado para ler a bancada e operar a mesa.</p></noscript>
