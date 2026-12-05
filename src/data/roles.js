@@ -36,6 +36,7 @@ export const ROLES = {
   'mic-ambient': 'Microfone que capta plateia, torcida ou ambiente.',
   'mic-stand': 'Pedestal ou tripé de microfone.',
   'audio-mixer': 'Mesa que mixa e ajusta os canais de áudio.',
+  stagebox: 'Caixa de palco que recolhe vários microfones e leva o áudio até a mesa por um snake.',
   'audio-tech': 'Pessoa que opera o áudio no dia.',
   headphone: 'Fone de retorno para quem está no palco ou na mesa.',
   'iem-tx': 'Transmissor de retorno in-ear.',
