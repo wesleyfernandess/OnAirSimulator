@@ -5,20 +5,20 @@
     "baseline":  "a1bfbaa",
     "status":  "PAUSED",
     "done":  false,
-    "session":  11,
-    "currentTask":  "P1-006",
+    "session":  12,
+    "currentTask":  "P1-007",
     "nextTask":  null,
-    "lastCommit":  "e9d3185",
-    "lastStableCommit":  "e9d3185",
+    "lastCommit":  "18dc049",
+    "lastStableCommit":  "18dc049",
     "tests":  {
                   "node":  "147/147",
-                  "browser":  "18/18 jogo; 28/28 enciclopedia; 12/12 academia; 12/12 sandbox; 13/13 SOS; 10/10 tutorial; 17/17 portal"
+                  "browser":  "18/18 jogo; 28/28 enciclopedia; 12/12 academia; 12/12 sandbox; 13/13 SOS; 13/13 tutorial; 8/8 esportes; 17/17 portal"
               },
     "blockers":  [
                      "Claude Code CLI sem autenticacao valida neste ambiente (Invalid API key). Usar perfil OpenCode."
                  ],
-    "notes":  "P1-006 concluida: tutorial do assistente antes da F1, coach passo a passo, promocao para Operador de montagem, cargos por nivel e 16 fases organizadas em capitulos. 147/147 testes e todos os QAs verdes. Supervisor parado; proximo lote exige decisao de escopo.",
-    "updatedAt":  "2026-12-05T09:41:59.6303237-03:00",
+    "notes":  "Lote 2 concluido: tutorial/carreira/capitulos, fases 14-20, 92 equipamentos, 147/147 testes. Supervisor parado; PR #29 recolhido para nao entregar antes da hora. Proximo passo: revisar o lote completo e decidir extensoes de motor para 150-200/40-50.",
+    "updatedAt":  "2026-12-05T09:53:53.5238267-03:00",
     "autonomy":  {
                      "supervisorTest":  "PASS mock (2 sessoes) + PASS real OpenCode (2 sessoes)",
                      "executor":  "OpenCode real; Claude Code com auth invalida",
@@ -30,9 +30,9 @@
     "counts":  {
                    "equipment":  92,
                    "selectable":  87,
-                   "phases":  16,
+                   "phases":  20,
                    "tutorial":  1,
-                   "cards":  17,
+                   "cards":  21,
                    "icons":  191
                },
     "difficulty":  {
@@ -84,5 +84,15 @@
                                  "Diretor técnico"
                              ],
                    "promotionAfterTutorial":  "Operador de montagem"
+               },
+    "sports":  {
+                   "status":  "ready",
+                   "phases":  [
+                                  "f17-volei",
+                                  "f18-basquete",
+                                  "f19-futebol",
+                                  "f20-kart"
+                              ],
+                   "tests":  "8/8"
                }
 }

@@ -1,10 +1,10 @@
 {
   "project": "OnAirSimulator",
   "portal": "Homologacao",
-  "generatedAt": "2026-12-05T12:42:00.374Z",
+  "generatedAt": "2026-12-05T12:53:54.663Z",
   "branch": "eddy/homologacao-expansao",
-  "commit": "e9d3185",
-  "commitDate": "2026-12-05T09:41:26-03:00",
+  "commit": "18dc049",
+  "commitDate": "2026-12-05T09:53:37-03:00",
   "baseline": "a1bfbaa",
   "checkpoint": {
     "version": 1,
@@ -13,20 +13,20 @@
     "baseline": "a1bfbaa",
     "status": "PAUSED",
     "done": false,
-    "session": 11,
-    "currentTask": "P1-006",
+    "session": 12,
+    "currentTask": "P1-007",
     "nextTask": null,
-    "lastCommit": "e9d3185",
-    "lastStableCommit": "e9d3185",
+    "lastCommit": "18dc049",
+    "lastStableCommit": "18dc049",
     "tests": {
       "node": "147/147",
-      "browser": "18/18 jogo; 28/28 enciclopedia; 12/12 academia; 12/12 sandbox; 13/13 SOS; 10/10 tutorial; 17/17 portal"
+      "browser": "18/18 jogo; 28/28 enciclopedia; 12/12 academia; 12/12 sandbox; 13/13 SOS; 13/13 tutorial; 8/8 esportes; 17/17 portal"
     },
     "blockers": [
       "Claude Code CLI sem autenticacao valida neste ambiente (Invalid API key). Usar perfil OpenCode."
     ],
-    "notes": "P1-006 concluida: tutorial do assistente antes da F1, coach passo a passo, promocao para Operador de montagem, cargos por nivel e 16 fases organizadas em capitulos. 147/147 testes e todos os QAs verdes. Supervisor parado; proximo lote exige decisao de escopo.",
-    "updatedAt": "2026-12-05T09:41:59.6303237-03:00",
+    "notes": "Lote 2 concluido: tutorial/carreira/capitulos, fases 14-20, 92 equipamentos, 147/147 testes. Supervisor parado; PR #29 recolhido para nao entregar antes da hora. Proximo passo: revisar o lote completo e decidir extensoes de motor para 150-200/40-50.",
+    "updatedAt": "2026-12-05T09:53:53.5238267-03:00",
     "autonomy": {
       "supervisorTest": "PASS mock (2 sessoes) + PASS real OpenCode (2 sessoes)",
       "executor": "OpenCode real; Claude Code com auth invalida",
@@ -38,9 +38,9 @@
     "counts": {
       "equipment": 92,
       "selectable": 87,
-      "phases": 16,
+      "phases": 20,
       "tutorial": 1,
-      "cards": 17,
+      "cards": 21,
       "icons": 191
     },
     "difficulty": {
@@ -92,11 +92,21 @@
         "Diretor técnico"
       ],
       "promotionAfterTutorial": "Operador de montagem"
+    },
+    "sports": {
+      "status": "ready",
+      "phases": [
+        "f17-volei",
+        "f18-basquete",
+        "f19-futebol",
+        "f20-kart"
+      ],
+      "tests": "8/8"
     }
   },
   "backlog": {
     "version": 1,
-    "updatedAt": "2026-12-05T09:41:59.7352951-03:00",
+    "updatedAt": "2026-12-05T09:53:53.6940599-03:00",
     "tasks": [
       {
         "id": "AUTO-001",
@@ -487,6 +497,27 @@
           "e9d3185",
           "tests/e2e/qa_tutorial.py"
         ]
+      },
+      {
+        "id": "P1-007",
+        "area": "campanha",
+        "priority": "P1",
+        "title": "Fases 17-20 de esportes",
+        "status": "VALIDATED",
+        "dependsOn": [
+          "P1-005"
+        ],
+        "files": [
+          "src/data/sports.js",
+          "src/data/briefings.js",
+          "src/data/solutions.js",
+          "tests/e2e/qa_sports.py"
+        ],
+        "acceptance": "Volei, basquete, futebol regional e kart com referencia, alternativa, 3 estrelas e QA de cards.",
+        "evidence": [
+          "93d871f",
+          "tests/e2e/qa_sports.py"
+        ]
       }
     ]
   },
@@ -495,7 +526,7 @@
     "selectable": 87,
     "fixed": 5,
     "categories": 6,
-    "phases": 17,
+    "phases": 21,
     "roles": 46,
     "icons": 191,
     "referencedIcons": 91,
@@ -6514,6 +6545,384 @@
           "hint": "O dinheiro vai para o stagebox, os retornos, o in-ear e a equipe. Não superdimensione o vídeo: duas câmeras bastam."
         }
       ]
+    },
+    {
+      "id": "f17-volei",
+      "title": "Fase 17 · Vôlei no ginásio",
+      "client": "Liga de Vôlei do interior",
+      "chapter": "Esportes",
+      "minLevel": 17,
+      "budget": 4500,
+      "summary": "Final de vôlei em ginásio municipal, com 3 câmeras, narração, torcida, replay e uma TV na mesa da arbitragem mostrando o programa.",
+      "reqCount": 12,
+      "referenceCost": 3461,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "cams",
+          "label": "3 câmeras chegando no ar",
+          "type": "reach",
+          "hint": "Geral, acompanhamento e saque."
+        },
+        {
+          "id": "sdi",
+          "label": "2 câmeras longe por SDI",
+          "type": "via",
+          "hint": "As câmeras do outro lado da quadra precisam de SDI ou conversor."
+        },
+        {
+          "id": "mixer",
+          "label": "Corte no computador ou mesa",
+          "type": "reach",
+          "hint": "O corte recebe câmeras, replay e áudio."
+        },
+        {
+          "id": "narra",
+          "label": "Narração no ar",
+          "type": "reach",
+          "hint": "Sem fio: pilha, receptor e XLR na mesa."
+        },
+        {
+          "id": "amb",
+          "label": "Torcida no ar",
+          "type": "reach",
+          "hint": "Microfone ambiente para a arquibancada."
+        },
+        {
+          "id": "replay",
+          "label": "Replay chegando no ar",
+          "type": "reach",
+          "hint": "Servidor de replay com câmera entrando e saída no corte."
+        },
+        {
+          "id": "tv",
+          "label": "TV da arbitragem mostrando o programa",
+          "type": "shows",
+          "hint": "A TV precisa receber o corte; distribua se faltar saída."
+        },
+        {
+          "id": "mv",
+          "label": "Multiview para o operador",
+          "type": "monitor",
+          "hint": "Monitor direto numa saída do corte."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "Separe a energia da house mix e da lateral da quadra."
+        },
+        {
+          "id": "tripe",
+          "label": "Um tripé por câmera",
+          "type": "perRole",
+          "hint": "Três câmeras, três tripés."
+        },
+        {
+          "id": "op",
+          "label": "Operador de corte contratado",
+          "type": "count",
+          "hint": "Alguém precisa cortar o jogo."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "Replay e equipe pesam; não adicione equipamento fora do checklist."
+        }
+      ]
+    },
+    {
+      "id": "f18-basquete",
+      "title": "Fase 18 · Basquete com placar",
+      "client": "Clube de Basquete Horizonte",
+      "chapter": "Esportes",
+      "minLevel": 18,
+      "budget": 6500,
+      "summary": "Jogo de basquete com 4 câmeras, dois narradores, torcida, replay, placar no GC e encoder separado do corte.",
+      "reqCount": 14,
+      "referenceCost": 5554,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "cams",
+          "label": "4 câmeras chegando no ar",
+          "type": "reach",
+          "hint": "Geral, acompanhamento, cesta e banco."
+        },
+        {
+          "id": "sdi",
+          "label": "2 câmeras longe por SDI",
+          "type": "via",
+          "hint": "Câmera SDI ou HDMI + conversor ao lado da câmera."
+        },
+        {
+          "id": "mixer",
+          "label": "Corte no computador ou mesa",
+          "type": "reach",
+          "hint": "O corte junta câmeras, replay, GC e áudio."
+        },
+        {
+          "id": "mics",
+          "label": "2 microfones no ar",
+          "type": "reach",
+          "hint": "Dois narradores, cada um com seu microfone."
+        },
+        {
+          "id": "amb",
+          "label": "Torcida no ar",
+          "type": "reach",
+          "hint": "Microfone ambiente para a arquibancada."
+        },
+        {
+          "id": "replay",
+          "label": "Replay no ar",
+          "type": "reach",
+          "hint": "Servidor de replay com câmera e saída no corte."
+        },
+        {
+          "id": "gc",
+          "label": "GC do placar no ar",
+          "type": "reach",
+          "hint": "O GC é uma fonte HDMI; entre numa captura do corte."
+        },
+        {
+          "id": "encoder",
+          "label": "Programa indo pelo encoder separado",
+          "type": "through",
+          "hint": "O corte manda o programa para o encoder; só o encoder vai para a internet."
+        },
+        {
+          "id": "mv",
+          "label": "Multiview para o operador",
+          "type": "monitor",
+          "hint": "Monitor direto numa saída do corte."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "House mix: corte, replay, mesa, receptor, GC, monitor e encoder. Palco: 4 câmeras."
+        },
+        {
+          "id": "tripe",
+          "label": "Um tripé por câmera",
+          "type": "perRole",
+          "hint": "Quatro tripés."
+        },
+        {
+          "id": "op",
+          "label": "Operador de corte contratado",
+          "type": "count",
+          "hint": "Alguém precisa cortar o jogo."
+        },
+        {
+          "id": "crew",
+          "label": "2 cinegrafistas",
+          "type": "count",
+          "hint": "Quatro câmeras e dois operadores."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "Encoder e GC pesam; controle câmeras e equipe."
+        }
+      ]
+    },
+    {
+      "id": "f19-futebol",
+      "title": "Fase 19 · Futebol regional",
+      "client": "Federação Regional de Futebol",
+      "chapter": "Esportes",
+      "minLevel": 19,
+      "budget": 7500,
+      "summary": "Final em campo aberto: 4 câmeras, 3 longe da house mix, narração, torcida, replay, GC, encoder separado e modem 4G como link reserva.",
+      "reqCount": 16,
+      "referenceCost": 6184,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "cams",
+          "label": "4 câmeras chegando no ar",
+          "type": "reach",
+          "hint": "Geral, lateral, gol e banco."
+        },
+        {
+          "id": "sdi",
+          "label": "3 câmeras longe por SDI",
+          "type": "via",
+          "hint": "Campo aberto: HDMI não chega; use SDI ou conversor."
+        },
+        {
+          "id": "mixer",
+          "label": "Corte no computador ou mesa",
+          "type": "reach",
+          "hint": "O corte recebe as 4 câmeras, replay, GC e áudio."
+        },
+        {
+          "id": "mics",
+          "label": "2 microfones no ar",
+          "type": "reach",
+          "hint": "Narração principal e comentarista."
+        },
+        {
+          "id": "amb",
+          "label": "Torcida no ar",
+          "type": "reach",
+          "hint": "Microfone ambiente para o estádio."
+        },
+        {
+          "id": "replay",
+          "label": "Replay no ar",
+          "type": "reach",
+          "hint": "Servidor de replay com câmera e saída no corte."
+        },
+        {
+          "id": "gc",
+          "label": "GC no ar",
+          "type": "reach",
+          "hint": "Placar e cartões são uma fonte HDMI do corte."
+        },
+        {
+          "id": "encoder",
+          "label": "Programa pelo encoder separado",
+          "type": "through",
+          "hint": "O corte não vai direto na internet; só o encoder."
+        },
+        {
+          "id": "net",
+          "label": "Duas fontes de internet na bancada",
+          "type": "count",
+          "hint": "Internet do local + modem 4G de reserva."
+        },
+        {
+          "id": "mv",
+          "label": "Multiview para o operador",
+          "type": "monitor",
+          "hint": "Monitor direto numa saída do corte."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "House mix: corte, replay, mesa, receptor, GC, monitor, encoder e modem. Lateral: 4 câmeras."
+        },
+        {
+          "id": "tripe",
+          "label": "Um tripé por câmera",
+          "type": "perRole",
+          "hint": "Quatro tripés."
+        },
+        {
+          "id": "op",
+          "label": "Operador de corte contratado",
+          "type": "count",
+          "hint": "Alguém precisa cortar a final."
+        },
+        {
+          "id": "crew",
+          "label": "2 cinegrafistas",
+          "type": "count",
+          "hint": "Quatro câmeras e dois operadores."
+        },
+        {
+          "id": "video",
+          "label": "Técnico de vídeo contratado",
+          "type": "count",
+          "hint": "SDI, encoder e backup pedem alguém na infraestrutura."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "Equipe e modem pesam; o resto precisa caber."
+        }
+      ]
+    },
+    {
+      "id": "f20-kart",
+      "title": "Fase 20 · Kart no circuito",
+      "client": "Circuito Veloz",
+      "chapter": "Esportes",
+      "minLevel": 20,
+      "budget": 4200,
+      "summary": "Etapa de kart ao ar livre, com 2 câmeras, repórter sem fio, som dos motores, monitor e link 4G de reserva.",
+      "reqCount": 11,
+      "referenceCost": 3101,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "cams",
+          "label": "2 câmeras chegando no ar",
+          "type": "reach",
+          "hint": "Geral e curva."
+        },
+        {
+          "id": "sdi",
+          "label": "1 câmera longe por SDI",
+          "type": "via",
+          "hint": "A câmera da curva está longe; HDMI não chega."
+        },
+        {
+          "id": "mixer",
+          "label": "Corte no computador ou mesa",
+          "type": "reach",
+          "hint": "O corte junta as câmeras, o repórter e o ambiente."
+        },
+        {
+          "id": "report",
+          "label": "Repórter no ar",
+          "type": "reach",
+          "hint": "Sem fio: pilha, receptor e XLR na mesa."
+        },
+        {
+          "id": "amb",
+          "label": "Motores no ar",
+          "type": "reach",
+          "hint": "Microfone ambiente para a pista."
+        },
+        {
+          "id": "net",
+          "label": "Duas fontes de internet na bancada",
+          "type": "count",
+          "hint": "Internet do local + modem 4G."
+        },
+        {
+          "id": "mv",
+          "label": "Monitor para o operador",
+          "type": "monitor",
+          "hint": "Monitor numa saída do corte."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "Régie: corte, mesa, receptor, monitor e modem. Pódio: 2 câmeras."
+        },
+        {
+          "id": "tripe",
+          "label": "Um tripé por câmera",
+          "type": "perRole",
+          "hint": "Dois tripés."
+        },
+        {
+          "id": "op",
+          "label": "Operador de corte contratado",
+          "type": "count",
+          "hint": "Alguém precisa cortar a prova."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "A verba é curta: duas câmeras e um repórter bastam."
+        }
+      ]
     }
   ],
   "tests": {
@@ -6521,12 +6930,12 @@
     "pass": 147,
     "fail": 0,
     "command": "npm test",
-    "logTail": "  type: 'test'\n  ...\n1..147\n# tests 147\n# suites 0\n# pass 147\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 186.2729\n"
+    "logTail": "  type: 'test'\n  ...\n1..147\n# tests 147\n# suites 0\n# pass 147\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 239.0756\n"
   },
   "browser": {
     "pass": 17,
     "fail": 0,
-    "note": "Portal 17/17; jogo 18/18; enciclopedia 28/28; academia 12/12; sandbox 12/12; SOS 13/13; tutorial 10/10.",
+    "note": "Portal 17/17; jogo 18/18; enciclopedia 28/28; academia 12/12; sandbox 12/12; SOS 13/13; tutorial 13/13; esportes 8/8.",
     "portal": {
       "pass": 17,
       "fail": 0
@@ -6552,9 +6961,13 @@
       "fail": 0
     },
     "tutorial": {
-      "pass": 10,
+      "pass": 13,
       "fail": 0
     },
-    "date": "2026-12-05T09:41:59.7362498-03:00"
+    "sports": {
+      "pass": 8,
+      "fail": 0
+    },
+    "date": "2026-12-05T09:53:53.6965597-03:00"
   }
 }
