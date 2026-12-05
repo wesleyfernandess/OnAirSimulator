@@ -20,12 +20,16 @@
 //                                equipamento ligado com role `via`. Ex.: { role:'mixer', via:'encoder', min:1 }:
 //                                corte → captura → PC encoder → internet conta; corte direto na internet não conta
 //                                (nem se houver os dois caminhos ao mesmo tempo)
+//  bypass  { role, skip, min } -> N equipamentos com essa função que continuam no ar com os equipamentos de role `skip`
+//                                desligados (o contrário do through). Ex.: { role:'camera', skip:'replay', min:3 }:
+//                                câmera → placa de captura do corte conta; câmera → replay → corte não conta, porque o
+//                                corte perde a câmera enquanto o replay roda. Sem `skip` na bancada, funciona como reach
 //  budget  {}                 -> custo total do setup (equipamentos, cabos e equipe) <= briefing.budget
 //
 // Campos do briefing ligados ao orçamento (v0.3):
 //  budget                     -> verba/cachê fixo que o cliente paga pelo evento, em $ (moeda neutra do jogo)
 //  stars.efficiency           -> 3ª estrela pede custo <= custo da referência × efficiency
-//  stars.mistakes             -> encaixes recusados tolerados para a 3ª estrela (F1 3, F2 2, F3 1, F4 0)
+//  stars.mistakes             -> encaixes recusados tolerados para a 3ª estrela (F1 3, F2 2, F3 1, F4 em diante 0)
 //  minLevel                   -> nível da Carreira que libera a fase (v0.2)
 //
 // Campo do local:
@@ -240,9 +244,130 @@ export const BRIEFINGS = [
       { id: 'op', label: 'Operador contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa operar o corte no dia.' },
       { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'Captura não precisa ser placa cara: para uma fonte HDMI só, uma captura USB simples resolve.' }
     ]
+  },
+  {
+    id: 'f5-show',
+    title: 'Fase 5 · Show com câmeras longe da house mix',
+    client: 'Produtora do festival (palco principal)',
+    minLevel: 5,
+    budget: 5000,
+    stars: { efficiency: 1.05, mistakes: 0 },
+    venue: ['local-tomada', 'local-tomada-palco', 'local-internet', 'local-mesa-pa'],
+    summary: 'Show de 3 horas num palco aberto de festival, com 4 câmeras espalhadas e o som da banda vindo da mesa do PA. A house mix da transmissão fica a 30 m do palco e o programa vai para a internet e para duas TVs no palco.',
+    rundown: [
+      ['19:00', 'Abertura', 'Cartela do festival com contagem regressiva, rodando do computador. A live já está no ar.'],
+      ['19:10', 'Banda de abertura', 'Banda toca por 1h30. O técnico do PA já mixa a banda; a transmissão pega uma saída auxiliar da mesa dele.'],
+      ['19:10', '4 câmeras', 'Plano geral do palco, câmera na passarela, câmera no público e um plano de detalhe com cara de cinema (fundo desfocado nos músicos).'],
+      ['20:40', 'Troca de palco', 'Intervalo de 20 minutos com o vídeo dos patrocinadores rodando do computador.'],
+      ['21:00', 'Atração principal', 'Segunda banda, 1 hora de show, mesma estrutura de câmeras e áudio.'],
+      ['22:00', 'Encerramento', 'Agradecimento, cartela final e fim da transmissão.']
+    ],
+    notes: [
+      'A house mix da transmissão fica numa tenda a 30 m do palco. As 4 câmeras ficam no palco e em volta dele: HDMI não chega com sinal a essa distância.',
+      'Energia: 3 tomadas na house mix e 4 tomadas no palco, além de um ponto de internet cabeada. Cada equipamento pega energia do lado onde ele fica: nada de cabo de força atravessando 30 m de público. Faltou tomada num lado? Uma régua naquele mesmo lado resolve.',
+      'O som da banda já sai mixado da mesa do PA. Peça uma saída auxiliar (XLR) em vez de microfonar a banda de novo. O público cantando precisa de um microfone ambiente próprio.',
+      'Na tenda, o som das caixas do PA chega atrasado e abafado. O operador e o coordenador precisam ouvir no fone a mesma mixagem que vai para a live.',
+      'Duas TVs no chão do palco mostram para a banda o que está indo ao ar. As duas precisam receber o corte, não uma câmera solta.',
+      'Produção grande, com palco e house mix longe um do outro: o cliente exige um coordenador técnico que comande a equipe e fale com a produção do festival.',
+      'A produtora do festival paga um valor fechado pelo show (a verba do briefing). O que sobrar depois de equipamentos, cabos e equipe é o lucro da produtora.'
+    ],
+    requirements: [
+      { id: 'cams', label: '4 câmeras chegando no ar', check: { type: 'reach', role: 'camera', min: 4 }, hint: 'Quatro câmeras de vídeo no corte: quantas entradas o seu corte tem, e de que tipo?' },
+      { id: 'sdi', label: 'Câmeras longe chegando por SDI', check: { type: 'via', role: 'camera', cable: 'sdi', min: 4 }, hint: 'São 30 m até a house mix. Qual cabo aguenta essa distância, e o que fazer se a câmera só tiver HDMI?' },
+      { id: 'cine', label: 'Plano de detalhe com câmera de cinema', check: { type: 'reach', role: 'camera-cinema', min: 1 }, hint: 'Fundo desfocado pede câmera de cinema. Lente intercambiável quer dizer que ela vem sem lente: sem lente, não liga.' },
+      { id: 'mixer', label: 'Corte num computador ou mesa de corte', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'O corte precisa estar ligado e mandar o programa até a internet. Siga o caminho do cabo de rede: de onde ele sai e onde chega?' },
+      { id: 'playback', label: 'Cartela e vídeo dos patrocinadores rodando', check: { type: 'reach', role: 'playback', min: 1 }, hint: 'Quem roda vídeo na sua montagem? Mesa de corte de hardware não roda vídeo sozinha.' },
+      { id: 'pa', label: 'Áudio da mesa do PA no ar', check: { type: 'reach', role: 'pa-feed', min: 1 }, hint: 'A mesa do PA já está na bancada. A saída auxiliar dela é XLR: onde ela entra na sua montagem?' },
+      { id: 'amb', label: 'Público (ambiente) no ar', check: { type: 'reach', role: 'mic-ambient', min: 1 }, hint: 'Microfone condensador apontado para a plateia. Ele e a mesa do PA precisam se juntar no mesmo caminho de áudio.' },
+      { id: 'fones', label: '2 fones na house mix com o som da live', check: { type: 'fed', role: 'headphone', min: 2 }, hint: 'Fone não liga em microfone nem em interface de áudio. Que equipamento tem uma saída de sobra para um amplificador de fones?' },
+      { id: 'tv', label: '2 TVs de retorno mostrando o programa', check: { type: 'shows', role: 'return-tv', source: 'mixer', min: 2 }, hint: 'Duas TVs, mais o multiview, e o corte com poucas saídas. Lembra o que resolveu isso no culto completo?' },
+      { id: 'mv', label: 'Multiview para o operador', check: { type: 'monitor' }, hint: 'O monitor do operador liga direto numa saída do corte, sem nada no meio.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Separe em duas listas: o que fica na tenda e o que fica no palco. Cada lado usa as suas tomadas.' },
+      { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Adicione tripés de vídeo do catálogo.' },
+      { id: 'op', label: 'Operador contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa operar o corte durante o show.' },
+      { id: 'coord', label: 'Coordenador técnico contratado', check: { type: 'count', role: 'coordinator', min: 1 }, hint: 'Procure na aba Equipe quem comanda a produção no dia.' },
+      { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'A banda já está microfonada pelo PA. Gaste com o que só a transmissão precisa.' }
+    ]
+  },
+  {
+    id: 'f6-futsal',
+    title: 'Fase 6 · Final de futsal no ginásio',
+    client: 'Liga regional de futsal',
+    minLevel: 6,
+    budget: 5550,
+    stars: { efficiency: 1.05, mistakes: 0 },
+    venue: ['local-tomada', 'local-tomada-remota', 'local-internet'],
+    summary: 'Final do campeonato regional de futsal, ao vivo para a internet: 3 câmeras, narração, som da torcida e replay dos gols. A house mix fica na lateral da quadra, ao lado da mesa de arbitragem.',
+    rundown: [
+      ['19:00', 'Abertura', 'Cartela da liga e escalação das equipes, rodando do computador.'],
+      ['19:10', 'Primeiro tempo', 'Jogo corrido com narração e som da torcida. O operador corta entre o plano geral, a câmera de acompanhamento e a câmera do gol.'],
+      ['19:35', 'Intervalo', 'Replay dos melhores lances e o narrador comentando, com o mesmo microfone sem fio.'],
+      ['19:50', 'Segundo tempo', 'Mesma estrutura, com replay logo depois de cada gol.'],
+      ['20:30', 'Premiação', 'Entrega da taça na quadra, cartela final e fim da transmissão.']
+    ],
+    notes: [
+      'O plano geral fica no alto da arquibancada, a uns 15 m da house mix. A câmera de acompanhamento e a câmera do gol ficam do outro lado da quadra, a mais de 25 m. HDMI começa a falhar acima de uns 10 m.',
+      'Replay: o servidor de replay grava uma câmera e devolve o lance em câmera lenta como mais uma fonte do corte. A câmera que o replay grava continua entrando ao vivo no corte: enquanto o replay roda, o operador não pode perder a imagem dela.',
+      'O narrador usa microfone sem fio, porque desce para a beira da quadra no intervalo. O som da torcida faz parte do jogo: sem microfone ambiente, a final parece um treino.',
+      'O ginásio libera 3 tomadas na house mix e 4 tomadas do outro lado da quadra, além de um ponto de internet cabeada perto da mesa de arbitragem.',
+      'Equipe: operador de corte, operador de replay e cinegrafistas na câmera de acompanhamento e no plano geral, que seguem a bola. A câmera do gol fica fixa no tripé.',
+      'A liga paga um valor fechado pela transmissão (a verba do briefing). O que sobrar depois de equipamentos, cabos e equipe é o lucro da produtora.'
+    ],
+    requirements: [
+      { id: 'cams', label: '3 câmeras chegando no ar', check: { type: 'reach', role: 'camera', min: 3 }, hint: 'Plano geral, acompanhamento e gol: três fontes ao vivo no corte, cada uma na sua entrada.' },
+      { id: 'sdi', label: '3 câmeras chegando por SDI', check: { type: 'via', role: 'camera', cable: 'sdi', min: 3 }, hint: 'Nenhuma câmera está a menos de 10 m da house mix. Que cabo aguenta essa distância, e onde ele entra no corte?' },
+      { id: 'mixer', label: 'Corte num computador ou mesa de corte', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'Conte as fontes de vídeo do corte: as câmeras e o replay. Quantas entradas sobram?' },
+      { id: 'ao-vivo', label: '3 câmeras ao vivo direto no corte (sem depender do replay)', check: { type: 'bypass', role: 'camera', skip: 'replay', min: 3 }, hint: 'Imagine o replay rodando um lance: se uma câmera só chega ao corte passando por ele, o que o operador vê dela nesse momento?' },
+      { id: 'replay', label: 'Replay chegando no ar', check: { type: 'reach', role: 'replay', min: 1 }, hint: 'O replay é mais uma fonte do corte. Por onde a imagem dele sai, e onde ela entra?' },
+      { id: 'replay-in', label: 'Replay gravando uma câmera', check: { type: 'shows', role: 'replay', source: 'camera', min: 1 }, hint: 'Sem câmera na entrada, o replay não tem lance para repetir. Como a mesma câmera pode alimentar o corte e o replay ao mesmo tempo?' },
+      { id: 'narra', label: 'Narração no ar', check: { type: 'reach', role: 'mic-wireless', min: 1 }, hint: 'Sem fio = transmissor com pilhas + receptor na tomada. Onde o receptor entrega o áudio?' },
+      { id: 'torcida', label: 'Som da torcida no ar', check: { type: 'reach', role: 'mic-ambient', min: 1 }, hint: 'Microfone condensador apontado para a arquibancada, no mesmo caminho de áudio da narração.' },
+      { id: 'mv', label: 'Multiview para o operador', check: { type: 'monitor' }, hint: 'O monitor do operador liga direto numa saída do corte.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Separe em dois lados: house mix (com o plano geral da arquibancada, que fica perto dela) e o outro lado da quadra. Cada lado usa as suas tomadas.' },
+      { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Adicione tripés de vídeo do catálogo.' },
+      { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa cortar o jogo.' },
+      { id: 'replay-op', label: 'Operador de replay contratado', check: { type: 'count', role: 'operator-replay', min: 1 }, hint: 'O operador de corte não tem mãos para marcar e soltar o lance. Procure na aba Equipe.' },
+      { id: 'crew', label: '2 cinegrafistas nas câmeras que seguem a bola', check: { type: 'count', role: 'camera-operator', min: 2 }, hint: 'Releia as notas: quais câmeras acompanham a bola e qual fica parada?' },
+      { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'Equipe e replay pesam na conta. Para cada item caro, pergunte: existe um jeito mais barato de cumprir o mesmo requisito?' }
+    ]
+  },
+  {
+    id: 'f7-webinar',
+    title: 'Fase 7 · Webinar corporativo',
+    client: 'Empresa de tecnologia (área de RH)',
+    minLevel: 7,
+    budget: 1750,
+    stars: { efficiency: 1.05, mistakes: 0 },
+    summary: 'Webinar de 1 hora para 300 funcionários, ao vivo pela internet, gravado numa sala de reunião. Uma apresentadora fala e passa slides, e uma câmera mostra a sala. Depois de shows e jogos, o desafio aqui é o contrário: fazer bem feito com pouco.',
+    rundown: [
+      ['14:00', 'Abertura', 'Cartela com o logo do webinar, aberta no notebook dos slides.'],
+      ['14:02', 'Apresentação', 'A apresentadora conduz a pauta e passa os próprios slides no notebook enquanto fala.'],
+      ['14:40', 'Perguntas', 'Ela lê as perguntas do chat no notebook e responde. O áudio é só a voz dela.'],
+      ['15:00', 'Encerramento', 'Cartela final e fim da transmissão.']
+    ],
+    notes: [
+      'Sala de reunião pequena: câmera, notebook e house mix ficam a poucos metros. Cabo HDMI dá conta.',
+      'A apresentadora digita e passa slides enquanto fala: o microfone não pode ocupar as mãos dela.',
+      'Os slides não vão direto para a internet: o público vê o programa cortado, alternando câmera e slides.',
+      'A sala tem 3 tomadas e um ponto de internet cabeada.',
+      'A empresa paga um valor fechado pelo webinar (a verba do briefing), bem menor que a dos eventos anteriores. Cada equipamento que não serve ao roteiro sai do lucro.'
+    ],
+    requirements: [
+      { id: 'cam', label: 'Câmera chegando no ar', check: { type: 'reach', role: 'camera', min: 1 }, hint: 'Uma câmera basta. A sala é pequena: que cabo chega?' },
+      { id: 'slides', label: 'Slides do notebook no ar', check: { type: 'reach', role: 'slides', min: 1 }, hint: 'O notebook tem saída de vídeo. Onde ela entra no corte?' },
+      { id: 'slides-corte', label: 'Slides passando pelo corte', check: { type: 'through', role: 'slides', via: 'mixer', min: 1 }, hint: 'Se o notebook tiver o próprio caminho para a internet, os slides não passam pelo corte. Só o corte vai para a internet.' },
+      { id: 'headset', label: 'Microfone headset da apresentadora no ar', check: { type: 'reach', role: 'mic-headset', min: 1 }, hint: 'Mãos livres pedem um microfone preso na cabeça. Ele sai em XLR: quem na sua montagem recebe XLR?' },
+      { id: 'mixer', label: 'Corte e transmissão funcionando', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'Alguém precisa juntar câmera e slides e mandar o programa para a internet.' },
+      { id: 'mv', label: 'Multiview para o operador', check: { type: 'monitor' }, hint: 'O monitor do operador liga direto numa saída do corte.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Conte quantos equipamentos pedem energia e compare com as tomadas da sala.' },
+      { id: 'tripe', label: 'Tripé para a câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Câmera na mão por 1 hora cansa e treme.' },
+      { id: 'op', label: 'Operador contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa operar o corte no dia.' },
+      { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'Nesta sala, quem precisa rodar vídeo? Compare no catálogo os caminhos de corte e escolha o mais simples que cumpre o roteiro.' }
+    ]
   }
 ];
 
+// Próxima fase anunciada na tela de fases (sem dados jogáveis ainda).
 export const UPCOMING = [
-  { id: 'f5-show',    title: 'Fase 5 · Show com câmeras longe da house mix', minLevel: 5 },
+  { id: 'f8-camara', title: 'Fase 8 · Sessão da Câmara Municipal', minLevel: 8 },
 ];

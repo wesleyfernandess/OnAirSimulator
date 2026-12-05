@@ -427,10 +427,12 @@ export const EQUIPMENT = [
     desc: 'O local libera só 3 tomadas perto da house mix.', ports: P('out', 'ac', 3) },
   { id: 'local-tomada-palco', cat: 'Local', icon: 'outlet', img: 'energia/tomada-parede', name: 'Tomadas do palco', price: 0, roles: [], fixed: true,
     desc: 'Tomadas na frente do palco. Equipamento longe da house mix pega energia aqui, sem puxar extensão de 25 m.', ports: P('out', 'ac', 4) },
+  { id: 'local-tomada-remota', cat: 'Local', icon: 'outlet', img: 'energia/tomada-parede', name: 'Tomadas do outro lado', price: 0, roles: [], fixed: true,
+    desc: 'Tomadas do local perto de onde fica o equipamento distante da house mix. Ligue a energia ali mesmo: puxar extensão comprida até a house mix custa cabo e atravessa área de público.', ports: P('out', 'ac', 4) },
   { id: 'local-internet', cat: 'Local', icon: 'globe', img: 'rede/ponto-de-rede', name: 'Internet do local', price: 0, roles: ['internet'], fixed: true,
     desc: 'Ponto de rede cabeada do local. A transmissão sai por aqui.', ports: P('in', 'rj45') },
-  { id: 'local-mesa-pa', cat: 'Local', icon: 'mixer', img: 'audio/mesa-digital-16ch', name: 'Mesa de som do PA (técnico da igreja)', price: 0, roles: ['mic', 'pa-feed'], fixed: true,
-    desc: 'Operada pelo técnico de som da igreja, que já microfonou banda e pastor. Peça uma mixagem numa saída auxiliar (XLR) em vez de microfonar tudo de novo.', ports: P('out', 'xlr', 2) },
+  { id: 'local-mesa-pa', cat: 'Local', icon: 'mixer', img: 'audio/mesa-digital-16ch', name: 'Mesa de som do PA (técnico do local)', price: 0, roles: ['mic', 'pa-feed'], fixed: true,
+    desc: 'Operada pelo técnico de som do local, que já microfonou o palco (banda, voz, apresentador). Peça uma mixagem numa saída auxiliar (XLR) em vez de microfonar tudo de novo.', ports: P('out', 'xlr', 2) },
   { id: 'local-telao', cat: 'Local', icon: 'monitor', img: 'hdmi/monitor-hdmi-4k', name: 'Telão da igreja', price: 0, roles: ['screen'], fixed: true,
     desc: 'Projetor/TV do local, com entrada HDMI. Mostra o que chegar nela: o programa do corte ou as letras da projeção, conforme o briefing.', ports: P('in', 'hdmi') }
 ];

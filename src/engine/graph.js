@@ -155,6 +155,16 @@ export function reachedThrough(cat, state, role, via, active = computeActive(cat
   return new Set(withRole(cat, state, role).filter(d => air.has(d.uid) && !airWithout.has(d.uid)).map(d => d.uid));
 }
 
+// Equipamentos com role `role` que continuam no ar quando os equipamentos com role `skip` são tratados como
+// desligados (sentido contrário de reachedThrough). Ex.: câmera → corte direto conta; câmera só → replay → corte
+// não conta (o corte perde a câmera enquanto o replay roda); câmera com saída direta e cópia para o replay conta.
+export function reachedBypass(cat, state, role, skip, active = computeActive(cat, state)) {
+  const without = new Map(active);
+  for (const d of withRole(cat, state, skip)) without.set(d.uid, false);
+  const airWithout = onAir(cat, state, without);
+  return new Set(withRole(cat, state, role).filter(d => !cat[d.type].roles.includes(skip) && airWithout.has(d.uid)).map(d => d.uid));
+}
+
 // Avalia os requisitos de um briefing. Devolve { reqs:[{...req, ok, detail}], allOk, active, air }.
 export function evaluate(cat, state, briefing) {
   const active = computeActive(cat, state), air = onAir(cat, state, active);
@@ -169,6 +179,7 @@ export function evaluate(cat, state, briefing) {
     else if (k.type === 'via') { const n = reachedVia(cat, state, k.role, k.cable, active).size; ok = n >= k.min; detail = `${Math.min(n, k.min)}/${k.min}`; }
     else if (k.type === 'shows') { const n = showing(cat, state, k.role, k.source, active).size; ok = n >= k.min; detail = `${Math.min(n, k.min)}/${k.min}`; }
     else if (k.type === 'through') { const n = reachedThrough(cat, state, k.role, k.via, active, air).size; ok = n >= k.min; detail = `${Math.min(n, k.min)}/${k.min}`; }
+    else if (k.type === 'bypass') { const n = reachedBypass(cat, state, k.role, k.skip, active).size; ok = n >= k.min; detail = `${Math.min(n, k.min)}/${k.min}`; }
     else if (k.type === 'allActive') { const off = state.devices.filter(d => !active.get(d.uid)); ok = state.devices.length > 2 && off.length === 0; detail = off.length ? `${off.length} desligado(s)` : ''; }
     else if (k.type === 'monitor') {
       // role opcional (padrão 'monitor'): ex. 'screen' para o telão fixo do local (sem energia = já ativo).
@@ -299,7 +310,7 @@ export function applyResult(career, phaseId, result) {
 //  4. { kind:'budget', msg }               só a verba falhando
 // Valor na moeda do jogo, no mesmo formato da UI: "$ 1.234".
 const money = (n) => (n < 0 ? '- ' : '') + '$ ' + Math.abs(n).toLocaleString('pt-BR');
-const SIGNAL_CHECKS =new Set(['reach', 'via', 'through', 'fed', 'shows', 'monitor']);
+const SIGNAL_CHECKS = new Set(['reach', 'via', 'through', 'bypass', 'fed', 'shows', 'monitor']);
 export function findProblem(cat, state, briefing) {
   const ev = evaluate(cat, state, briefing);
   if (ev.allOk) return null;
@@ -359,13 +370,21 @@ export function findProblem(cat, state, briefing) {
       if (!withRole(cat, state, k.via).length) { missingOut.push([i, { kind: 'missing', role: k.via, msg: `${label}: falta um equipamento para o sinal passar.` }]); continue; }
       const ok = reachedThrough(cat, state, role, k.via, active, air); hit = items.find(d => !ok.has(d.uid)); msg = `${label}: o sinal deste equipamento não passa pelo caminho pedido antes da internet.`;
     }
+    else if (k.type === 'bypass') {
+      // Prefere o item que está no ar só pelo skip (o atalho); sem ele, o item fora do ar cai no "não chega".
+      const ok = reachedBypass(cat, state, role, k.skip, active);
+      hit = items.find(d => air.has(d.uid) && !ok.has(d.uid)) || items.find(d => !ok.has(d.uid));
+      const name = hit && (def(cat, state, hit.uid)?.name ?? hit.type);
+      const skipDev = withRole(cat, state, k.skip)[0], skipName = skipDev ? (cat[skipDev.type].name ?? skipDev.type) : k.skip;
+      msg = `${label}: ${name} só chega no ar passando por ${skipName}. Ligue também um caminho direto.`;
+    }
     else if (k.type === 'shows') {
       if (!withRole(cat, state, k.source).length) { missingOut.push([i, { kind: 'missing', role: k.source, msg: `${label}: falta a fonte que esta tela deve mostrar.` }]); continue; }
       const ok = showing(cat, state, role, k.source, active); hit = items.find(d => !ok.has(d.uid)); msg = `${label}: esta tela não mostra a fonte certa.`;
     }
     else if (k.type === 'monitor') { hit = items[0]; msg = `${label}: esta tela não recebe a saída do corte no ar.`; }
     // reach/via/through com o item fora do ar: o problema é "não chega"; aponta onde o sinal para.
-    if (hit && ['reach', 'via', 'through'].includes(k.type) && !air.has(hit.uid)) { const p = stuck(hit.uid, label); if (p) return p; }
+    if (hit && ['reach', 'via', 'through', 'bypass'].includes(k.type) && !air.has(hit.uid)) { const p = stuck(hit.uid, label); if (p) return p; }
     if (hit) return signal(hit.uid, msg);
     missingOut.push([i, { kind: 'missing', role, msg: `${label}: falta equipamento. Adicione do catálogo.` }]);
   }

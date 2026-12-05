@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CATALOG } from '../src/data/equipment.js';
 import { BRIEFINGS, DIFFICULTIES, DEFAULT_DIFFICULTY } from '../src/data/briefings.js';
-import { canConnect, computeActive, onAir, evaluate, bill, stars, levelFor, applyResult, XP_PER_LEVEL, showing, reachedThrough, sourcesOf, MAX_CARDS, cardsOf, useCard, findProblem, TRANSPARENT_ROLES, liveCables, applyDifficulty, savedDifficulty } from '../src/engine/graph.js';
+import { canConnect, computeActive, onAir, evaluate, bill, stars, levelFor, applyResult, XP_PER_LEVEL, showing, reachedThrough, reachedBypass, sourcesOf, MAX_CARDS, cardsOf, useCard, findProblem, TRANSPARENT_ROLES, liveCables, applyDifficulty, savedDifficulty } from '../src/engine/graph.js';
 import { referenceF1, REFERENCES } from '../src/data/solutions.js';
 
 const F1 = BRIEFINGS[0];
@@ -496,6 +496,80 @@ test('through: encoder sem energia derruba o requisito', () => {
   unplug('encoder');
   const r = fxEval(s, [THROUGH]).enc;
   assert.equal(r.ok, false); assert.equal(r.detail, '0/1');
+});
+
+// ---- bypass (Fase 6, replay) com catálogo de teste próprio ----
+const BX = {
+  tomada: FX.tomada, net: FX.net,
+  corte:  { name: 'Mesa de corte', price: 100, roles: ['mixer'], ports: [P('in-ac', 'in', 'ac', true), P('in-sdi-1', 'in', 'sdi'), P('in-sdi-2', 'in', 'sdi'), P('out-rj45', 'out', 'rj45')] },
+  replay: { name: 'Servidor de replay', price: 500, roles: ['replay'], ports: [P('in-ac', 'in', 'ac', true), P('in-sdi-1', 'in', 'sdi'), P('out-sdi-1', 'out', 'sdi')] },
+  cam:    { name: 'Câmera SDI', price: 50, roles: ['camera'], ports: [P('in-ac', 'in', 'ac', true), P('out-sdi-1', 'out', 'sdi'), P('out-sdi-2', 'out', 'sdi')] },
+};
+function bxScene(types) {
+  const s = { devices: [], cables: [] }, ids = {};
+  const add = (t) => { ids[t] = t; s.devices.push({ uid: t, type: t, x: 0, y: 0 }); };
+  ['tomada', 'net', ...types].forEach(add);
+  types.forEach((t, i) => s.cables.push({ id: `ac${i}`, from: { uid: 'tomada', port: `out-ac-${i + 1}` }, to: { uid: t, port: 'in-ac' }, type: 'ac' }));
+  const link = (a, ap, b, bp, type = 'sdi') => s.cables.push({ id: `c${s.cables.length}`, from: { uid: a, port: ap }, to: { uid: b, port: bp }, type });
+  link('corte', 'out-rj45', 'net', 'in-rj45-1', 'rj45');
+  return { s, ids, link };
+}
+const BYPASS = { id: 'direta', label: 'Câmera direta no corte', check: { type: 'bypass', role: 'camera', skip: 'replay', min: 1 } };
+const bxEval = (s, reqs = [BYPASS]) => Object.fromEntries(evaluate(BX, s, { requirements: reqs }).reqs.map(r => [r.id, r]));
+
+test('bypass: câmera direto no corte conta', () => {
+  const { s, link } = bxScene(['corte', 'replay', 'cam']);
+  link('cam', 'out-sdi-1', 'corte', 'in-sdi-1');
+  link('replay', 'out-sdi-1', 'corte', 'in-sdi-2');
+  const r = bxEval(s).direta;
+  assert.equal(r.ok, true); assert.equal(r.detail, '1/1');
+  assert.ok(reachedBypass(BX, s, 'camera', 'replay').has('cam'));
+});
+
+test('bypass: câmera que só chega no corte pelo replay não conta, mesmo no ar', () => {
+  const { s, link } = bxScene(['corte', 'replay', 'cam']);
+  link('cam', 'out-sdi-1', 'replay', 'in-sdi-1');
+  link('replay', 'out-sdi-1', 'corte', 'in-sdi-1');
+  assert.ok(onAir(BX, s).has('cam'), 'a câmera está no ar pelo replay');
+  const r = bxEval(s).direta;
+  assert.equal(r.ok, false); assert.equal(r.detail, '0/1');
+});
+
+test('bypass: câmera com saída direta e cópia para o replay conta', () => {
+  const { s, link } = bxScene(['corte', 'replay', 'cam']);
+  link('cam', 'out-sdi-1', 'corte', 'in-sdi-1');
+  link('cam', 'out-sdi-2', 'replay', 'in-sdi-1');
+  link('replay', 'out-sdi-1', 'corte', 'in-sdi-2');
+  assert.equal(bxEval(s).direta.ok, true);
+});
+
+test('bypass: detail limitado a min e sem replay na bancada vale como reach', () => {
+  const { s, link } = bxScene(['corte', 'cam']);
+  link('cam', 'out-sdi-1', 'corte', 'in-sdi-1');
+  const two = { id: 'x', check: { type: 'bypass', role: 'camera', skip: 'replay', min: 2 } };
+  const one = { id: 'y', check: { type: 'bypass', role: 'camera', skip: 'replay', min: 1 } };
+  const r = bxEval(s, [two, one]);
+  assert.equal(r.x.detail, '1/2'); assert.equal(r.x.ok, false);
+  assert.equal(r.y.detail, '1/1'); assert.equal(r.y.ok, true);
+});
+
+test('findProblem signal bypass: aponta a câmera que só chega pelo replay e a saída livre dela', () => {
+  const { s, link } = bxScene(['corte', 'replay', 'cam']);
+  link('cam', 'out-sdi-1', 'replay', 'in-sdi-1');
+  link('replay', 'out-sdi-1', 'corte', 'in-sdi-1');
+  const p = findProblem(BX, s, { requirements: [BYPASS] });
+  assert.deepEqual(p, { kind: 'signal', uid: 'cam', port: 'out-sdi-2',
+    msg: 'Câmera direta no corte: Câmera SDI só chega no ar passando por Servidor de replay. Ligue também um caminho direto.' });
+});
+
+test('findProblem bypass: câmera fora do ar cai no "não chega" e sem câmera pede a role', () => {
+  const a = bxScene(['corte', 'replay', 'cam']);
+  a.link('cam', 'out-sdi-1', 'replay', 'in-sdi-1');
+  const p = findProblem(BX, a.s, { requirements: [BYPASS] });
+  assert.equal(p.kind, 'signal'); assert.equal(p.uid, 'replay'); assert.match(p.msg, /não segue para a internet/);
+  const b = bxScene(['corte']);
+  const q = findProblem(BX, b.s, { requirements: [BYPASS] });
+  assert.equal(q.kind, 'missing'); assert.equal(q.role, 'camera');
 });
 
 // ---- Fase 4: culto com estrutura completa (catálogo real) ----
