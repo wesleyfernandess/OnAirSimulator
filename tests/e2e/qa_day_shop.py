@@ -83,7 +83,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch()
 
     # ------------------------------------------------------------------ dia do evento
-    page = browser.new_page(viewport={'width': 1440, 'height': 900})
+    page = browser.new_page(locale='pt-BR', viewport={'width': 1440, 'height': 900})
     page.on('console', lambda m: CONSOLE.append(m.text) if m.type == 'error' else None)
     page.on('pageerror', lambda e: CONSOLE.append(str(e)))
     seed_career(page, 5000)
@@ -184,9 +184,12 @@ with sync_playwright() as p:
           all(term in summary_text for term in ['Satisfação do cliente', 'Aditivos', 'Pendências']),
           summary_text[:90])
     page.screenshot(path=os.path.join(OUT, 'dia-evento-resumo.png'), full_page=False)
+    page.evaluate("window.__dayPanel.destroy()")
+    page.wait_for_timeout(150)
+    check('destroy limpa o painel do dia', page.locator('#dayPanel').count() == 0)
 
     # ------------------------------------------------------------------ loja/inventário
-    shop_page = browser.new_page(viewport={'width': 1440, 'height': 900})
+    shop_page = browser.new_page(locale='pt-BR', viewport={'width': 1440, 'height': 900})
     shop_page.on('console', lambda m: CONSOLE.append(m.text) if m.type == 'error' else None)
     shop_page.on('pageerror', lambda e: CONSOLE.append(str(e)))
     seed_career(shop_page, 5000)
@@ -244,9 +247,13 @@ with sync_playwright() as p:
     check('compra sem saldo não mexe no caixa nem no inventário', career_low['money'] == 50 and qty_low == 1,
           f'caixa {career_low["money"]}, pilhas {qty_low}')
     shop_page.screenshot(path=os.path.join(OUT, 'loja-sem-saldo.png'), full_page=False)
+    shop_page.evaluate("window.__shop.destroy()")
+    shop_page.wait_for_timeout(150)
+    check('destroy limpa a loja e o botão do modal',
+          shop_page.locator('#shopModal').count() == 0 and shop_page.locator('#shopOpen').count() == 0)
 
     # ------------------------------------------------------------------ mobile 390 px
-    mobile = browser.new_page(viewport={'width': 390, 'height': 844})
+    mobile = browser.new_page(locale='pt-BR', viewport={'width': 390, 'height': 844})
     mobile.on('console', lambda m: CONSOLE.append(m.text) if m.type == 'error' else None)
     mobile.on('pageerror', lambda e: CONSOLE.append(str(e)))
     # Sem fase escolhida o app abre o mapa de fases no boot; o seed deixa o cenário
@@ -272,6 +279,29 @@ with sync_playwright() as p:
     check('mobile não cria overflow horizontal', overflow <= 0, f'{overflow}px')
     check('opções do evento não vazam do painel no mobile', not options_overflow)
     mobile.screenshot(path=os.path.join(OUT, 'dia-evento-mobile-390.png'), full_page=False)
+
+    mobile.evaluate("""async () => {
+        const mod = await import('/src/ui/shop.js');
+        if (window.__shop && window.__shop.destroy) window.__shop.destroy();
+        window.__shop = mod.mountShop({ storage: localStorage });
+        window.__shop.open();
+    }""")
+    mobile.wait_for_timeout(300)
+    shop_box = mobile.locator('#shopModal .shop-sheet').bounding_box()
+    shop_overflow = mobile.evaluate("""() => {
+        const sheet = document.querySelector('#shopModal .shop-sheet');
+        return {
+            page: document.documentElement.scrollWidth - window.innerWidth,
+            sheet: sheet.scrollWidth - sheet.clientWidth,
+            list: document.querySelector('#shopList').scrollWidth - document.querySelector('#shopList').clientWidth,
+        };
+    }""")
+    check('loja cabe em 390 px', bool(shop_box) and shop_box['x'] >= 0 and shop_box['x'] + shop_box['width'] <= 390.5,
+          str(shop_box))
+    check('loja mobile não cria overflow horizontal',
+          shop_overflow['page'] <= 0 and shop_overflow['sheet'] <= 0 and shop_overflow['list'] <= 0,
+          str(shop_overflow))
+    mobile.screenshot(path=os.path.join(OUT, 'loja-mobile-390.png'), full_page=False)
 
     check('console limpo nos cenários de dia e loja', not CONSOLE, ' | '.join(CONSOLE[:4]))
     browser.close()

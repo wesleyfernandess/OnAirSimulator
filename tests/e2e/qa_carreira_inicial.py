@@ -58,7 +58,7 @@ INTRO = ['f0-tutorial', 'f0-02-energia', 'f0-03-imagem', 'f0-04-audio',
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    ctx = browser.new_context(viewport={'width': 1440, 'height': 900})
+    ctx = browser.new_context(locale='pt-BR', viewport={'width': 1440, 'height': 900})
     page = ctx.new_page()
     page.on('console', lambda m: CONSOLE.append(m.text) if m.type == 'error' else None)
     page.on('pageerror', lambda e: CONSOLE.append(str(e)))

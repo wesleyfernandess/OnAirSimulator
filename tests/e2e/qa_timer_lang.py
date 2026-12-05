@@ -25,7 +25,7 @@ def check(name, cond, info=''):
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    page = browser.new_page(viewport={'width': 1440, 'height': 900})
+    page = browser.new_page(locale='pt-BR', viewport={'width': 1440, 'height': 900})
     page.on('console', lambda m: CONSOLE.append(m.text) if m.type == 'error' else None)
     page.on('pageerror', lambda e: CONSOLE.append(str(e)))
     seed_intro(page)

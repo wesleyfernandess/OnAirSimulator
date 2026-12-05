@@ -100,7 +100,7 @@ def seed(page, data):
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    page = browser.new_page(viewport={'width': 1440, 'height': 900})
+    page = browser.new_page(locale='pt-BR', viewport={'width': 1440, 'height': 900})
     page.on('console', lambda m: CONSOLE.append(m.text) if m.type == 'error' else None)
     page.on('pageerror', lambda e: CONSOLE.append(str(e)))
 
@@ -295,7 +295,7 @@ with sync_playwright() as p:
     page.screenshot(path=os.path.join(OUT, 'operacao-mobile.png'), full_page=True)
 
     # 13) Com o localStorage bloqueado, a página não quebra e explica o motivo.
-    blocked = browser.new_context(viewport={'width': 1100, 'height': 800})
+    blocked = browser.new_context(locale='pt-BR', viewport={'width': 1100, 'height': 800})
     blocked.add_init_script(
         "Storage.prototype.getItem = function(){ throw new Error('blocked'); };"
         "Storage.prototype.setItem = function(){ throw new Error('blocked'); };"

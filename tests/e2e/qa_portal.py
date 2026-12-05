@@ -31,7 +31,7 @@ def check(name, cond, info=''):
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    page = browser.new_page(viewport={'width': 1440, 'height': 1000})
+    page = browser.new_page(locale='pt-BR', viewport={'width': 1440, 'height': 1000})
     page.on('console', lambda m: CONSOLE.append(m.text) if m.type == 'error' else None)
     page.on('pageerror', lambda e: CONSOLE.append(str(e)))
     page.goto(f'{BASE}/homologacao/index.html')
@@ -103,7 +103,7 @@ with sync_playwright() as p:
     page.check('[data-review="game"]')
     check('checklist local responde', '1/7' in page.inner_text('#reviewState'))
 
-    mobile = browser.new_page(viewport={'width': 390, 'height': 844})
+    mobile = browser.new_page(locale='pt-BR', viewport={'width': 390, 'height': 844})
     mobile.on('console', lambda m: CONSOLE.append(m.text) if m.type == 'error' else None)
     mobile.on('pageerror', lambda e: CONSOLE.append(str(e)))
     mobile.goto(f'{BASE}/homologacao/index.html')

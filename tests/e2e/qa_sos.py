@@ -36,7 +36,7 @@ def enter_bench(pg):
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    page = browser.new_page(viewport={'width': 1440, 'height': 900})
+    page = browser.new_page(locale='pt-BR', viewport={'width': 1440, 'height': 900})
     seed_intro(page)
     page.on('console', lambda m: CONSOLE.append(m.text) if m.type == 'error' else None)
     page.on('pageerror', lambda e: CONSOLE.append(str(e)))
@@ -86,7 +86,7 @@ with sync_playwright() as p:
     career_after = page.evaluate("localStorage.getItem('onair-carreira-v1')")
     check('SOS não altera a carreira', career_before == career_after)
 
-    mobile = browser.new_page(viewport={'width': 390, 'height': 844})
+    mobile = browser.new_page(locale='pt-BR', viewport={'width': 390, 'height': 844})
     seed_intro(mobile)
     mobile.on('console', lambda m: CONSOLE.append(m.text) if m.type == 'error' else None)
     mobile.on('pageerror', lambda e: CONSOLE.append(str(e)))

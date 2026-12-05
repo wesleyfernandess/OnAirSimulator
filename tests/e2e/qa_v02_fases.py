@@ -33,7 +33,7 @@ def bench(st, seen=True):
 
 
 def new_page(browser, w, h, ls=None, wait='.top'):
-    ctx = browser.new_context(viewport={'width': w, 'height': h})
+    ctx = browser.new_context(locale='pt-BR', viewport={'width': w, 'height': h})
     if ls is not None:
         ctx.add_init_script("if(!sessionStorage.getItem('qa')){sessionStorage.setItem('qa','1');localStorage.clear();"
                             + ''.join(f"localStorage.setItem({json.dumps(k)},{json.dumps(v)});" for k, v in ls.items()) + "}")
@@ -316,7 +316,7 @@ with sync_playwright() as pw:
         ctx.close()
 
     # ---------- 8. simulador de corte ----------
-    ctx = br.new_context(viewport={'width': 1440, 'height': 900}); p = ctx.new_page()
+    ctx = br.new_context(locale='pt-BR', viewport={'width': 1440, 'height': 900}); p = ctx.new_page()
     n0 = len(CONSOLE)
     p.on('console', lambda m: m.type == 'error' and 'fonts.g' not in m.text + (m.location or {}).get('url', '') and CONSOLE.append(('sim', m.type, m.text)))
     p.on('pageerror', lambda e: CONSOLE.append(('sim', 'pageerror', str(e))))

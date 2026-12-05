@@ -112,7 +112,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch()
 
     # ---------- desktop ----------
-    ctx = browser.new_context(viewport={'width': 1440, 'height': 900})
+    ctx = browser.new_context(locale='pt-BR', viewport={'width': 1440, 'height': 900})
     page = ctx.new_page()
     watch(page)
     phase = enter_bench(page)
@@ -251,7 +251,7 @@ with sync_playwright() as p:
     check('console limpo no desktop', not CONSOLE, ' | '.join(CONSOLE[:2]))
 
     # ---------- mobile 390 px ----------
-    mobile = browser.new_context(viewport={'width': 390, 'height': 844})
+    mobile = browser.new_context(locale='pt-BR', viewport={'width': 390, 'height': 844})
     mp = mobile.new_page()
     watch(mp)
     enter_bench(mp)

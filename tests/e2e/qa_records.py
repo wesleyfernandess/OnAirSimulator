@@ -65,7 +65,7 @@ def finish(browser=None):
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    page = browser.new_page(viewport={'width': 1440, 'height': 900})
+    page = browser.new_page(locale='pt-BR', viewport={'width': 1440, 'height': 900})
     page.add_init_script(
         "localStorage.setItem('onair-carreira-v1', %s);" % json.dumps(json.dumps(CAREER))
     )

@@ -37,7 +37,7 @@ def start_f1(pg):
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    ctx = browser.new_context(viewport={'width': 1440, 'height': 900})
+    ctx = browser.new_context(locale='pt-BR', viewport={'width': 1440, 'height': 900})
     page = ctx.new_page()
     seed_intro(page)
     page.on('console', lambda m: CONSOLE.append(m.text) if m.type == 'error' else None)
@@ -99,7 +99,7 @@ with sync_playwright() as p:
     check('A1 não contrata equipe', 'Nenhum profissional disponível' in page.inner_text('#cat'))
     page.screenshot(path=os.path.join(OUT, 'catalogo-contextual-a1.png'), full_page=True)
 
-    mobile = browser.new_page(viewport={'width': 390, 'height': 844})
+    mobile = browser.new_page(locale='pt-BR', viewport={'width': 390, 'height': 844})
     mobile.on('console', lambda m: CONSOLE.append(m.text) if m.type == 'error' else None)
     mobile.on('pageerror', lambda e: CONSOLE.append(str(e)))
     mobile.goto(f'{BASE}/index.html')
