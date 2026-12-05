@@ -10,7 +10,7 @@
   "session": 18,
   "currentTask": "ISS-020",
   "nextTask": "ISS-004",
-  "lastCommit": "2cb7f13",
+  "lastCommit": "72e21cd",
   "lastStableCommit": "9ffc33c",
   "tests": {
     "node": "348/348",
@@ -21,7 +21,7 @@
     "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
   ],
   "notes": "Entrega grande no PR #30: 60 fases, 420 itens, 26 tipos de porta, carreira A1-A8, B1-B2, 10 certificações, teste prático de corte, Supabase local validado, operação derivada da bancada, cronômetro, fechamento financeiro, seletor PT/EN/ES e matriz das 12 issues. As issues #2 #4 #5 #10 #16 #17 #22 #23 #28 seguem parciais com módulos reais e limitações registradas; #20 #12 #26 estão validados na homologação. Nada foi mesclado.",
-  "updatedAt": "2026-12-05T15:58:13.464Z",
+  "updatedAt": "2026-12-05T15:59:34.129Z",
   "autonomy": {
     "supervisorTest": "PASS real OpenCode em 2026-12-05 12:21 (P2-006; limite de passos, trabalho concluído manualmente)",
     "executor": "OpenCode real; Claude Code com auth inválida",
