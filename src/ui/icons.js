@@ -16,11 +16,17 @@ const I = {
   router:   '<rect x="2" y="12" width="20" height="7" rx="1.5"/><path d="M6 12 4 5m14 7 2-7"/><circle cx="7" cy="15.5" r="1"/><circle cx="11" cy="15.5" r="1"/>',
   strip:    '<rect x="2" y="9" width="20" height="7" rx="1.5"/><path d="M6 11.5v2m2-2v2m4-2v2m2-2v2M22 12.5h0"/>',
   tripod:   '<rect x="8" y="2" width="8" height="5" rx="1"/><path d="M12 7v4m0 0-7 11m7-11 7 11m-7-11v11"/>',
+  // Caixa de som (caixas, sub, amplificador, monitor de palco): gabinete com tweeter e woofer.
+  speaker:  '<rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="7" r="1.8"/><circle cx="12" cy="15" r="4"/><circle cx="12" cy="15" r="1.2"/>',
+  // Rack (racks, case, truss): gabinete com unidades e furação nas laterais.
+  rack:     '<rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M7 3v18M17 3v18"/><path d="M7 9h10M7 15h10"/><path d="M5 6h.01M5 12h.01M5 18h.01M19 6h.01M19 12h.01M19 18h.01"/>',
   person:   '<circle cx="12" cy="7" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',
   outlet:   '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9.5 9v3m5-3v3"/><path d="M10 16h4"/>',
   globe:    '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
   lock:     '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/><path d="M12 15v2"/>',
   check:    '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  // Busca do catálogo: lupa.
+  search:   '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>',
   // Painel lateral: recolher (seta para o painel) e abrir (seta para fora). Espelhado via CSS no lado direito.
   panelClose: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M16 9l-3 3 3 3"/>',
   panelOpen:  '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M13 9l3 3-3 3"/>',

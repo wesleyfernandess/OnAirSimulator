@@ -109,8 +109,42 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 .rail .vbar{position:relative;width:6px;height:56px;border-radius:3px;background:#2b3139;overflow:hidden}
 .rail .vbar i{position:absolute;left:0;right:0;bottom:0;border-radius:3px;background:var(--grn)}
 .rail .vbar.over i{background:var(--red)}
-.cat h3{margin:14px 0 6px;font-size:15px;color:var(--mute);font-weight:600}
-.cat h3:first-child{margin-top:0}
+/* catálogo: busca, abas Equipamentos/Equipe e departamentos recolhíveis (taxonomy.js) */
+.catbody{padding-top:0}
+.ctools{position:sticky;top:0;z-index:2;background:var(--panel);padding:4px 0 8px;margin-bottom:2px;border-bottom:1px solid var(--line)}
+.csearch{position:relative;display:flex;align-items:center}
+.csearch .ic{position:absolute;left:10px;display:inline-flex;color:var(--mute);pointer-events:none}
+.csearch input{width:100%;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px Barlow,sans-serif;padding:0 40px 0 36px;-webkit-appearance:none;appearance:none}
+.csearch input::placeholder{color:#6f7884}
+.csearch input::-webkit-search-cancel-button{display:none}
+.csearch input:focus-visible{outline:3px solid var(--amb);outline-offset:1px}
+.csearch .qx{position:absolute;right:2px;width:40px;height:40px;border:0;border-radius:6px;background:none;color:var(--mute);font-size:20px;line-height:1}
+.csearch .qx:hover{color:var(--ink)}
+.ctabs{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:4px;margin:8px 0 0;padding:3px;border:1px solid var(--line);border-radius:9px;background:#101215}
+.ctabs button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:0 4px;border:0;border-radius:6px;background:none;color:var(--mute);font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden}
+.ctabs button b{flex:none;font:600 11px/1 Barlow,sans-serif;background:#ffffff12;border-radius:999px;padding:3px 6px;color:inherit}
+.ctabs button[aria-selected="true"]{background:var(--amb);color:#231700}
+.ctabs button[aria-selected="true"] b{background:#23170022}
+.ctabs button:not([aria-selected="true"]):hover{color:var(--ink)}
+.cmeta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 0;min-height:24px;font-size:13px;color:var(--mute)}
+.cmeta .lnk{flex:none;min-height:32px;padding:0 4px;border:0;background:none;color:var(--amb);font:600 14px "Barlow Condensed",sans-serif}
+.cmeta .lnk:hover{text-decoration:underline}
+.cat h3{margin:12px 0 6px;font-size:13px;color:#9aa4b2;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.dgrp>h3:first-child{margin-top:4px}
+.dept{border-bottom:1px solid var(--line)}
+.dept>summary{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 2px;cursor:pointer;list-style:none;font:700 16.5px/1.1 "Barlow Condensed",sans-serif;color:var(--ink)}
+.dept>summary::-webkit-details-marker{display:none}
+.dept>summary::before{content:"";flex:none;width:7px;height:7px;margin:0 2px 0 2px;border:solid var(--amb);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}
+.dept[open]>summary::before{transform:rotate(45deg)}
+.dept>summary span{flex:1}
+.dept>summary b{flex:none;font:600 12px/1 Barlow,sans-serif;color:var(--mute);background:#ffffff10;border-radius:999px;padding:4px 8px}
+.dept>summary:hover{color:var(--amb)}
+.dept>summary:focus-visible{outline:3px solid var(--amb);outline-offset:-3px;border-radius:6px}
+.dept .dgrp{padding:0 0 8px}
+.dchips{display:none}
+.cempty{color:var(--mute);font-size:14px;margin:12px 0}
+.cempty b{color:var(--ink)}
+.dept.hit>summary{color:var(--amb)}
 .item{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:2px 8px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:6px;font-family:Barlow,sans-serif}
 .item:hover{border-color:#47505c}
 /* arrastar do catálogo: o item rola o catálogo normalmente; o arrasto por toque começa ao segurar */
@@ -119,7 +153,8 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 .dev.ghost{position:fixed;left:0;top:0;z-index:40;pointer-events:none;opacity:.9;border-color:var(--amb);box-shadow:0 12px 30px #000a;transform-origin:0 0}
 .dev.ghost .hd{border-bottom:0;cursor:grabbing}
 .drop{position:absolute;z-index:2;width:210px;border:2px dashed var(--amb);border-radius:10px;background:#ffb21e14;pointer-events:none}
-.item svg,.item .art{grid-row:1/3;color:var(--amb);justify-self:center}
+.item svg,.item .art{grid-row:1/4;color:var(--amb);justify-self:center}
+.item small{font-size:12px;color:#9aa4b2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .art{object-fit:contain;filter:drop-shadow(0 2px 3px #0008);-webkit-user-drag:none;user-select:none}
 .item b{font:600 16px/1.15 "Barlow Condensed",sans-serif}
 .item b em{font-style:normal;color:var(--mute);font-weight:500;white-space:nowrap}
@@ -139,8 +174,19 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
   .ptog .sum .over{color:#ff8f88}
   .pane-l .ptog .ic svg{transform:rotate(90deg)}.pane-r .ptog .ic svg{transform:rotate(-90deg)}
   .pane-l .pbody,.pane-r .pbody{width:auto;overflow:visible;padding:0 10px 12px}
-  .cat{display:flex;gap:8px;overflow-x:auto!important}.cat h3{display:none}.item{flex:0 0 210px;margin:0}
-  .cat-off #cat,.side-off #sideBody{display:none}
+  /* celular: busca, abas, faixa de departamentos (chips) e uma fileira de itens que rola na horizontal */
+  .ctools{position:static;border:0;padding:0 0 6px}
+  .ctabs{max-width:420px}
+  .dchips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:thin}
+  .dchips button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;font-weight:600;white-space:nowrap}
+  .dchips button b{font:600 12px/1 Barlow,sans-serif;color:var(--mute)}
+  .dchips button[aria-pressed="true"]{background:var(--amb);border-color:var(--amb);color:#231700}
+  .dchips button[aria-pressed="true"] b{color:#231700}
+  .dgrp{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+  .dgrp[hidden]{display:none}
+  .cat h3{display:none}.item{flex:0 0 210px;margin:0}
+  .dgrp-l{display:block;margin:4px 0 6px;font:600 13px "Barlow Condensed",sans-serif;color:#9aa4b2;text-transform:uppercase;letter-spacing:.05em}
+  .cat-off #catBody,.side-off #sideBody{display:none}
   .rail{display:none}
   #stage{height:72vh}
   .cat-off #stage{height:calc(100vh - 128px);height:calc(100svh - 128px)}
@@ -148,8 +194,15 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 </style>
 <div class="wrap">
   <aside class="pane pane-l" id="paneCat" aria-label="Catálogo de equipamentos">
-    <div class="phd"><h2>Catálogo</h2><button class="ptog" id="tCat" aria-controls="cat" aria-expanded="true"><span class="ic"></span><span class="lbl"></span></button></div>
-    <div class="pbody cat" id="cat"></div>
+    <div class="phd"><h2>Catálogo</h2><button class="ptog" id="tCat" aria-controls="catBody" aria-expanded="true"><span class="ic"></span><span class="lbl"></span></button></div>
+    <div class="pbody catbody" id="catBody">
+      <div class="ctools">
+        <div class="csearch" role="search"><span class="ic" id="catQIc"></span><input id="catQ" type="search" placeholder="Buscar equipamento" aria-label="Buscar no catálogo por nome, função ou cabo" aria-describedby="catCount" autocomplete="off" spellcheck="false" enterkeyhint="search"><button class="qx" id="catQx" type="button" aria-label="Limpar busca" hidden>×</button></div>
+        <div class="ctabs" id="catTabs" role="tablist" aria-label="Equipamentos ou equipe"><button type="button" role="tab" id="tabEquip" data-catview="equip" aria-controls="cat" aria-selected="true">Equipamentos</button><button type="button" role="tab" id="tabTeam" data-catview="team" aria-controls="cat" aria-selected="false" tabindex="-1">Equipe</button></div>
+        <div class="cmeta"><span id="catCount" aria-live="polite"></span><button type="button" class="lnk" id="catAll" hidden></button></div>
+      </div>
+      <div class="cat" id="cat" role="tabpanel" aria-labelledby="tabEquip"></div>
+    </div>
     <div class="rail" id="railCat" aria-hidden="true"><span class="vt">Catálogo</span></div>
   </aside>
 
@@ -255,7 +308,7 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
     <ul class="cables" id="cables"></ul>
     <h3>Cores dos cabos</h3>
     <div class="legend" id="legend"></div>
-    <p class="help">Toque num item do catálogo para pôr na bancada, ou arraste até o ponto onde quer (no celular, segure o item antes de arrastar). Arraste de uma porta até outra para ligar o cabo, ou toque numa porta e depois na outra. Toque num cabo para tirar. Arraste o equipamento pelo título. Valores fictícios de referência.</p>
+    <p class="help">Procure no catálogo pela busca ou abra um departamento; pessoas ficam na aba Equipe. Toque num item do catálogo para pôr na bancada, ou arraste até o ponto onde quer (no celular, segure o item antes de arrastar). Arraste de uma porta até outra para ligar o cabo, ou toque numa porta e depois na outra. Toque num cabo para tirar. Arraste o equipamento pelo título. Valores fictícios de referência.</p>
    </div>
   </aside>
 </div>
