@@ -104,6 +104,7 @@ test('fases: ids únicos, progressão de nível e conteúdo obrigatório', () =>
 });
 
 test('fases: requisitos válidos, com dica e ids únicos', () => {
+  const rolesComEquipamento = new Set(EQUIPMENT.flatMap((e) => e.roles));
   for (const b of BRIEFINGS) {
     const ids = new Set();
     assert.ok(Array.isArray(b.requirements) && b.requirements.length > 0, `${b.id}: sem requisitos`);
@@ -120,6 +121,9 @@ test('fases: requisitos válidos, com dica e ids únicos', () => {
       if (r.check.type === 'via') assert.ok(PORTS[r.check.cable], `${b.id}/${r.id}: cabo inválido`);
       if (r.check.type === 'through') assert.ok(r.check.via, `${b.id}/${r.id}: through sem via`);
       if (r.check.type === 'shows') assert.ok(r.check.source, `${b.id}/${r.id}: shows sem source`);
+      for (const role of [r.check.role, r.check.per, r.check.via, r.check.source].filter(Boolean)) {
+        assert.ok(rolesComEquipamento.has(role), `${b.id}/${r.id}: nenhum equipamento tem o role ${role}`);
+      }
     }
   }
 });
