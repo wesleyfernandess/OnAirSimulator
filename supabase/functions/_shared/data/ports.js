@@ -34,10 +34,11 @@ export const UTILITY = new Set(['ac', 'pilha', 'lente', 'phantom']);
 // Controle/comunicação/sincronismo: não são programa, mesmo sendo cabo de sinal.
 export const CONTROL = new Set(['dmx', 'tally', 'intercom', 'genlock', 'timecode', 'ctrl']);
 // PoE leva dados e energia no mesmo cabo, mas é uma alimentação: não é caminho de programa.
-// `carriesProgram('poe')` continua true por compatibilidade com o contrato histórico do catálogo
-// (tests/motor-expansion.test.mjs); o motor usa `carriesSignal` para nunca rotear PoE como vídeo.
+// Auditoria B07: a compatibilidade histórica que marcava `carriesProgram('poe')` como
+// true foi removida. Nenhum consumidor de produção dependia dela; o motor e os
+// testes agora tratam alimentação, controle e transporte como categorias distintas.
 export const POWER = new Set(['poe', 'phantom']);
-export const carriesProgram = (type) => !UTILITY.has(type) && !CONTROL.has(type);
-export const carriesSignal = (type) => carriesProgram(type) && !POWER.has(type);
+export const carriesProgram = (type) => !UTILITY.has(type) && !CONTROL.has(type) && !POWER.has(type);
+export const carriesSignal = (type) => carriesProgram(type);
 // Tipos que viram item na lista de cabos para levar.
 export const PHYSICAL_CABLES = ['sdi', 'hdmi', 'xlr', 'usb', 'rj45', 'ac', 'fone', 'p10', 'speakon', 'fiber', 'ndi', 'dante', 'poe', 'phantom', 'ctrl', 'dmx', 'tally', 'intercom', 'genlock', 'timecode', 'thunderbolt', 'usbc'];

@@ -51,8 +51,8 @@ test('PTZ: catálogo declara AC ou PoE, duas SDI, HDMI, NDI e controle separado'
   // Compatibilidade: o contrato histórico do catálogo ainda marca poe como tipo "de sinal"
   // (tests/motor-expansion.test.mjs). O motor usa carriesSignal, que exclui poe/phantom, e
   // nenhum caminho de programa atravessa PoE — os testes abaixo provam isso na prática.
-  assert.equal(carriesProgram('poe'), true, 'carriesProgram histórico é mantido por compatibilidade');
-  assert.equal(carriesSignal('poe'), false, 'PoE alimenta, não transporta programa');
+  assert.equal(carriesProgram('poe'), false, 'PoE alimenta, não carrega programa');
+  assert.equal(carriesSignal('poe'), false, 'PoE não transporta programa');
 });
 
 test('PTZ: sem AC e sem PoE fica inativa, mesmo com o controle ligado', () => {

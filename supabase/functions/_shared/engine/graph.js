@@ -2,8 +2,11 @@
 // state = { devices: [{ uid, type, x, y }], cables: [{ id, from:{uid,port}, to:{uid,port}, type }] }
 import { PORTS, PHYSICAL_CABLES, carriesSignal } from '../data/ports.js';
 
-export const def = (cat, state, uid) => cat[state.devices.find(d => d.uid === uid)?.type];
+export const def = (cat, state, uid) => defOf(cat, state.devices.find(d => d.uid === uid)?.type);
 export const portOf = (cat, state, ref) => def(cat, state, ref.uid)?.ports.find(p => p.id === ref.port);
+// Importações e saves malformados podem conter tipos inexistentes: o motor deve
+// ignorá-los em vez de lançar TypeError (achado B06 da auditoria).
+const defOf = (cat, type) => cat?.[type] || { ports: [], roles: [], price: 0, fixed: false };
 const used = (state, ref) => state.cables.some(c => (c.from.uid === ref.uid && c.from.port === ref.port) || (c.to.uid === ref.uid && c.to.port === ref.port));
 
 // Valida um cabo entre duas portas (em qualquer ordem). Devolve { ok, msg, cable } ou { ok:false, reason, msg }.
@@ -76,7 +79,7 @@ export function channelOk(cat, state, check, active = computeActive(cat, state),
   const via = check.via ?? 'stagebox';
   const boxes = (check.boxUid
     ? state.devices.filter((d) => d.uid === check.boxUid)
-    : state.devices.filter((d) => (cat[d.type]?.roles || []).includes(via) || d.type === via));
+    : state.devices.filter((d) => (defOf(cat, d.type)?.roles || []).includes(via) || d.type === via));
   return boxes.some((box) => active.get(box.uid) && channelMap(cat, state, box.uid).some((p) =>
     p.from === check.from && p.to === check.to &&
     (check.role == null || (def(cat, state, p.sourceUid)?.roles || []).includes(check.role)) &&
@@ -148,11 +151,16 @@ export function switcherInputs(state, uid, cat) {
   }));
 }
 
+// Uma rota declarada só é válida se apontar para uma ponta de cabo real.
+const routeEndpoint = (state, ref) => Boolean(ref) && (state.cables || []).some((c) =>
+  (c.from.uid === ref.uid && c.from.port === ref.port) ||
+  (c.to.uid === ref.uid && c.to.port === ref.port));
+
 function busOutput(state, uid, cat, bus) {
   const args = routeArgs(state, uid, cat);
   if (!args.state || !args.uid) return null;
   const declared = refOf(args.state.routes?.[args.uid]?.[bus]);
-  if (declared) return declared;
+  if (declared && routeEndpoint(args.state, declared)) return declared;
   const active = args.cat ? computeActive(args.cat, args.state) : args.state.active;
   const first = signalIn(args.state, args.uid)
     .find((c) => activeUid(args.state, args.cat, active, c.from.uid));
@@ -167,7 +175,10 @@ function programFilters(state) {
   if (!isState(state) || !state.routes || typeof state.routes !== 'object') return filters;
   for (const uid of Object.keys(state.routes)) {
     const ref = refOf(state.routes[uid]?.program);
+    // Rota que aponta para dispositivo/porta inexistente é ignorada: ela não
+    // pode sequestrar o caminho real de programa (achado B04).
     if (!ref || !state.devices.some((d) => d.uid === uid)) continue;
+    if (!routeEndpoint(state, ref)) continue;
     if (ref.uid === uid) {
       if (/^out-/.test(ref.port)) filters.set(uid, { outputPort: ref.port });
       else if (/^in-/.test(ref.port)) filters.set(uid, { inputPort: ref.port });
@@ -225,7 +236,11 @@ export function selectedInput(state, uid, cat) {
   const port = typeof sel === 'string' ? sel
     : typeof sel === 'object' && !Array.isArray(sel) ? (sel.port ?? sel.input) : null;
   if (port != null) {
-    const hit = ins.find((c) => c.to.port === String(port)) || ins.find((c) => c.from.port === String(port));
+    // Uma referência explícita à origem prevalece: duas câmeras podem ter a
+    // mesma porta lógica (out-sdi-1) sem colidir no monitor (achado B01).
+    const declared = refOf(sel);
+    const candidates = declared?.uid ? ins.filter((c) => c.from.uid === declared.uid) : ins;
+    const hit = candidates.find((c) => c.to.port === String(port)) || candidates.find((c) => c.from.port === String(port));
     if (hit) return { uid: hit.from.uid, port: hit.from.port };
   }
   if (typeof sel === 'string') {
@@ -279,7 +294,7 @@ export function computeActive(cat, state) {
     changed = false;
     for (const d of state.devices) {
       if (active.get(d.uid)) continue;
-      const def = cat[d.type];
+      const def = defOf(cat, d.type);
       const reqOk = def.ports.filter(p => p.dir === 'in' && p.req)
         .every(p => powered(state, active, d.uid, p.id));
       const altOk = (def.altReq || []).every(group =>
@@ -302,7 +317,7 @@ const missingGroup = (def, group) => {
 // O que falta para um equipamento funcionar (para mostrar no card).
 export function missing(cat, state, uid, active) {
   const d = state.devices.find(d => d.uid === uid);
-  const def = cat[d.type];
+  const def = defOf(cat, d.type);
   const faltando = def.ports.filter(p => p.dir === 'in' && p.req)
     .filter(p => !powered(state, active, uid, p.id))
     .map(missingPort);
@@ -342,7 +357,7 @@ export function onAir(cat, state, active = computeActive(cat, state)) {
     if (f.sourceUid) return c.from.uid === f.sourceUid && (!f.sourcePort || c.from.port === f.sourcePort);
     return true;
   };
-  const air = new Set(), queue = state.devices.filter(d => cat[d.type].roles.includes('internet') && active.get(d.uid)).map(d => d.uid);
+  const air = new Set(), queue = state.devices.filter(d => defOf(cat, d.type).roles.includes('internet') && active.get(d.uid)).map(d => d.uid);
   queue.forEach(u => air.add(u));
   while (queue.length) {
     const u = queue.shift();
@@ -354,7 +369,7 @@ export function onAir(cat, state, active = computeActive(cat, state)) {
   return air;
 }
 
-const withRole = (cat, state, role) => state.devices.filter(d => cat[d.type].roles.includes(role));
+const withRole = (cat, state, role) => state.devices.filter(d => defOf(cat, d.type).roles.includes(role));
 
 // Conjunto de equipamentos ativos que recebem sinal (cabos de programa, só por equipamentos ativos)
 // vindo de equipamentos com um dos roles de origem. Usado no check 'fed' (ex.: retorno de fone).
@@ -368,7 +383,7 @@ export function fedFromRoles(cat, state, roles, active = computeActive(cat, stat
     fwd.get(c.from.uid).push(c.to.uid);
   }
   const list = Array.isArray(roles) ? roles : [roles];
-  const sources = state.devices.filter(d => list.some(r => cat[d.type].roles.includes(r)) && active.get(d.uid)).map(d => d.uid);
+  const sources = state.devices.filter(d => list.some(r => defOf(cat, d.type).roles.includes(r)) && active.get(d.uid)).map(d => d.uid);
   const seen = new Set(sources), fed = new Set(), queue = [...sources];
   while (queue.length) {
     const u = queue.shift();
@@ -477,7 +492,7 @@ export function evaluate(cat, state, briefing, options = {}) {
     else if (k.type === 'budget') {
       const cost = bill(cat, state, options).total;
       if (briefing.budget == null) { ok = true; detail = `${cost}`; }
-      else { ok = state.devices.some(d => !cat[d.type].fixed) && cost <= briefing.budget; detail = `${cost}/${briefing.budget}`; }
+      else { ok = state.devices.some(d => !defOf(cat, d.type).fixed) && cost <= briefing.budget; detail = `${cost}/${briefing.budget}`; }
     }
     return { ...r, ok, detail };
   });
@@ -649,7 +664,7 @@ export function bill(cat, state, options = {}) {
   let gear = 0, wear = 0, ownedSavings = 0;
   const ownedItems = [];
   for (const d of state.devices) {
-    const price = cat[d.type].price;
+    const price = defOf(cat, d.type).price;
     if (owned && (owned.has(d.uid) || owned.has(d.type))) {
       const cost = Math.round(price * 10) / 100; // 10% do preço, sem erro de ponto flutuante.
       wear += cost;
@@ -658,7 +673,7 @@ export function bill(cat, state, options = {}) {
     } else gear += price;
   }
   const cableCost = Object.entries(cables).reduce((s, [t, n]) => s + PORTS[t].cost * n, 0);
-  const items = state.devices.filter(d => !cat[d.type].fixed).length;
+  const items = state.devices.filter(d => !defOf(cat, d.type).fixed).length;
   const result = { cables, gear, cableCost, total: gear + wear + cableCost, items };
   if (!owned) return result;
   return { ...result, wear: Math.round(wear * 100) / 100, ownedSavings: Math.round(ownedSavings * 100) / 100, owned: ownedItems };
@@ -771,7 +786,7 @@ export function findProblem(cat, state, briefing, options = {}) {
 
   for (const d of state.devices) {
     if (active.get(d.uid)) continue;
-    const def = cat[d.type];
+    const def = defOf(cat, d.type);
     const reqPort = def.ports.find(p => p.dir === 'in' && p.req && !powered(state, active, d.uid, p.id));
     const altPort = (def.altReq || [])
       .filter(group => Array.isArray(group) && group.length)
@@ -787,7 +802,7 @@ export function findProblem(cat, state, briefing, options = {}) {
   };
   const signal = (uid, msg) => { const port = freePort(uid); return port ? { kind: 'signal', uid, port, msg } : { kind: 'signal', uid, msg }; };
   // Tipos de entrada da internet (na bancada; sem nenhuma, os do catálogo): a saída preferida para seguir adiante.
-  const netDevs = withRole(cat, state, 'internet').map(d => cat[d.type]);
+  const netDevs = withRole(cat, state, 'internet').map(d => defOf(cat, d.type));
   const netTypes = new Set((netDevs.length ? netDevs : Object.values(cat).filter(e => e.roles?.includes('internet')))
     .flatMap(e => e.ports.filter(p => p.dir === 'in').map(p => p.type)));
   // Sinal que sai do item mas não chega na internet: segue os cabos de sinal para frente (só equipamentos ativos)

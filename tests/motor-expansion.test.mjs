@@ -23,7 +23,7 @@ test('motor: programa e controle são separados', () => {
     assert.ok(CONTROL.has(type), `${type}: deveria ser controle`);
     assert.equal(carriesProgram(type), false, `${type}: controle não pode carregar programa`);
   }
-  for (const type of ['hdmi', 'sdi', 'xlr', 'fiber', 'ndi', 'dante', 'poe', 'p10']) {
+  for (const type of ['hdmi', 'sdi', 'xlr', 'fiber', 'ndi', 'dante', 'p10']) {
     assert.equal(carriesProgram(type), true, `${type}: deveria carregar programa`);
   }
   for (const type of UTILITY) assert.equal(carriesProgram(type), false, `${type}: utilitário não carrega programa`);

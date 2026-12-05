@@ -1150,7 +1150,7 @@ export function alternativeF18() {
   }
   const amb = add('mic-amb'); link(amb, 'out-xlr-1', mesa, 'in-xlr-3', 'xlr');
   link(mesa, 'out-xlr-1', sw, 'in-xlr-1', 'xlr');
-  const gc = add('gerador-caracteres'); power(gc); link(gc, 'out-hdmi-1', sw, 'in-hdmi-1', 'hdmi');
+  const gc = add('gerador-caracteres'); power(gc); link(gc, 'out-hdmi-1', sw, 'in-hdmi-2', 'hdmi');
   const mon = add('monitor'); power(mon); link(sw, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
   const enc = add('encoder-sdi'); power(enc); link(sw, 'out-sdi-1', enc, 'in-sdi-1', 'sdi'); link(enc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
   add('operador'); add('cinegrafista'); add('cinegrafista');
@@ -1215,7 +1215,7 @@ export function alternativeF19() {
   }
   const amb = add('mic-amb'); link(amb, 'out-xlr-1', mesa, 'in-xlr-3', 'xlr');
   link(mesa, 'out-xlr-1', sw, 'in-xlr-1', 'xlr');
-  const gc = add('gerador-caracteres'); power(gc); link(gc, 'out-hdmi-1', sw, 'in-hdmi-1', 'hdmi');
+  const gc = add('gerador-caracteres'); power(gc); link(gc, 'out-hdmi-1', sw, 'in-hdmi-2', 'hdmi');
   const mon = add('monitor'); power(mon); link(sw, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
   const enc = add('encoder-sdi'); power(enc); link(sw, 'out-sdi-1', enc, 'in-sdi-1', 'sdi'); link(enc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
   const modem = add('modem-4g'); power(modem);
