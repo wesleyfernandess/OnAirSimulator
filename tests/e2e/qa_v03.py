@@ -60,7 +60,7 @@ def ref_state(mistakes=0, extra=()):
     return {'state': st, 'seen': True}
 
 def new_page(browser, w, h, ls=None):
-    ctx = browser.new_context(viewport={'width': w, 'height': h})
+    ctx = browser.new_context(locale='pt-BR', viewport={'width': w, 'height': h})
     if ls is not None:
         ctx.add_init_script(f"if(!sessionStorage.getItem('qa')){{sessionStorage.setItem('qa','1');"
                             f"localStorage.clear();" + ''.join(
@@ -357,7 +357,7 @@ with sync_playwright() as pw:
     ctx.close()
 
     # ---------- 1b. celular: montagem do zero por toque ----------
-    ctx = br.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
+    ctx = br.new_context(locale='pt-BR', viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
     p = ctx.new_page()
     p.on('pageerror', lambda e: CONSOLE.append(('390 touch', 'pageerror', str(e))))
     p.goto(BASE); p.wait_for_selector('#fases.show')
@@ -379,7 +379,7 @@ with sync_playwright() as pw:
     ctx.close()
 
     # ---------- 8. simulador de corte ----------
-    ctx = br.new_context(viewport={'width': 1440, 'height': 900}); p = ctx.new_page()
+    ctx = br.new_context(locale='pt-BR', viewport={'width': 1440, 'height': 900}); p = ctx.new_page()
     errs = []
     p.on('pageerror', lambda e: errs.append(str(e)))
     p.on('console', lambda m: m.type == 'error' and 'fonts.g' not in m.text + (m.location or {}).get('url', '') and errs.append(m.text))

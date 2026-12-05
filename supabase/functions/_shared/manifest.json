@@ -1,0 +1,166 @@
+{
+  "generated_at": "2026-12-05T17:51:43.224Z",
+  "generator": "tools/homologacao/build-edge-engine.mjs",
+  "bundle": "onair-edge-engine",
+  "bundle_version": "1.0.0",
+  "entry": "index.js",
+  "verify": "verify.js",
+  "modules": {
+    "data/ports.js": {
+      "source": "src/data/ports.js",
+      "sha256": "5589e79d2faa3c6108fd43ab50401f3d22d98f8506220ffd2a148a61d8be1f6a",
+      "bytes": 6041
+    },
+    "data/taxonomy.js": {
+      "source": "src/data/taxonomy.js",
+      "sha256": "91c4570fcec79cf053afb8a3bfb969e8ccd3df9f8fc484b72428c10a4cd4315f",
+      "bytes": 20284
+    },
+    "data/roles.js": {
+      "source": "src/data/roles.js",
+      "sha256": "b476c98ad347fa5200e21b18e24ed22ff2a11a2d131c1122c3662ecb4b737149",
+      "bytes": 5001
+    },
+    "data/intro.js": {
+      "source": "src/data/intro.js",
+      "sha256": "e67712ea8e00ef59f6c888791615ca8fe26ed3e77c14404838cf176b29cacebd",
+      "bytes": 27695
+    },
+    "data/operator.js": {
+      "source": "src/data/operator.js",
+      "sha256": "374f4812a673f1f2b3a92b10d54e13bed2730baed24dc5b733b734b50b6463a9",
+      "bytes": 6820
+    },
+    "data/sports.js": {
+      "source": "src/data/sports.js",
+      "sha256": "29f9aee7ad534fe887edaac55064575fe84be404c7cf9ac92a94bf9c5a682ca1",
+      "bytes": 13757
+    },
+    "data/campaign2.js": {
+      "source": "src/data/campaign2.js",
+      "sha256": "8d62b465b55622de2c41ac4c89b9eb7af190936c67d765fb474d479b9b65e28e",
+      "bytes": 29965
+    },
+    "data/campaign3.js": {
+      "source": "src/data/campaign3.js",
+      "sha256": "ad73dfe4ddce68aa1698972ec0347d326dcfb685fd8a0dcb70cba93e8a73ed85",
+      "bytes": 32396
+    },
+    "data/campaign4.js": {
+      "source": "src/data/campaign4.js",
+      "sha256": "9b76b2edaff973fd9219ea6b719b8fa1071dbcc0243997212faa6024aa42e9a7",
+      "bytes": 38456
+    },
+    "data/campaign5.js": {
+      "source": "src/data/campaign5.js",
+      "sha256": "66f3994601eab13b09b2ecb2692c2f33e7bbebaa33f030eede2dab8feee0307c",
+      "bytes": 35716
+    },
+    "data/campaign6.js": {
+      "source": "src/data/campaign6.js",
+      "sha256": "99bcf45a0f2a97c4039cf0b09652b7abe88c204f46817cf2b7cf84348579534d",
+      "bytes": 42005
+    },
+    "data/campaign7.js": {
+      "source": "src/data/campaign7.js",
+      "sha256": "8c682da0401cbc58246697f52ff0992838d1ff59631fb5966c76e352d9b04361",
+      "bytes": 6145
+    },
+    "data/briefings.js": {
+      "source": "src/data/briefings.js",
+      "sha256": "dcfd5bdf992acfa99b9083c19044ddc920ce44c4c00c53d56c7b59782ea07588",
+      "bytes": 84186
+    },
+    "data/solutions.js": {
+      "source": "src/data/solutions.js",
+      "sha256": "58cd4fe01bcb2cbdb94cff40242b6fc547a3ef88ac0f289fcb5c74cdbe3dad26",
+      "bytes": 137480
+    },
+    "data/solutions-campaign4.js": {
+      "source": "src/data/solutions-campaign4.js",
+      "sha256": "f70d2be87838703889946591fbb766c0e07294dea23dd62c674dccfb5538445b",
+      "bytes": 36081
+    },
+    "data/solutions-campaign5.js": {
+      "source": "src/data/solutions-campaign5.js",
+      "sha256": "8bc57233ad08050742a7a796384eda1cc523367e065e6cbd304086dbf3d8b1c1",
+      "bytes": 28260
+    },
+    "data/solutions-campaign6.js": {
+      "source": "src/data/solutions-campaign6.js",
+      "sha256": "90670d9a420fa4671a90f034fab029fc2b2e2f36cb743e73b086e63d2db8b367",
+      "bytes": 39971
+    },
+    "data/solutions-campaign7.js": {
+      "source": "src/data/solutions-campaign7.js",
+      "sha256": "af2e3d13d4b9515521a40978f915de734988710528575e023b905efaf7e3f3b0",
+      "bytes": 4484
+    },
+    "data/equipment.js": {
+      "source": "src/data/equipment.js",
+      "sha256": "7ada0769b5d1fa9df82aec82c8d0a5b417b5962f2ab3de711ce8d73c7662b7d3",
+      "bytes": 59360
+    },
+    "data/equipment-extra-a.js": {
+      "source": "src/data/equipment-extra-a.js",
+      "sha256": "1f212f25310c4ef0489cd6a062f1f98816a70ca37f326f234f24fba6ecd52649",
+      "bytes": 30008
+    },
+    "data/equipment-extra-b.js": {
+      "source": "src/data/equipment-extra-b.js",
+      "sha256": "07316d41deb2be0ec8d9f781954b488fa5bcc6f0d8ed25662c924bdd8a815299",
+      "bytes": 29938
+    },
+    "data/equipment-extra-c.js": {
+      "source": "src/data/equipment-extra-c.js",
+      "sha256": "774a8f5f3adb51f3ea3e2a94531a32f44beccba727a3193b89b13995df4b2de3",
+      "bytes": 25589
+    },
+    "engine/graph.js": {
+      "source": "src/engine/graph.js",
+      "sha256": "7210973f876d946f40167dc14d07ece429dd9b4738050a1d7811b80c33b8ef01",
+      "bytes": 50137
+    }
+  },
+  "exports": [
+    "CATALOG",
+    "PORTS",
+    "ALL_PHASES",
+    "BRIEFINGS",
+    "DIFFICULTIES",
+    "DEFAULT_DIFFICULTY",
+    "recommendedDifficulty",
+    "REFERENCES",
+    "ALTERNATIVES",
+    "evaluate",
+    "bill",
+    "stars",
+    "findProblem",
+    "canConnect",
+    "applyDifficulty",
+    "computeActive",
+    "onAir",
+    "levelFor",
+    "applyResult",
+    "programOutput",
+    "previewOutput",
+    "switcherInputs",
+    "matrixRoute",
+    "channelMap",
+    "selectedInput",
+    "encoderOutput",
+    "protocolOf",
+    "PROTOCOLS",
+    "networkWarnings",
+    "powerBudget",
+    "cableLimit",
+    "CABLE_LIMITS",
+    "lengthProblems"
+  ],
+  "hashes": {
+    "catalog": "7ada0769b5d1fa9df82aec82c8d0a5b417b5962f2ab3de711ce8d73c7662b7d3",
+    "phases": "587be96a2543332bf3b62c2be155c8803e143581ffd51e509a5acd9e0b22f193",
+    "engine": "7210973f876d946f40167dc14d07ece429dd9b4738050a1d7811b80c33b8ef01",
+    "bundle": "a33eae6e96fd1ec50b98d1b198bce9290ad11f15d0987ca241776659f0a52bcc"
+  }
+}

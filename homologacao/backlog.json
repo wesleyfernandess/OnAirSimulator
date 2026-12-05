@@ -1,0 +1,1544 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-05T17:18:07.688Z",
+  "tasks": [
+    {
+      "id": "P2-020",
+      "area": "campanha",
+      "priority": "P2",
+      "title": "Fases C13-C18",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P2-010"
+      ],
+      "files": [
+        "src/data/campaign4.js",
+        "src/data/solutions-campaign4.js",
+        "tests/campaign4.test.mjs"
+      ],
+      "acceptance": "6 fases novas com ref/alt, 3 estrelas, verba e QA.",
+      "evidence": [
+        "src/data/campaign4.js",
+        "tests/campaign4.test.mjs"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P2-021",
+      "area": "campanha",
+      "priority": "P2",
+      "title": "Fases C19-C24",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P2-020"
+      ],
+      "files": [
+        "src/data/campaign5.js",
+        "src/data/solutions-campaign5.js",
+        "tests/campaign5.test.mjs"
+      ],
+      "acceptance": "6 fases novas com ref/alt, 3 estrelas, verba e QA.",
+      "evidence": [
+        "src/data/campaign5.js",
+        "tests/campaign5.test.mjs"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P2-022",
+      "area": "campanha",
+      "priority": "P2",
+      "title": "Fases C25-C30",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P2-021"
+      ],
+      "files": [
+        "src/data/campaign6.js",
+        "src/data/solutions-campaign6.js",
+        "tests/campaign6.test.mjs"
+      ],
+      "acceptance": "6 fases novas com ref/alt, 3 estrelas, verba e QA.",
+      "evidence": [
+        "src/data/campaign6.js",
+        "tests/campaign6.test.mjs"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P2-023",
+      "area": "catalogo",
+      "priority": "P2",
+      "title": "Expandir vídeo/broadcast para ~200 itens",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P2-011"
+      ],
+      "files": [
+        "src/data/equipment.js",
+        "src/data/taxonomy.js",
+        "tests/catalog.test.mjs"
+      ],
+      "acceptance": "Novas variantes de câmera, switcher, captura, monitor, gravação, replay/GC/playback com capacidade real.",
+      "evidence": [
+        "src/data/equipment-extra-a.js",
+        "tests/catalog-expansion.test.mjs"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P2-024",
+      "area": "catalogo",
+      "priority": "P2",
+      "title": "Expandir áudio/comunicação para ~250 itens",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P2-023"
+      ],
+      "files": [
+        "src/data/equipment.js",
+        "src/data/taxonomy.js"
+      ],
+      "acceptance": "Mesas, interfaces, stageboxes, microfones, intercom, tally e retornos com portas reais.",
+      "evidence": [
+        "src/data/equipment-extra-b.js",
+        "tests/catalog-expansion.test.mjs"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P2-025",
+      "area": "catalogo",
+      "priority": "P2",
+      "title": "Expandir rede/energia/suportes/estrutura para 420 itens",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P2-024"
+      ],
+      "files": [
+        "src/data/equipment.js",
+        "src/data/taxonomy.js"
+      ],
+      "acceptance": "Famílias restantes com capacidade real e sem cosméticos.",
+      "evidence": [
+        "src/data/equipment-extra-c.js",
+        "tests/catalog-expansion.test.mjs"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P2-006",
+      "area": "assets",
+      "priority": "P2",
+      "title": "Auditoria visual e assets específicos",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P1-012"
+      ],
+      "files": [
+        "assets/icons/",
+        "tests/catalog-icons.test.mjs",
+        "src/ui/icons.js"
+      ],
+      "acceptance": "Auditoria automatizada dos 420 itens: toda chave de icon existe no mapa, todo img existe no index.json e no disco, item sem arte usa ícone genérico válido. Arte própria das variantes segue como pendência separada.",
+      "evidence": [
+        "tests/catalog-icons.test.mjs",
+        "homologacao/evidencias/assets-audit.md",
+        "src/ui/icons.js"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P2-007",
+      "area": "motor",
+      "priority": "P2",
+      "title": "Motor restante: roteamento, comprimento, redundância e protocolos",
+      "status": "PENDING",
+      "dependsOn": [
+        "P2-011"
+      ],
+      "files": [
+        "src/engine/graph.js",
+        "src/data/ports.js"
+      ],
+      "acceptance": "Portas novas já validadas; falta roteamento interno, comprimento, redundância e semântica de PoE/NDI/Dante.",
+      "evidence": [
+        "tests/motor-expansion.test.mjs"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P2-008",
+      "area": "campanha",
+      "priority": "P2",
+      "title": "Reorganizar níveis e competências das fases existentes",
+      "status": "PENDING",
+      "dependsOn": [
+        "P1-008",
+        "P1-009"
+      ],
+      "files": [
+        "src/data/briefings.js",
+        "src/data/career.js"
+      ],
+      "acceptance": "Entrevista/webinar/podcast em ordem pedagógica, capítulos coerentes e saves preservados.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P2-026",
+      "area": "assets",
+      "priority": "P2",
+      "title": "Auditoria visual e assets específicos",
+      "status": "PENDING",
+      "dependsOn": [
+        "P2-011"
+      ],
+      "files": [
+        "assets/icons/",
+        "src/data/equipment.js"
+      ],
+      "acceptance": "Corrigir reutilizações enganosas e criar arte para novas famílias.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P2-027",
+      "area": "operacao",
+      "priority": "P2",
+      "title": "Planta física 2D e visita técnica",
+      "status": "PENDING",
+      "dependsOn": [
+        "P2-012"
+      ],
+      "files": [
+        "src/ui/",
+        "src/data/venues.js"
+      ],
+      "acceptance": "Planta com zonas, distâncias, energia/rede e visita que altera a montagem.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P2-028",
+      "area": "operacao",
+      "priority": "P2",
+      "title": "Ensaio, imprevistos e ciclo completo do evento",
+      "status": "PENDING",
+      "dependsOn": [
+        "P2-027"
+      ],
+      "files": [
+        "src/data/",
+        "src/ui/"
+      ],
+      "acceptance": "Ensaio, falhas reproduzíveis e etapas do evento integradas.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P2-029",
+      "area": "produtora",
+      "priority": "P2",
+      "title": "Produtora, patrimônio, estoque, contratos e agenda",
+      "status": "PENDING",
+      "dependsOn": [
+        "P2-028"
+      ],
+      "files": [
+        "src/data/",
+        "src/ui/"
+      ],
+      "acceptance": "Gestão inicial com contratos validados e sem economia quebrada.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P2-030",
+      "area": "produtora",
+      "priority": "P2",
+      "title": "Equipe, logística, veículos e manutenção",
+      "status": "PENDING",
+      "dependsOn": [
+        "P2-029"
+      ],
+      "files": [
+        "src/data/",
+        "src/ui/"
+      ],
+      "acceptance": "Área de equipe e logística com consequências reais.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P2-031",
+      "area": "conteudo",
+      "priority": "P2",
+      "title": "Presets, comparador, editor de fases e i18n",
+      "status": "PENDING",
+      "dependsOn": [
+        "P2-030"
+      ],
+      "files": [
+        "src/ui/",
+        "src/data/"
+      ],
+      "acceptance": "Ferramentas declarativas com validação e import/export seguro.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "AUTO-001",
+      "area": "autonomia",
+      "priority": "P0",
+      "title": "Supervisor externo com lock, timeout, janela e checkpoint",
+      "status": "VALIDATED",
+      "dependsOn": [],
+      "files": [
+        "tools/autonomy/supervisor.ps1",
+        "tools/autonomy/start.ps1",
+        "tools/autonomy/stop.ps1",
+        "tools/autonomy/status.ps1"
+      ],
+      "acceptance": "Duas execucoes simultaneas sao recusadas; STOP encerra; estado e logs sao gravados.",
+      "evidence": []
+    },
+    {
+      "id": "AUTO-002",
+      "area": "autonomia",
+      "priority": "P0",
+      "title": "Prova de continuidade com agente mock",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "AUTO-001"
+      ],
+      "files": [
+        "tools/autonomy/test-supervisor.ps1",
+        "tools/autonomy/agent-mock.ps1"
+      ],
+      "acceptance": "O supervisor inicia duas sessoes e a segunda le o checkpoint da primeira.",
+      "evidence": []
+    },
+    {
+      "id": "AUTO-003",
+      "area": "autonomia",
+      "priority": "P0",
+      "title": "Validar executor real disponivel (OpenCode/Claude)",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "AUTO-001"
+      ],
+      "files": [
+        "tools/autonomy/README.md"
+      ],
+      "acceptance": "Executor responde a um prompt nao interativo; perfil documentado; falha do Claude registrada.",
+      "evidence": [
+        "homologacao/evidencias/autonomy-test.json",
+        "tools/autonomy/README.md"
+      ]
+    },
+    {
+      "id": "HOM-001",
+      "area": "homologacao",
+      "priority": "P0",
+      "title": "Branch, checkpoint e backlog persistentes",
+      "status": "VALIDATED",
+      "dependsOn": [],
+      "files": [
+        "homologacao/checkpoint.json",
+        "homologacao/backlog.json"
+      ],
+      "acceptance": "Branch eddy/homologacao-expansao existe e o estado e legivel por script.",
+      "evidence": []
+    },
+    {
+      "id": "HOM-002",
+      "area": "homologacao",
+      "priority": "P1",
+      "title": "Launcher local com porta livre e parada do servidor",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "HOM-001"
+      ],
+      "files": [
+        "ABRIR-ONAIR-HOMOLOGACAO.bat",
+        "INICIAR-ONAIR-HOMOLOGACAO.ps1",
+        "PARAR-ONAIR-HOMOLOGACAO.ps1"
+      ],
+      "acceptance": "Script inicia servidor local, abre o portal e permite encerrar sem tocar no site oficial.",
+      "evidence": []
+    },
+    {
+      "id": "HOM-003",
+      "area": "homologacao",
+      "priority": "P1",
+      "title": "Portal HTML com dados reais do jogo",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "HOM-001"
+      ],
+      "files": [
+        "homologacao/index.html",
+        "homologacao/style.css",
+        "tools/homologacao/build-data.mjs"
+      ],
+      "acceptance": "Portal le data.json gerado do codigo e mostra equipamentos, fases, testes e commits.",
+      "evidence": []
+    },
+    {
+      "id": "HOM-004",
+      "area": "homologacao",
+      "priority": "P5",
+      "title": "Screenshots reais e comparacoes antes/depois",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "HOM-002",
+        "HOM-003"
+      ],
+      "files": [
+        "homologacao/evidencias/"
+      ],
+      "acceptance": "Capturas reais de desktop e mobile, sem imagens geradas fingindo funcionalidade.",
+      "evidence": [
+        "homologacao/evidencias/portal-desktop.png",
+        "homologacao/evidencias/portal-mobile.png",
+        "homologacao/evidencias/portal-equipamentos.png",
+        "homologacao/evidencias/portal-fases.png"
+      ]
+    },
+    {
+      "id": "P1-001",
+      "area": "catalogo",
+      "priority": "P1",
+      "title": "Expandir catalogo com equipamentos funcionais e sem duplicacao",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "AUTO-002"
+      ],
+      "files": [
+        "src/data/equipment.js",
+        "src/data/roles.js",
+        "tests/catalog.test.mjs"
+      ],
+      "acceptance": "Nesta sessao, adicionar no maximo 5 equipamentos funcionais, sem duplicar funcao existente; portas validas, icone existente, teste e commit local.",
+      "evidence": [
+        "b70f367",
+        "tests/catalog.test.mjs"
+      ]
+    },
+    {
+      "id": "P1-002",
+      "area": "campanha",
+      "priority": "P1",
+      "title": "Adicionar fases com referencia, alternativa e teste",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P1-001"
+      ],
+      "files": [
+        "src/data/briefings.js",
+        "src/data/solutions.js",
+        "tests/catalog.test.mjs"
+      ],
+      "acceptance": "F11 entregue e validada; o lote de fases continua em P1-003.",
+      "evidence": [
+        "d59e29b",
+        "tests/catalog.test.mjs",
+        "src/data/briefings.js",
+        "src/data/solutions.js"
+      ]
+    },
+    {
+      "id": "P1-003",
+      "area": "campanha",
+      "priority": "P1",
+      "title": "Adicionar F12 leilao e F13 casamento com referencia, alternativa e teste",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P1-002"
+      ],
+      "files": [
+        "src/data/briefings.js",
+        "src/data/solutions.js",
+        "tests/catalog.test.mjs"
+      ],
+      "acceptance": "Cada fase passa com 3 estrelas, verba, findProblem nulo e alternativa diferente; evitar sobreposicao com F5 show.",
+      "evidence": [
+        "fac7783",
+        "tests/catalog.test.mjs",
+        "src/data/briefings.js",
+        "src/data/solutions.js",
+        "homologacao/data.json"
+      ]
+    },
+    {
+      "id": "P2-001",
+      "area": "experiencia",
+      "priority": "P2",
+      "title": "Dificuldades reutilizaveis sem duplicar fases",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P1-002"
+      ],
+      "files": [
+        "src/engine/graph.js",
+        "src/ui/app.js",
+        "src/data/briefings.js"
+      ],
+      "acceptance": "Tres dificuldades com modificadores, saves antigos preservados e testes.",
+      "evidence": [
+        "f0a5270",
+        "src/engine/graph.js",
+        "src/ui/app.js",
+        "tests/engine.test.mjs"
+      ]
+    },
+    {
+      "id": "P2-002",
+      "area": "experiencia",
+      "priority": "P2",
+      "title": "Enciclopedia de equipamentos integrada",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "HOM-003"
+      ],
+      "files": [
+        "homologacao/index.html",
+        "src/data/equipment.js"
+      ],
+      "acceptance": "Consulta usa os mesmos dados do catalogo, sem base duplicada.",
+      "evidence": [
+        "139d082",
+        "src/ui/encyclopedia.js",
+        "tests/encyclopedia.test.mjs",
+        "tests/e2e/qa_encyclopedia.py"
+      ]
+    },
+    {
+      "id": "P3-001",
+      "area": "modos",
+      "priority": "P3",
+      "title": "Academia com exercicios curtos",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P1-002"
+      ],
+      "files": [
+        "src/ui/",
+        "index.html"
+      ],
+      "acceptance": "Exercicios com instrucao, sucesso, feedback e repeticao.",
+      "evidence": [
+        "b3fb68c",
+        "src/data/academy.js",
+        "src/ui/academy.js",
+        "tests/academy.test.mjs"
+      ]
+    },
+    {
+      "id": "P3-002",
+      "area": "modos",
+      "priority": "P3",
+      "title": "Sandbox de montagem livre",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P1-002"
+      ],
+      "files": [
+        "src/ui/",
+        "index.html"
+      ],
+      "acceptance": "Sem briefing obrigatorio; nao gera XP/dinheiro de campanha.",
+      "evidence": [
+        "184867b",
+        "src/data/sandbox.js",
+        "src/ui/sandbox.js",
+        "tests/sandbox.test.mjs"
+      ]
+    },
+    {
+      "id": "P3-003",
+      "area": "modos",
+      "priority": "P3",
+      "title": "Modo SOS com falhas reproduziveis",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P1-002"
+      ],
+      "files": [
+        "src/ui/",
+        "src/data/solutions.js"
+      ],
+      "acceptance": "Dez desafios possiveis, deterministicos e testados.",
+      "evidence": [
+        "8e3fd10",
+        "src/data/sos.js",
+        "src/ui/sos.js",
+        "tests/sos.test.mjs",
+        "tests/e2e/qa_sos.py"
+      ]
+    },
+    {
+      "id": "P1-004",
+      "area": "catalogo",
+      "priority": "P1",
+      "title": "Adicionar 5 equipamentos de audio diretos sem duplicacao",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P3-003"
+      ],
+      "files": [
+        "src/data/equipment.js",
+        "src/data/roles.js",
+        "tests/catalog.test.mjs"
+      ],
+      "acceptance": "Splitter, stagebox e IFB entregues; distribuidor (dist-audio) e amp de fones 4 saidas ja existiam e foram preservados. Portas atuais, icones existentes e assinatura de portas unica; testes e commit.",
+      "evidence": [
+        "495b815",
+        "src/data/equipment.js",
+        "src/data/roles.js"
+      ]
+    },
+    {
+      "id": "P1-005",
+      "area": "campanha",
+      "priority": "P1",
+      "title": "Adicionar F14 entrevista, F15 podcast 4 e F16 congresso",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P1-004"
+      ],
+      "files": [
+        "src/data/briefings.js",
+        "src/data/solutions.js",
+        "tests/catalog.test.mjs"
+      ],
+      "acceptance": "Cada fase com referencia, alternativa, 3 estrelas, verba e findProblem nulo; evitar sobreposicao com fases existentes.",
+      "evidence": [
+        "1eae926",
+        "src/data/briefings.js",
+        "src/data/solutions.js"
+      ]
+    },
+    {
+      "id": "P4-001",
+      "area": "integracao",
+      "priority": "P4",
+      "title": "Piloto de integracao montagem x operacao",
+      "status": "BLOCKED",
+      "dependsOn": [
+        "P1-002"
+      ],
+      "files": [
+        "simulador-corte/",
+        "src/"
+      ],
+      "acceptance": "As fontes do corte vem do setup montado, nao de uma pagina separada.",
+      "evidence": []
+    },
+    {
+      "id": "P5-001",
+      "area": "homologacao",
+      "priority": "P5",
+      "title": "Pacote final de homologacao e relatorio",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "HOM-004"
+      ],
+      "files": [
+        "RELATORIO-FINAL.md",
+        "homologacao/"
+      ],
+      "acceptance": "Jogo, portal, evidencias, limitacoes e commit final em um pacote local.",
+      "evidence": [
+        "RELATORIO-FINAL.md",
+        "release-homologacao/OnAirSimulator-Homologacao.zip",
+        "homologacao/index.html"
+      ]
+    },
+    {
+      "id": "P1-006",
+      "area": "experiencia",
+      "priority": "P1",
+      "title": "Tutorial do assistente, cargos e capitulos",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P1-005"
+      ],
+      "files": [
+        "src/data/briefings.js",
+        "src/data/career.js",
+        "src/ui/app.js",
+        "tests/career.test.mjs"
+      ],
+      "acceptance": "Tutorial guiado, promocao para operador, cargos por nivel e fases agrupadas por capitulo.",
+      "evidence": [
+        "e9d3185",
+        "tests/e2e/qa_tutorial.py"
+      ]
+    },
+    {
+      "id": "P1-007",
+      "area": "campanha",
+      "priority": "P1",
+      "title": "Fases 17-20 de esportes",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P1-005"
+      ],
+      "files": [
+        "src/data/sports.js",
+        "src/data/briefings.js",
+        "src/data/solutions.js",
+        "tests/e2e/qa_sports.py"
+      ],
+      "acceptance": "Volei, basquete, futebol regional e kart com referencia, alternativa, 3 estrelas e QA de cards.",
+      "evidence": [
+        "93d871f",
+        "tests/e2e/qa_sports.py"
+      ]
+    },
+    {
+      "id": "P1-008",
+      "area": "carreira",
+      "priority": "P1",
+      "title": "Carreira inicial A1-A8 com instrutor e promoção por competência",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P1-006"
+      ],
+      "files": [
+        "src/data/intro.js",
+        "src/data/career.js",
+        "src/ui/app.js",
+        "tests/e2e/qa_carreira_inicial.py"
+      ],
+      "acceptance": "Oito etapas curtas, instrução contextual, erro sem punição permanente, promoção para Operador de montagem na A8 e saves antigos preservados.",
+      "evidence": [
+        "tests/e2e/qa_carreira_inicial.py",
+        "tests/career.test.mjs"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.687Z"
+    },
+    {
+      "id": "P1-009",
+      "area": "carreira",
+      "priority": "P1",
+      "title": "Capítulo Operador de montagem B1 gravação local e B2 reunião híbrida",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P1-008"
+      ],
+      "files": [
+        "src/data/operator.js",
+        "src/data/solutions.js",
+        "tests/e2e/qa_operador.py"
+      ],
+      "acceptance": "B1 local sem internet com distribuidor e gravadores; B2 híbrida com tela local e transmissão; F1 só depois de B2.",
+      "evidence": [
+        "tests/e2e/qa_operador.py"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P1-010",
+      "area": "catalogo",
+      "priority": "P1",
+      "title": "Taxonomia de 12 departamentos, categorias e subcategorias",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P1-001"
+      ],
+      "files": [
+        "src/data/taxonomy.js",
+        "src/data/equipment.js",
+        "tests/catalog.test.mjs"
+      ],
+      "acceptance": "Fonte única, todos os itens classificados, campos department/category/subcategory/kind/tier/capacity/tags e zero IDs quebrados.",
+      "evidence": [
+        "tests/catalog.test.mjs",
+        "docs/planejamento/catalogo-taxonomia.md"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P1-011",
+      "area": "catalogo",
+      "priority": "P1",
+      "title": "Aba Equipe separada e catálogo contextual do iniciante",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P1-010"
+      ],
+      "files": [
+        "src/ui/app.js",
+        "index.html",
+        "tests/e2e/qa_catalogo.py"
+      ],
+      "acceptance": "Equipe fora da bancada física, catálogo reduzido em A1-A8/B1-B2, catálogo completo em produção/Sandbox e mobile funcional.",
+      "evidence": [
+        "tests/e2e/qa_catalogo.py"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P1-012",
+      "area": "catalogo",
+      "priority": "P1",
+      "title": "Variantes funcionais e expansão da equipe para 17 funções",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P1-010"
+      ],
+      "files": [
+        "src/data/equipment.js",
+        "src/data/roles.js",
+        "src/data/taxonomy.js",
+        "tests/catalog.test.mjs"
+      ],
+      "acceptance": "122 itens, 117 selecionáveis, 17 profissionais, capacidades reais de portas e nenhuma variante cosmética.",
+      "evidence": [
+        "tests/catalog.test.mjs",
+        "homologacao/data.json"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P1-013",
+      "area": "academia",
+      "priority": "P1",
+      "title": "Academia com 20 exercícios",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P3-001"
+      ],
+      "files": [
+        "src/data/academy.js",
+        "tests/academy.test.mjs",
+        "tests/e2e/qa_academy.py"
+      ],
+      "acceptance": "20 exercícios, IDs antigos preservados, solução validada pelo motor e progresso isolado da carreira.",
+      "evidence": [
+        "tests/e2e/qa_academy.py"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P1-014",
+      "area": "sos",
+      "priority": "P1",
+      "title": "Plantão SOS com 20 chamados",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P3-003"
+      ],
+      "files": [
+        "src/data/sos.js",
+        "src/ui/sos.js",
+        "tests/sos.test.mjs",
+        "tests/e2e/qa_sos.py"
+      ],
+      "acceptance": "20 chamados reproduzíveis, categorizados, solucionáveis e isolados da carreira.",
+      "evidence": [
+        "tests/e2e/qa_sos.py"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P1-015",
+      "area": "campanha",
+      "priority": "P1",
+      "title": "Seis fases novas C1-C6 sem duplicar assinaturas",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P1-007"
+      ],
+      "files": [
+        "src/data/campaign2.js",
+        "src/data/briefings.js",
+        "src/data/solutions.js",
+        "tests/campaign2.test.mjs",
+        "tests/e2e/qa_campaign2.py"
+      ],
+      "acceptance": "E-sports, aula magna, feira, show acústico, podcast com plateia e treinamento com encoder; referência/alternativa, 3 estrelas, verba e findProblem nulo.",
+      "evidence": [
+        "tests/e2e/qa_campaign2.py"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P2-003",
+      "area": "experiencia",
+      "priority": "P2",
+      "title": "Dificuldade recomendada e próxima missão",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P2-001"
+      ],
+      "files": [
+        "src/data/briefings.js",
+        "src/ui/app.js",
+        "tests/catalog.test.mjs"
+      ],
+      "acceptance": "Treinamento travado, fases guiadas em Fácil, recomendação por nível e próxima missão destacada.",
+      "evidence": [
+        "tests/e2e/qa_carreira_inicial.py",
+        "tests/e2e/qa_catalogo.py"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P2-004",
+      "area": "campanha",
+      "priority": "P2",
+      "title": "Ampliar a campanha para 61 fases (subdividida)",
+      "status": "BLOCKED",
+      "dependsOn": [
+        "P2-020",
+        "P2-021",
+        "P2-022"
+      ],
+      "files": [
+        "src/data/campaign4.js",
+        "src/data/campaign5.js",
+        "src/data/campaign6.js"
+      ],
+      "acceptance": "Subdividida em P2-020, P2-021 e P2-022.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P2-005",
+      "area": "catalogo",
+      "priority": "P2",
+      "title": "Biblioteca de 420 itens (subdividida)",
+      "status": "BLOCKED",
+      "dependsOn": [
+        "P2-023",
+        "P2-024",
+        "P2-025"
+      ],
+      "files": [
+        "src/data/equipment.js"
+      ],
+      "acceptance": "Subdividida em P2-023, P2-024 e P2-025.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "ONLINE-001",
+      "area": "online",
+      "priority": "P2",
+      "title": "Schema Supabase, RLS e Edge Functions",
+      "status": "RUNNING",
+      "dependsOn": [
+        "P1-008"
+      ],
+      "files": [
+        "supabase/migrations/",
+        "supabase/functions/",
+        "tests/supabase.test.mjs"
+      ],
+      "acceptance": "Tabelas centrais, RLS, ranking público seguro, start-run/submit-run com validação e testes estáticos.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "ONLINE-002",
+      "area": "online",
+      "priority": "P2",
+      "title": "Camada de serviços, persistência e sincronização",
+      "status": "RUNNING",
+      "dependsOn": [
+        "ONLINE-001"
+      ],
+      "files": [
+        "src/services/",
+        "src/config/supabase.js",
+        "tests/services.test.mjs"
+      ],
+      "acceptance": "Modo visitante, OTP via SDK quando configurado, fila/debounce, conflito por revisão, migração explícita e rankings vazios sem backend.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "ONLINE-003",
+      "area": "online",
+      "priority": "P2",
+      "title": "UI de conta, OTP, status de sync e rankings",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "ONLINE-002"
+      ],
+      "files": [
+        "src/ui/online.js",
+        "src/ui/app.js",
+        "index.html"
+      ],
+      "acceptance": "UI visitante/OTP/rankings com fallback e QA.",
+      "evidence": [
+        "tests/e2e/qa_online.py"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "ONLINE-004",
+      "area": "online",
+      "priority": "P2",
+      "title": "Documentação, segurança e QA online",
+      "status": "RUNNING",
+      "dependsOn": [
+        "ONLINE-001"
+      ],
+      "files": [
+        "docs/online/"
+      ],
+      "acceptance": "Arquitetura, threat model, setup local, plano de QA e limites declarados.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "ONLINE-005",
+      "area": "online",
+      "priority": "P2",
+      "title": "Provisionar Supabase autorizado, SMTP e validar OTP/sync reais",
+      "status": "BLOCKED",
+      "dependsOn": [
+        "ONLINE-001",
+        "ONLINE-002",
+        "ONLINE-003"
+      ],
+      "files": [
+        "docs/online/local-setup.md"
+      ],
+      "acceptance": "Projeto sob controle da equipe, SMTP testado, dois navegadores sincronizados, RLS e ranking validados. Sem credenciais no repositório.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P2-009",
+      "area": "operacao",
+      "priority": "P2",
+      "title": "Inspector/planta/ensaio (subdividida)",
+      "status": "BLOCKED",
+      "dependsOn": [
+        "P2-027",
+        "P2-028"
+      ],
+      "files": [
+        "src/ui/"
+      ],
+      "acceptance": "Inspector pronto; planta/ensaio em P2-027/P2-028.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P5-002",
+      "area": "entrega",
+      "priority": "P5",
+      "title": "PR único consolidado para o Wesley",
+      "status": "BLOCKED",
+      "dependsOn": [
+        "P2-020",
+        "P2-021",
+        "P2-022",
+        "P2-023",
+        "P2-024",
+        "P2-025",
+        "ONLINE-006"
+      ],
+      "files": [
+        "RELATORIO-FINAL.md",
+        "release-homologacao/"
+      ],
+      "acceptance": "Só depois do escopo global e da revisão do Eddy; um PR, sem merge.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P2-010",
+      "area": "campanha",
+      "priority": "P2",
+      "title": "Fases C7-C12 e campanha de 42 fases",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P1-015"
+      ],
+      "files": [
+        "src/data/campaign3.js",
+        "tests/campaign3.test.mjs"
+      ],
+      "acceptance": "6 fases novas validadas; 42 fases.",
+      "evidence": [
+        "tests/campaign3.test.mjs",
+        "tests/e2e/qa_campaign3.py"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P2-011",
+      "area": "catalogo",
+      "priority": "P2",
+      "title": "Catálogo de 167 itens e 24 tipos de porta",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P1-012"
+      ],
+      "files": [
+        "src/data/equipment.js",
+        "src/data/ports.js"
+      ],
+      "acceptance": "Variantes e portas novas com testes.",
+      "evidence": [
+        "tests/catalog.test.mjs",
+        "tests/motor-expansion.test.mjs"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P2-012",
+      "area": "interface",
+      "priority": "P2",
+      "title": "Inspector e painel de recordes",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P1-010"
+      ],
+      "files": [
+        "src/ui/inspector.js",
+        "src/ui/records.js"
+      ],
+      "acceptance": "Inspector e recordes com QA.",
+      "evidence": [
+        "tests/e2e/qa_inspector.py",
+        "tests/e2e/qa_records.py"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P2-013",
+      "area": "carreira",
+      "priority": "P2",
+      "title": "Certificações internas por competência",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P1-008"
+      ],
+      "files": [
+        "src/data/certifications.js",
+        "src/ui/app.js",
+        "tests/certifications.test.mjs",
+        "tests/e2e/qa_certifications.py"
+      ],
+      "acceptance": "Certificações com fases existentes, progresso, badges na carreira e QA.",
+      "evidence": [
+        "tests/certifications.test.mjs",
+        "tests/e2e/qa_certifications.py"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P2-014",
+      "area": "campanha",
+      "priority": "P2",
+      "title": "Campanha de 61 fases (subdividida)",
+      "status": "BLOCKED",
+      "dependsOn": [
+        "P2-020",
+        "P2-021",
+        "P2-022"
+      ],
+      "files": [
+        "src/data/campaign4.js"
+      ],
+      "acceptance": "Subdividida em P2-020..P2-022.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P2-015",
+      "area": "catalogo",
+      "priority": "P2",
+      "title": "Biblioteca de 420 itens (subdividida)",
+      "status": "BLOCKED",
+      "dependsOn": [
+        "P2-023",
+        "P2-024",
+        "P2-025"
+      ],
+      "files": [
+        "src/data/equipment.js"
+      ],
+      "acceptance": "Subdividida em P2-023..P2-025.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P2-016",
+      "area": "operacao",
+      "priority": "P2",
+      "title": "Planta/ensaio/operação (subdividida)",
+      "status": "BLOCKED",
+      "dependsOn": [
+        "P2-027",
+        "P2-028"
+      ],
+      "files": [
+        "src/ui/"
+      ],
+      "acceptance": "Subdividida em P2-027/P2-028.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "AUT-004",
+      "area": "autonomia",
+      "priority": "P2",
+      "title": "Reativar supervisor com backlog granular",
+      "status": "RUNNING",
+      "dependsOn": [
+        "AUT-001"
+      ],
+      "files": [
+        "tools/autonomy/"
+      ],
+      "acceptance": "Sessão real executada e commit produzido.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "ONLINE-006",
+      "area": "online",
+      "priority": "P2",
+      "title": "Validar submissão com o motor oficial no servidor",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "ONLINE-001"
+      ],
+      "files": [
+        "supabase/functions/submit-run/",
+        "tools/homologacao/build-edge-engine.mjs",
+        "tests/edge-engine.test.mjs"
+      ],
+      "acceptance": "Bundle gerado, verificação real e teste local.",
+      "evidence": [
+        "tests/edge-engine.test.mjs",
+        "docs/online/local-validation.md",
+        "homologacao/evidencias/supabase-local.txt"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "ONLINE-007",
+      "area": "online",
+      "priority": "P2",
+      "title": "Provisionar Supabase/SMTP e validar OTP/sync/ranking",
+      "status": "BLOCKED",
+      "dependsOn": [
+        "ONLINE-006"
+      ],
+      "files": [
+        "docs/online/"
+      ],
+      "acceptance": "Projeto autorizado, SMTP, dois navegadores, RLS e ranking.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "P2-032",
+      "area": "carreira",
+      "priority": "P2",
+      "title": "Teste prático de corte para promoção a Operador de corte",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P1-008"
+      ],
+      "files": [
+        "simulador-corte/index.html",
+        "src/data/career.js",
+        "src/ui/app.js",
+        "tests/career.test.mjs",
+        "tests/e2e/qa_corte.py"
+      ],
+      "acceptance": "Cargo exige 80% de acertos em 8+ comandos; resultado persistido e exibido na carreira.",
+      "evidence": [
+        "tests/career.test.mjs",
+        "tests/e2e/qa_corte.py",
+        "simulador-corte/index.html"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "ISS-002",
+      "area": "interface",
+      "priority": "P2",
+      "issue": 2,
+      "title": "Bancada: zonas, cards compactos, cabos ortogonais e filtros",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P1-012"
+      ],
+      "files": [
+        "src/ui/board.js",
+        "src/ui/app.js",
+        "index.html",
+        "tests/board.test.mjs",
+        "tests/e2e/qa_board.py"
+      ],
+      "acceptance": "Zonas Palco/House mix/Saída, snap, filtros de cabo, legibilidade mobile e F1 jogável.",
+      "evidence": [
+        "src/ui/board.js",
+        "tests/board.test.mjs",
+        "tests/e2e/qa_board.py"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "ISS-004",
+      "area": "motor",
+      "priority": "P2",
+      "issue": 4,
+      "title": "Ensaio, distância de cabo, phantom e redundância",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P2-007"
+      ],
+      "files": [
+        "src/engine/graph.js",
+        "src/data/ports.js",
+        "src/data/equipment.js",
+        "tests/engine-ptz.test.mjs"
+      ],
+      "acceptance": "Falhas sem contingência, sucesso com contingência e limites de cabo testados.",
+      "evidence": [
+        "src/data/rehearsal.js",
+        "src/ui/rehearsal-panel.js",
+        "tests/rehearsal.test.mjs"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "ISS-005",
+      "area": "operacao",
+      "priority": "P2",
+      "issue": 5,
+      "title": "Operação derivada da montagem",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "ISS-004"
+      ],
+      "files": [
+        "operacao/",
+        "tests/operation.test.mjs",
+        "tests/e2e/qa_operacao.py"
+      ],
+      "acceptance": "Fontes vêm da bancada; sem fonte montada não há corte; CUT e comandos funcionam.",
+      "evidence": [
+        "operacao/",
+        "tests/operation.test.mjs",
+        "tests/e2e/qa_operacao.py"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "ISS-010",
+      "area": "i18n",
+      "priority": "P2",
+      "issue": 10,
+      "title": "PT/EN/ES com seletor, fallback e persistência",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P1-011"
+      ],
+      "files": [
+        "src/i18n/",
+        "tests/i18n.test.mjs"
+      ],
+      "acceptance": "Detecção, fallback en, dicionários em paridade e localização sem quebrar IDs.",
+      "evidence": [
+        "src/i18n/phases-en.js",
+        "src/i18n/phases-es.js",
+        "tests/i18n-phases.test.mjs"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "ISS-012",
+      "area": "tempo",
+      "priority": "P2",
+      "issue": 12,
+      "title": "Cronômetro de montagem com pausa e recorde",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P1-008"
+      ],
+      "files": [
+        "src/data/timer.js",
+        "tests/timer.test.mjs"
+      ],
+      "acceptance": "Pausa/retomada/reload/reset e melhor tempo por fase.",
+      "evidence": [
+        "src/data/timer.js",
+        "src/ui/timer-ui.js",
+        "tests/timer.test.mjs",
+        "tests/e2e/qa_timer_lang.py"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "ISS-016",
+      "area": "economia",
+      "priority": "P2",
+      "issue": 16,
+      "title": "Fechamento financeiro, patrimônio e idempotência",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P1-008"
+      ],
+      "files": [
+        "src/data/finance.js",
+        "tests/finance.test.mjs"
+      ],
+      "acceptance": "Receita, despesas, lucro, margem, compra e caixa atualizado uma vez.",
+      "evidence": [
+        "src/ui/shop.js",
+        "tests/shop.test.mjs",
+        "tests/e2e/qa_day_shop.py"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "ISS-017",
+      "area": "eventos",
+      "priority": "P2",
+      "issue": 17,
+      "title": "Dia do evento com perguntas, pedidos e satisfação",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "ISS-012"
+      ],
+      "files": [
+        "src/data/events.js",
+        "tests/events.test.mjs"
+      ],
+      "acceptance": "Agenda, 12 acontecimentos, resolução única e resumo final.",
+      "evidence": [
+        "src/ui/day-panel.js",
+        "tests/day-panel.test.mjs",
+        "tests/e2e/qa_day_shop.py"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "ISS-020",
+      "area": "interface",
+      "priority": "P2",
+      "issue": 20,
+      "title": "Erros explicados e dicas progressivas",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P1-011"
+      ],
+      "files": [
+        "src/ui/app.js",
+        "tests/e2e/qa_board.py"
+      ],
+      "acceptance": "Equipamento/porta/motivo/sugestão, dica longa na reincidência e fase concluível.",
+      "evidence": [
+        "src/ui/app.js",
+        "tests/e2e/qa_board.py",
+        "tests/e2e/qa_carreira_inicial.py"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "ISS-022",
+      "area": "motor",
+      "priority": "P2",
+      "issue": 22,
+      "title": "Câmera PTZ com SDI, HDMI, NDI e PoE",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P2-007"
+      ],
+      "files": [
+        "src/data/equipment.js",
+        "src/engine/graph.js",
+        "tests/engine-ptz.test.mjs"
+      ],
+      "acceptance": "AC ou PoE, NDI leva programa, controle/tally separados e testes negativos.",
+      "evidence": [
+        "tests/engine-ptz.test.mjs",
+        "src/data/academy.js"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "ISS-023",
+      "area": "interface",
+      "priority": "P2",
+      "issue": 23,
+      "title": "Organizar bancada, snap e pontos de dobra",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "ISS-002"
+      ],
+      "files": [
+        "src/ui/board.js",
+        "src/ui/app.js",
+        "tests/board.test.mjs"
+      ],
+      "acceptance": "Organizar preserva topologia, snap e filtros; selo de acabamento informativo.",
+      "evidence": [
+        "src/ui/selection.js",
+        "tests/selection.test.mjs",
+        "tests/e2e/qa_board.py"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "ISS-026",
+      "area": "auditoria",
+      "priority": "P2",
+      "issue": 26,
+      "title": "Auditar lote 1 (45 itens e F5-F10)",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P2-020"
+      ],
+      "files": [
+        "RELATORIO-FINAL.md",
+        "docs/planejamento/github-issues-matrix.md"
+      ],
+      "acceptance": "Critérios do lote 1 conferidos sem encerrar a issue antes do merge.",
+      "evidence": [
+        "docs/planejamento/github-issues-matrix.md",
+        "tests/campaign2.test.mjs"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    },
+    {
+      "id": "ISS-028",
+      "area": "motor",
+      "priority": "P2",
+      "issue": 28,
+      "title": "Áudio profissional, P10, phantom, IFB, intercom e tally",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P2-007"
+      ],
+      "files": [
+        "src/data/equipment.js",
+        "src/engine/graph.js",
+        "tests/audio-pro.test.mjs"
+      ],
+      "acceptance": "P10/DI, phantom, amplificação, IFB/intercom/tally separados e limitação de canal documentada.",
+      "evidence": [
+        "src/data/equipment.js",
+        "src/engine/graph.js",
+        "tests/audio-pro.test.mjs"
+      ],
+      "updatedAt": "2026-12-05T17:18:07.688Z"
+    }
+  ]
+}

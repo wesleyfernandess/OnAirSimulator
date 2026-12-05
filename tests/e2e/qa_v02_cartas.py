@@ -50,7 +50,7 @@ def career(xp=0, cards='omit', phases=None):
 
 
 def new_page(browser, w, h, ls=None, path='', wait='.dev'):
-    ctx = browser.new_context(viewport={'width': w, 'height': h})
+    ctx = browser.new_context(locale='pt-BR', viewport={'width': w, 'height': h})
     if ls is not None:
         ctx.add_init_script("if(!sessionStorage.getItem('qa')){sessionStorage.setItem('qa','1');localStorage.clear();"
                             + ''.join(f"localStorage.setItem({json.dumps(k)},{json.dumps(v)});" for k, v in ls.items()) + "}")
@@ -326,7 +326,7 @@ with sync_playwright() as pw:
         ctx.close()
 
     # ---------- F2. prefers-reduced-motion: sem pulso, só contorno ----------
-    ctx = br.new_context(viewport={'width': 1440, 'height': 900}, reduced_motion='reduce')
+    ctx = br.new_context(locale='pt-BR', viewport={'width': 1440, 'height': 900}, reduced_motion='reduce')
     ctx.add_init_script("if(!sessionStorage.getItem('qa')){sessionStorage.setItem('qa','1');localStorage.clear();"
                         + ''.join(f"localStorage.setItem({json.dumps(k)},{json.dumps(v)});" for k, v in ls_f1(st_off).items()) + "}")
     p = ctx.new_page(); p.goto(BASE); p.wait_for_selector('.dev'); p.wait_for_timeout(300)

@@ -1,3 +1,5 @@
+import { cableBendPoints, sameFlow, harnessOffset } from './board.js';
+
 // Roteamento ortogonal dos cabos da bancada (módulo puro, sem DOM).
 // routeCables(boxes, cables, opts) → Map(cableId → [{x,y}, …] | null)
 //   boxes:  retângulos dos cards { id, x, y, w, h }
@@ -24,12 +26,108 @@ export function routeCables(boxes, cables, opts = {}) {
     const x2 = p.x + DX[outDir(p.side)] * o.stub;
     return { id: c.id, y: p.y, x0: Math.min(p.x, x2), x1: Math.max(p.x, x2) };
   }));
+  const fixed = new Set(cables.filter((c) => cableBendPoints(c).length).map((c) => c.id));
   for (const c of cables) {
     let pts = null;
-    for (const g of grids) { pts = routeOne(g, c, o, stubs); if (pts) break; }
+    if (fixed.has(c.id)) {
+      // Dobra do usuário: a rota passa exatamente pelo ponto escolhido, em segmentos H/V.
+      pts = routeThroughBends(c, o);
+    } else {
+      for (const g of grids) { pts = routeOne(g, c, o, stubs); if (pts) break; }
+    }
     out.set(c.id, pts);
   }
-  nudge(out, boxes, o);
+  nudge(out, boxes, o, fixed);
+  // Chicote é só desenho: desloca o miolo das rotas sem tocar nas portas nem no estado.
+  return o.harness ? applyHarness(out, cables) : out;
+}
+
+/* ---------- dobras ajustáveis e chicote (#23) ---------- */
+// Cabo com dobra ignora a grade: sai da porta, atravessa os pontos na ordem e entra na porta de destino.
+// As duas pontas ficam exatamente onde estavam; a dobra principal não é afastada pelo `nudge`.
+function routeThroughBends(c, o) {
+  const stops = cableBendPoints(c);
+  if (!stops.length) return null;
+  const dirA = outDir(c.a.side), dirB = outDir(c.b.side);
+  const sa = { x: c.a.x + DX[dirA] * o.stub, y: c.a.y };
+  const sb = { x: c.b.x + DX[dirB] * o.stub, y: c.b.y };
+  const way = [sa, ...stops, sb];
+  const pts = [c.a, sa];
+  for (let i = 1; i < way.length; i++) {
+    const p = way[i - 1], q = way[i];
+    if (i === 1) {
+      // Ao sair da porta, nunca volta por cima do próprio stub.
+      pts.push((q.x - p.x) * dirA >= 0 ? { x: q.x, y: p.y } : { x: p.x, y: q.y });
+    } else if (i === way.length - 1) {
+      // Ao entrar, o último trecho até a porta precisa chegar pelo lado de fora do card.
+      pts.push((p.x - q.x) * dirB >= 0 ? { x: p.x, y: q.y } : { x: q.x, y: p.y });
+    } else {
+      pts.push({ x: q.x, y: p.y });
+    }
+    pts.push(q);
+  }
+  pts.push(c.b);
+  return simplify(pts);
+}
+
+// Agrupa cabos do mesmo fluxo (paralelos ou em sequência) por união-find; a ordem é a de S.cables.
+function flowGroups(cables) {
+  const parent = cables.map((_, i) => i);
+  const find = (i) => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+  for (let i = 0; i < cables.length; i++) for (let j = i + 1; j < cables.length; j++) {
+    if (sameFlow(cables[i], cables[j], cables)) parent[find(i)] = find(j);
+  }
+  const groups = new Map();
+  cables.forEach((_, i) => {
+    const root = find(i);
+    if (!groups.has(root)) groups.set(root, []);
+    groups.get(root).push(i);
+  });
+  return groups;
+}
+
+// Desloca só os pontos internos: as pontas (índices 0 e n-1) ficam fixas.
+// Quando o deslocamento muda entre pontos consecutivos, insere um cotovelo para manter H/V.
+function shiftInterior(pts, d, axis) {
+  const n = pts.length;
+  if (n < 3) return pts;
+  const at = (i) => {
+    const f = i === 0 || i === n - 1 ? 0 : 1;
+    const p = pts[i];
+    return axis === 'y' ? { x: p.x, y: p.y + d * f } : { x: p.x + d * f, y: p.y };
+  };
+  const out = [at(0)];
+  for (let i = 1; i < n; i++) {
+    const a = at(i - 1), b = at(i);
+    if (Math.abs(a.x - b.x) > 0.01 && Math.abs(a.y - b.y) > 0.01) {
+      const horiz = Math.abs(pts[i].y - pts[i - 1].y) < 0.01;
+      out.push(horiz ? { x: b.x, y: a.y } : { x: a.x, y: b.y });
+    }
+    out.push(b);
+  }
+  return simplify(out);
+}
+
+// Eixo dominante do miolo da rota: chicote horizontal afasta em y, vertical afasta em x.
+function harnessAxis(pts) {
+  let h = 0, v = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const dx = Math.abs(pts[i].x - pts[i - 1].x), dy = Math.abs(pts[i].y - pts[i - 1].y);
+    if (dx >= dy) h += dx; else v += dy;
+  }
+  return h >= v ? 'y' : 'x';
+}
+
+function applyHarness(routes, cables) {
+  const out = new Map(routes);
+  for (const idxs of flowGroups(cables).values()) {
+    idxs.forEach((idx, order) => {
+      const c = cables[idx], pts = routes.get(c.id);
+      if (!pts || cableBendPoints(c).length) return; // dobra do usuário não é deslocada
+      const d = harnessOffset(order);
+      if (d) out.set(c.id, shiftInterior(pts, d, harnessAxis(pts)));
+    });
+  }
   return out;
 }
 
@@ -194,9 +292,9 @@ class Heap {
 // (ou a menos de `spacing` px) com trecho em comum viram trilhas paralelas espaçadas de `spacing`, sem chegar a
 // menos de `clear` px de nenhum card, sem encostar em outros cabos vizinhos e sem esticar o segmento de uma porta
 // por cima do de outra. Duas rodadas por eixo: afastar os horizontais muda a ponta dos verticais e vice-versa.
-function nudge(routes, boxes, o) {
+function nudge(routes, boxes, o, fixed = new Set()) {
   for (const axis of ['v', 'h', 'v', 'h']) {
-    const segs = collect(routes, axis);
+    const segs = collect(routes, axis, fixed);
     segs.sort((p, q) => p.c - q.c);
     const parent = segs.map((_, i) => i);
     const find = (i) => (parent[i] === i ? i : (parent[i] = find(parent[i])));
@@ -209,10 +307,10 @@ function nudge(routes, boxes, o) {
     for (const gr of groups.values()) if (gr.length > 1) spread(gr, axis, segs, routes, boxes, o);
   }
 }
-function collect(routes, axis) {
+function collect(routes, axis, fixed = new Set()) {
   const segs = [];
   for (const [id, pts] of routes) {
-    if (!pts) continue;
+    if (!pts || fixed.has(id)) continue;
     for (let i = 1; i < pts.length - 2; i++) {
       const p = pts[i], q = pts[i + 1], vert = Math.abs(p.x - q.x) < 0.01;
       if ((axis === 'v') !== vert) continue;

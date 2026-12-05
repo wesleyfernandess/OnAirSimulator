@@ -1,0 +1,78 @@
+name: Pages com Supabase (manual)
+
+# Manual de propósito: NÃO roda em push/main e NÃO substitui o deploy oficial
+# do GitHub Pages sem decisão do Wesley. O job "deploy" só executa quando o
+# input "deploy" é marcado e o environment github-pages aprovar.
+#
+# Pré-requisitos no repositório (Settings → Secrets and variables → Actions):
+#   Variables: SUPABASE_URL      = https://<ref>.supabase.co
+#   Secrets:   SUPABASE_ANON_KEY = chave anon/publishable (pública por design)
+#
+# A service_role NUNCA entra aqui. Sem as duas variáveis, a geração falha.
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: 'Publicar no GitHub Pages (exige aprovação do Wesley)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-supabase-manual
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Testar, gerar configuração e empacotar
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Testes do repositório
+        run: npm test
+
+      - name: Gerar supabase-config.js (somente chave pública)
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: node tools/online/configure-supabase.mjs
+
+      - name: Validar configuração sem gravar
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: node tools/online/configure-supabase.mjs --check
+
+      - name: Empacotar o site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          # O site é estático e publicado na raiz do repositório.
+          path: '.'
+
+  deploy:
+    name: Publicar (manual, com aprovação)
+    needs: build
+    if: ${{ inputs.deploy == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - name: Deploy do artifact
+        id: deployment
+        uses: actions/deploy-pages@v4

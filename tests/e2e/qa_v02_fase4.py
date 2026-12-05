@@ -45,7 +45,7 @@ def career(xp):
 
 
 def new_page(browser, w, h, ls=None, wait='.top'):
-    ctx = browser.new_context(viewport={'width': w, 'height': h})
+    ctx = browser.new_context(locale='pt-BR', viewport={'width': w, 'height': h})
     if ls is not None:
         ctx.add_init_script("if(!sessionStorage.getItem('qa')){sessionStorage.setItem('qa','1');localStorage.clear();"
                             + ''.join(f"localStorage.setItem({json.dumps(k)},{json.dumps(v)});" for k, v in ls.items()) + "}")

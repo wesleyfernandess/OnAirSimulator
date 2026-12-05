@@ -1,2 +1,28 @@
 node_modules/
 .DS_Store
+
+# Autonomia local (nao versionar config, logs, lock, PID, estado)
+tools/autonomy/config.json
+tools/autonomy/logs/
+tools/autonomy/.test/
+tools/autonomy/supervisor.lock.json
+tools/autonomy/supervisor.pid
+tools/autonomy/state.json
+tools/autonomy/STOP
+tools/autonomy/.run-agent.ps1
+homologacao/.test/
+tests/e2e/__pycache__/
+**/__pycache__/
+homologacao/server.pid
+homologacao/server.port
+release-homologacao/
+
+# Supabase local (nunca versionar credenciais, estado ou volumes)
+supabase/.temp/
+supabase/.branches/
+supabase/.env
+.env
+.env.*
+!.env.example
+
+tools/autonomy/config.supervisor-run.json

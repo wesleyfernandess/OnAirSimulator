@@ -1,0 +1,4909 @@
+{
+  "version": 2,
+  "generated_at": "2026-12-05T17:36:54.414Z",
+  "repository": "https://github.com/wesleyfernandess/OnAirSimulator",
+  "branch": "eddy/homologacao-expansao",
+  "baseline": "a1bfbaa",
+  "pr": 30,
+  "states_allowed": [
+    "PLANNED",
+    "PENDING",
+    "RUNNING",
+    "IMPLEMENTED",
+    "VALIDATED",
+    "PARTIAL",
+    "BLOCKED",
+    "APPROVED",
+    "INTEGRATED"
+  ],
+  "integration_policy": "INTEGRATED somente após merge real na main. Nenhum requisito desta branch é INTEGRATED; #26 não está integrada.",
+  "summary": {
+    "total": 172,
+    "by_state": {
+      "VALIDATED": 112,
+      "PENDING": 20,
+      "BLOCKED": 11,
+      "RUNNING": 5,
+      "PARTIAL": 24
+    }
+  },
+  "validation": {
+    "npm_test": "546/546 (Node 22.23.4)",
+    "edge_bundle_check": "node tools/homologacao/build-edge-engine.mjs --check: OK",
+    "supabase_local": "0005 aplicada; security.sql SECURITY_OK; rewards.sql REWARDS_OK; rls.sql RLS_OK",
+    "secrets_audit": "git log -S 'service_role'/-S 'sb_secret' e git grep: nenhum valor real",
+    "hosted_project": "não criado; nenhuma credencial publicada"
+  },
+  "divergences": [
+    {
+      "id": "DIV-01",
+      "theme": "#26 integrado?",
+      "old_claim": "github-issues-matrix.md dizia \"Estado na main: Integrado\".",
+      "reconciled": "git branch -a --contains bfd8946 / 6d403d6 não inclui main; #26 está VALIDATED na homologação e integração PENDING.",
+      "decision": "Nenhum requisito é INTEGRATED sem merge; MR-ISS-26 registra a limitação."
+    },
+    {
+      "id": "DIV-02",
+      "theme": "#12 pausa no briefing",
+      "old_claim": "issues.json marcava ISS-012 como totalmente validado.",
+      "reconciled": "src/ui/app.js só chama montagem.pause(true) em document.hidden; não há chamada de pausa ao abrir briefing/carreira. Pause intencional existe em src/data/timer.js (hidden=false), mas não está ligada ao briefing.",
+      "decision": "Cronômetro VALIDATED; sub requisito \"pausa em briefing\" fica PARTIAL com próxima ação de ligar o UI."
+    },
+    {
+      "id": "DIV-03",
+      "theme": "#10 tradução",
+      "old_claim": "docs/entrega/MATRIZ-GLOBAL.md dizia \"Tradução Pendente\" (MOD-17) e commit 51d5e7a dizia \"60 fases\".",
+      "reconciled": "src/i18n/phases-en.js/requirements-en.js e equivalentes es cobrem C31; ISS-010 está VALIDATED com 61 fases.",
+      "decision": "MOD-17 = VALIDATED; revisão editorial segue como limitação."
+    },
+    {
+      "id": "DIV-04",
+      "theme": "#23 acabamento",
+      "old_claim": "backlog P2-031 (presets/editor/i18n) ainda PENDING.",
+      "reconciled": "ISS-023 (Organizar/snap/dobras/chicote/alinhar/distribuir) está VALIDATED; o que falta é o pacote maior de presets/comparador/editor.",
+      "decision": "ISS-023 VALIDATED; P2-031 PENDING sem sobrepor escopo."
+    },
+    {
+      "id": "DIV-05",
+      "theme": "#28 áudio profissional",
+      "old_claim": "PR-UNICO e issues.json diziam \"mapa de canais do stagebox\".",
+      "reconciled": "tests/audio-pro.test.mjs registra explicitamente que o motor NÃO preserva o crosspoint interno; apenas a correspondência física observável.",
+      "decision": "ISS-028 VALIDATED com limitação explícita; Motor MOT-02 continua PENDING."
+    },
+    {
+      "id": "DIV-06",
+      "theme": "Online: fundação x pronto",
+      "old_claim": "PR-UNICO afirmava RLS/OTP/submit-run validados; docs/online/README.md dizia que nada disso existia.",
+      "reconciled": "Existem migrations, RLS, funções, bundle e testes locais; não existe projeto hospedado, SMTP público nem evidência de dois navegadores.",
+      "decision": "ONL-01/02/03/06 VALIDATED no escopo local; ONL-04/05/08 PARTIAL; ONL-07 BLOCKED. Nenhum estado INTEGRATED."
+    },
+    {
+      "id": "DIV-07",
+      "theme": "Contagens de QA",
+      "old_claim": "MATRIZ-GLOBAL.md trazia 214/214 e 294/294.",
+      "reconciled": "checkpoint.json e PR-UNICO registram 459 Node e 483 navegador antes desta frente.",
+      "decision": "QA-01/02 VALIDATED com a contagem atual do checkpoint; números antigos ficam como evidência histórica."
+    }
+  ],
+  "requirements": [
+    {
+      "id": "P2-020",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Fases C13-C18",
+      "priority": "P2",
+      "dependencies": [
+        "P2-010"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "fases-e-briefings",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/campaign4.js",
+        "src/data/solutions-campaign4.js",
+        "tests/campaign4.test.mjs"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/campaign4.test.mjs"
+      ],
+      "evidence": [
+        "src/data/campaign4.js",
+        "tests/campaign4.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "6 fases novas com ref/alt, 3 estrelas, verba e QA.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P2-021",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Fases C19-C24",
+      "priority": "P2",
+      "dependencies": [
+        "P2-020"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "fases-e-briefings",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/campaign5.js",
+        "src/data/solutions-campaign5.js",
+        "tests/campaign5.test.mjs"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/campaign5.test.mjs"
+      ],
+      "evidence": [
+        "src/data/campaign5.js",
+        "tests/campaign5.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "6 fases novas com ref/alt, 3 estrelas, verba e QA.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P2-022",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Fases C25-C30",
+      "priority": "P2",
+      "dependencies": [
+        "P2-021"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "fases-e-briefings",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/campaign6.js",
+        "src/data/solutions-campaign6.js",
+        "tests/campaign6.test.mjs"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/campaign6.test.mjs"
+      ],
+      "evidence": [
+        "src/data/campaign6.js",
+        "tests/campaign6.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "6 fases novas com ref/alt, 3 estrelas, verba e QA.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P2-023",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Expandir vídeo/broadcast para ~200 itens",
+      "priority": "P2",
+      "dependencies": [
+        "P2-011"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "catalogo-equipamentos",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/equipment.js",
+        "src/data/taxonomy.js",
+        "tests/catalog.test.mjs"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/catalog-expansion.test.mjs"
+      ],
+      "evidence": [
+        "src/data/equipment-extra-a.js",
+        "tests/catalog-expansion.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Novas variantes de câmera, switcher, captura, monitor, gravação, replay/GC/playback com capacidade real.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P2-024",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Expandir áudio/comunicação para ~250 itens",
+      "priority": "P2",
+      "dependencies": [
+        "P2-023"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "catalogo-equipamentos",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/equipment.js",
+        "src/data/taxonomy.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/catalog-expansion.test.mjs"
+      ],
+      "evidence": [
+        "src/data/equipment-extra-b.js",
+        "tests/catalog-expansion.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Mesas, interfaces, stageboxes, microfones, intercom, tally e retornos com portas reais.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P2-025",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Expandir rede/energia/suportes/estrutura para 420 itens",
+      "priority": "P2",
+      "dependencies": [
+        "P2-024"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "catalogo-equipamentos",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/equipment.js",
+        "src/data/taxonomy.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/catalog-expansion.test.mjs"
+      ],
+      "evidence": [
+        "src/data/equipment-extra-c.js",
+        "tests/catalog-expansion.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Famílias restantes com capacidade real e sem cosméticos.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P2-006",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Auditoria visual e assets específicos",
+      "priority": "P2",
+      "dependencies": [
+        "P1-012"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "interface-e-arte",
+      "state": "VALIDATED",
+      "files": [
+        "assets/icons/",
+        "tests/catalog-icons.test.mjs",
+        "src/ui/icons.js"
+      ],
+      "commits": [
+        "48363f7"
+      ],
+      "tests": [
+        "tests/catalog-icons.test.mjs"
+      ],
+      "evidence": [
+        "tests/catalog-icons.test.mjs",
+        "homologacao/evidencias/assets-audit.md",
+        "src/ui/icons.js"
+      ],
+      "limitations": "",
+      "acceptance": "Auditoria automatizada dos 420 itens: toda chave de icon existe no mapa, todo img existe no index.json e no disco, item sem arte usa ícone genérico válido. Arte própria das variantes segue como pendência separada.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P2-007",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Motor restante: roteamento, comprimento, redundância e protocolos",
+      "priority": "P2",
+      "dependencies": [
+        "P2-011"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "motor-de-sinal",
+      "state": "PENDING",
+      "files": [
+        "src/engine/graph.js",
+        "src/data/ports.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/motor-expansion.test.mjs"
+      ],
+      "evidence": [
+        "tests/motor-expansion.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Portas novas já validadas; falta roteamento interno, comprimento, redundância e semântica de PoE/NDI/Dante.",
+      "next_action": "Implementar com critério de aceite e teste correspondente."
+    },
+    {
+      "id": "P2-008",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Reorganizar níveis e competências das fases existentes",
+      "priority": "P2",
+      "dependencies": [
+        "P1-008",
+        "P1-009"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "fases-e-briefings",
+      "state": "PENDING",
+      "files": [
+        "src/data/briefings.js",
+        "src/data/career.js"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "",
+      "acceptance": "Entrevista/webinar/podcast em ordem pedagógica, capítulos coerentes e saves preservados.",
+      "next_action": "Implementar com critério de aceite e teste correspondente."
+    },
+    {
+      "id": "P2-026",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Auditoria visual e assets específicos",
+      "priority": "P2",
+      "dependencies": [
+        "P2-011"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "interface-e-arte",
+      "state": "PENDING",
+      "files": [
+        "assets/icons/",
+        "src/data/equipment.js"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "",
+      "acceptance": "Corrigir reutilizações enganosas e criar arte para novas famílias.",
+      "next_action": "Implementar com critério de aceite e teste correspondente."
+    },
+    {
+      "id": "P2-027",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Planta física 2D e visita técnica",
+      "priority": "P2",
+      "dependencies": [
+        "P2-012"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "motor-de-sinal",
+      "state": "PENDING",
+      "files": [
+        "src/ui/",
+        "src/data/venues.js"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "",
+      "acceptance": "Planta com zonas, distâncias, energia/rede e visita que altera a montagem.",
+      "next_action": "Implementar com critério de aceite e teste correspondente."
+    },
+    {
+      "id": "P2-028",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Ensaio, imprevistos e ciclo completo do evento",
+      "priority": "P2",
+      "dependencies": [
+        "P2-027"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "motor-de-sinal",
+      "state": "PENDING",
+      "files": [
+        "src/data/",
+        "src/ui/"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "",
+      "acceptance": "Ensaio, falhas reproduzíveis e etapas do evento integradas.",
+      "next_action": "Implementar com critério de aceite e teste correspondente."
+    },
+    {
+      "id": "P2-029",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Produtora, patrimônio, estoque, contratos e agenda",
+      "priority": "P2",
+      "dependencies": [
+        "P2-028"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "fases-e-briefings",
+      "state": "PENDING",
+      "files": [
+        "src/data/",
+        "src/ui/"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "",
+      "acceptance": "Gestão inicial com contratos validados e sem economia quebrada.",
+      "next_action": "Implementar com critério de aceite e teste correspondente."
+    },
+    {
+      "id": "P2-030",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Equipe, logística, veículos e manutenção",
+      "priority": "P2",
+      "dependencies": [
+        "P2-029"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "fases-e-briefings",
+      "state": "PENDING",
+      "files": [
+        "src/data/",
+        "src/ui/"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "",
+      "acceptance": "Área de equipe e logística com consequências reais.",
+      "next_action": "Implementar com critério de aceite e teste correspondente."
+    },
+    {
+      "id": "P2-031",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Presets, comparador, editor de fases e i18n",
+      "priority": "P2",
+      "dependencies": [
+        "P2-030"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "interface-e-arte",
+      "state": "PENDING",
+      "files": [
+        "src/ui/",
+        "src/data/"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "",
+      "acceptance": "Ferramentas declarativas com validação e import/export seguro.",
+      "next_action": "Implementar com critério de aceite e teste correspondente."
+    },
+    {
+      "id": "AUTO-001",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Supervisor externo com lock, timeout, janela e checkpoint",
+      "priority": "P0",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "tools/autonomy/supervisor.ps1",
+        "tools/autonomy/start.ps1",
+        "tools/autonomy/stop.ps1",
+        "tools/autonomy/status.ps1"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "",
+      "acceptance": "Duas execucoes simultaneas sao recusadas; STOP encerra; estado e logs sao gravados.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "AUTO-002",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Prova de continuidade com agente mock",
+      "priority": "P0",
+      "dependencies": [
+        "AUTO-001"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "tools/autonomy/test-supervisor.ps1",
+        "tools/autonomy/agent-mock.ps1"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "",
+      "acceptance": "O supervisor inicia duas sessoes e a segunda le o checkpoint da primeira.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "AUTO-003",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Validar executor real disponivel (OpenCode/Claude)",
+      "priority": "P0",
+      "dependencies": [
+        "AUTO-001"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "tools/autonomy/README.md"
+      ],
+      "commits": [],
+      "tests": [
+        "homologacao/evidencias/autonomy-test.json"
+      ],
+      "evidence": [
+        "homologacao/evidencias/autonomy-test.json",
+        "tools/autonomy/README.md"
+      ],
+      "limitations": "",
+      "acceptance": "Executor responde a um prompt nao interativo; perfil documentado; falha do Claude registrada.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "HOM-001",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Branch, checkpoint e backlog persistentes",
+      "priority": "P0",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "homologacao/checkpoint.json",
+        "homologacao/backlog.json"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "",
+      "acceptance": "Branch eddy/homologacao-expansao existe e o estado e legivel por script.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "HOM-002",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Launcher local com porta livre e parada do servidor",
+      "priority": "P1",
+      "dependencies": [
+        "HOM-001"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "ABRIR-ONAIR-HOMOLOGACAO.bat",
+        "INICIAR-ONAIR-HOMOLOGACAO.ps1",
+        "PARAR-ONAIR-HOMOLOGACAO.ps1"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "",
+      "acceptance": "Script inicia servidor local, abre o portal e permite encerrar sem tocar no site oficial.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "HOM-003",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Portal HTML com dados reais do jogo",
+      "priority": "P1",
+      "dependencies": [
+        "HOM-001"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "homologacao/index.html",
+        "homologacao/style.css",
+        "tools/homologacao/build-data.mjs"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "",
+      "acceptance": "Portal le data.json gerado do codigo e mostra equipamentos, fases, testes e commits.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "HOM-004",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Screenshots reais e comparacoes antes/depois",
+      "priority": "P5",
+      "dependencies": [
+        "HOM-002",
+        "HOM-003"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "homologacao/evidencias/"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [
+        "homologacao/evidencias/portal-desktop.png",
+        "homologacao/evidencias/portal-mobile.png",
+        "homologacao/evidencias/portal-equipamentos.png",
+        "homologacao/evidencias/portal-fases.png"
+      ],
+      "limitations": "",
+      "acceptance": "Capturas reais de desktop e mobile, sem imagens geradas fingindo funcionalidade.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P1-001",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Expandir catalogo com equipamentos funcionais e sem duplicacao",
+      "priority": "P1",
+      "dependencies": [
+        "AUTO-002"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "catalogo-equipamentos",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/equipment.js",
+        "src/data/roles.js",
+        "tests/catalog.test.mjs"
+      ],
+      "commits": [
+        "b70f367",
+        "26460f7"
+      ],
+      "tests": [
+        "tests/catalog.test.mjs"
+      ],
+      "evidence": [
+        "b70f367",
+        "tests/catalog.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Nesta sessao, adicionar no maximo 5 equipamentos funcionais, sem duplicar funcao existente; portas validas, icone existente, teste e commit local.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P1-002",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Adicionar fases com referencia, alternativa e teste",
+      "priority": "P1",
+      "dependencies": [
+        "P1-001"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "fases-e-briefings",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/briefings.js",
+        "src/data/solutions.js",
+        "tests/catalog.test.mjs"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/catalog.test.mjs"
+      ],
+      "evidence": [
+        "d59e29b",
+        "tests/catalog.test.mjs",
+        "src/data/briefings.js",
+        "src/data/solutions.js"
+      ],
+      "limitations": "",
+      "acceptance": "F11 entregue e validada; o lote de fases continua em P1-003.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P1-003",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Adicionar F12 leilao e F13 casamento com referencia, alternativa e teste",
+      "priority": "P1",
+      "dependencies": [
+        "P1-002"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "fases-e-briefings",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/briefings.js",
+        "src/data/solutions.js",
+        "tests/catalog.test.mjs"
+      ],
+      "commits": [
+        "439620e"
+      ],
+      "tests": [
+        "tests/catalog.test.mjs"
+      ],
+      "evidence": [
+        "fac7783",
+        "tests/catalog.test.mjs",
+        "src/data/briefings.js",
+        "src/data/solutions.js",
+        "homologacao/data.json"
+      ],
+      "limitations": "",
+      "acceptance": "Cada fase passa com 3 estrelas, verba, findProblem nulo e alternativa diferente; evitar sobreposicao com F5 show.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P2-001",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Dificuldades reutilizaveis sem duplicar fases",
+      "priority": "P2",
+      "dependencies": [
+        "P1-002"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "interface-e-arte",
+      "state": "VALIDATED",
+      "files": [
+        "src/engine/graph.js",
+        "src/ui/app.js",
+        "src/data/briefings.js"
+      ],
+      "commits": [
+        "f0a5270"
+      ],
+      "tests": [
+        "tests/engine.test.mjs"
+      ],
+      "evidence": [
+        "f0a5270",
+        "src/engine/graph.js",
+        "src/ui/app.js",
+        "tests/engine.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Tres dificuldades com modificadores, saves antigos preservados e testes.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P2-002",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Enciclopedia de equipamentos integrada",
+      "priority": "P2",
+      "dependencies": [
+        "HOM-003"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "interface-e-arte",
+      "state": "VALIDATED",
+      "files": [
+        "homologacao/index.html",
+        "src/data/equipment.js"
+      ],
+      "commits": [
+        "139d082"
+      ],
+      "tests": [
+        "tests/encyclopedia.test.mjs",
+        "tests/e2e/qa_encyclopedia.py"
+      ],
+      "evidence": [
+        "139d082",
+        "src/ui/encyclopedia.js",
+        "tests/encyclopedia.test.mjs",
+        "tests/e2e/qa_encyclopedia.py"
+      ],
+      "limitations": "",
+      "acceptance": "Consulta usa os mesmos dados do catalogo, sem base duplicada.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P3-001",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Academia com exercicios curtos",
+      "priority": "P3",
+      "dependencies": [
+        "P1-002"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "fases-e-briefings",
+      "state": "VALIDATED",
+      "files": [
+        "src/ui/",
+        "index.html"
+      ],
+      "commits": [
+        "b3fb68c"
+      ],
+      "tests": [
+        "tests/academy.test.mjs"
+      ],
+      "evidence": [
+        "b3fb68c",
+        "src/data/academy.js",
+        "src/ui/academy.js",
+        "tests/academy.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Exercicios com instrucao, sucesso, feedback e repeticao.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P3-002",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Sandbox de montagem livre",
+      "priority": "P3",
+      "dependencies": [
+        "P1-002"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "fases-e-briefings",
+      "state": "VALIDATED",
+      "files": [
+        "src/ui/",
+        "index.html"
+      ],
+      "commits": [
+        "184867b"
+      ],
+      "tests": [
+        "tests/sandbox.test.mjs"
+      ],
+      "evidence": [
+        "184867b",
+        "src/data/sandbox.js",
+        "src/ui/sandbox.js",
+        "tests/sandbox.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Sem briefing obrigatorio; nao gera XP/dinheiro de campanha.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P3-003",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Modo SOS com falhas reproduziveis",
+      "priority": "P3",
+      "dependencies": [
+        "P1-002"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "fases-e-briefings",
+      "state": "VALIDATED",
+      "files": [
+        "src/ui/",
+        "src/data/solutions.js"
+      ],
+      "commits": [
+        "8e3fd10"
+      ],
+      "tests": [
+        "tests/sos.test.mjs",
+        "tests/e2e/qa_sos.py"
+      ],
+      "evidence": [
+        "8e3fd10",
+        "src/data/sos.js",
+        "src/ui/sos.js",
+        "tests/sos.test.mjs",
+        "tests/e2e/qa_sos.py"
+      ],
+      "limitations": "",
+      "acceptance": "Dez desafios possiveis, deterministicos e testados.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P1-004",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Adicionar 5 equipamentos de audio diretos sem duplicacao",
+      "priority": "P1",
+      "dependencies": [
+        "P3-003"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "catalogo-equipamentos",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/equipment.js",
+        "src/data/roles.js",
+        "tests/catalog.test.mjs"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [
+        "495b815",
+        "src/data/equipment.js",
+        "src/data/roles.js"
+      ],
+      "limitations": "",
+      "acceptance": "Splitter, stagebox e IFB entregues; distribuidor (dist-audio) e amp de fones 4 saidas ja existiam e foram preservados. Portas atuais, icones existentes e assinatura de portas unica; testes e commit.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P1-005",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Adicionar F14 entrevista, F15 podcast 4 e F16 congresso",
+      "priority": "P1",
+      "dependencies": [
+        "P1-004"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "fases-e-briefings",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/briefings.js",
+        "src/data/solutions.js",
+        "tests/catalog.test.mjs"
+      ],
+      "commits": [
+        "1eae926"
+      ],
+      "tests": [],
+      "evidence": [
+        "1eae926",
+        "src/data/briefings.js",
+        "src/data/solutions.js"
+      ],
+      "limitations": "",
+      "acceptance": "Cada fase com referencia, alternativa, 3 estrelas, verba e findProblem nulo; evitar sobreposicao com fases existentes.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P4-001",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Piloto de integracao montagem x operacao",
+      "priority": "P4",
+      "dependencies": [
+        "P1-002"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "BLOCKED",
+      "files": [
+        "simulador-corte/",
+        "src/"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "Dependência externa ou contrato ainda não resolvido.",
+      "acceptance": "As fontes do corte vem do setup montado, nao de uma pagina separada.",
+      "next_action": "Desbloquear dependência externa/contrato antes de implementar."
+    },
+    {
+      "id": "P5-001",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Pacote final de homologacao e relatorio",
+      "priority": "P5",
+      "dependencies": [
+        "HOM-004"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "RELATORIO-FINAL.md",
+        "homologacao/"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [
+        "RELATORIO-FINAL.md",
+        "release-homologacao/OnAirSimulator-Homologacao.zip",
+        "homologacao/index.html"
+      ],
+      "limitations": "",
+      "acceptance": "Jogo, portal, evidencias, limitacoes e commit final em um pacote local.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P1-006",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Tutorial do assistente, cargos e capitulos",
+      "priority": "P1",
+      "dependencies": [
+        "P1-005"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "interface-e-arte",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/briefings.js",
+        "src/data/career.js",
+        "src/ui/app.js",
+        "tests/career.test.mjs"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/e2e/qa_tutorial.py"
+      ],
+      "evidence": [
+        "e9d3185",
+        "tests/e2e/qa_tutorial.py"
+      ],
+      "limitations": "",
+      "acceptance": "Tutorial guiado, promocao para operador, cargos por nivel e fases agrupadas por capitulo.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P1-007",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Fases 17-20 de esportes",
+      "priority": "P1",
+      "dependencies": [
+        "P1-005"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "fases-e-briefings",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/sports.js",
+        "src/data/briefings.js",
+        "src/data/solutions.js",
+        "tests/e2e/qa_sports.py"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/e2e/qa_sports.py"
+      ],
+      "evidence": [
+        "93d871f",
+        "tests/e2e/qa_sports.py"
+      ],
+      "limitations": "",
+      "acceptance": "Volei, basquete, futebol regional e kart com referencia, alternativa, 3 estrelas e QA de cards.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P1-008",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Carreira inicial A1-A8 com instrutor e promoção por competência",
+      "priority": "P1",
+      "dependencies": [
+        "P1-006"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "fases-e-briefings",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/intro.js",
+        "src/data/career.js",
+        "src/ui/app.js",
+        "tests/e2e/qa_carreira_inicial.py"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/e2e/qa_carreira_inicial.py",
+        "tests/career.test.mjs"
+      ],
+      "evidence": [
+        "tests/e2e/qa_carreira_inicial.py",
+        "tests/career.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Oito etapas curtas, instrução contextual, erro sem punição permanente, promoção para Operador de montagem na A8 e saves antigos preservados.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P1-009",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Capítulo Operador de montagem B1 gravação local e B2 reunião híbrida",
+      "priority": "P1",
+      "dependencies": [
+        "P1-008"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "fases-e-briefings",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/operator.js",
+        "src/data/solutions.js",
+        "tests/e2e/qa_operador.py"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/e2e/qa_operador.py"
+      ],
+      "evidence": [
+        "tests/e2e/qa_operador.py"
+      ],
+      "limitations": "",
+      "acceptance": "B1 local sem internet com distribuidor e gravadores; B2 híbrida com tela local e transmissão; F1 só depois de B2.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P1-010",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Taxonomia de 12 departamentos, categorias e subcategorias",
+      "priority": "P1",
+      "dependencies": [
+        "P1-001"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "catalogo-equipamentos",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/taxonomy.js",
+        "src/data/equipment.js",
+        "tests/catalog.test.mjs"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/catalog.test.mjs"
+      ],
+      "evidence": [
+        "tests/catalog.test.mjs",
+        "docs/planejamento/catalogo-taxonomia.md"
+      ],
+      "limitations": "",
+      "acceptance": "Fonte única, todos os itens classificados, campos department/category/subcategory/kind/tier/capacity/tags e zero IDs quebrados.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P1-011",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Aba Equipe separada e catálogo contextual do iniciante",
+      "priority": "P1",
+      "dependencies": [
+        "P1-010"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "catalogo-equipamentos",
+      "state": "VALIDATED",
+      "files": [
+        "src/ui/app.js",
+        "index.html",
+        "tests/e2e/qa_catalogo.py"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/e2e/qa_catalogo.py"
+      ],
+      "evidence": [
+        "tests/e2e/qa_catalogo.py"
+      ],
+      "limitations": "",
+      "acceptance": "Equipe fora da bancada física, catálogo reduzido em A1-A8/B1-B2, catálogo completo em produção/Sandbox e mobile funcional.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P1-012",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Variantes funcionais e expansão da equipe para 17 funções",
+      "priority": "P1",
+      "dependencies": [
+        "P1-010"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "catalogo-equipamentos",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/equipment.js",
+        "src/data/roles.js",
+        "src/data/taxonomy.js",
+        "tests/catalog.test.mjs"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/catalog.test.mjs"
+      ],
+      "evidence": [
+        "tests/catalog.test.mjs",
+        "homologacao/data.json"
+      ],
+      "limitations": "",
+      "acceptance": "122 itens, 117 selecionáveis, 17 profissionais, capacidades reais de portas e nenhuma variante cosmética.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P1-013",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Academia com 20 exercícios",
+      "priority": "P1",
+      "dependencies": [
+        "P3-001"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "fases-e-briefings",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/academy.js",
+        "tests/academy.test.mjs",
+        "tests/e2e/qa_academy.py"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/e2e/qa_academy.py"
+      ],
+      "evidence": [
+        "tests/e2e/qa_academy.py"
+      ],
+      "limitations": "",
+      "acceptance": "20 exercícios, IDs antigos preservados, solução validada pelo motor e progresso isolado da carreira.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P1-014",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Plantão SOS com 20 chamados",
+      "priority": "P1",
+      "dependencies": [
+        "P3-003"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "fases-e-briefings",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/sos.js",
+        "src/ui/sos.js",
+        "tests/sos.test.mjs",
+        "tests/e2e/qa_sos.py"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/e2e/qa_sos.py"
+      ],
+      "evidence": [
+        "tests/e2e/qa_sos.py"
+      ],
+      "limitations": "",
+      "acceptance": "20 chamados reproduzíveis, categorizados, solucionáveis e isolados da carreira.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P1-015",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Seis fases novas C1-C6 sem duplicar assinaturas",
+      "priority": "P1",
+      "dependencies": [
+        "P1-007"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "fases-e-briefings",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/campaign2.js",
+        "src/data/briefings.js",
+        "src/data/solutions.js",
+        "tests/campaign2.test.mjs",
+        "tests/e2e/qa_campaign2.py"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/e2e/qa_campaign2.py"
+      ],
+      "evidence": [
+        "tests/e2e/qa_campaign2.py"
+      ],
+      "limitations": "",
+      "acceptance": "E-sports, aula magna, feira, show acústico, podcast com plateia e treinamento com encoder; referência/alternativa, 3 estrelas, verba e findProblem nulo.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P2-003",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Dificuldade recomendada e próxima missão",
+      "priority": "P2",
+      "dependencies": [
+        "P2-001"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "interface-e-arte",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/briefings.js",
+        "src/ui/app.js",
+        "tests/catalog.test.mjs"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/e2e/qa_carreira_inicial.py",
+        "tests/e2e/qa_catalogo.py"
+      ],
+      "evidence": [
+        "tests/e2e/qa_carreira_inicial.py",
+        "tests/e2e/qa_catalogo.py"
+      ],
+      "limitations": "",
+      "acceptance": "Treinamento travado, fases guiadas em Fácil, recomendação por nível e próxima missão destacada.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P2-004",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Ampliar a campanha para 61 fases (subdividida)",
+      "priority": "P2",
+      "dependencies": [
+        "P2-020",
+        "P2-021",
+        "P2-022"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "fases-e-briefings",
+      "state": "BLOCKED",
+      "files": [
+        "src/data/campaign4.js",
+        "src/data/campaign5.js",
+        "src/data/campaign6.js"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "Dependência externa ou contrato ainda não resolvido.",
+      "acceptance": "Subdividida em P2-020, P2-021 e P2-022.",
+      "next_action": "Desbloquear dependência externa/contrato antes de implementar."
+    },
+    {
+      "id": "P2-005",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Biblioteca de 420 itens (subdividida)",
+      "priority": "P2",
+      "dependencies": [
+        "P2-023",
+        "P2-024",
+        "P2-025"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "catalogo-equipamentos",
+      "state": "BLOCKED",
+      "files": [
+        "src/data/equipment.js"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "Dependência externa ou contrato ainda não resolvido.",
+      "acceptance": "Subdividida em P2-023, P2-024 e P2-025.",
+      "next_action": "Desbloquear dependência externa/contrato antes de implementar."
+    },
+    {
+      "id": "ONLINE-001",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Schema Supabase, RLS e Edge Functions",
+      "priority": "P2",
+      "dependencies": [
+        "P1-008"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "backend-qualidade",
+      "state": "RUNNING",
+      "files": [
+        "supabase/migrations/",
+        "supabase/functions/",
+        "tests/supabase.test.mjs"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "",
+      "acceptance": "Tabelas centrais, RLS, ranking público seguro, start-run/submit-run com validação e testes estáticos.",
+      "next_action": "Concluir a unidade de trabalho e rodar npm test antes de marcar VALIDATED."
+    },
+    {
+      "id": "ONLINE-002",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Camada de serviços, persistência e sincronização",
+      "priority": "P2",
+      "dependencies": [
+        "ONLINE-001"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "backend-qualidade",
+      "state": "RUNNING",
+      "files": [
+        "src/services/",
+        "src/config/supabase.js",
+        "tests/services.test.mjs"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "",
+      "acceptance": "Modo visitante, OTP via SDK quando configurado, fila/debounce, conflito por revisão, migração explícita e rankings vazios sem backend.",
+      "next_action": "Concluir a unidade de trabalho e rodar npm test antes de marcar VALIDATED."
+    },
+    {
+      "id": "ONLINE-003",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "UI de conta, OTP, status de sync e rankings",
+      "priority": "P2",
+      "dependencies": [
+        "ONLINE-002"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "backend-qualidade",
+      "state": "VALIDATED",
+      "files": [
+        "src/ui/online.js",
+        "src/ui/app.js",
+        "index.html"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/e2e/qa_online.py"
+      ],
+      "evidence": [
+        "tests/e2e/qa_online.py"
+      ],
+      "limitations": "",
+      "acceptance": "UI visitante/OTP/rankings com fallback e QA.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "ONLINE-004",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Documentação, segurança e QA online",
+      "priority": "P2",
+      "dependencies": [
+        "ONLINE-001"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "backend-qualidade",
+      "state": "RUNNING",
+      "files": [
+        "docs/online/"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "",
+      "acceptance": "Arquitetura, threat model, setup local, plano de QA e limites declarados.",
+      "next_action": "Concluir a unidade de trabalho e rodar npm test antes de marcar VALIDATED."
+    },
+    {
+      "id": "ONLINE-005",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Provisionar Supabase autorizado, SMTP e validar OTP/sync reais",
+      "priority": "P2",
+      "dependencies": [
+        "ONLINE-001",
+        "ONLINE-002",
+        "ONLINE-003"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "backend-qualidade",
+      "state": "BLOCKED",
+      "files": [
+        "docs/online/local-setup.md"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "Dependência externa ou contrato ainda não resolvido.",
+      "acceptance": "Projeto sob controle da equipe, SMTP testado, dois navegadores sincronizados, RLS e ranking validados. Sem credenciais no repositório.",
+      "next_action": "Desbloquear dependência externa/contrato antes de implementar."
+    },
+    {
+      "id": "P2-009",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Inspector/planta/ensaio (subdividida)",
+      "priority": "P2",
+      "dependencies": [
+        "P2-027",
+        "P2-028"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "motor-de-sinal",
+      "state": "BLOCKED",
+      "files": [
+        "src/ui/"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "Dependência externa ou contrato ainda não resolvido.",
+      "acceptance": "Inspector pronto; planta/ensaio em P2-027/P2-028.",
+      "next_action": "Desbloquear dependência externa/contrato antes de implementar."
+    },
+    {
+      "id": "P5-002",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "PR único consolidado para o Wesley",
+      "priority": "P5",
+      "dependencies": [
+        "P2-020",
+        "P2-021",
+        "P2-022",
+        "P2-023",
+        "P2-024",
+        "P2-025",
+        "ONLINE-006"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "BLOCKED",
+      "files": [
+        "RELATORIO-FINAL.md",
+        "release-homologacao/"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "Dependência externa ou contrato ainda não resolvido.",
+      "acceptance": "Só depois do escopo global e da revisão do Eddy; um PR, sem merge.",
+      "next_action": "Desbloquear dependência externa/contrato antes de implementar."
+    },
+    {
+      "id": "P2-010",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Fases C7-C12 e campanha de 42 fases",
+      "priority": "P2",
+      "dependencies": [
+        "P1-015"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "fases-e-briefings",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/campaign3.js",
+        "tests/campaign3.test.mjs"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/campaign3.test.mjs",
+        "tests/e2e/qa_campaign3.py"
+      ],
+      "evidence": [
+        "tests/campaign3.test.mjs",
+        "tests/e2e/qa_campaign3.py"
+      ],
+      "limitations": "",
+      "acceptance": "6 fases novas validadas; 42 fases.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P2-011",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Catálogo de 167 itens e 24 tipos de porta",
+      "priority": "P2",
+      "dependencies": [
+        "P1-012"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "catalogo-equipamentos",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/equipment.js",
+        "src/data/ports.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/catalog.test.mjs",
+        "tests/motor-expansion.test.mjs"
+      ],
+      "evidence": [
+        "tests/catalog.test.mjs",
+        "tests/motor-expansion.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Variantes e portas novas com testes.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P2-012",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Inspector e painel de recordes",
+      "priority": "P2",
+      "dependencies": [
+        "P1-010"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "interface-e-arte",
+      "state": "VALIDATED",
+      "files": [
+        "src/ui/inspector.js",
+        "src/ui/records.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/e2e/qa_inspector.py",
+        "tests/e2e/qa_records.py"
+      ],
+      "evidence": [
+        "tests/e2e/qa_inspector.py",
+        "tests/e2e/qa_records.py"
+      ],
+      "limitations": "",
+      "acceptance": "Inspector e recordes com QA.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P2-013",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Certificações internas por competência",
+      "priority": "P2",
+      "dependencies": [
+        "P1-008"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "fases-e-briefings",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/certifications.js",
+        "src/ui/app.js",
+        "tests/certifications.test.mjs",
+        "tests/e2e/qa_certifications.py"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/certifications.test.mjs",
+        "tests/e2e/qa_certifications.py"
+      ],
+      "evidence": [
+        "tests/certifications.test.mjs",
+        "tests/e2e/qa_certifications.py"
+      ],
+      "limitations": "",
+      "acceptance": "Certificações com fases existentes, progresso, badges na carreira e QA.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "P2-014",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Campanha de 61 fases (subdividida)",
+      "priority": "P2",
+      "dependencies": [
+        "P2-020",
+        "P2-021",
+        "P2-022"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "fases-e-briefings",
+      "state": "BLOCKED",
+      "files": [
+        "src/data/campaign4.js"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "Dependência externa ou contrato ainda não resolvido.",
+      "acceptance": "Subdividida em P2-020..P2-022.",
+      "next_action": "Desbloquear dependência externa/contrato antes de implementar."
+    },
+    {
+      "id": "P2-015",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Biblioteca de 420 itens (subdividida)",
+      "priority": "P2",
+      "dependencies": [
+        "P2-023",
+        "P2-024",
+        "P2-025"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "catalogo-equipamentos",
+      "state": "BLOCKED",
+      "files": [
+        "src/data/equipment.js"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "Dependência externa ou contrato ainda não resolvido.",
+      "acceptance": "Subdividida em P2-023..P2-025.",
+      "next_action": "Desbloquear dependência externa/contrato antes de implementar."
+    },
+    {
+      "id": "P2-016",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Planta/ensaio/operação (subdividida)",
+      "priority": "P2",
+      "dependencies": [
+        "P2-027",
+        "P2-028"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "motor-de-sinal",
+      "state": "BLOCKED",
+      "files": [
+        "src/ui/"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "Dependência externa ou contrato ainda não resolvido.",
+      "acceptance": "Subdividida em P2-027/P2-028.",
+      "next_action": "Desbloquear dependência externa/contrato antes de implementar."
+    },
+    {
+      "id": "AUT-004",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Reativar supervisor com backlog granular",
+      "priority": "P2",
+      "dependencies": [
+        "AUT-001"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "RUNNING",
+      "files": [
+        "tools/autonomy/"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "",
+      "acceptance": "Sessão real executada e commit produzido.",
+      "next_action": "Concluir a unidade de trabalho e rodar npm test antes de marcar VALIDATED."
+    },
+    {
+      "id": "ONLINE-006",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Validar submissão com o motor oficial no servidor",
+      "priority": "P2",
+      "dependencies": [
+        "ONLINE-001"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "backend-qualidade",
+      "state": "VALIDATED",
+      "files": [
+        "supabase/functions/submit-run/",
+        "tools/homologacao/build-edge-engine.mjs",
+        "tests/edge-engine.test.mjs"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/edge-engine.test.mjs"
+      ],
+      "evidence": [
+        "tests/edge-engine.test.mjs",
+        "docs/online/local-validation.md",
+        "homologacao/evidencias/supabase-local.txt"
+      ],
+      "limitations": "",
+      "acceptance": "Bundle gerado, verificação real e teste local.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "ONLINE-007",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Provisionar Supabase/SMTP e validar OTP/sync/ranking",
+      "priority": "P2",
+      "dependencies": [
+        "ONLINE-006"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "backend-qualidade",
+      "state": "BLOCKED",
+      "files": [
+        "docs/online/"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "Dependência externa ou contrato ainda não resolvido.",
+      "acceptance": "Projeto autorizado, SMTP, dois navegadores, RLS e ranking.",
+      "next_action": "Desbloquear dependência externa/contrato antes de implementar."
+    },
+    {
+      "id": "P2-032",
+      "origin": [
+        "homologacao/backlog.json"
+      ],
+      "feature": "Teste prático de corte para promoção a Operador de corte",
+      "priority": "P2",
+      "dependencies": [
+        "P1-008"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "fases-e-briefings",
+      "state": "VALIDATED",
+      "files": [
+        "simulador-corte/index.html",
+        "src/data/career.js",
+        "src/ui/app.js",
+        "tests/career.test.mjs",
+        "tests/e2e/qa_corte.py"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/career.test.mjs",
+        "tests/e2e/qa_corte.py"
+      ],
+      "evidence": [
+        "tests/career.test.mjs",
+        "tests/e2e/qa_corte.py",
+        "simulador-corte/index.html"
+      ],
+      "limitations": "",
+      "acceptance": "Cargo exige 80% de acertos em 8+ comandos; resultado persistido e exibido na carreira.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "ISS-002",
+      "origin": [
+        "homologacao/backlog.json",
+        "docs/planejamento/github-issues-matrix.md"
+      ],
+      "feature": "Bancada: zonas, cards compactos, cabos ortogonais e filtros",
+      "priority": "P2",
+      "dependencies": [
+        "P1-012"
+      ],
+      "issue": 2,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "interface-e-arte",
+      "state": "VALIDATED",
+      "files": [
+        "src/ui/board.js",
+        "src/ui/app.js",
+        "index.html",
+        "tests/board.test.mjs",
+        "tests/e2e/qa_board.py"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/board.test.mjs",
+        "tests/e2e/qa_board.py"
+      ],
+      "evidence": [
+        "src/ui/board.js",
+        "tests/board.test.mjs",
+        "tests/e2e/qa_board.py"
+      ],
+      "limitations": "Nada na homologação; decisões visuais finais ficam com o Wesley.",
+      "acceptance": "Zonas Palco/House mix/Saída, snap, filtros de cabo, legibilidade mobile e F1 jogável.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "ISS-004",
+      "origin": [
+        "homologacao/backlog.json",
+        "docs/planejamento/github-issues-matrix.md"
+      ],
+      "feature": "Ensaio, distância de cabo, phantom e redundância",
+      "priority": "P2",
+      "dependencies": [
+        "P2-007"
+      ],
+      "issue": 4,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "motor-de-sinal",
+      "state": "VALIDATED",
+      "files": [
+        "src/engine/graph.js",
+        "src/data/ports.js",
+        "src/data/equipment.js",
+        "tests/engine-ptz.test.mjs"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/rehearsal.test.mjs"
+      ],
+      "evidence": [
+        "src/data/rehearsal.js",
+        "src/ui/rehearsal-panel.js",
+        "tests/rehearsal.test.mjs"
+      ],
+      "limitations": "Validação em projeto hospedado e balanceamento de tempo.",
+      "acceptance": "Falhas sem contingência, sucesso com contingência e limites de cabo testados.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "ISS-005",
+      "origin": [
+        "homologacao/backlog.json",
+        "docs/planejamento/github-issues-matrix.md"
+      ],
+      "feature": "Operação derivada da montagem",
+      "priority": "P2",
+      "dependencies": [
+        "ISS-004"
+      ],
+      "issue": 5,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "motor-de-sinal",
+      "state": "VALIDATED",
+      "files": [
+        "operacao/",
+        "tests/operation.test.mjs",
+        "tests/e2e/qa_operacao.py"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/operation.test.mjs",
+        "tests/e2e/qa_operacao.py"
+      ],
+      "evidence": [
+        "operacao/",
+        "tests/operation.test.mjs",
+        "tests/e2e/qa_operacao.py"
+      ],
+      "limitations": "Resultado operacional somar na carreira e eventos ao vivo compartilhados.",
+      "acceptance": "Fontes vêm da bancada; sem fonte montada não há corte; CUT e comandos funcionam.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "ISS-010",
+      "origin": [
+        "homologacao/backlog.json",
+        "docs/planejamento/github-issues-matrix.md"
+      ],
+      "feature": "PT/EN/ES com seletor, fallback e persistência",
+      "priority": "P2",
+      "dependencies": [
+        "P1-011"
+      ],
+      "issue": 10,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "interface-e-arte",
+      "state": "VALIDATED",
+      "files": [
+        "src/i18n/",
+        "tests/i18n.test.mjs"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/i18n-phases.test.mjs"
+      ],
+      "evidence": [
+        "src/i18n/phases-en.js",
+        "src/i18n/phases-es.js",
+        "tests/i18n-phases.test.mjs"
+      ],
+      "limitations": "Nada na homologação; revisão editorial final com o Wesley.",
+      "acceptance": "Detecção, fallback en, dicionários em paridade e localização sem quebrar IDs.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "ISS-012",
+      "origin": [
+        "homologacao/backlog.json",
+        "docs/planejamento/github-issues-matrix.md"
+      ],
+      "feature": "Cronômetro de montagem com pausa e recorde",
+      "priority": "P2",
+      "dependencies": [
+        "P1-008"
+      ],
+      "issue": 12,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "motor-de-sinal",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/timer.js",
+        "tests/timer.test.mjs"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/timer.test.mjs",
+        "tests/e2e/qa_timer_lang.py"
+      ],
+      "evidence": [
+        "src/data/timer.js",
+        "src/ui/timer-ui.js",
+        "tests/timer.test.mjs",
+        "tests/e2e/qa_timer_lang.py"
+      ],
+      "limitations": "Integração no cabeçalho e exibição no resultado.",
+      "acceptance": "Pausa/retomada/reload/reset e melhor tempo por fase.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "ISS-016",
+      "origin": [
+        "homologacao/backlog.json",
+        "docs/planejamento/github-issues-matrix.md"
+      ],
+      "feature": "Fechamento financeiro, patrimônio e idempotência",
+      "priority": "P2",
+      "dependencies": [
+        "P1-008"
+      ],
+      "issue": 16,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "motor-de-sinal",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/finance.js",
+        "tests/finance.test.mjs"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/shop.test.mjs",
+        "tests/e2e/qa_day_shop.py"
+      ],
+      "evidence": [
+        "src/ui/shop.js",
+        "tests/shop.test.mjs",
+        "tests/e2e/qa_day_shop.py"
+      ],
+      "limitations": "Transações idempotentes no servidor hospedado.",
+      "acceptance": "Receita, despesas, lucro, margem, compra e caixa atualizado uma vez.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "ISS-017",
+      "origin": [
+        "homologacao/backlog.json",
+        "docs/planejamento/github-issues-matrix.md"
+      ],
+      "feature": "Dia do evento com perguntas, pedidos e satisfação",
+      "priority": "P2",
+      "dependencies": [
+        "ISS-012"
+      ],
+      "issue": 17,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "fases-e-briefings",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/events.js",
+        "tests/events.test.mjs"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/day-panel.test.mjs",
+        "tests/e2e/qa_day_shop.py"
+      ],
+      "evidence": [
+        "src/ui/day-panel.js",
+        "tests/day-panel.test.mjs",
+        "tests/e2e/qa_day_shop.py"
+      ],
+      "limitations": "Integrar pedidos que exigem mexer na bancada e contratos avançados.",
+      "acceptance": "Agenda, 12 acontecimentos, resolução única e resumo final.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "ISS-020",
+      "origin": [
+        "homologacao/backlog.json",
+        "docs/planejamento/github-issues-matrix.md"
+      ],
+      "feature": "Erros explicados e dicas progressivas",
+      "priority": "P2",
+      "dependencies": [
+        "P1-011"
+      ],
+      "issue": 20,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "interface-e-arte",
+      "state": "VALIDATED",
+      "files": [
+        "src/ui/app.js",
+        "tests/e2e/qa_board.py"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/e2e/qa_board.py",
+        "tests/e2e/qa_carreira_inicial.py"
+      ],
+      "evidence": [
+        "src/ui/app.js",
+        "tests/e2e/qa_board.py",
+        "tests/e2e/qa_carreira_inicial.py"
+      ],
+      "limitations": "Histórico persistente e QA do relato original.",
+      "acceptance": "Equipamento/porta/motivo/sugestão, dica longa na reincidência e fase concluível.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "ISS-022",
+      "origin": [
+        "homologacao/backlog.json",
+        "docs/planejamento/github-issues-matrix.md"
+      ],
+      "feature": "Câmera PTZ com SDI, HDMI, NDI e PoE",
+      "priority": "P2",
+      "dependencies": [
+        "P2-007"
+      ],
+      "issue": 22,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "motor-de-sinal",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/equipment.js",
+        "src/engine/graph.js",
+        "tests/engine-ptz.test.mjs"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/engine-ptz.test.mjs"
+      ],
+      "evidence": [
+        "tests/engine-ptz.test.mjs",
+        "src/data/academy.js"
+      ],
+      "limitations": "Nada na homologação; aprovação do Wesley.",
+      "acceptance": "AC ou PoE, NDI leva programa, controle/tally separados e testes negativos.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "ISS-023",
+      "origin": [
+        "homologacao/backlog.json",
+        "docs/planejamento/github-issues-matrix.md"
+      ],
+      "feature": "Organizar bancada, snap e pontos de dobra",
+      "priority": "P2",
+      "dependencies": [
+        "ISS-002"
+      ],
+      "issue": 23,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "interface-e-arte",
+      "state": "VALIDATED",
+      "files": [
+        "src/ui/board.js",
+        "src/ui/app.js",
+        "tests/board.test.mjs"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/selection.test.mjs",
+        "tests/e2e/qa_board.py"
+      ],
+      "evidence": [
+        "src/ui/selection.js",
+        "tests/selection.test.mjs",
+        "tests/e2e/qa_board.py"
+      ],
+      "limitations": "Nada na homologação.",
+      "acceptance": "Organizar preserva topologia, snap e filtros; selo de acabamento informativo.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "ISS-026",
+      "origin": [
+        "homologacao/backlog.json",
+        "docs/planejamento/github-issues-matrix.md"
+      ],
+      "feature": "Auditar lote 1 (45 itens e F5-F10)",
+      "priority": "P2",
+      "dependencies": [
+        "P2-020"
+      ],
+      "issue": 26,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "backend-qualidade",
+      "state": "VALIDATED",
+      "files": [
+        "RELATORIO-FINAL.md",
+        "docs/planejamento/github-issues-matrix.md"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/campaign2.test.mjs"
+      ],
+      "evidence": [
+        "docs/planejamento/github-issues-matrix.md",
+        "tests/campaign2.test.mjs"
+      ],
+      "limitations": "Aprovação do Wesley e integração à main.",
+      "acceptance": "Critérios do lote 1 conferidos sem encerrar a issue antes do merge.",
+      "next_action": "Aprovação do Wesley e integração em PRs pequenos; #26 NÃO está integrada na main."
+    },
+    {
+      "id": "ISS-028",
+      "origin": [
+        "homologacao/backlog.json",
+        "docs/planejamento/github-issues-matrix.md"
+      ],
+      "feature": "Áudio profissional, P10, phantom, IFB, intercom e tally",
+      "priority": "P2",
+      "dependencies": [
+        "P2-007"
+      ],
+      "issue": 28,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "motor-de-sinal",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/equipment.js",
+        "src/engine/graph.js",
+        "tests/audio-pro.test.mjs"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/audio-pro.test.mjs"
+      ],
+      "evidence": [
+        "src/data/equipment.js",
+        "src/engine/graph.js",
+        "tests/audio-pro.test.mjs"
+      ],
+      "limitations": "Crosspoint interno do stagebox permanece abstraído pelo motor.",
+      "acceptance": "P10/DI, phantom, amplificação, IFB/intercom/tally separados e limitação de canal documentada.",
+      "next_action": "Revisão/aprovação do Wesley; integração em PR pequeno, sem merge nesta branch."
+    },
+    {
+      "id": "CAR-01",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Começar como assistente, não no fórum",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/intro.js"
+      ],
+      "commits": [],
+      "tests": [
+        "qa_carreira_inicial.py"
+      ],
+      "evidence": [
+        "qa_carreira_inicial.py"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "CAR-02",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "A1 mais simples que A2",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/intro.js"
+      ],
+      "commits": [],
+      "tests": [
+        "qa_carreira_inicial.py"
+      ],
+      "evidence": [
+        "qa_carreira_inicial.py"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "CAR-03",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Instrutor contextual e feedback de erro",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/ui/app.js"
+      ],
+      "commits": [],
+      "tests": [
+        "qa_carreira_inicial.py"
+      ],
+      "evidence": [
+        "qa_carreira_inicial.py"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "CAR-04",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "A1–A8 com uma competência por etapa",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/intro.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/career.test.mjs"
+      ],
+      "evidence": [
+        "tests/career.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "CAR-05",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Promoção para Operador de montagem por competência",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/career.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/career.test.mjs"
+      ],
+      "evidence": [
+        "tests/career.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "CAR-06",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "B1 gravação local e B2 reunião híbrida",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/operator.js"
+      ],
+      "commits": [],
+      "tests": [
+        "qa_operador.py"
+      ],
+      "evidence": [
+        "qa_operador.py"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "CAR-07",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "F1 só depois de B2",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/briefings.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/catalog.test.mjs"
+      ],
+      "evidence": [
+        "tests/catalog.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "CAR-08",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Operador de corte por teste prático (80% em 8+ comandos)",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/career.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/career.test.mjs"
+      ],
+      "evidence": [
+        "tests/career.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "CAR-09",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Cargos seguintes por competência",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PARTIAL",
+      "files": [
+        "src/data/career.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/career.test.mjs"
+      ],
+      "evidence": [
+        "tests/career.test.mjs"
+      ],
+      "limitations": "Ainda há nível misturado nas regras de cargo.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "CAR-10",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Certificações internas",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/certifications.js"
+      ],
+      "commits": [],
+      "tests": [
+        "qa_certifications.py"
+      ],
+      "evidence": [
+        "qa_certifications.py"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "CAR-11",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Saves antigos preservados",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/career.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/career.test.mjs"
+      ],
+      "evidence": [
+        "tests/career.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "CAR-12",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Migração versionada de saves",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PARTIAL",
+      "files": [
+        "src/services/progress.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/services.test.mjs"
+      ],
+      "evidence": [
+        "tests/services.test.mjs"
+      ],
+      "limitations": "Save local lê versão 1/2; nuvem usa revisão otimista, sem migração de formato explícita.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "CAM-01",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Campanha de 61 fases (documentação dizia 60)",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/briefings.js",
+        "src/data/campaign2.js",
+        "src/data/campaign3.js",
+        "src/data/campaign4.js",
+        "src/data/campaign5.js",
+        "src/data/campaign6.js",
+        "src/data/campaign7.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/edge-engine.test.mjs"
+      ],
+      "evidence": [
+        "tests/edge-engine.test.mjs"
+      ],
+      "limitations": "Contagem real conferida pelo bundle: 61 fases.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "CAM-02",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Capítulos e progressão visual",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/briefings.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/catalog.test.mjs"
+      ],
+      "evidence": [
+        "tests/catalog.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "CAM-03",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Próxima missão recomendada",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/ui/app.js"
+      ],
+      "commits": [],
+      "tests": [
+        "qa_campaign2.py"
+      ],
+      "evidence": [
+        "qa_campaign2.py"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "CAM-04",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Dificuldade progressiva",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/briefings.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/catalog.test.mjs"
+      ],
+      "evidence": [
+        "tests/catalog.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "CAM-05",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Referência/alternativa/3 estrelas nas fases novas",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/solutions.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/campaign7.test.mjs"
+      ],
+      "evidence": [
+        "tests/campaign7.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "CAM-06",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Fases antigas reorganizadas por competência",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PENDING",
+      "files": [
+        "src/data/briefings.js"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "P2-008 permanece PENDING.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "CAM-07",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Avaliações de capítulo",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PARTIAL",
+      "files": [
+        "src/data/intro.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/career.test.mjs"
+      ],
+      "evidence": [
+        "tests/career.test.mjs"
+      ],
+      "limitations": "A8 e C31 cobrem parte; avaliações formais por capítulo não existem.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "CAM-08",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Conteúdo futuro não exibido como pronto",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/briefings.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/catalog.test.mjs"
+      ],
+      "evidence": [
+        "tests/catalog.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "CAT-01",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Taxonomia 12 departamentos",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/taxonomy.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/catalog.test.mjs"
+      ],
+      "evidence": [
+        "tests/catalog.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "CAT-02",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Categorias/subcategorias/tags",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/taxonomy.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/catalog.test.mjs"
+      ],
+      "evidence": [
+        "tests/catalog.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "CAT-03",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Aba Equipe separada",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/ui/app.js"
+      ],
+      "commits": [],
+      "tests": [
+        "qa_catalogo.py"
+      ],
+      "evidence": [
+        "qa_catalogo.py"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "CAT-04",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Catálogo contextual",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/ui/app.js"
+      ],
+      "commits": [],
+      "tests": [
+        "qa_catalogo.py"
+      ],
+      "evidence": [
+        "qa_catalogo.py"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "CAT-05",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Biblioteca de 420 itens",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/equipment.js",
+        "src/data/equipment-extra-a.js",
+        "src/data/equipment-extra-b.js",
+        "src/data/equipment-extra-c.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/catalog-expansion.test.mjs"
+      ],
+      "evidence": [
+        "tests/catalog-expansion.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "CAT-06",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Variantes funcionais",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PARTIAL",
+      "files": [
+        "src/data/equipment.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/catalog.test.mjs"
+      ],
+      "evidence": [
+        "tests/catalog.test.mjs"
+      ],
+      "limitations": "Famílias ainda em expansão; capacidade validada por portas.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "CAT-07",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Níveis tecnológicos",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/taxonomy.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/catalog.test.mjs"
+      ],
+      "evidence": [
+        "tests/catalog.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "CAT-08",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Equipamentos por cargo (unlock)",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PENDING",
+      "files": [
+        "src/data/equipment.js"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "Catálogo ainda global fora de A/B.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "CAT-09",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Assets específicos",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PENDING",
+      "files": [
+        "assets/icons/"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/catalog-icons.test.mjs"
+      ],
+      "evidence": [
+        "tests/catalog-icons.test.mjs"
+      ],
+      "limitations": "Auditoria passa; arte própria das variantes segue pendente (P2-026).",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "CAT-10",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Capas de fase",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PENDING",
+      "files": [],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "CAT-11",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Equipe profissional ampliada (17)",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/equipment.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/catalog-expansion.test.mjs"
+      ],
+      "evidence": [
+        "tests/catalog-expansion.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "CAT-12",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Inspector de equipamento",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/ui/inspector.js"
+      ],
+      "commits": [],
+      "tests": [
+        "qa_inspector.py"
+      ],
+      "evidence": [
+        "qa_inspector.py"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "MOD-01",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Academia 21 exercícios",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/academy.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/academia.test.mjs"
+      ],
+      "evidence": [
+        "tests/academia.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "MOD-02",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "SOS 20 chamados",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/sos.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/sos.test.mjs"
+      ],
+      "evidence": [
+        "tests/sos.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "MOD-03",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Sandbox",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/sandbox.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/sandbox.test.mjs"
+      ],
+      "evidence": [
+        "tests/sandbox.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "MOD-04",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Enciclopédia",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/ui/encyclopedia.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/encyclopedia.test.mjs"
+      ],
+      "evidence": [
+        "tests/encyclopedia.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "MOD-05",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Recordes/estatísticas",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/ui/records.js"
+      ],
+      "commits": [],
+      "tests": [
+        "qa_records.py"
+      ],
+      "evidence": [
+        "qa_records.py"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "MOD-06",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Monitoração visual de sinal",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PENDING",
+      "files": [
+        "src/ui/app.js"
+      ],
+      "commits": [],
+      "tests": [
+        "qa_monitoracao.py"
+      ],
+      "evidence": [
+        "qa_monitoracao.py"
+      ],
+      "limitations": "QA atual cobre estado básico; telas com estado real pendentes.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "MOD-07",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Planta física 2D",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PENDING",
+      "files": [
+        "src/data/venues.js"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "P2-027 PENDING.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "MOD-08",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Visita técnica",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PENDING",
+      "files": [],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "MOD-09",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Ensaio e imprevistos",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PARTIAL",
+      "files": [
+        "src/data/rehearsal.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/rehearsal.test.mjs"
+      ],
+      "evidence": [
+        "tests/rehearsal.test.mjs"
+      ],
+      "limitations": "SOS e ensaio isolados; ciclo do evento não integrado.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "MOD-10",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Ciclo completo do evento",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PENDING",
+      "files": [],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "MOD-11",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Produtora/patrimônio/estoque",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PARTIAL",
+      "files": [
+        "src/data/shop.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/shop.test.mjs"
+      ],
+      "evidence": [
+        "tests/shop.test.mjs"
+      ],
+      "limitations": "Loja e inventário locais existem; produtora completa não.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "MOD-12",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Contratos dinâmicos/agenda",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PARTIAL",
+      "files": [
+        "src/data/events.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/events.test.mjs"
+      ],
+      "evidence": [
+        "tests/events.test.mjs"
+      ],
+      "limitations": "Agenda do dia implementada; contratos avançados pendentes.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "MOD-13",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Logística/veículos/manutenção",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PENDING",
+      "files": [],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "MOD-14",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Presets/comparador",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PENDING",
+      "files": [],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "MOD-15",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Editor de fases",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PENDING",
+      "files": [],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "MOD-16",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Integração montagem × operação",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PARTIAL",
+      "files": [
+        "operacao/"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/operation.test.mjs"
+      ],
+      "evidence": [
+        "tests/operation.test.mjs"
+      ],
+      "limitations": "Operação derivada da bancada já existe; P4-001 (piloto integrado) continua BLOCKED.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "MOD-17",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Internacionalização PT/EN/ES",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/i18n/"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/i18n.test.mjs"
+      ],
+      "evidence": [
+        "tests/i18n.test.mjs"
+      ],
+      "limitations": "Reconciliado: ISS-010 VALIDATED com 61 fases e requisitos traduzidos; revisão editorial pendente.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "MOT-01",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Separar programa e controle",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/ports.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/motor-expansion.test.mjs"
+      ],
+      "evidence": [
+        "tests/motor-expansion.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "MOT-02",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Roteamento interno (crosspoint)",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PENDING",
+      "files": [
+        "src/engine/graph.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/motor-expansion.test.mjs"
+      ],
+      "evidence": [
+        "tests/motor-expansion.test.mjs"
+      ],
+      "limitations": "P2-007 PENDING.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "MOT-03",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Áudio P10",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PARTIAL",
+      "files": [
+        "src/data/equipment-extra-b.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/audio-pro.test.mjs"
+      ],
+      "evidence": [
+        "tests/audio-pro.test.mjs"
+      ],
+      "limitations": "Portas e DI box implementadas; ganho/fader pendentes.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "MOT-04",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Áudio amplificado",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PARTIAL",
+      "files": [
+        "src/data/equipment-extra-b.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/audio-pro.test.mjs"
+      ],
+      "evidence": [
+        "tests/audio-pro.test.mjs"
+      ],
+      "limitations": "Semântica de potência/impedância pendente.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "MOT-05",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Intercom/tally",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PARTIAL",
+      "files": [
+        "src/data/equipment-extra-b.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/audio-pro.test.mjs"
+      ],
+      "evidence": [
+        "tests/audio-pro.test.mjs"
+      ],
+      "limitations": "Operação e tally por câmera pendentes.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "MOT-06",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Comprimento de cabo",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PARTIAL",
+      "files": [
+        "src/data/ensayo.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/rehearsal.test.mjs"
+      ],
+      "evidence": [
+        "tests/rehearsal.test.mjs"
+      ],
+      "limitations": "Ensaio aplica HDMI longo; limite geral no motor pendente.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "MOT-07",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Fibra",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PARTIAL",
+      "files": [
+        "src/data/taxonomy.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/motor-expansion.test.mjs"
+      ],
+      "evidence": [
+        "tests/motor-expansion.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "MOT-08",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "PoE",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PARTIAL",
+      "files": [
+        "src/data/campaign7.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/campaign7.test.mjs"
+      ],
+      "evidence": [
+        "tests/campaign7.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "MOT-09",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "NDI/Dante",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PARTIAL",
+      "files": [
+        "src/data/ports.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/campaign7.test.mjs"
+      ],
+      "evidence": [
+        "tests/campaign7.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "MOT-10",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "DMX",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PARTIAL",
+      "files": [
+        "src/data/ports.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/edge-engine.test.mjs"
+      ],
+      "evidence": [
+        "tests/edge-engine.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "MOT-11",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Alimentação alternativa/redundância",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PARTIAL",
+      "files": [
+        "src/data/equipment.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/rehearsal.test.mjs"
+      ],
+      "evidence": [
+        "tests/rehearsal.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "MOT-12",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Genlock/timecode",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PARTIAL",
+      "files": [
+        "src/data/ports.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/motor-expansion.test.mjs"
+      ],
+      "evidence": [
+        "tests/motor-expansion.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "MOT-13",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Testes negativos de controle",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "src/engine/graph.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/motor-expansion.test.mjs"
+      ],
+      "evidence": [
+        "tests/motor-expansion.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "ONL-01",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Schema e migrations (0001–0005)",
+      "priority": "P0",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "backend-qualidade",
+      "state": "VALIDATED",
+      "files": [
+        "supabase/migrations/"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/supabase.test.mjs"
+      ],
+      "evidence": [
+        "tests/supabase.test.mjs"
+      ],
+      "limitations": "Execução real em projeto hospedado pendente.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "ONL-02",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "RLS/políticas e grants",
+      "priority": "P0",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "backend-qualidade",
+      "state": "VALIDATED",
+      "files": [
+        "supabase/migrations/0002_rls.sql"
+      ],
+      "commits": [],
+      "tests": [
+        "supabase/tests/rls.sql"
+      ],
+      "evidence": [
+        "supabase/tests/rls.sql"
+      ],
+      "limitations": "Validação com sessões JWT reais pendente.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "ONL-03",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Auth OTP/serviços/UI com fallback visitante",
+      "priority": "P0",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "backend-qualidade",
+      "state": "VALIDATED",
+      "files": [
+        "src/services/",
+        "src/ui/online.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/supabase-boot.test.mjs"
+      ],
+      "evidence": [
+        "tests/supabase-boot.test.mjs"
+      ],
+      "limitations": "OTP público/SMTP não validado.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "ONL-04",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Sync/migração/conflito",
+      "priority": "P0",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "backend-qualidade",
+      "state": "PARTIAL",
+      "files": [
+        "src/services/sync.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/services.test.mjs"
+      ],
+      "evidence": [
+        "tests/services.test.mjs"
+      ],
+      "limitations": "Dois navegadores reais não validados.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "ONL-05",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Ranking validado no servidor",
+      "priority": "P0",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "backend-qualidade",
+      "state": "PARTIAL",
+      "files": [
+        "supabase/functions/submit-run/index.ts",
+        "src/services/rankings.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/edge-engine.test.mjs"
+      ],
+      "evidence": [
+        "tests/edge-engine.test.mjs"
+      ],
+      "limitations": "Motor e guards prontos; dados reais e projeto hospedado pendentes.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "ONL-06",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "submit-run verificado com motor oficial",
+      "priority": "P0",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "backend-qualidade",
+      "state": "VALIDATED",
+      "files": [
+        "supabase/functions/submit-run/index.ts"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/edge-engine.test.mjs"
+      ],
+      "evidence": [
+        "tests/edge-engine.test.mjs"
+      ],
+      "limitations": "Reconciliado: engine_bundle_not_embedded não é mais retornado; motor embarcado e testado.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "ONL-07",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Projeto hospedado/SMTP/OTP",
+      "priority": "P0",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "backend-qualidade",
+      "state": "BLOCKED",
+      "files": [],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "Depende de conta/projeto autorizado; nunca criado nesta frente.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aguardar decisão/conta externa."
+    },
+    {
+      "id": "ONL-08",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Privacidade/LGPD (exportação/exclusão)",
+      "priority": "P0",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "backend-qualidade",
+      "state": "PARTIAL",
+      "files": [
+        "docs/online/security.md"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/supabase-security.test.mjs"
+      ],
+      "evidence": [
+        "tests/supabase-security.test.mjs"
+      ],
+      "limitations": "Documentado; funções de exportação/exclusão não implementadas.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "ONL-09",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Modo visitante sem rede",
+      "priority": "P0",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "backend-qualidade",
+      "state": "VALIDATED",
+      "files": [
+        "src/services/client.js"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/services.test.mjs"
+      ],
+      "evidence": [
+        "tests/services.test.mjs"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "ONL-10",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Anti-cheat de venue no submit-run",
+      "priority": "P0",
+      "dependencies": [
+        "ONL-06"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "backend-qualidade",
+      "state": "VALIDATED",
+      "files": [
+        "supabase/functions/submit-run/index.ts"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/supabase-security.test.mjs"
+      ],
+      "evidence": [
+        "tests/supabase-security.test.mjs"
+      ],
+      "limitations": "Teste negativo em Node com dublê + SQL; HTTP real depende de Deno/serviço.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "ONL-11",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Versionamento por catalog_hash/phases_hash",
+      "priority": "P0",
+      "dependencies": [
+        "ONL-06"
+      ],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "backend-qualidade",
+      "state": "VALIDATED",
+      "files": [
+        "supabase/functions/submit-run/index.ts",
+        "supabase/functions/start-run/index.ts",
+        "tools/online/register-game-version.mjs"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/supabase-security.test.mjs"
+      ],
+      "evidence": [
+        "tests/supabase-security.test.mjs"
+      ],
+      "limitations": "Linhas legadas com hash nulo aceitas;Não há projeto remoto.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "ONL-12",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Serialização de recompensas por user_id",
+      "priority": "P0",
+      "dependencies": [
+        "ONL-06"
+      ],
+      "issue": 16,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "backend-qualidade",
+      "state": "VALIDATED",
+      "files": [
+        "supabase/migrations/0005_rewards_serialization.sql"
+      ],
+      "commits": [],
+      "tests": [
+        "supabase/tests/security.sql"
+      ],
+      "evidence": [
+        "supabase/tests/security.sql"
+      ],
+      "limitations": "Concorrência entre sessões reais depende de QA hospedado.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "ONL-13",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Categorias de ranking e custos separados",
+      "priority": "P0",
+      "dependencies": [],
+      "issue": 16,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "backend-qualidade",
+      "state": "VALIDATED",
+      "files": [
+        "src/services/rankings.js",
+        "docs/online/rewards.md"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/supabase-security.test.mjs"
+      ],
+      "evidence": [
+        "tests/supabase-security.test.mjs"
+      ],
+      "limitations": "Categoria empresarial falha fechada até RPC validada.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "ONL-14",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Documentação de segurança e teste SQL A/B/anon",
+      "priority": "P0",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "backend-qualidade",
+      "state": "VALIDATED",
+      "files": [
+        "docs/online/security.md",
+        "supabase/tests/security.sql"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/supabase-security.test.mjs"
+      ],
+      "evidence": [
+        "tests/supabase-security.test.mjs"
+      ],
+      "limitations": "Auditoria de segredos local; hospedado pendente.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "ONL-15",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Matriz global de requisitos",
+      "priority": "P0",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "backend-qualidade",
+      "state": "VALIDATED",
+      "files": [
+        "docs/planejamento/master-requirements.json",
+        "docs/planejamento/master-requirements.md"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/supabase-security.test.mjs"
+      ],
+      "evidence": [
+        "tests/supabase-security.test.mjs"
+      ],
+      "limitations": "Consolida prompts/issues/backlog; sem INTEGRATED sem merge.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "AUT-01",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Supervisor com lock/timeout/checkpoint",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "tools/autonomy/"
+      ],
+      "commits": [],
+      "tests": [
+        "tools/autonomy/test-supervisor.ps1"
+      ],
+      "evidence": [
+        "tools/autonomy/test-supervisor.ps1"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "AUT-02",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Backlog reabastecido",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "homologacao/backlog.json"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "77 tarefas rastreadas nesta matriz.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "AUT-03",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Retomada real com executor",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "tools/autonomy/"
+      ],
+      "commits": [],
+      "tests": [
+        "homologacao/evidencias/autonomy-test.json"
+      ],
+      "evidence": [
+        "homologacao/evidencias/autonomy-test.json"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "AUT-04",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Reativar supervisor com backlog granular",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "RUNNING",
+      "files": [
+        "tools/autonomy/"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "Executor real é OpenCode; Claude Code sem auth válida.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "QA-01",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Testes Node",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "tests/"
+      ],
+      "commits": [],
+      "tests": [
+        "npm test"
+      ],
+      "evidence": [
+        "npm test"
+      ],
+      "limitations": "459 antes desta frente; contagem final registrada no relatório do subagente.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "QA-02",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "QA navegador",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "tests/e2e/"
+      ],
+      "commits": [],
+      "tests": [
+        "qa_*.py"
+      ],
+      "evidence": [
+        "qa_*.py"
+      ],
+      "limitations": "483 verificações no checkpoint.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "QA-03",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Screenshots reais",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PARTIAL",
+      "files": [
+        "homologacao/evidencias/"
+      ],
+      "commits": [],
+      "tests": [
+        "qa_board.py"
+      ],
+      "evidence": [
+        "qa_board.py"
+      ],
+      "limitations": "Nem toda mecânica nova tem captura.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Implementar e validar com teste antes de promover estado."
+    },
+    {
+      "id": "QA-04",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Portal atualizado",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "homologacao/index.html"
+      ],
+      "commits": [],
+      "tests": [
+        "qa_portal.py"
+      ],
+      "evidence": [
+        "qa_portal.py"
+      ],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "QA-05",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "Pacote/ZIP de homologação",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "release-homologacao/"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "QA-06",
+      "origin": [
+        "docs/entrega/MATRIZ-GLOBAL.md",
+        "CLAUDE.md"
+      ],
+      "feature": "PR único #30",
+      "priority": "P2",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "docs/entrega/PR-UNICO.md"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "PR aberto para revisão; sem merge.",
+      "acceptance": "Código + teste + evidência registrada; sem merge nesta branch.",
+      "next_action": "Aprovação/revisão do Wesley; integração futura em PR pequeno."
+    },
+    {
+      "id": "PROMPT-01",
+      "origin": [
+        "tools/autonomy/resume-prompt.md",
+        "docs/contratos/integracao-eddy.md",
+        "CLAUDE.md",
+        "prompt do orquestrador"
+      ],
+      "feature": "Constituição do ecossistema: ler MASTER-AGENT, índice de agentes e skills; validar empiricamente",
+      "priority": "P0",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "D:/drive/ia/.ecosystem/MASTER-AGENT.md"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "Aplicado nesta frente.",
+      "acceptance": "Requisito rastreável com estado e próxima ação.",
+      "next_action": "Manter evidência atualizada."
+    },
+    {
+      "id": "PROMPT-02",
+      "origin": [
+        "tools/autonomy/resume-prompt.md",
+        "docs/contratos/integracao-eddy.md",
+        "CLAUDE.md",
+        "prompt do orquestrador"
+      ],
+      "feature": "Frente P0/P7: backend/qualidade sem criar projeto hospedado, sem rede remota e sem credenciais",
+      "priority": "P0",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "docs/online/external-supabase.md"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/supabase-security.test.mjs"
+      ],
+      "evidence": [],
+      "limitations": "Nenhuma chamada remota foi feita.",
+      "acceptance": "Requisito rastreável com estado e próxima ação.",
+      "next_action": "Manter evidência atualizada."
+    },
+    {
+      "id": "PROMPT-03",
+      "origin": [
+        "tools/autonomy/resume-prompt.md",
+        "docs/contratos/integracao-eddy.md",
+        "CLAUDE.md",
+        "prompt do orquestrador"
+      ],
+      "feature": "Não fazer commit/push e não mesclar; #26 não integrada",
+      "priority": "P0",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "docs/entrega/PR-UNICO.md"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "git log --all --contains confirma que os commits da homologação não estão na main.",
+      "acceptance": "Requisito rastreável com estado e próxima ação.",
+      "next_action": "Manter evidência atualizada."
+    },
+    {
+      "id": "PROMPT-04",
+      "origin": [
+        "tools/autonomy/resume-prompt.md",
+        "docs/contratos/integracao-eddy.md",
+        "CLAUDE.md",
+        "prompt do orquestrador"
+      ],
+      "feature": "Decisão Wesley: Modo Carreira e Modo Livre",
+      "priority": "P0",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PARTIAL",
+      "files": [
+        "docs/contratos/integracao-eddy.md"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "Carreira existe; Modo Livre (sem pontuação) ainda não foi entregue.",
+      "acceptance": "Requisito rastreável com estado e próxima ação.",
+      "next_action": "Concluir integração com o agente responsável."
+    },
+    {
+      "id": "PROMPT-05",
+      "origin": [
+        "tools/autonomy/resume-prompt.md",
+        "docs/contratos/integracao-eddy.md",
+        "CLAUDE.md",
+        "prompt do orquestrador"
+      ],
+      "feature": "Tutorial com slides e quiz por etapa A1–A8",
+      "priority": "P0",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "PARTIAL",
+      "files": [
+        "src/data/slides.js",
+        "src/data/quiz.js"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "Arquivos em integração por outro agente; não editados por esta frente.",
+      "acceptance": "Requisito rastreável com estado e próxima ação.",
+      "next_action": "Concluir integração com o agente responsável."
+    },
+    {
+      "id": "PROMPT-06",
+      "origin": [
+        "tools/autonomy/resume-prompt.md",
+        "docs/contratos/integracao-eddy.md",
+        "CLAUDE.md",
+        "prompt do orquestrador"
+      ],
+      "feature": "Matriz global com ID/origem/prioridade/dependências/issue/branch/agente/estado/arquivos/commits/testes/evidências/limitações/aceite/próxima ação",
+      "priority": "P0",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestradora",
+      "state": "VALIDATED",
+      "files": [
+        "docs/planejamento/master-requirements.json",
+        "docs/planejamento/master-requirements.md"
+      ],
+      "commits": [],
+      "tests": [],
+      "evidence": [],
+      "limitations": "Estados restritos ao conjunto exigido; nenhum INTEGRATED sem merge.",
+      "acceptance": "Requisito rastreável com estado e próxima ação.",
+      "next_action": "Manter evidência atualizada."
+    },
+    {
+      "id": "PROMPT-07",
+      "origin": [
+        "tools/autonomy/resume-prompt.md",
+        "docs/contratos/integracao-eddy.md",
+        "CLAUDE.md",
+        "prompt do orquestrador"
+      ],
+      "feature": "Homologação: npm test verde e build-edge-engine --check",
+      "priority": "P0",
+      "dependencies": [],
+      "issue": null,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "backend-qualidade",
+      "state": "VALIDATED",
+      "files": [
+        "package.json"
+      ],
+      "commits": [],
+      "tests": [
+        "npm test",
+        "node tools/homologacao/build-edge-engine.mjs --check"
+      ],
+      "evidence": [],
+      "limitations": "Bundle regenerado porque outros agentes alteraram src/ durante a frente.",
+      "acceptance": "Requisito rastreável com estado e próxima ação.",
+      "next_action": "Manter evidência atualizada."
+    },
+    {
+      "id": "MR-ISS-26",
+      "origin": [
+        "docs/planejamento/github-issues-matrix.md",
+        "homologacao/issues.json",
+        "git log/branch --contains"
+      ],
+      "feature": "Lote 1 (45 itens + F5–F10) — auditoria e integração",
+      "priority": "P0",
+      "dependencies": [],
+      "issue": 26,
+      "branch": "eddy/homologacao-expansao",
+      "agent": "backend-qualidade",
+      "state": "VALIDATED",
+      "files": [
+        "src/data/equipment-extra-a.js",
+        "src/data/campaign2.js",
+        "tests/campaign2.test.mjs"
+      ],
+      "commits": [],
+      "tests": [
+        "tests/campaign2.test.mjs",
+        "tests/edge-engine.test.mjs"
+      ],
+      "evidence": [
+        "RELATORIO-FINAL.md",
+        "git branch -a --contains bfd8946"
+      ],
+      "limitations": "Implementado e validado na homologação; NÃO integrado na main. A matriz antiga dizia \"Integrado\" na main, o que o histórico Git desmente.",
+      "acceptance": "Código, teste e QA na branch; aprovação do Wesley para integração.",
+      "next_action": "Aprovação do Wesley e PR pequeno para a main; não fechar #26 antes do merge."
+    }
+  ]
+}

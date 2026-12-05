@@ -1,0 +1,312 @@
+// Lote de campanha C13–C18: seis produções próprias que continuam a campanha depois de C12.
+// Vive fora de BRIEFINGS como CAMPAIGN2/CAMPAIGN3: entra em ALL_PHASES depois de CAMPAIGN3.
+// Só usa equipamentos, portas, roles e checks que já existem no catálogo.
+// Eixos didáticos (um por fase, sem repetir a assinatura de equipamentos das fases antigas):
+//  C13 documentário em externa: câmera mirrorless por SDI, captura SDI→USB, shotgun, gimbal e gravação de backup
+//  C14 cozinha ao vivo: câmera suspensa em slider, três câmeras HDMI, playback de receitas, GC e monitor 4K
+//  C15 arena de e-sports 2: placas de captura HDMI e SDI, replay, in-ear, intercom e tally
+//  C16 congresso híbrido: palestrante remoto por decoder, stagebox de 16 canais, PA em caixas com link
+//  C17 casamento ao ar livre: gerador próprio, modem de bonding e três câmeras (uma cinema em SDI)
+//  C18 show de comédia: mesa SDI com matriz HDMI no programa, telão do clube e gravação da câmera
+export const CAMPAIGN4 = [
+  {
+    id: 'c13-documentario-campo',
+    title: 'C13 · Documentário e entrevista em externa',
+    chapter: 'Televisão',
+    client: 'Produtora Olhar Nômade · documentário de campo',
+    minLevel: 20,
+    requires: ['c12-podcast-ifb'],
+    budget: 4200,
+    stars: { efficiency: 1.05, mistakes: 0 },
+    venue: ['local-tomada', 'local-internet'],
+    summary: 'Diária de documentário numa comunidade rural: entrevista sentada e caminhadas com a personagem. Duas câmeras pequenas, sendo uma mirrorless presa no gimbal, microfone shotgun na varanda, monitor de campo e uma gravação de backup da câmera principal. A equipe vai leve: o corte e a transmissão saem de um notebook de produção.',
+    rundown: [
+      ['08:00', 'Chegada', 'Equipe monta o set na varanda, confere baterias e o monitor de campo.'],
+      ['08:30', 'Entrevista', 'A personagem fala sentada; o shotgun pega a voz e a mirrorless mantém o plano médio.'],
+      ['09:30', 'Caminhada', 'A câmera vai no gimbal acompanhando a personagem pelo terreno.'],
+      ['10:30', 'Cenas de apoio', 'Detalhes das mãos e do ambiente, com a segunda câmera em plano fechado.'],
+      ['11:00', 'Saída do ar', 'Entrevista encerrada, backup conferido e equipamento guardado.']
+    ],
+    notes: [
+      'A câmera mirrorless profissional sai em SDI. Uma captura SDI→USB leva a imagem até o notebook de produção sem placa PCIe.',
+      'A mesma câmera tem saída HDMI livre: use no gravador SDI/HDMI como backup da entrevista, fora do caminho da live.',
+      'O shotgun não transmite sozinho: entra numa interface de áudio de 2 canais, que manda o áudio por USB para o notebook.',
+      'O monitor de campo funciona a pilha e recebe uma cópia do programa pelo distribuidor HDMI. Ele não precisa de tomada.',
+      'O notebook de produção já tem encoder integrado e sai em RJ45 para a internet do local. Não compre um encoder separado para esta diária.',
+      'São 6 equipamentos na energia e o local libera 3 tomadas: uma régua resolve os três equipamentos extras.',
+      'A produtora reservou $ 4.200 para a diária. Cabos, equipamentos e equipe precisam caber na verba.'
+    ],
+    requirements: [
+      { id: 'cams', label: 'Câmera chegando no ar', check: { type: 'reach', role: 'camera', min: 1 }, hint: 'A mirrorless é a câmera principal do documentário. Leve o SDI dela até a captura e o USB até o notebook.' },
+      { id: 'mirrorless', label: 'Câmera mirrorless na entrevista', check: { type: 'reach', role: 'camera-mirrorless', min: 1 }, hint: 'A mirrorless profissional aceita lente e tem saída SDI para a captura. Não esqueça de encaixar a lente.' },
+      { id: 'sdi', label: 'Câmera chegando por SDI', check: { type: 'via', role: 'camera', cable: 'sdi', min: 1 }, hint: 'Use a saída SDI da mirrorless para a captura SDI→USB. HDMI direto no notebook não teria entrada.' },
+      { id: 'shotgun', label: 'Shotgun da entrevista no ar', check: { type: 'reach', role: 'mic-shotgun', min: 1 }, hint: 'O shotgun vai num canal da interface de áudio; a interface entra por USB no notebook.' },
+      { id: 'mics', label: 'Microfone no ar', check: { type: 'reach', role: 'mic', min: 1 }, hint: 'A voz da personagem precisa chegar ao notebook e seguir para a transmissão.' },
+      { id: 'backup', label: 'Backup da câmera no gravador', check: { type: 'shows', role: 'recorder', source: 'camera', min: 1 }, hint: 'Ligue a saída HDMI livre da mirrorless no gravador SDI/HDMI. A gravação fica fora do caminho da live.' },
+      { id: 'monitor', label: 'Monitor de campo com o programa', check: { type: 'shows', role: 'monitor', source: 'mixer', min: 1 }, hint: 'O notebook manda o programa para o distribuidor HDMI, que alimenta o monitor de campo. Ligue a pilha no monitor.' },
+      { id: 'mixer', label: 'Corte no notebook de produção', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'O notebook junta a câmera e o áudio e transmite pela rede.' },
+      { id: 'encoder', label: 'Programa saindo pelo encoder', check: { type: 'through', role: 'mixer', via: 'encoder', min: 1 }, hint: 'O notebook entrega o programa ao encoder HDMI, e só o encoder vai para a internet. Nada de rede saindo do notebook.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Notebook, câmera, gravador, interface, distribuidor e encoder pedem energia; o monitor de campo pede pilha.' },
+      { id: 'tripe', label: 'Um apoio por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'A câmera passa boa parte da diária no gimbal, que conta como apoio de câmera.' },
+      { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa acompanhar a entrevista e cortar para a caminhada.' },
+      { id: 'camera-op', label: 'Cinegrafista contratado', check: { type: 'count', role: 'camera-operator', min: 1 }, hint: 'O gimbal precisa de alguém operando, não fica sozinho.' },
+      { id: 'audio', label: 'Técnico de áudio contratado', check: { type: 'count', role: 'audio-tech', min: 1 }, hint: 'Shotgun, interface e backup de áudio: alguém precisa conferir o ganho em externa.' },
+      { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'A diária é pequena: use o notebook com encoder integrado e uma captura USB em vez de placas PCIe.' }
+    ]
+  },
+  {
+    id: 'c14-cozinha-ao-vivo',
+    title: 'C14 · Cozinha ao vivo com câmera suspensa',
+    chapter: 'Televisão',
+    client: 'Canal Sabor em Casa · programa ao vivo',
+    minLevel: 21,
+    requires: ['c13-documentario-campo'],
+    budget: 7000,
+    stars: { efficiency: 1.05, mistakes: 0 },
+    venue: ['local-tomada', 'local-tomada-palco', 'local-internet'],
+    summary: 'Programa de culinária de 1h30, ao vivo do estúdio-cozinha. Uma câmera PTZ no plano geral, uma mirrorless no close do prato e uma POV suspensa no slider olhando a bancada. O chef e a convidada usam lapela e headset, o shotgun pega o som da panela, e o programa roda receitas do servidor de playback com o GC mostrando o nome do prato.',
+    rundown: [
+      ['18:00', 'Abertura', 'Vinheta de receita do servidor de playback e o nome do prato no GC.'],
+      ['18:05', 'Mise en place', 'A PTZ abre o plano da cozinha e a POV suspensa mostra os ingredientes na bancada.'],
+      ['18:25', 'Preparo', 'O chef narra e a convidada responde; o operador alterna close e plano geral.'],
+      ['19:10', 'Finalização', 'O prato pronto entra em close; o GC troca o nome da receita.'],
+      ['19:30', 'Despedida', 'Degustação, cartela final e saída do ar.']
+    ],
+    notes: [
+      'A POV fica suspensa no slider sobre a bancada: é ela que mostra a panela e o prato por cima, sem ocupar o plano do chef.',
+      'São três fontes HDMI no corte: PTZ, mirrorless e POV. A mesa de 12 entradas HDMI sobra para o playback e o GC.',
+      'O servidor de playback roda as vinhetas de receita; o GC gera o nome do prato e a lista de ingredientes. Os dois entram como fontes HDMI.',
+      'O áudio tem quatro canais: lapela do chef, headset da convidada, shotgun para o som da panela e ambiente para a cozinha. Todos vão para a mesa digital de 12 canais.',
+      'A saída master da mesa vai para o corte; o programa sai do switcher em HDMI para o encoder separado e só ele vai para a internet.',
+      'O estúdio libera 3 tomadas e a cozinha do palco libera 4. São 9 equipamentos na energia: duas réguas dão conta.',
+      'O canal paga $ 7.000 pelo programa. Equipamentos, cabos e equipe precisam caber na verba.'
+    ],
+    requirements: [
+      { id: 'cams', label: '3 câmeras chegando no ar', check: { type: 'reach', role: 'camera', min: 3 }, hint: 'PTZ no plano geral, mirrorless no close e POV suspensa na bancada: três fontes no corte.' },
+      { id: 'ptz', label: 'PTZ no plano geral', check: { type: 'reach', role: 'camera-ptz', min: 1 }, hint: 'A PTZ cobre a cozinha inteira sem cinegrafista no meio do set.' },
+      { id: 'pov', label: 'POV suspensa na bancada', check: { type: 'reach', role: 'camera-pov', min: 1 }, hint: 'A POV olha a panela por cima. Ela sai em HDMI e precisa de um apoio no slider.' },
+      { id: 'playback', label: 'Receitas no ar', check: { type: 'reach', role: 'playback', min: 1 }, hint: 'O servidor de playback entra numa entrada HDMI do corte.' },
+      { id: 'gc', label: 'GC com o nome do prato', check: { type: 'reach', role: 'graphics', min: 1 }, hint: 'O gerador de caracteres é uma fonte HDMI: ligue a saída dele no corte.' },
+      { id: 'mics', label: '4 microfones no ar', check: { type: 'reach', role: 'mic', min: 4 }, hint: 'Chef, convidada, panela e ambiente: quatro canais chegando na transmissão.' },
+      { id: 'lapel', label: 'Lapela do chef no ar', check: { type: 'reach', role: 'mic-lapel', min: 1 }, hint: 'A lapela deixa o chef com as mãos livres para cozinhar.' },
+      { id: 'headset', label: 'Headset da convidada no ar', check: { type: 'reach', role: 'mic-headset', min: 1 }, hint: 'O headset da convidada entra em outro canal da mesa digital.' },
+      { id: 'mixer', label: 'Corte no switcher', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'O switcher junta as três câmeras, o playback, o GC e o áudio da mesa.' },
+      { id: 'encoder', label: 'Programa indo pelo encoder separado', check: { type: 'through', role: 'mixer', via: 'encoder', min: 1 }, hint: 'O switcher manda o programa em HDMI para o encoder; só o encoder vai para a internet.' },
+      { id: 'mv', label: 'Monitor com o programa', check: { type: 'monitor' }, hint: 'Ligue o monitor 4K numa saída HDMI do switcher para acompanhar o plano e o GC.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Switcher, encoder, 3 câmeras, playback, GC, monitor e mesa pedem energia; duas réguas cobrem as tomadas.' },
+      { id: 'tripe', label: 'Um apoio por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'São três câmeras: dois tripés e o slider da POV contam como apoio.' },
+      { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa alternar plano geral, close e câmera suspensa durante o preparo.' },
+      { id: 'ptz-op', label: 'Operador de PTZ contratado', check: { type: 'count', role: 'ptz-operator', min: 1 }, hint: 'A PTZ muda de enquadramento ao vivo: alguém precisa controlar os presets.' },
+      { id: 'audio', label: 'Técnico de áudio contratado', check: { type: 'count', role: 'audio-tech', min: 1 }, hint: 'Quatro microfones e a mesa digital: o áudio da cozinha precisa de alguém dedicado.' },
+      { id: 'video', label: 'Técnico de vídeo contratado', check: { type: 'count', role: 'video-tech', min: 1 }, hint: 'Playback, GC, encoder e monitor: alguém confere o vídeo antes de ir ao ar.' },
+      { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'O switcher HDMI de 12 entradas resolve tudo sem placa de captura; o dinheiro vai para câmeras, playback e equipe.' }
+    ]
+  },
+  {
+    id: 'c15-arena-esports-2',
+    title: 'C15 · Arena de e-sports com replay e telão',
+    chapter: 'Esportes',
+    client: 'Liga Nexus · final presencial',
+    minLevel: 22,
+    requires: ['c14-cozinha-ao-vivo'],
+    budget: 12500,
+    stars: { efficiency: 1.05, mistakes: 0 },
+    venue: ['local-tomada', 'local-tomada-palco', 'local-internet'],
+    summary: 'Final presencial de e-sports em arena, com quatro computadores de jogo na mesa dos jogadores, dois casters e uma câmera POV no telão da plateia. O corte recebe os game feeds por HDMI e as câmeras por SDI, grava o lance no servidor de replay, mostra o placar no GC e leva o programa para o painel de LED e para a live. A equipe usa intercom e tally.',
+    rundown: [
+      ['14:00', 'Abertura', 'Cartela da liga no painel de LED e escalação dos times no GC.'],
+      ['14:10', 'Série 1', 'Os quatro game feeds entram no corte; a câmera POV pega a reação dos jogadores.'],
+      ['15:00', 'Replay do lance', 'O servidor de replay devolve o melhor momento para o corte e para o telão.'],
+      ['16:30', 'Série 2', 'O operador alterna game feed, câmera dos casters e replay; o placar muda no GC.'],
+      ['18:00', 'Premiação', 'Discurso dos vencedores, GC final e saída do ar.']
+    ],
+    notes: [
+      'São quatro computadores de jogo: cada um entra numa entrada HDMI da placa de captura de 8 canais dentro do computador de corte.',
+      'A câmera broadcast tem duas saídas SDI: uma vai para a placa SDI do corte e a outra para o servidor de replay gravar o lance.',
+      'O servidor de replay devolve o lance em SDI para o corte. O GC de dois canais entra por HDMI com o placar.',
+      'O computador de corte tem duas saídas HDMI: uma passa por um distribuidor e alimenta o encoder e o painel de LED; a outra vai direto no monitor multiview.',
+      'O áudio tem dois headsets dos casters, um shotgun para a narração de arena e um microfone ambiente para a plateia. A mesa digital manda a mixagem por USB.',
+      'O retorno dos casters é in-ear: a segunda saída XLR da mesa alimenta o transmissor de 2 canais, e cada receptor de cinto usa uma pilha.',
+      'A comunicação da equipe não entra no programa: intercom para a house mix e tally para acender a câmera que está no ar.',
+      'A arena libera 3 tomadas na house mix e 4 no palco, além da internet. São 18 equipamentos na energia: quatro réguas e as tomadas diretas dão conta.',
+      'A liga reservou $ 12.500 para a final. Equipamentos, cabos e equipe precisam caber na verba.'
+    ],
+    requirements: [
+      { id: 'cams', label: '3 câmeras chegando no ar', check: { type: 'reach', role: 'camera', min: 3 }, hint: 'Broadcast nos casters, PTZ na mesa e POV na reação dos jogadores.' },
+      { id: 'broadcast', label: 'Câmera broadcast na arena', check: { type: 'reach', role: 'camera-broadcast', min: 1 }, hint: 'A câmera de ombro tem duas saídas SDI e aguenta a final inteira.' },
+      { id: 'replay', label: 'Replay no ar', check: { type: 'reach', role: 'replay', min: 1 }, hint: 'A saída SDI do servidor de replay entra na placa SDI do computador de corte.' },
+      { id: 'replay-in', label: 'Replay recebendo câmera', check: { type: 'shows', role: 'replay', source: 'camera', min: 1 }, hint: 'Use a segunda saída SDI da câmera broadcast no servidor de replay. Sem câmera nele, não há lance gravado.' },
+      { id: 'gc', label: 'GC de placar no ar', check: { type: 'reach', role: 'graphics', min: 1 }, hint: 'O GC de dois canais é uma fonte HDMI do corte.' },
+      { id: 'led', label: 'Programa no painel de LED', check: { type: 'shows', role: 'screen', source: 'mixer', min: 1 }, hint: 'O painel de LED mostra o programa que sai do distribuidor HDMI do computador de corte.' },
+      { id: 'mics', label: '4 microfones no ar', check: { type: 'reach', role: 'mic', min: 4 }, hint: 'Dois casters, narração de arena e plateia: quatro canais na mesa digital.' },
+      { id: 'casters', label: '2 headsets dos casters no ar', check: { type: 'reach', role: 'mic-headset', min: 2 }, hint: 'Cada caster usa um headset, cada um num canal da mesa.' },
+      { id: 'amb', label: 'Plateia no ar', check: { type: 'reach', role: 'mic-ambient', min: 1 }, hint: 'O microfone ambiente pega a reação da arena e entra na mesa.' },
+      { id: 'returns', label: 'Retorno nos 2 in-ears', check: { type: 'fed', role: 'headphone', min: 2 }, hint: 'A mesa manda a segunda saída XLR para o transmissor in-ear de 2 canais; cada receptor de cinto precisa de pilha.' },
+      { id: 'comm', label: 'Intercom da equipe', check: { type: 'count', role: 'intercom', min: 1 }, hint: 'A central de intercom fala com a house mix sem passar pelo programa.' },
+      { id: 'tally', label: 'Tally das câmeras', check: { type: 'count', role: 'tally', min: 1 }, hint: 'A central de tally acende a luz da câmera que está no ar.' },
+      { id: 'mixer', label: 'Corte no computador', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'O computador de corte recebe game feeds e câmeras e entrega o programa ao encoder.' },
+      { id: 'encoder', label: 'Programa indo pelo encoder separado', check: { type: 'through', role: 'mixer', via: 'encoder', min: 1 }, hint: 'O computador manda o programa em HDMI para o encoder; só o encoder vai para a internet.' },
+      { id: 'mv', label: 'Multiview para o operador', check: { type: 'monitor' }, hint: 'Ligue o monitor multiview na segunda saída HDMI do computador de corte.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'House mix e palco somam 18 equipamentos na energia: use quatro réguas e as tomadas diretas.' },
+      { id: 'tripe', label: 'Um apoio por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Broadcast, PTZ e POV: três câmeras, três tripés.' },
+      { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém alterna game feed, câmeras e replay durante as séries.' },
+      { id: 'replay-op', label: 'Operador de replay contratado', check: { type: 'count', role: 'operator-replay', min: 1 }, hint: 'O replay precisa de alguém escolhendo e executando o lance.' },
+      { id: 'gc-op', label: 'Operador de GC contratado', check: { type: 'count', role: 'operator-gc', min: 1 }, hint: 'Placar e nome dos jogadores mudam ao vivo.' },
+      { id: 'audio', label: 'Técnico de áudio contratado', check: { type: 'count', role: 'audio-tech', min: 1 }, hint: 'Quatro microfones, in-ear e mesa digital: o áudio precisa de alguém dedicado.' },
+      { id: 'video', label: 'Técnico de vídeo contratado', check: { type: 'count', role: 'video-tech', min: 1 }, hint: 'Placas, SDI, LED e tally: alguém confere a infraestrutura de vídeo.' },
+      { id: 'coord', label: 'Coordenador técnico contratado', check: { type: 'count', role: 'coordinator', min: 1 }, hint: 'Arena, palco e house mix em pontos diferentes pedem alguém comandando a equipe.' },
+      { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'As placas de captura substituem switchers caros; o dinheiro vai para replay, LED, áudio e equipe.' }
+    ]
+  },
+  {
+    id: 'c16-congresso-hibrido',
+    title: 'C16 · Congresso híbrido com palestrante remoto',
+    chapter: 'Eventos sociais e corporativos',
+    client: 'Federação de Inovação · plenária híbrida',
+    minLevel: 24,
+    requires: ['c15-arena-esports-2'],
+    budget: 8500,
+    stars: { efficiency: 1.05, mistakes: 0 },
+    venue: ['local-tomada', 'local-tomada-palco', 'local-internet'],
+    summary: 'Plenária de 3 horas com metade do público no auditório e um palestrante remoto entrando por vídeo. A câmera do fundo vai de SDI, a PTZ cobre o palco, o decoder devolve o palestrante remoto em HDMI e o notebook roda os slides. O stagebox recolhe os microfones do palco, o PA do auditório usa caixas ativas com link e a gravação de áudio fica separada da live.',
+    rundown: [
+      ['08:00', 'Abertura', 'Cartela do congresso e chamada para a plenária híbrida.'],
+      ['08:10', 'Palestrante remoto', 'O decoder entrega o vídeo do palestrante no corte; o áudio dele entra na mesa.'],
+      ['09:00', 'Mesa-redonda', 'Três convidados no palco; a PTZ fecha em quem fala e a câmera do fundo mantém o plano geral.'],
+      ['10:00', 'Perguntas', 'O microfone ambiente pega as perguntas da plateia e o retorno do PA ajuda quem está no palco.'],
+      ['11:00', 'Encerramento', 'Agradecimento, cartela final e saída do ar.']
+    ],
+    notes: [
+      'O palestrante remoto chega pela internet e é devolvido em HDMI pelo decoder. Ligue o decoder no corte como qualquer fonte de vídeo.',
+      'O decoder precisa de rede: o roteador do local distribui o link e entrega um cabo de rede para ele. O mesmo roteador não carrega o programa.',
+      'O stagebox de 16 canais recolhe púlpito, lapelas e microfone com fio no palco e sobe quatro grupos XLR até a mesa digital de 32 canais.',
+      'A mesa digital tem seis saídas: a primeira vai para o corte, a segunda para o distribuidor que alimenta as duas caixas ativas do PA e o gravador.',
+      'As caixas ativas de 12" têm saída de link: a segunda caixa recebe o áudio da primeira, sem precisar de outro distribuidor.',
+      'O telão mostra o programa pelo projetor; o monitor do operador é SDI e recebe a saída SDI do switcher híbrido.',
+      'O auditório libera 3 tomadas na house mix e 4 no palco. São 16 equipamentos na energia: três réguas e as tomadas diretas dão conta.',
+      'A federação paga $ 8.500 pela plenária. Equipamentos, cabos e equipe precisam caber na verba.'
+    ],
+    requirements: [
+      { id: 'cams', label: '2 câmeras chegando no ar', check: { type: 'reach', role: 'camera', min: 2 }, hint: 'A câmera do fundo pega o palco inteiro e a PTZ fecha nos convidados.' },
+      { id: 'sdi', label: 'Câmera do fundo chegando por SDI', check: { type: 'via', role: 'camera', cable: 'sdi', min: 1 }, hint: 'A câmera do fundo está a mais de 20 m: use a saída SDI da mirrorless profissional direto no switcher híbrido.' },
+      { id: 'remote', label: 'Palestrante remoto no ar', check: { type: 'reach', role: 'decoder', min: 1 }, hint: 'O decoder recebe a rede do roteador e entrega o palestrante em HDMI para o corte.' },
+      { id: 'slides', label: 'Slides no ar', check: { type: 'reach', role: 'slides', min: 1 }, hint: 'O notebook de slides entra em outra entrada HDMI do switcher.' },
+      { id: 'mics', label: '3 microfones do palco no ar', check: { type: 'reach', role: 'mic', min: 3 }, hint: 'Púlpito e duas lapelas chegam ao stagebox e sobem para a mesa.' },
+      { id: 'amb', label: 'Perguntas da plateia no ar', check: { type: 'reach', role: 'mic-ambient', min: 1 }, hint: 'O microfone ambiente apontado para a plateia entra na mesa.' },
+      { id: 'pa', label: 'Plateia ouvindo pelo PA', check: { type: 'fed', role: 'pa-speaker', min: 2 }, hint: 'A segunda saída da mesa passa pelo distribuidor e alimenta as duas caixas ativas; a segunda recebe o link da primeira.' },
+      { id: 'rec-audio', label: 'Gravação em áudio da plenária', check: { type: 'fed', role: 'audio-recorder', min: 1 }, hint: 'O gravador recebe uma saída do distribuidor, fora do caminho da live.' },
+      { id: 'telao', label: 'Programa no telão do auditório', check: { type: 'shows', role: 'screen', source: 'mixer', min: 1 }, hint: 'O projetor mostra o programa. Ligue uma saída HDMI do switcher nele.' },
+      { id: 'mixer', label: 'Corte no switcher híbrido', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'O switcher híbrido recebe SDI da câmera do fundo e HDMI da PTZ, do decoder e do notebook.' },
+      { id: 'encoder', label: 'Programa indo pelo encoder separado', check: { type: 'through', role: 'mixer', via: 'encoder', min: 1 }, hint: 'O switcher manda o programa em HDMI para o encoder; só o encoder vai para a internet.' },
+      { id: 'mv', label: 'Monitor do operador', check: { type: 'monitor' }, hint: 'Ligue o monitor SDI numa saída SDI do switcher.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'House mix e palco somam 16 equipamentos: três réguas, duas no palco e uma na house mix.' },
+      { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Duas câmeras, dois tripés.' },
+      { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém alterna palco, plateia e palestrante remoto durante a plenária.' },
+      { id: 'audio', label: 'Técnico de áudio contratado', check: { type: 'count', role: 'audio-tech', min: 1 }, hint: 'Stagebox, PA, retorno e gravação: o áudio híbrido precisa de alguém dedicado.' },
+      { id: 'video', label: 'Técnico de vídeo contratado', check: { type: 'count', role: 'video-tech', min: 1 }, hint: 'SDI, decoder, switcher e monitor: alguém confere os caminhos de vídeo.' },
+      { id: 'coord', label: 'Coordenador técnico contratado', check: { type: 'count', role: 'coordinator', min: 1 }, hint: 'Palestrante remoto e plenária presencial ao mesmo tempo pedem coordenação.' },
+      { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'O stagebox e o decoder pesam; não superdimensione as câmeras nem o vídeo.' }
+    ]
+  },
+  {
+    id: 'c17-casamento-externo',
+    title: 'C17 · Casamento ao ar livre com energia própria',
+    chapter: 'Eventos sociais e corporativos',
+    client: 'Família Albuquerque · cerimônia no campo',
+    minLevel: 26,
+    requires: ['c16-congresso-hibrido'],
+    budget: 9000,
+    stars: { efficiency: 1.05, mistakes: 0 },
+    venue: [],
+    summary: 'Cerimônia de casamento ao ar livre, no fim da tarde, num sítio sem tomada e sem ponto de rede. A produção leva um gerador de 8 tomadas, um modem de bonding para a live e três câmeras: uma cinema no altar, uma mirrorless na lateral e uma POV no corredor. Os noivos e o celebrante usam lapela, o shotgun pega os votos e o ambiente capta os aplausos; o PA toca para os convidados e o áudio é gravado separado.',
+    rundown: [
+      ['16:00', 'Montagem', 'Gerador ligado, réguas distribuídas e modem de bonding conferido antes dos convidados.'],
+      ['16:30', 'Entrada dos noivos', 'A POV pega o corredor; a câmera cinema abre no altar e a mirrorless acompanha a noiva.'],
+      ['16:45', 'Cerimônia', 'O celebrante fala na lapela e os votos entram pelo shotgun; o ambiente capta os aplausos.'],
+      ['17:20', 'Assinatura', 'Close das mãos e do documento; o PA leva a música para os convidados.'],
+      ['18:00', 'Saída do ar', 'Cumprimentos, cartela final e desligamento do gerador.']
+    ],
+    notes: [
+      'O sítio não tem tomada nem rede. O gerador de 8 tomadas é a única fonte de energia; duas réguas de 8 multiplicam os pontos para a house mix e o altar.',
+      'Não existe internet cabeada do local: o modem de bonding recebe o encoder em RJ45 e é o único caminho para o ar.',
+      'A câmera cinema fica no altar e trabalha em SDI. A mirrorless da lateral também sai em SDI; as duas chegam ao switcher híbrido por cabo longo.',
+      'Os noivos e o celebrante usam três lapelas com fio. O shotgun pega os votos e o microfone ambiente capta os aplausos dos convidados.',
+      'O PA tem duas caixas ativas de 12": a segunda recebe o link XLR da primeira, sem outro distribuidor. O áudio da cerimônia também vai para o gravador.',
+      'São 12 equipamentos na energia, fora as réguas. O gerador e as duas réguas de 8 tomadas dão conta sem extensão pelo campo.',
+      'A família reservou $ 9.000 para a cerimônia. Equipamentos, cabos e equipe precisam caber na verba.'
+    ],
+    requirements: [
+      { id: 'cams', label: '3 câmeras chegando no ar', check: { type: 'reach', role: 'camera', min: 3 }, hint: 'Cinema no altar, mirrorless na lateral e POV no corredor: três fontes no switcher.' },
+      { id: 'cinema', label: 'Câmera cinema no altar', check: { type: 'reach', role: 'camera-cinema', min: 1 }, hint: 'A câmera cinematográfica tem duas saídas SDI e fundo desfocado para a cerimônia. Não esqueça a lente.' },
+      { id: 'sdi', label: '2 câmeras chegando por SDI', check: { type: 'via', role: 'camera', cable: 'sdi', min: 2 }, hint: 'Cinema e mirrorless estão longe da house mix: leve SDI das duas até o switcher híbrido.' },
+      { id: 'mics', label: '5 microfones no ar', check: { type: 'reach', role: 'mic', min: 5 }, hint: 'Três lapelas, um shotgun e o ambiente: cinco canais chegando na transmissão.' },
+      { id: 'lapel', label: '3 lapelas no altar', check: { type: 'reach', role: 'mic-lapel', min: 3 }, hint: 'Noivos e celebrante, cada um com a sua lapela num canal da mesa.' },
+      { id: 'shotgun', label: 'Votos pelo shotgun', check: { type: 'reach', role: 'mic-shotgun', min: 1 }, hint: 'O shotgun direcional pega os votos sem o vento e a conversa da plateia.' },
+      { id: 'amb', label: 'Aplausos no ar', check: { type: 'reach', role: 'mic-ambient', min: 1 }, hint: 'O microfone ambiente apontado para os convidados entra na mesa.' },
+      { id: 'pa', label: 'Convidados ouvindo pelo PA', check: { type: 'fed', role: 'pa-speaker', min: 2 }, hint: 'A segunda saída da mesa passa pelo distribuidor; a segunda caixa recebe o link XLR da primeira.' },
+      { id: 'rec-audio', label: 'Gravação em áudio da cerimônia', check: { type: 'fed', role: 'audio-recorder', min: 1 }, hint: 'O gravador recebe uma saída do distribuidor, fora do caminho da live.' },
+      { id: 'mixer', label: 'Corte no switcher', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'O switcher híbrido junta as três câmeras e o áudio da mesa e entrega o programa ao encoder.' },
+      { id: 'encoder', label: 'Programa indo pelo encoder', check: { type: 'through', role: 'mixer', via: 'encoder', min: 1 }, hint: 'O switcher manda o programa em HDMI para o encoder, que sai em RJ45 para o modem de bonding.' },
+      { id: 'mv', label: 'Monitor do operador', check: { type: 'monitor' }, hint: 'Ligue o monitor SDI numa saída SDI do switcher.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Gerador, réguas, switcher, encoder, modem, 3 câmeras, monitor, mesa, distribuidor, PA e gravador precisam estar ligados.' },
+      { id: 'tripe', label: 'Um apoio por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Três câmeras, três apoios: dois tripés e o monopé da POV no corredor.' },
+      { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa cortar entre corredor, altar e lateral durante a cerimônia.' },
+      { id: 'camera-op', label: '2 cinegrafistas contratados', check: { type: 'count', role: 'camera-operator', min: 2 }, hint: 'A câmera do altar e a da lateral precisam de gente operando.' },
+      { id: 'audio', label: 'Técnico de áudio contratado', check: { type: 'count', role: 'audio-tech', min: 1 }, hint: 'Três lapelas, shotgun, ambiente, PA e gravação: o áudio precisa de alguém dedicado.' },
+      { id: 'video', label: 'Técnico de vídeo contratado', check: { type: 'count', role: 'video-tech', min: 1 }, hint: 'Gerador, SDI, encoder e modem: alguém confere a infraestrutura no campo.' },
+      { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'O gerador e o modem pesam; as caixas com link economizam um distribuidor de áudio.' }
+    ]
+  },
+  {
+    id: 'c18-comedia-clube',
+    title: 'C18 · Show de comédia com telão e matriz',
+    chapter: 'Música e entretenimento',
+    client: 'Clube do Riso · noite de stand-up',
+    minLevel: 28,
+    requires: ['c17-casamento-externo'],
+    budget: 8800,
+    stars: { efficiency: 1.05, mistakes: 0 },
+    venue: ['local-tomada', 'local-tomada-palco', 'local-internet', 'local-telao'],
+    summary: 'Noite de stand-up de 2 horas num clube lotado. Três câmeras SDI cobrem o palco, a plateia e o close do comediante; o servidor de playback abre o show, o GC assina o nome de cada convidado e uma matriz HDMI leva o programa para o telão do clube e para o encoder. A câmera broadcast grava em paralelo e o áudio tem lapela, microfone sem fio do apresentador, shotgun e ambiente.',
+    rundown: [
+      ['20:00', 'Abertura', 'Vinheta do clube no telão e cartela do primeiro comediante no GC.'],
+      ['20:10', 'Primeiro comediante', 'A câmera broadcast abre no palco; a PTZ pega a plateia e a cinema fecha no close.'],
+      ['20:50', 'Intervalo', 'O telão mostra a cartela do patrocinador e o GC troca o nome do próximo.'],
+      ['21:00', 'Segundo comediante', 'O apresentador entra com microfone sem fio; o ambiente capta as risadas.'],
+      ['22:00', 'Encerramento', 'Agradecimento, cartela final e saída do ar.']
+    ],
+    notes: [
+      'A mesa SDI corta as três câmeras. A câmera broadcast tem duas saídas: uma para o corte e a outra para o gravador de programa, que grava fora da live.',
+      'O programa sai da mesa em SDI e passa por um conversor SDI→HDMI antes da matriz HDMI. A matriz distribui uma cópia para o telão do clube e outra para o encoder.',
+      'O monitor do operador é SDI e recebe a segunda saída SDI da mesa, direto do corte.',
+      'O servidor de playback e o GC são fontes HDMI: cada um passa por um conversor HDMI→SDI antes de entrar na mesa.',
+      'O áudio tem quatro canais: lapela do comediante, microfone sem fio do apresentador, shotgun para o palco e ambiente para a plateia. O microfone sem fio precisa de pilha e do receptor.',
+      'A segunda saída da mesa alimenta o distribuidor de áudio: uma cópia vai para as duas caixas ativas do PA e outra para o gravador de áudio.',
+      'O clube libera 3 tomadas na house mix e 4 no palco, além da internet e do telão fixo. São 19 equipamentos na energia: quatro réguas dão conta.',
+      'O clube reservou $ 8.800 pela noite. Equipamentos, cabos e equipe precisam caber na verba.'
+    ],
+    requirements: [
+      { id: 'cams', label: '3 câmeras chegando no ar', check: { type: 'reach', role: 'camera', min: 3 }, hint: 'Broadcast no palco, PTZ na plateia e cinema no close do comediante.' },
+      { id: 'broadcast', label: 'Câmera broadcast no palco', check: { type: 'reach', role: 'camera-broadcast', min: 1 }, hint: 'A câmera de ombro tem duas saídas SDI: uma no corte e outra no gravador.' },
+      { id: 'playback', label: 'Vinheta no ar', check: { type: 'reach', role: 'playback', min: 1 }, hint: 'O servidor de playback entra por HDMI e um conversor HDMI→SDI leva a vinheta até a mesa.' },
+      { id: 'gc', label: 'GC do comediante no ar', check: { type: 'reach', role: 'graphics', min: 1 }, hint: 'O GC também é HDMI: use outro conversor HDMI→SDI para entrar na mesa.' },
+      { id: 'telao', label: 'Programa no telão do clube', check: { type: 'shows', role: 'screen', source: 'mixer', min: 1 }, hint: 'O programa sai da mesa em SDI, vira HDMI no conversor e passa pela matriz antes de chegar ao telão do clube.' },
+      { id: 'mics', label: '4 microfones no ar', check: { type: 'reach', role: 'mic', min: 4 }, hint: 'Lapela, sem fio, shotgun e ambiente: quatro canais na mesa digital.' },
+      { id: 'lapel', label: 'Lapela do comediante no ar', check: { type: 'reach', role: 'mic-lapel', min: 1 }, hint: 'A lapela deixa o comediante livre para o microfone de mão do apresentador.' },
+      { id: 'wireless', label: 'Microfone sem fio do apresentador', check: { type: 'reach', role: 'mic-wireless', min: 1 }, hint: 'O microfone sem fio precisa de pilha e de um receptor pareado antes de entrar na mesa.' },
+      { id: 'amb', label: 'Risadas da plateia no ar', check: { type: 'reach', role: 'mic-ambient', min: 1 }, hint: 'Sem o ambiente, a comédia perde a risada que faz o show funcionar.' },
+      { id: 'pa', label: 'PA do clube no ar', check: { type: 'fed', role: 'pa-speaker', min: 2 }, hint: 'A segunda saída da mesa passa pelo distribuidor e alimenta as duas caixas ativas do PA.' },
+      { id: 'rec-audio', label: 'Gravação em áudio do show', check: { type: 'fed', role: 'audio-recorder', min: 1 }, hint: 'O gravador de áudio recebe uma saída do distribuidor, fora do caminho da live.' },
+      { id: 'mixer', label: 'Corte na mesa SDI', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'A mesa SDI junta as três câmeras, o playback, o GC e o áudio da mesa de som.' },
+      { id: 'encoder', label: 'Programa indo pelo encoder', check: { type: 'through', role: 'mixer', via: 'encoder', min: 1 }, hint: 'O programa passa pelo conversor e pela matriz até o encoder HDMI; só o encoder vai para a internet.' },
+      { id: 'mv', label: 'Monitor do operador', check: { type: 'monitor' }, hint: 'Ligue o monitor SDI na segunda saída SDI da mesa.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'House mix e palco somam 19 equipamentos: quatro réguas e as tomadas diretas dão conta.' },
+      { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Três câmeras, três tripés.' },
+      { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém alterna palco, plateia e close durante cada número.' },
+      { id: 'camera-op', label: 'Cinegrafista contratado', check: { type: 'count', role: 'camera-operator', min: 1 }, hint: 'A câmera do close precisa de alguém acompanhando o comediante.' },
+      { id: 'audio', label: 'Técnico de áudio contratado', check: { type: 'count', role: 'audio-tech', min: 1 }, hint: 'Quatro microfones, PA e gravação: o áudio precisa de alguém dedicado.' },
+      { id: 'video', label: 'Técnico de vídeo contratado', check: { type: 'count', role: 'video-tech', min: 1 }, hint: 'Conversores, matriz, telão e encoder: alguém confere o caminho do vídeo.' },
+      { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'A matriz HDMI evita comprar outro switcher; o dinheiro vai para câmeras, áudio e equipe.' }
+    ]
+  }
+];

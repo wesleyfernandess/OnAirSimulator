@@ -1,0 +1,43 @@
+Supabase local — evidências da homologação (sem chaves)
+Data: 2026-12-05
+
+[1] supabase start
+- Postgres 17 local, API 54321, DB 54322, Studio 54323, Mailpit 54324.
+- Migrations aplicadas: 0001_initial.sql, 0002_rls.sql, 0003_player_progress.sql.
+
+[2] RLS com dois usuários
+- Comando: Get-Content supabase/tests/rls.sql | docker exec -i supabase_db_OnAirSimulator psql -U postgres -d postgres -v ON_ERROR_STOP=1
+- Resultado: RLS_OK
+- A lê só a própria carreira/player_progress; A não lê nem altera B; A não insere ranking; anon não lê carreira.
+
+[3] OTP local
+- POST /auth/v1/otp entregou código numérico no Mailpit.
+- POST /auth/v1/verify com type=email criou sessão.
+- Resultado: VERIFY_OK.
+
+[4] start-run
+- POST /functions/v1/start-run autenticado.
+- Resultado: run be5beefc-ccf4-4262-b2d0-6d03d5b69f7f, status started, phase f1-forum, version v1.0.0.
+
+[5] submit-run válido
+- Bancada de referência de f1-forum.
+- Resultado: status verified, verified true, stars 3, cost 3069, budget 4000, engine_bundle sha256 84deb5322170f86442b5af8fdad70e8b8a0f50901ce9426ff67ee9ba783e366e.
+- rewards_pending: true.
+
+[6] submit-run inválido
+- Bancada incompleta (cabos removidos).
+- Resultado: status rejected, verified false, reason requirements_failed, problem inactive/Sem energia.
+
+[7] payload adulterado
+- metrics com stars/xp/money.
+- Resultado: HTTP 400 unexpected_metric_fields.
+
+[8] Limitações
+- XP/dinheiro/cartas/phase_progress/career_progress/leaderboard ainda não são gravados.
+- Sem projeto hospedado, SMTP público ou deploy de produção.
+- Sem teste de dois navegadores; RLS e motor foram testados localmente.
+
+[9] Recompensas idempotentes (0004_rewards.sql)
+- RPC apply_verified_run aplicou XP 300, money 931, carta 1, fase 3 estrelas, score 3000931.
+- Segunda chamada devolveu applied=false e nao duplicou XP/dinheiro.
+- Teste SQL: supabase/tests/rewards.sql (REWARDS_OK).
