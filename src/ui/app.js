@@ -1636,6 +1636,7 @@ function loadPhase(id, { brief = true } = {}) {
   if (chosen) save();
   F = lf(b); REF = refBill(F); chosen = true;
   try { localStorage.setItem(PHASE_KEY, F.id); } catch {}
+  window.dispatchEvent(new CustomEvent('onair:phase', { detail: { id: F.id } }));
   pending = null; drag = null; wire = null; tempSvg.innerHTML = '';
   $('toast').classList.remove('show');
   loadBench();
@@ -1748,6 +1749,14 @@ addEventListener('resize', redrawSoon);
 
 initLanguage();
 // Troca de idioma re-renderiza a fase atual e a tela aberta, sem recarregar.
+document.addEventListener('onair:shop-purchase', (e) => {
+  const bought = e.detail?.career;
+  if (!bought || typeof bought !== 'object') return;
+  // A loja grava no storage; mantém o objeto em memória coerente para o próximo save não desfazer a compra.
+  C = { ...C, ...bought };
+  saveCareer();
+  careerBtn();
+});
 document.addEventListener('onair:lang', () => {
   const base = ALL_PHASES.find((x) => x.id === F.id);
   if (!base) return;

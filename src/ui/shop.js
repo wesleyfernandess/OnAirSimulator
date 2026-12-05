@@ -12,6 +12,8 @@
 // O módulo não edita app.js/index.html. A persistência usa os contratos existentes:
 //   onair-carreira-v1   (carreira; preserva xp, phases, cards, cut etc.)
 //   onair-inventario-v1 (inventário novo e opcional: { version, items: [...] })
+// Depois de uma compra, dispara `onair:shop-purchase` com { career, inventory, item, cost }
+// para quem quiser sincronizar o estado em memória do jogo (o app.js não escuta sozinho).
 
 import { CATALOG } from '../data/equipment.js';
 import { buyEquipment, inventoryValue } from '../data/finance.js';
@@ -263,7 +265,7 @@ export function mountShop(options = {}) {
     style = doc.createElement('style');
     style.id = 'shopStyles';
     style.textContent = CSS;
-    (doc.head || doc.documentElement).append(style);
+    (doc.head || doc.documentElement || doc.body).append(style);
     ownsStyle = true;
   }
 
@@ -404,11 +406,13 @@ export function mountShop(options = {}) {
     memoryInventory = inventory;
     const item = items.find((entry) => String(entry.id) === String(id));
     if (!item) {
+      setNote('');
       setError('Equipamento não encontrado na loja. Nada foi cobrado.');
       return false;
     }
     const result = buy(career, inventory, id, 1, catalog);
     if (!result.ok) {
+      setNote('');
       if (result.reason === 'insufficient-funds') {
         setError(`Saldo insuficiente: faltam ${formatMoney(result.missing)} para comprar ${item.name}. O caixa e o inventário não mudaram.`);
       } else {
@@ -420,6 +424,22 @@ export function mountShop(options = {}) {
     memoryCareer = result.career;
     memoryInventory = result.inventory;
     const persisted = saveShop(storage, result.career, result.inventory);
+    // Gancho para o integrador sincronizar o `C` em memória do app.js sem acoplar a loja
+    // ao núcleo. Sem listener, o storage continua sendo a fonte da verdade no próximo load.
+    try {
+      const EventCtor = win?.CustomEvent
+        || (typeof CustomEvent !== 'undefined' ? CustomEvent : null);
+      if (win && EventCtor && typeof win.dispatchEvent === 'function') {
+        win.dispatchEvent(new EventCtor('onair:shop-purchase', {
+          detail: {
+            career: result.career,
+            inventory: result.inventory,
+            item: { ...item },
+            cost: result.cost,
+          },
+        }));
+      }
+    } catch {}
     setError('');
     render();
     setNote(`Comprado: ${item.name} (+1) por ${formatMoney(result.cost)}.${persisted ? '' : ' Storage indisponível: vale só nesta sessão.'}`);

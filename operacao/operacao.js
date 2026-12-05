@@ -601,6 +601,7 @@ function init() {
     running = false;
     activeCue = null;
     clearTimers();
+    clearReplayTimer();
     el.bar.style.width = '0%';
     el.cue.classList.remove('alarm');
     el.cue.innerHTML = '<span class="cue-kind">Fim</span><b>Programa encerrado</b><small>Confira o resultado da operação.</small>';
@@ -777,10 +778,12 @@ function init() {
     el.audioStatus.title = status.reason || '';
     const audio = operation?.audio;
     const mics = audio?.channels.filter(c => c.kind === 'mic').length || 0;
-    el.audioNote.textContent = status.reason
+    const missingSource = audio?.sources?.find(s => !s.available && (s.kind === 'console' || s.kind === 'mic'));
+    const missingNote = missingSource ? ` · ${missingSource.label}: ${missingSource.reason || 'sem sinal'}` : '';
+    el.audioNote.textContent = (status.reason
       || (audio?.console
         ? `${audio.console.label} · ${audio.console.deviceName} · ${mics} mic${mics === 1 ? '' : 's'} na montagem.`
-        : 'A montagem não tem mesa de som ou interface de áudio ativa.');
+        : 'A montagem não tem mesa de som ou interface de áudio ativa.')) + missingNote;
     paintAudioStatus();
   }
 

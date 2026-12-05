@@ -103,6 +103,7 @@ test('dia: eventCard mostra tipo, título, prompt, opções e prazo com escape',
   assert.match(html, /\+8 cliente/);
   assert.match(html, /precisa: tv-extra/);
   assert.match(html, /aria-valuenow="20"/);
+  assert.match(html, /width:67%/);
   assert.equal(eventCard(null), '');
   assert.equal(eventCard({}), '');
 
@@ -214,4 +215,32 @@ test('dia: storage key é estável e versionada', () => {
   assert.equal(dayStorageKey('f1-forum'), 'onair-dia-evento-f1-forum');
   assert.equal(dayStorageKey(), 'onair-dia-evento-f1-forum');
   assert.equal(DAY_PANEL_VERSION, 1);
+});
+
+test('dia: sem DOM, um save válido é retomado em vez de sortear outro dia', () => {
+  const savedDay = createDay('f1-forum', 120, 7);
+  savedDay.satisfaction = 66;
+  savedDay.agenda[0] = { ...savedDay.agenda[0], status: 'resolved', choiceId: savedDay.agenda[0].options[0].id };
+  const writes = [];
+  const data = new Map([[dayStorageKey('f1-forum'), JSON.stringify({
+    version: DAY_PANEL_VERSION,
+    phaseId: 'f1-forum',
+    day: savedDay,
+    elapsedMin: 123,
+    expired: [],
+    ended: false,
+  })]]);
+  const storage = {
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => { writes.push(key); data.set(key, value); },
+  };
+  const panel = mountDayPanel({ phaseId: 'f1-forum', storage, doc: null, win: null });
+  const state = panel.state();
+  assert.equal(state.durationMin, 120);
+  assert.equal(state.elapsedMin, 123);
+  assert.equal(state.summary.satisfaction, 66);
+  assert.equal(state.summary.resolvedCount, 1);
+  assert.equal(state.clock, '16:03');
+  assert.deepEqual(writes, [], 'sem DOM não deve gravar durante o mount');
+  panel.destroy();
 });

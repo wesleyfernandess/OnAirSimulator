@@ -17,6 +17,7 @@ import {
   daySummary,
   resolveEvent,
 } from '../data/events.js';
+import { BRIEFINGS } from '../data/briefings.js';
 
 export const DAY_PANEL_VERSION = 1;
 export const DAY_STORAGE_PREFIX = 'onair-dia-evento-';
@@ -380,6 +381,12 @@ export function mountDayPanel(options = {}) {
     if (typeof opts.phaseId === 'string' && opts.phaseId) return opts.phaseId;
     try { return storage?.getItem('onair-fase-atual') || 'f1-forum'; } catch { return 'f1-forum'; }
   })();
+  const phaseLabel = (() => {
+    const brief = BRIEFINGS.find((item) => item && item.id === phaseId);
+    if (!brief || typeof brief.title !== 'string') return phaseId;
+    const parts = brief.title.split(' · ');
+    return parts.length > 1 ? parts.slice(1).join(' · ') : brief.title;
+  })();
 
   const canUseDom = Boolean(doc && doc.body && typeof doc.createElement === 'function');
   // Destruir a instância anterior ANTES de ler o save: o destroy pode gravar o ponto
@@ -408,7 +415,7 @@ export function mountDayPanel(options = {}) {
   let lastPersistedElapsed = elapsedMin;
   let notice = null;
   let noticeTimer = null;
-  let collapsed = false;
+  let collapsed = opts.collapsed === true;
   let destroyed = false;
   let lastLiveSignature = '';
   let lastAgendaSignature = '';
@@ -426,14 +433,14 @@ export function mountDayPanel(options = {}) {
     style = doc.createElement('style');
     style.id = 'dayPanelStyles';
     style.textContent = CSS;
-    (doc.head || doc.documentElement).append(style);
+    (doc.head || doc.documentElement || doc.body).append(style);
     ownsStyle = true;
   }
 
   const root = doc.createElement('aside');
   root.id = 'dayPanel';
   root.className = 'dp';
-  root.dataset.collapsed = 'false';
+  root.dataset.collapsed = String(collapsed);
   root.setAttribute('role', 'region');
   root.setAttribute('aria-label', 'Dia do evento');
   root.innerHTML = shell();
@@ -474,6 +481,12 @@ export function mountDayPanel(options = {}) {
   function persist() {
     lastPersistedElapsed = elapsedMin;
     return writeSaved(storage, phaseId, day, elapsedMin, expired, elapsedMin >= totalMin());
+  }
+
+  function hasProgress() {
+    return elapsedMin > 0
+      || (Array.isArray(day.log) && day.log.length > 0)
+      || expired.size > 0;
   }
 
   function setNotice(kind, text) {
@@ -578,7 +591,8 @@ export function mountDayPanel(options = {}) {
     const state = dayState(day, elapsedMin);
     const summary = state.summary;
 
-    el.phase.textContent = phaseId;
+    el.phase.textContent = phaseLabel;
+    el.phase.title = phaseId;
     el.clock.textContent = state.clock;
     el.speedLabel.textContent = `${speed}x · ${running ? 'rodando' : state.ended ? 'encerrado' : 'pausado'}`;
     el.toggle.textContent = state.ended ? 'Encerrado' : running ? 'Pausar' : 'Iniciar';
@@ -730,7 +744,7 @@ export function mountDayPanel(options = {}) {
   }
 
   function onPageHide() {
-    persist();
+    if (hasProgress()) persist();
   }
 
   root.addEventListener('click', onClick);
@@ -772,10 +786,7 @@ export function mountDayPanel(options = {}) {
       destroyed = true;
       // Um painel que só abriu e fechou não precisa sobrescrever o save de uma partida
       // anterior. Só grava se o dia já andou ou recebeu alguma decisão.
-      const hasProgress = elapsedMin > 0
-        || (Array.isArray(day.log) && day.log.length > 0)
-        || expired.size > 0;
-      if (hasProgress) persist();
+      if (hasProgress()) persist();
       running = false;
       stopTimer();
       if (noticeTimer && win?.clearTimeout) win.clearTimeout(noticeTimer);
