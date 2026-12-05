@@ -29,7 +29,8 @@ const PHASE_ID = /^[a-z0-9][a-z0-9-]{1,63}$/;
 const VERSION_ID = /^v?[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?$/;
 const IDEMPOTENCY_KEY = /^[A-Za-z0-9._:-]{8,128}$/;
 const MODES = new Set(['campaign', 'sandbox', 'academy', 'sos']);
-const ALLOWED_FIELDS = new Set(['phase_id', 'game_version', 'mode', 'idempotency_key']);
+const DIFFICULTIES = new Set(['facil', 'normal', 'profissional']);
+const ALLOWED_FIELDS = new Set(['phase_id', 'game_version', 'mode', 'difficulty', 'idempotency_key']);
 
 type RunRow = {
   id: string;
@@ -107,12 +108,14 @@ Deno.serve(async (req) => {
   const phaseId = typeof body.phase_id === 'string' ? body.phase_id.trim() : '';
   const gameVersion = typeof body.game_version === 'string' ? body.game_version.trim() : '';
   const mode = typeof body.mode === 'string' ? body.mode : 'campaign';
+  const difficulty = typeof body.difficulty === 'string' ? body.difficulty : 'normal';
   const idempotencyKey =
     typeof body.idempotency_key === 'string' ? body.idempotency_key.trim() : '';
 
   if (!PHASE_ID.test(phaseId)) return json({ error: 'invalid_phase_id' }, 400);
   if (!VERSION_ID.test(gameVersion)) return json({ error: 'invalid_game_version' }, 400);
   if (!MODES.has(mode)) return json({ error: 'invalid_mode' }, 400);
+  if (!DIFFICULTIES.has(difficulty)) return json({ error: 'invalid_difficulty' }, 400);
   if (!IDEMPOTENCY_KEY.test(idempotencyKey)) {
     return json({ error: 'invalid_idempotency_key' }, 400);
   }
@@ -124,7 +127,7 @@ Deno.serve(async (req) => {
   // 3. Versão: precisa existir e estar ativa no catálogo oficial.
   const { data: version, error: versionError } = await admin
     .from('game_versions')
-    .select('id, engine_version, is_active, catalog_hash, phases_hash')
+    .select('id, engine_version, is_active, legacy, catalog_hash, phases_hash')
     .eq('id', gameVersion)
     .eq('is_active', true)
     .maybeSingle();
@@ -139,6 +142,12 @@ Deno.serve(async (req) => {
   // Hash do conteúdo: se a versão registrar hashes, eles precisam bater com o
   // bundle oficial desta função. Linhas legadas com hashes nulos são aceitas;
   // a checagem definitiva também acontece no submit-run.
+  // Versoes novas (legacy=false) exigem hashes completos e iguais ao bundle.
+  // Somente linhas marcadas como legadas pela migration 0006 rodam sem hash.
+  const partialHash = (version.catalog_hash == null) !== (version.phases_hash == null);
+  if (!version.legacy && (partialHash || version.catalog_hash == null || version.phases_hash == null)) {
+    return json({ error: 'version_mismatch', reason: 'missing_version_hashes' }, 409);
+  }
   if (
     (version.catalog_hash != null && version.catalog_hash !== CATALOG_SHA256) ||
     (version.phases_hash != null && version.phases_hash !== PHASES_SHA256)
@@ -183,6 +192,7 @@ Deno.serve(async (req) => {
       phase_id: phaseId,
       game_version_id: version.id,
       mode,
+      difficulty,
       status: 'started',
       idempotency_key: idempotencyKey,
       started_at: startedAt.toISOString(),

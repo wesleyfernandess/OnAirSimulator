@@ -34,6 +34,8 @@ import { openSos, closeSos, sosOpen, recordSosAttempt, recordSosSuccess } from '
 import { routeCables, roundedPath } from './route.js';
 import { organizeLayout, layoutStats, snapPosition, filterCables, cableBendPoints, addBend, moveBend, clearBend } from './board.js';
 import { applySupabaseBoot } from '../config/supabase-boot.js';
+import { migrateSave, SAVE_VERSION } from '../data/saves.js';
+import { equipmentUnlockedFor, unlockReport } from '../data/unlocks.js';
 
 // Config pública do Supabase (se existir) antes de criar o engine de sync.
 applySupabaseBoot();
@@ -132,7 +134,15 @@ const board = $('board'), stage = $('stage'), wiresSvg = $('wires'), tempSvg = $
 // version 2: promoção por competência (primeiro dia + fases de cargo). Saves version 1 mantêm a regra antiga.
 const newCareer = () => ({ version: 2, xp: 0, money: 0, cards: 1, phases: {} });
 let C = newCareer();
-try { const raw = JSON.parse(localStorage.getItem(CAREER_KEY)); if (raw && typeof raw === 'object' && raw.phases) C = { ...newCareer(), ...raw }; } catch {}
+// CAR-12: save antigo é migrado antes de qualquer uso; a migração é pura e
+// preserva XP/dinheiro/cartas. Um save corrompido cai no estado inicial.
+try {
+  const raw = JSON.parse(localStorage.getItem(CAREER_KEY));
+  if (raw && typeof raw === 'object' && (raw.phases || raw.xp != null)) {
+    C = migrateSave(raw);
+    if (raw.version !== SAVE_VERSION) localStorage.setItem(CAREER_KEY, JSON.stringify(C));
+  }
+} catch {}
 // Carreira antiga sem `cards` (ou valor inválido) começa com 1 carta de ajuda.
 C.cards = cardsOf(C);
 // Sincronização opcional: sem Supabase configurado/sessão, o engine fica em modo local.
@@ -527,7 +537,11 @@ function phaseCatalogTypes() {
 function renderCat() {
   const q = norm(catQ.trim());
   const phaseTypes = phaseCatalogTypes();
-  const base = (catView === 'team' ? teamAll : catAll).filter((e) => !phaseTypes || phaseTypes.has(e.id));
+  // CAT-08/CAR-12: o cargo do jogador filtra o catálogo. Itens de treino e fixos
+  // permanecem liberados para que nenhuma fase guiada fique insolucionável.
+  const level = levelFor(C.xp).level;
+  const base = (catView === 'team' ? teamAll : catAll).filter((e) =>
+    (!phaseTypes || phaseTypes.has(e.id)) && equipmentUnlockedFor(C, e, level));
   const list = base.filter((e) => !q || norm(`${e.name} ${e.desc} ${e.cat} ${e.department} ${e.category} ${e.subcategory} ${(e.roles || []).join(' ')}`).includes(q));
   const html = DEPARTMENTS.map((dept) => {
     const items = list.filter((e) => e.department === dept.id);
@@ -541,7 +555,8 @@ function renderCat() {
   }).join('');
   $('cat').innerHTML = html || `<p class="catEmpty">${catView === 'team' ? 'Nenhum profissional disponível nesta etapa.' : 'Nenhum equipamento encontrado.'}</p>`;
   const rotulo = catView === 'team' ? 'profissionais' : 'equipamentos';
-  $('catCount').textContent = `${q ? `${list.length} de ${base.length}` : base.length} ${rotulo}${phaseTypes ? ' · etapa' : ''}`;
+  const access = unlockReport(catView === 'team' ? teamAll : catAll, C, level).access;
+  $('catCount').textContent = `${q ? `${list.length} de ${base.length}` : base.length} ${rotulo}${phaseTypes ? ' · etapa' : ''} · ${access}`;
 }
 function setCatView(view, render = true) {
   catView = view;

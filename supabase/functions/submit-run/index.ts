@@ -107,11 +107,15 @@ function validateVenueEquipment(phase, bench) {
 function checkVersionHashes(versionRow) {
   const catalogHash = versionRow?.catalog_hash ?? null;
   const phasesHash = versionRow?.phases_hash ?? null;
+  const partial = (catalogHash == null) !== (phasesHash == null);
+  const missing = !versionRow?.legacy && (catalogHash == null || phasesHash == null || partial);
   const mismatch =
+    partial ||
     (catalogHash != null && catalogHash !== CATALOG_SHA256) ||
     (phasesHash != null && phasesHash !== PHASES_SHA256);
   return {
-    ok: !mismatch,
+    ok: !mismatch && !missing,
+    missing,
     legacy: catalogHash == null && phasesHash == null,
     catalog_hash: catalogHash,
     phases_hash: phasesHash,
@@ -292,7 +296,7 @@ Deno.serve(async (req) => {
   // 3. Propriedade: a partida precisa pertencer ao usuário autenticado.
   const { data: run, error: runError } = await admin
     .from('game_runs')
-    .select('id, user_id, phase_id, game_version_id, status, started_at, expires_at, submitted_at, submit_key, result')
+    .select('id, user_id, phase_id, game_version_id, mode, difficulty, status, started_at, expires_at, submitted_at, submit_key, result')
     .eq('id', runId)
     .eq('user_id', user.id)
     .maybeSingle();
@@ -304,6 +308,14 @@ Deno.serve(async (req) => {
     return json({ error: 'run_not_found' }, 404);
   }
 
+  // Somente campanha e a dificuldade reservada no inicio podem pontuar.
+  if (run.mode !== 'campaign') {
+    return json({ error: 'non_competitive_mode', mode: run.mode }, 403);
+  }
+  if (run.difficulty && run.difficulty !== difficulty) {
+    return json({ error: 'difficulty_mismatch', reserved: run.difficulty }, 409);
+  }
+
   // 4. Versão: a submissão precisa ser da mesma versão reservada no start-run.
   if (run.game_version_id !== gameVersion) {
     return json({ error: 'game_version_mismatch' }, 409);
@@ -313,7 +325,7 @@ Deno.serve(async (req) => {
   // e tabela de fases do bundle importado. Linhas legadas sem hash são aceitas.
   const { data: versionRow, error: versionRowError } = await admin
     .from('game_versions')
-    .select('catalog_hash, phases_hash, is_active')
+    .select('catalog_hash, phases_hash, is_active, legacy')
     .eq('id', run.game_version_id)
     .maybeSingle();
 
