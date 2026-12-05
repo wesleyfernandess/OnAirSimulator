@@ -75,6 +75,12 @@ Works with **Stream Deck**: set each button to the *Hotkey* action with these ke
 
 ---
 
+## 🌐 Languages
+
+The game is in **Portuguese, English and Spanish**. Switch with the 🌐 selector at the top of the screen; your choice is saved. In the cutting simulator, the same selector changes the director's voice.
+
+More languages (Italian, Japanese…) can come step by step. Found an odd translation or want a new language? Open an issue with the **🌐 Translation** template and, for technical terms, tell us what crews call it in your country.
+
 ## 💡 Send your ideas
 
 The game grows with the experience of people who work in live production. Play it, and if you have an idea or a suggestion, or you find a problem, just send it. **No coding needed.** You can write in English, Portuguese or Spanish.

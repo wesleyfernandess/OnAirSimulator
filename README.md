@@ -73,6 +73,12 @@ Funciona com **Stream Deck**: configure cada botão com a ação *Hotkey* aponta
 
 ---
 
+## 🌐 Idiomas
+
+O jogo está em **português, inglês e espanhol**. Troque no seletor 🌐 no topo da tela; a escolha fica salva. No simulador de corte, o mesmo seletor troca a voz do diretor.
+
+Outros idiomas (italiano, japonês…) podem entrar aos poucos. Achou uma tradução estranha ou quer pedir um idioma novo? Abra uma issue com o modelo **🌐 Tradução** e, nos termos técnicos, diga como a área chama no seu país.
+
 ## 💡 Mande sua ideia
 
 O jogo cresce com a experiência de quem vive produção ao vivo. Você joga, e se tiver uma ideia, sugestão ou achar um problema, é só mandar. **Não precisa programar.**
