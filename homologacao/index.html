@@ -202,19 +202,22 @@ function renderOverview(d) {
     ['Ícones', d.counts.icons, `${d.counts.missingIcons} sem arquivo`, 100],
     ['Testes Node', `${d.tests.pass}/${d.tests.pass + d.tests.fail}`, d.tests.fail === 0 ? 'verde' : 'falhando', d.tests.fail === 0 ? 100 : 30],
     ['Navegador', d.browser.pass != null ? `${d.browser.pass}/${d.browser.pass + d.browser.fail}` : '—', 'desktop + 390 px', d.browser.pass != null ? 100 : 0],
+    ['Dificuldades', '3', 'Fácil · Normal · Profissional', 100],
   ].map(([label, value, note, pct]) => `<div class="metric"><span>${esc(label)}</span><b>${esc(value)}</b><small>${esc(note)}</small><div class="bar"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div></div>`).join('');
 
   $('#readyList').innerHTML = `
     <ul class="small" style="padding-left:18px;color:#c6ccd5">
       <li><b>${d.counts.equipment}</b> equipamentos cadastrados, <b>${d.counts.selectable}</b> selecionáveis.</li>
       <li><b>${d.counts.phases}</b> fases com solução de referência validada pelo motor.</li>
-      <li>Busca no catálogo, 43 roles documentados e testes de integridade.</li>
+      <li>Busca no catálogo, roles documentados e testes de integridade.</li>
+      <li><b>Enciclopédia</b> integrada ao catálogo, com portas, cabos, papéis e glossário.</li>
+      <li>Três dificuldades com seletor na bancada e carreira protegida.</li>
       <li>Supervisor de continuidade com lock, timeout e teste de duas sessões.</li>
       <li>Este portal gerado de <span class="mono">homologacao/data.json</span>.</li>
     </ul>`;
 
   $('#modesList').innerHTML = [
-    ['Enciclopédia', 'Parcial', 'A aba Equipamentos já consulta os dados reais; falta a ficha didática completa por item.', 'warn'],
+    ['Enciclopédia', 'Pronto', 'Consulta integrada ao jogo: portas, cabos, papéis, glossário e busca. Abra o jogo e clique em Enciclopédia.', 'ok'],
     ['Academia', 'Planejado', 'Exercícios curtos de conectores, energia, áudio e vídeo.', 'plan'],
     ['Sandbox', 'Planejado', 'Montagem livre sem briefing e sem recompensa de campanha.', 'plan'],
     ['SOS', 'Planejado', 'Diagnóstico de falhas reproduzíveis sobre uma produção montada.', 'plan'],

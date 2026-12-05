@@ -5,20 +5,20 @@
     "baseline":  "a1bfbaa",
     "status":  "RUNNING",
     "done":  false,
-    "session":  5,
-    "currentTask":  "P2-001",
-    "nextTask":  "P2-002",
-    "lastCommit":  "f0a5270",
-    "lastStableCommit":  "f0a5270",
+    "session":  6,
+    "currentTask":  "P2-002",
+    "nextTask":  "P3-001",
+    "lastCommit":  "139d082",
+    "lastStableCommit":  "139d082",
     "tests":  {
-                  "node":  "110/110",
-                  "browser":  "18/18 jogo; 17/17 portal"
+                  "node":  "118/118",
+                  "browser":  "18/18 jogo; 28/28 enciclopedia; 17/17 portal"
               },
     "blockers":  [
                      "Claude Code CLI sem autenticacao valida neste ambiente (Invalid API key). Usar perfil OpenCode."
                  ],
-    "notes":  "P2-001 concluida: dificuldades facil/normal/profissional no motor, persistencia por bancada, seletor na UI e carreira protegida (lucro usa a verba Normal). 110/110 testes; QA 18/18 jogo e 17/17 portal. Proxima frente: P2-002 (enciclopedia).",
-    "updatedAt":  "2026-12-05T01:44:56.2427678-03:00",
+    "notes":  "P2-002 concluida: enciclopedia integrada ao catalogo (modal, busca, filtros, portas, papeis e glossario), com 28/28 QA dedicado. 118/118 testes. Proxima frente: P3-001 (Academia).",
+    "updatedAt":  "2026-12-05T01:57:08.5993593-03:00",
     "autonomy":  {
                      "supervisorTest":  "PASS mock (2 sessoes) + PASS real OpenCode (2 sessoes)",
                      "executor":  "OpenCode real; Claude Code com auth invalida",
@@ -41,5 +41,10 @@
                                     ],
                        "default":  "normal",
                        "selector":  "#bDiff"
-                   }
+                   },
+    "encyclopedia":  {
+                         "status":  "ready",
+                         "entry":  "#bEncy",
+                         "tests":  "28/28"
+                     }
 }

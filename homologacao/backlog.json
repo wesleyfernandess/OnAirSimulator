@@ -1,6 +1,6 @@
 {
     "version":  1,
-    "updatedAt":  "2026-12-05T01:44:56.3048666-03:00",
+    "updatedAt":  "2026-12-05T01:57:08.6613282-03:00",
     "tasks":  [
                   {
                       "id":  "AUTO-001",
@@ -227,7 +227,7 @@
                       "area":  "experiencia",
                       "priority":  "P2",
                       "title":  "Enciclopedia de equipamentos integrada",
-                      "status":  "PENDING",
+                      "status":  "VALIDATED",
                       "dependsOn":  [
                                         "HOM-003"
                                     ],
@@ -237,7 +237,10 @@
                                 ],
                       "acceptance":  "Consulta usa os mesmos dados do catalogo, sem base duplicada.",
                       "evidence":  [
-
+                                       "139d082",
+                                       "src/ui/encyclopedia.js",
+                                       "tests/encyclopedia.test.mjs",
+                                       "tests/e2e/qa_encyclopedia.py"
                                    ]
                   },
                   {

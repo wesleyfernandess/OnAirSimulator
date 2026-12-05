@@ -1,10 +1,10 @@
 {
   "project": "OnAirSimulator",
   "portal": "Homologacao",
-  "generatedAt": "2026-12-05T04:45:02.198Z",
+  "generatedAt": "2026-12-05T04:57:14.161Z",
   "branch": "eddy/homologacao-expansao",
-  "commit": "f0a5270",
-  "commitDate": "2026-12-05T01:44:45-03:00",
+  "commit": "139d082",
+  "commitDate": "2026-12-05T01:56:48-03:00",
   "baseline": "a1bfbaa",
   "checkpoint": {
     "version": 1,
@@ -13,20 +13,20 @@
     "baseline": "a1bfbaa",
     "status": "RUNNING",
     "done": false,
-    "session": 5,
-    "currentTask": "P2-001",
-    "nextTask": "P2-002",
-    "lastCommit": "f0a5270",
-    "lastStableCommit": "f0a5270",
+    "session": 6,
+    "currentTask": "P2-002",
+    "nextTask": "P3-001",
+    "lastCommit": "139d082",
+    "lastStableCommit": "139d082",
     "tests": {
-      "node": "110/110",
-      "browser": "18/18 jogo; 17/17 portal"
+      "node": "118/118",
+      "browser": "18/18 jogo; 28/28 enciclopedia; 17/17 portal"
     },
     "blockers": [
       "Claude Code CLI sem autenticacao valida neste ambiente (Invalid API key). Usar perfil OpenCode."
     ],
-    "notes": "P2-001 concluida: dificuldades facil/normal/profissional no motor, persistencia por bancada, seletor na UI e carreira protegida (lucro usa a verba Normal). 110/110 testes; QA 18/18 jogo e 17/17 portal. Proxima frente: P2-002 (enciclopedia).",
-    "updatedAt": "2026-12-05T01:44:56.2427678-03:00",
+    "notes": "P2-002 concluida: enciclopedia integrada ao catalogo (modal, busca, filtros, portas, papeis e glossario), com 28/28 QA dedicado. 118/118 testes. Proxima frente: P3-001 (Academia).",
+    "updatedAt": "2026-12-05T01:57:08.5993593-03:00",
     "autonomy": {
       "supervisorTest": "PASS mock (2 sessoes) + PASS real OpenCode (2 sessoes)",
       "executor": "OpenCode real; Claude Code com auth invalida",
@@ -49,11 +49,16 @@
       ],
       "default": "normal",
       "selector": "#bDiff"
+    },
+    "encyclopedia": {
+      "status": "ready",
+      "entry": "#bEncy",
+      "tests": "28/28"
     }
   },
   "backlog": {
     "version": 1,
-    "updatedAt": "2026-12-05T01:44:56.3048666-03:00",
+    "updatedAt": "2026-12-05T01:57:08.6613282-03:00",
     "tasks": [
       {
         "id": "AUTO-001",
@@ -266,7 +271,7 @@
         "area": "experiencia",
         "priority": "P2",
         "title": "Enciclopedia de equipamentos integrada",
-        "status": "PENDING",
+        "status": "VALIDATED",
         "dependsOn": [
           "HOM-003"
         ],
@@ -275,7 +280,12 @@
           "src/data/equipment.js"
         ],
         "acceptance": "Consulta usa os mesmos dados do catalogo, sem base duplicada.",
-        "evidence": []
+        "evidence": [
+          "139d082",
+          "src/ui/encyclopedia.js",
+          "tests/encyclopedia.test.mjs",
+          "tests/e2e/qa_encyclopedia.py"
+        ]
       },
       {
         "id": "P3-001",
@@ -5711,23 +5721,27 @@
   ],
   "tests": {
     "ok": true,
-    "pass": 110,
+    "pass": 118,
     "fail": 0,
     "command": "npm test",
-    "logTail": "  type: 'test'\n  ...\n1..110\n# tests 110\n# suites 0\n# pass 110\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 154.4937\n"
+    "logTail": "  type: 'test'\n  ...\n1..118\n# tests 118\n# suites 0\n# pass 118\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 165.7316\n"
   },
   "browser": {
     "pass": 17,
     "fail": 0,
-    "note": "Portal 17/17 e jogo 14/14 em Chromium, 1440x900 e 390x844, sem erros de console.",
+    "note": "Portal 17/17; jogo 18/18; enciclopedia 28/28 em Chromium, 1440x900 e 390x844.",
     "portal": {
       "pass": 17,
       "fail": 0
     },
     "game": {
-      "pass": 14,
+      "pass": 18,
       "fail": 0
     },
-    "date": "2026-12-05T01:00:00-03:00"
+    "encyclopedia": {
+      "pass": 28,
+      "fail": 0
+    },
+    "date": "2026-12-05T01:57:08.6623693-03:00"
   }
 }
