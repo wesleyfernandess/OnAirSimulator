@@ -10,7 +10,7 @@
   "session": 20,
   "currentTask": "ISS-028",
   "nextTask": "ISS-028",
-  "lastCommit": "2cbb001",
+  "lastCommit": "f6bd51c",
   "lastStableCommit": "9ffc33c",
   "tests": {
     "node": "459/459",
@@ -21,7 +21,7 @@
     "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
   ],
   "notes": "Entrega final no PR #30: 61 fases, 420 itens, 26 portas, 21 exercícios, 10 certificações, 12 issues validadas na homologação com limitações documentadas, Supabase local com RLS/OTP/submit-run e recompensas idempotentes, Supabase externo preparado para GitHub Pages. Sem merge e sem alteração do site oficial.",
-  "updatedAt": "2026-12-05T17:18:27.255Z",
+  "updatedAt": "2026-12-05T17:21:25.285Z",
   "autonomy": {
     "supervisorTest": "PASS real OpenCode em 2026-12-05 12:21 (P2-006; limite de passos, trabalho concluído manualmente)",
     "executor": "OpenCode real; Claude Code com auth inválida",
