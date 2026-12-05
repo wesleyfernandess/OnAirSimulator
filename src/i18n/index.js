@@ -1,0 +1,282 @@
+// Infraestrutura de idioma (issue #10): funções puras, sem DOM e sem dependências.
+// A interface de storage é mínima (getItem/setItem) para rodar no navegador e em testes.
+// Fallback padrão de texto: idioma pedido -> inglês -> chave.
+import pt from './pt.js';
+import en from './en.js';
+import es from './es.js';
+
+export const SUPPORTED = Object.freeze(['pt', 'en', 'es']);
+export const DEFAULT_LANGUAGE = 'en';
+export const STORAGE_KEY = 'onair-lang';
+
+const DICTIONARIES = Object.freeze({ pt, en, es });
+
+// HTML lang usa BCP 47: português brasileiro é pt-BR, inglês e espanhol não precisam de região.
+const DOCUMENT_LANGUAGE = Object.freeze({ pt: 'pt-BR', en: 'en', es: 'es' });
+
+// Categorias do catálogo continuam em PT nos dados; o slug é a chave independente de idioma.
+const CATEGORY_KEYS = Object.freeze({
+  'Vídeo': 'video',
+  'Computadores': 'computers',
+  'Áudio': 'audio',
+  'Rede': 'network',
+  'Energia': 'power',
+  'Suporte e equipe': 'support',
+  'Iluminação': 'lighting',
+  'Local': 'local'
+});
+
+// Capítulos dos briefings também são dados em PT; a tradução é global por capítulo.
+const CHAPTER_KEYS = Object.freeze({
+  'Assistente de montagem': 'assistant',
+  'Operador de montagem': 'operator',
+  'Fundamentos': 'fundamentals',
+  'Pequenas produções': 'smallProductions',
+  'Eventos sociais e corporativos': 'corporate',
+  'Música e entretenimento': 'music',
+  'Esportes': 'sports',
+  'Televisão': 'television'
+});
+
+const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+const isText = (value) => typeof value === 'string' && value.trim().length > 0;
+
+// 'pt-BR', 'PT_br', 'pt' -> 'pt'; tags vazias ou não textuais -> ''.
+function baseTag(value) {
+  if (typeof value !== 'string') return '';
+  const tag = value.trim().toLowerCase().replace(/_/g, '-');
+  return tag ? tag.split('-')[0] : '';
+}
+
+// Acesso por caminho pontuado, sem atravessar protótipo.
+function lookup(dictionary, key) {
+  if (!isText(key)) return undefined;
+  let node = dictionary;
+  for (const part of key.split('.')) {
+    if (node == null || typeof node !== 'object' || !hasOwn(node, part)) return undefined;
+    node = node[part];
+  }
+  return node;
+}
+
+// Valor do idioma pedido ou do inglês. Não faz fallback para a chave: quem chama decide.
+function localizedValue(lang, key) {
+  const language = normalizeLanguage(lang);
+  const own = lookup(DICTIONARIES[language], key);
+  if (own !== undefined) return own;
+  if (language !== DEFAULT_LANGUAGE) return lookup(DICTIONARIES[DEFAULT_LANGUAGE], key);
+  return undefined;
+}
+
+function translatedText(lang, key, fallback) {
+  const value = localizedValue(lang, key);
+  return isText(value) ? value : fallback;
+}
+
+function interpolate(template, vars) {
+  return template.replace(/\{(\w+)\}/g, (match, name) => {
+    if (!vars || typeof vars !== 'object' || !hasOwn(vars, name)) return match;
+    const value = vars[name];
+    return value === undefined || value === null ? match : String(value);
+  });
+}
+
+/** Normaliza uma tag de idioma para um dos códigos suportados; desconhecido vira 'en'. */
+export function normalizeLanguage(lang) {
+  const base = baseTag(lang);
+  return SUPPORTED.includes(base) ? base : DEFAULT_LANGUAGE;
+}
+
+/**
+ * Detecta o idioma do navegador. Aceita string ou lista (navigator.languages).
+ * pt-BR/pt-PT -> 'pt'; es-* -> 'es'; en-* -> 'en'; qualquer outro/ausente -> 'en'.
+ */
+export function detectLanguage(navigatorLanguage) {
+  const candidates = Array.isArray(navigatorLanguage) ? navigatorLanguage : [navigatorLanguage];
+  for (const candidate of candidates) {
+    const base = baseTag(candidate);
+    if (SUPPORTED.includes(base)) return base;
+  }
+  return DEFAULT_LANGUAGE;
+}
+
+/**
+ * Lê a preferência salva. Devolve um código suportado ou null quando não há
+ * preferência válida — o chamador então usa detectLanguage() como fallback.
+ */
+export function loadLanguage(storage) {
+  if (!storage || typeof storage.getItem !== 'function') return null;
+  try {
+    const stored = storage.getItem(STORAGE_KEY);
+    const base = baseTag(stored);
+    return SUPPORTED.includes(base) ? base : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Salva a preferência normalizada e devolve o código efetivamente gravado. */
+export function saveLanguage(storage, lang) {
+  const language = normalizeLanguage(lang);
+  if (storage && typeof storage.setItem === 'function') {
+    try {
+      storage.setItem(STORAGE_KEY, language);
+    } catch {
+      // Storage bloqueado (modo privado/cota cheia) não pode derrubar a UI.
+    }
+  }
+  return language;
+}
+
+/**
+ * Traduz uma chave com interpolação. Fallback: idioma -> inglês -> a própria chave.
+ * Placeholders sem variável correspondente são preservados.
+ */
+export function t(lang, key, vars = {}) {
+  const value = localizedValue(lang, key);
+  if (!isText(value)) return key;
+  return interpolate(value, vars);
+}
+
+/** Cria uma função t(key, vars) presa a um idioma já normalizado. */
+export function translator(lang) {
+  const language = normalizeLanguage(lang);
+  const translate = (key, vars) => t(language, key, vars);
+  translate.lang = language;
+  return translate;
+}
+
+function localizeCategory(lang, category) {
+  const slug = CATEGORY_KEYS[category];
+  return slug ? translatedText(lang, `categories.${slug}`, category) : category;
+}
+
+function localizeChapter(lang, chapter) {
+  const slug = CHAPTER_KEYS[chapter];
+  return slug ? translatedText(lang, `chapters.${slug}`, chapter) : chapter;
+}
+
+function localizeRundownItem(item, translation) {
+  if (Array.isArray(item)) {
+    // Formato dos briefings: [horário, título, descrição]. O horário não é traduzido.
+    return item.map((value, index) =>
+      index > 0 && Array.isArray(translation) && isText(translation[index]) ? translation[index] : value
+    );
+  }
+  if (item && typeof item === 'object') {
+    if (!translation || typeof translation !== 'object' || Array.isArray(translation)) return { ...item };
+    const out = { ...item };
+    for (const field of ['title', 'desc', 'description', 'label']) {
+      if (isText(translation[field])) out[field] = translation[field];
+    }
+    return out;
+  }
+  return item;
+}
+
+/**
+ * Copia um equipamento traduzindo name, desc e cat quando o id tem entrada no
+ * dicionário. Itens sem entrada mantêm name/desc/cat em PT (fallback explícito).
+ * id, ports, price e roles nunca são alterados.
+ */
+export function localizeEquipment(lang, equipment) {
+  if (!equipment || typeof equipment !== 'object') return equipment;
+  const entry = typeof equipment.id === 'string'
+    ? localizedValue(lang, `equipment.${equipment.id}`)
+    : undefined;
+  const translated = entry && typeof entry === 'object';
+  const out = { ...equipment };
+  out.name = translated && isText(entry.name) ? entry.name : equipment.name;
+  out.desc = translated && isText(entry.desc) ? entry.desc : equipment.desc;
+  out.cat = translated ? localizeCategory(lang, equipment.cat) : equipment.cat;
+  return out;
+}
+
+/**
+ * Copia uma fase traduzindo title, summary, client, chapter, notes e rundown
+ * quando o id tem entrada em phases.*. Fases sem tradução ficam inteiras em PT,
+ * inclusive o capítulo. id e requirements permanecem intactos.
+ */
+export function localizePhase(lang, phase) {
+  if (!phase || typeof phase !== 'object') return phase;
+  const entry = typeof phase.id === 'string'
+    ? localizedValue(lang, `phases.${phase.id}`)
+    : undefined;
+  const translated = entry && typeof entry === 'object';
+  const pick = (field, fallback) => (translated && isText(entry[field]) ? entry[field] : fallback);
+
+  const out = { ...phase };
+  out.title = pick('title', phase.title);
+  out.summary = pick('summary', phase.summary);
+  out.client = pick('client', phase.client);
+  out.chapter = translated ? localizeChapter(lang, phase.chapter) : phase.chapter;
+
+  out.notes = Array.isArray(phase.notes)
+    ? phase.notes.map((note, index) =>
+      translated && Array.isArray(entry.notes) && isText(entry.notes[index]) ? entry.notes[index] : note
+    )
+    : phase.notes;
+
+  out.rundown = Array.isArray(phase.rundown)
+    ? phase.rundown.map((item, index) =>
+      localizeRundownItem(item, translated && Array.isArray(entry.rundown) ? entry.rundown[index] : undefined)
+    )
+    : phase.rundown;
+
+  return out;
+}
+
+/**
+ * Traduz um erro do motor. Códigos previstos: wrong_type, busy, missing_power,
+ * no_signal, phantom_required e poe_required. Código desconhecido usa errors.unknown.
+ */
+export function localizeError(lang, code, vars = {}) {
+  const codeLabel = isText(code) ? code : 'unknown';
+  const safeVars = vars && typeof vars === 'object' ? vars : {};
+  const message = localizedValue(lang, `errors.${codeLabel}`);
+  if (isText(message)) return interpolate(message, { code: codeLabel, ...safeVars });
+  return interpolate(t(lang, 'errors.unknown'), { code: codeLabel, ...safeVars });
+}
+
+/**
+ * Aplica idioma, título e meta description no documento. Aceita um Document real
+ * ou um objeto mínimo de teste; nunca lança quando falta documentElement/head/meta.
+ */
+export function applyDocumentLanguage(lang, doc) {
+  const language = normalizeLanguage(lang);
+  if (!doc || (typeof doc !== 'object' && typeof doc !== 'function')) return language;
+
+  try {
+    if (doc.documentElement && typeof doc.documentElement === 'object') {
+      doc.documentElement.lang = DOCUMENT_LANGUAGE[language];
+    }
+  } catch {
+    // Documento fake com propriedade somente leitura: segue para título/descrição.
+  }
+
+  try {
+    doc.title = t(language, 'ui.meta.title');
+  } catch {
+    // Ignora documento sem title gravável.
+  }
+
+  try {
+    const description = t(language, 'ui.meta.description');
+    const meta = typeof doc.querySelector === 'function'
+      ? doc.querySelector('meta[name="description"]')
+      : null;
+    if (meta) {
+      meta.content = description;
+      if (!meta.name) meta.name = 'description';
+    } else if (doc.head && typeof doc.createElement === 'function' && typeof doc.head.appendChild === 'function') {
+      const created = doc.createElement('meta');
+      created.name = 'description';
+      created.content = description;
+      doc.head.appendChild(created);
+    }
+  } catch {
+    // Documento mínimo sem meta/head: não é motivo para quebrar a troca de idioma.
+  }
+
+  return language;
+}
