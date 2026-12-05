@@ -1,10 +1,10 @@
 {
   "project": "OnAirSimulator",
   "portal": "Homologacao",
-  "generatedAt": "2026-12-05T04:57:14.161Z",
+  "generatedAt": "2026-12-05T05:12:17.801Z",
   "branch": "eddy/homologacao-expansao",
-  "commit": "139d082",
-  "commitDate": "2026-12-05T01:56:48-03:00",
+  "commit": "b3fb68c",
+  "commitDate": "2026-12-05T02:12:04-03:00",
   "baseline": "a1bfbaa",
   "checkpoint": {
     "version": 1,
@@ -13,20 +13,20 @@
     "baseline": "a1bfbaa",
     "status": "RUNNING",
     "done": false,
-    "session": 6,
-    "currentTask": "P2-002",
-    "nextTask": "P3-001",
-    "lastCommit": "139d082",
-    "lastStableCommit": "139d082",
+    "session": 7,
+    "currentTask": "P3-001",
+    "nextTask": "P3-002",
+    "lastCommit": "b3fb68c",
+    "lastStableCommit": "b3fb68c",
     "tests": {
-      "node": "118/118",
-      "browser": "18/18 jogo; 28/28 enciclopedia; 17/17 portal"
+      "node": "122/122",
+      "browser": "18/18 jogo; 28/28 enciclopedia; 12/12 academia; 17/17 portal"
     },
     "blockers": [
       "Claude Code CLI sem autenticacao valida neste ambiente (Invalid API key). Usar perfil OpenCode."
     ],
-    "notes": "P2-002 concluida: enciclopedia integrada ao catalogo (modal, busca, filtros, portas, papeis e glossario), com 28/28 QA dedicado. 118/118 testes. Proxima frente: P3-001 (Academia).",
-    "updatedAt": "2026-12-05T01:57:08.5993593-03:00",
+    "notes": "P3-001 concluida: Academia com 6 exercicios, checklist pelo motor, progresso local, repeticao, proximo exercicio e retorno seguro para a campanha. 122/122 testes; QA 12/12 academia. Proxima frente: P3-002 (Sandbox).",
+    "updatedAt": "2026-12-05T02:12:17.1115051-03:00",
     "autonomy": {
       "supervisorTest": "PASS mock (2 sessoes) + PASS real OpenCode (2 sessoes)",
       "executor": "OpenCode real; Claude Code com auth invalida",
@@ -54,11 +54,17 @@
       "status": "ready",
       "entry": "#bEncy",
       "tests": "28/28"
+    },
+    "academy": {
+      "status": "ready",
+      "entry": "#bAcademy",
+      "exercises": 6,
+      "tests": "12/12"
     }
   },
   "backlog": {
     "version": 1,
-    "updatedAt": "2026-12-05T01:57:08.6613282-03:00",
+    "updatedAt": "2026-12-05T02:12:17.1787146-03:00",
     "tasks": [
       {
         "id": "AUTO-001",
@@ -292,7 +298,7 @@
         "area": "modos",
         "priority": "P3",
         "title": "Academia com exercicios curtos",
-        "status": "PENDING",
+        "status": "VALIDATED",
         "dependsOn": [
           "P1-002"
         ],
@@ -301,7 +307,12 @@
           "index.html"
         ],
         "acceptance": "Exercicios com instrucao, sucesso, feedback e repeticao.",
-        "evidence": []
+        "evidence": [
+          "b3fb68c",
+          "src/data/academy.js",
+          "src/ui/academy.js",
+          "tests/academy.test.mjs"
+        ]
       },
       {
         "id": "P3-002",
@@ -5721,15 +5732,15 @@
   ],
   "tests": {
     "ok": true,
-    "pass": 118,
+    "pass": 122,
     "fail": 0,
     "command": "npm test",
-    "logTail": "  type: 'test'\n  ...\n1..118\n# tests 118\n# suites 0\n# pass 118\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 165.7316\n"
+    "logTail": "  type: 'test'\n  ...\n1..122\n# tests 122\n# suites 0\n# pass 122\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 170.1036\n"
   },
   "browser": {
     "pass": 17,
     "fail": 0,
-    "note": "Portal 17/17; jogo 18/18; enciclopedia 28/28 em Chromium, 1440x900 e 390x844.",
+    "note": "Portal 17/17; jogo 18/18; enciclopedia 28/28; academia 12/12.",
     "portal": {
       "pass": 17,
       "fail": 0
@@ -5742,6 +5753,10 @@
       "pass": 28,
       "fail": 0
     },
-    "date": "2026-12-05T01:57:08.6623693-03:00"
+    "academy": {
+      "pass": 12,
+      "fail": 0
+    },
+    "date": "2026-12-05T02:12:17.1802265-03:00"
   }
 }

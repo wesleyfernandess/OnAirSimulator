@@ -52,8 +52,9 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 
 | Teste | Resultado |
 |---|---|
-| `npm test` | **118/118** |
-| QA do jogo (`tests/e2e/qa_lote1.py`) | **14/14** |
+| `npm test` | **122/122** |
+| QA do jogo (`tests/e2e/qa_lote1.py`) | **18/18** |
+| QA da Academia (`tests/e2e/qa_academy.py`) | **12/12** |
 | QA do portal (`tests/e2e/qa_portal.py`) | **17/17** |
 | Continuidade mock | **PASS** (2 sessões) |
 | Continuidade real OpenCode | **PASS** (2 sessões) |
@@ -63,7 +64,7 @@ Resoluções verificadas: 1440×900 e 390×844. Sem erros de console.
 
 ## 3. O que ainda NÃO foi entregue
 
-A meta de 150–200 equipamentos, 40–50 fases, Academia, Sandbox, SOS, capas, vídeos e integração montagem×operação **não foi concluída**. O portal mostra o estado real (87 equipamentos / 13 fases), não a meta. O pacote ZIP local foi gerado, mas não é uma publicação oficial.
+A meta de 150–200 equipamentos, 40–50 fases, Sandbox, SOS, capas, vídeos e integração montagem×operação **não foi concluída**. O portal mostra o estado real (87 equipamentos / 13 fases), não a meta. O pacote ZIP local foi gerado, mas não é uma publicação oficial.
 
 ### O que a sessão autônoma real acrescentou
 
@@ -74,13 +75,14 @@ Quatro sessões do supervisor OpenCode produziram:
 - **P1-003:** Fases 12 “Leilão ao vivo” e 13 “Casamento”, com referência, alternativa e testes, commit `fac7783`.
 - **P2-001:** Dificuldades Fácil/Normal/Profissional no motor, persistência por bancada, seletor na interface e carreira protegida contra troca de dificuldade, commit `f0a5270`.
 - **P2-002:** Enciclopédia integrada ao catálogo, com busca, filtros, portas, cabos, papéis e glossário, commit `139d082`.
-- `npm test` passou de 95 para **118/118**.
-- QA do jogo 18/18, da enciclopédia 28/28 e do portal 17/17.
-- O supervisor parou ao atingir o limite de sessões. A próxima tarefa é `P3-001` (Academia).
+- **P3-001:** Academia com 6 exercícios, checklist pelo motor, progresso local, repetição e retorno seguro à campanha, commit `b3fb68c`.
+- `npm test` passou de 95 para **122/122**.
+- QA do jogo 18/18, da enciclopédia 28/28, da Academia 12/12 e do portal 17/17.
+- O supervisor parou ao atingir o limite de sessões. A próxima tarefa é `P3-002` (Sandbox).
 
 O backlog em `homologacao/backlog.json` organiza o restante:
 
-- P3-001/002/003: Academia, Sandbox, SOS.
+- P3-002/003: Sandbox e SOS.
 - P4-001: integração montagem×operação (bloqueada por contrato de motor).
 - P5-001: pacote final/ZIP.
 

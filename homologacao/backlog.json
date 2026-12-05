@@ -1,6 +1,6 @@
 {
     "version":  1,
-    "updatedAt":  "2026-12-05T01:57:08.6613282-03:00",
+    "updatedAt":  "2026-12-05T02:12:17.1787146-03:00",
     "tasks":  [
                   {
                       "id":  "AUTO-001",
@@ -248,7 +248,7 @@
                       "area":  "modos",
                       "priority":  "P3",
                       "title":  "Academia com exercicios curtos",
-                      "status":  "PENDING",
+                      "status":  "VALIDATED",
                       "dependsOn":  [
                                         "P1-002"
                                     ],
@@ -258,7 +258,10 @@
                                 ],
                       "acceptance":  "Exercicios com instrucao, sucesso, feedback e repeticao.",
                       "evidence":  [
-
+                                       "b3fb68c",
+                                       "src/data/academy.js",
+                                       "src/ui/academy.js",
+                                       "tests/academy.test.mjs"
                                    ]
                   },
                   {

@@ -1,7 +1,7 @@
 {
     "pass":  17,
     "fail":  0,
-    "note":  "Portal 17/17; jogo 18/18; enciclopedia 28/28 em Chromium, 1440x900 e 390x844.",
+    "note":  "Portal 17/17; jogo 18/18; enciclopedia 28/28; academia 12/12.",
     "portal":  {
                    "pass":  17,
                    "fail":  0
@@ -14,5 +14,9 @@
                          "pass":  28,
                          "fail":  0
                      },
-    "date":  "2026-12-05T01:57:08.6623693-03:00"
+    "academy":  {
+                    "pass":  12,
+                    "fail":  0
+                },
+    "date":  "2026-12-05T02:12:17.1802265-03:00"
 }
