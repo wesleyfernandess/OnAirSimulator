@@ -1,10 +1,11 @@
 [CmdletBinding()]
 param(
-  [string]$ConfigPath = (Join-Path $PSScriptRoot 'config.json'),
+  [string]$ConfigPath,
   [switch]$Foreground
 )
 
 $ErrorActionPreference = 'Stop'
+if (-not $ConfigPath) { $ConfigPath = Join-Path $PSScriptRoot 'config.json' }
 if (-not (Test-Path $ConfigPath)) {
   throw "Config not found: $ConfigPath. Copie config.opencode.example.json para config.json."
 }

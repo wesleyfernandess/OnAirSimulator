@@ -1,10 +1,11 @@
 [CmdletBinding()]
 param(
-  [string]$ConfigPath = (Join-Path $PSScriptRoot 'config.json'),
+  [string]$ConfigPath,
   [switch]$Once
 )
 
 $ErrorActionPreference = 'Stop'
+if (-not $ConfigPath) { $ConfigPath = Join-Path $PSScriptRoot 'config.json' }
 $scriptRoot = $PSScriptRoot
 
 function Write-JsonFile {
