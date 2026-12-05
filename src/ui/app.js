@@ -4,8 +4,10 @@ import { EQUIPMENT, CATALOG, CATEGORIES } from '../data/equipment.js';
 import { BRIEFINGS, UPCOMING, DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/briefings.js';
 import { REFERENCES } from '../data/solutions.js';
 import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
+import { exerciseById, exerciseIndex, nextExercise, freshAcademyState, evaluateAcademy } from '../data/academy.js';
 import { icon, starIcon } from './icons.js';
 import { openEncyclopedia, closeEncyclopedia, encyclopediaOpen } from './encyclopedia.js';
+import { openAcademy, closeAcademy, academyOpen, recordAttempt, recordSuccess } from './academy.js';
 import { routeCables, roundedPath } from './route.js';
 
 // Ícone ilustrado quando existe; senão, o ícone de traço.
@@ -59,6 +61,11 @@ const diffDef = (id = D) => DIFFICULTIES.find((d) => d.id === id) || DIFFICULTIE
 const phaseNow = () => applyDifficulty(F, diffDef());
 let P = phaseNow();
 
+// Modo Academia: quando A não é null, a bancada roda um exercício curto em vez da fase da carreira.
+// A fase F, a verba, as estrelas e a carreira continuam intactas; sair da Academia volta para a bancada salva.
+let A = null;
+const academyBenchKey = (id) => `onair-academia-bancada-${id}`;
+
 // Bancada nova: equipamentos fixos do local (briefing.venue) em grade a partir do canto superior esquerdo,
 // para caberem na área visível da bancada mesmo com 4 fixos: 2 colunas quando a bancada visível comporta
 // (24 + 230 + 210 + margem), senão 1 coluna (celular). A altura da linha considera o número de portas do card.
@@ -68,7 +75,7 @@ const venueCols = () => {
   const w = stage.clientWidth || innerWidth;
   return w >= VENUE_X + VENUE_COL + CARD_W + 16 ? 2 : 1;
 };
-const fresh = () => {
+const freshPhase = () => {
   const venue = (F.venue || DEFAULT_VENUE).filter((t) => CATALOG[t]);
   const devices = [], cols = venueCols();
   let y = 24;
@@ -79,6 +86,8 @@ const fresh = () => {
   }
   return { seq: venue.length, mistakes: 0, mistakeLog: [], cables: [], devices };
 };
+// A bancada da Academia vem do exercício (equipamentos e cabos iniciais), nunca do briefing.
+const fresh = () => (A ? freshAcademyState(A) : freshPhase());
 let S = fresh(), seen = false;
 function loadBench() {
   S = fresh(); seen = false;
@@ -94,7 +103,53 @@ function loadBench() {
 }
 loadBench();
 P = phaseNow();
-const save = () => { try { localStorage.setItem(benchKey(F.id), JSON.stringify({ state: S, seen, difficulty: D })); } catch {} };
+// Bancada da campanha e bancada do exercício têm chaves separadas: praticar na Academia
+// nunca sobrescreve o save da fase, e a fase da carreira nunca vira treino.
+const save = () => {
+  try {
+    if (A) localStorage.setItem(academyBenchKey(A.id), JSON.stringify({ state: S }));
+    else localStorage.setItem(benchKey(F.id), JSON.stringify({ state: S, seen, difficulty: D }));
+  } catch {}
+};
+
+/* ---------- Academia (modo treino) ---------- */
+// Entrar num exercício não mexe na campanha: a bancada da fase já fica salva em onair-bancada-<fase>.
+function enterAcademy(id) {
+  const ex = exerciseById(id);
+  if (!ex) return;
+  save(); // guarda a bancada atual (da fase, ou do exercício anterior)
+  A = ex;
+  seen = true;
+  S = freshAcademyState(ex);
+  try {
+    const raw = JSON.parse(localStorage.getItem(academyBenchKey(ex.id)));
+    if (raw?.state?.devices?.length) S = raw.state;
+  } catch {}
+  if (!Number.isFinite(S.mistakes)) S.mistakes = 0;
+  if (!Array.isArray(S.mistakeLog)) S.mistakeLog = [];
+  pending = null; drag = null; wire = null; tempSvg.innerHTML = '';
+  hideToast(); clearHint(); clearTest();
+  document.documentElement.classList.add('academy');
+  $('sideLead').textContent = 'Monte as ligações do exercício. O checklist mostra o que falta para concluir; confira quando achar que está pronto.';
+  $('bTest').querySelector('.full').textContent = 'Conferir exercício';
+  phaseHeader(); render(); stage.scrollTo(0, 0);
+  save();
+  toast(`Academia: ${ex.title}`);
+}
+// Sair do exercício devolve a fase e a bancada da campanha exatamente como estavam.
+function exitAcademy({ quiet = false } = {}) {
+  if (!A) return;
+  save(); // guarda o treino na chave do exercício
+  A = null;
+  document.documentElement.classList.remove('academy');
+  $('sideLead').textContent = 'Atualiza enquanto você monta. Teste a transmissão quando achar que está pronto.';
+  $('bTest').querySelector('.full').textContent = 'Testar transmissão';
+  pending = null; drag = null; wire = null; tempSvg.innerHTML = '';
+  hideToast(); clearHint(); clearTest();
+  loadBench(); // volta a fase, a dificuldade e a bancada salva da campanha
+  phaseHeader(); render(); stage.scrollTo(0, 0);
+  if (!quiet) toast(`${F.title} na bancada.`);
+}
 function careerBtn() {
   const lv = levelFor(C.xp).level;
   const n = cardsOf(C);
@@ -106,6 +161,15 @@ const starRow = (n, size, cls = 'stars') => `<div class="${cls}" role="img" aria
 
 /* ---------- catálogo ---------- */
 function phaseHeader() {
+  if (A) {
+    $('phase').innerHTML = `${esc(A.title)} <b class="dchip">Treino</b>`;
+    $('phaseNo').textContent = `A${exerciseIndex(A.id) + 1}`;
+    if ($('bDiff')) { $('bDiff').value = D; $('bDiff').disabled = true; }
+    $('bFases').setAttribute('aria-label', `Fases (Academia aberta: ${A.title})`);
+    $('bFases').title = 'Sair da Academia e escolher uma fase';
+    return;
+  }
+  if ($('bDiff')) $('bDiff').disabled = false;
   const d = diffDef();
   $('phase').innerHTML = `${esc(F.title)} <b class="dchip">${esc(d.name)}</b>`;
   if ($('bDiff')) $('bDiff').value = D;
@@ -118,6 +182,9 @@ phaseHeader();
 // Enciclopédia: consulta didática do mesmo catálogo, aberta pela lateral do catálogo.
 $('bEncy').querySelector('.ic').innerHTML = icon('book', 18);
 $('bEncy').onclick = openEncyclopedia;
+// Academia: exercícios curtos na mesma bancada. Não mexe em verba, XP ou cartas da campanha.
+$('bAcademy').querySelector('.ic').innerHTML = icon('academy', 18);
+$('bAcademy').onclick = () => openAcademy({ currentId: A?.id || null, onStart: enterAcademy, onExit: A ? exitAcademy : null });
 // Busca local do catálogo: filtra por nome, descrição e categoria, sem acento e sem caixa.
 // O catálogo cresceu para 77 itens; a lista completa continua igual, só ganhou um filtro.
 const catAll = EQUIPMENT.filter((e) => !e.fixed);
@@ -142,6 +209,7 @@ $('legend').innerHTML = Object.entries(PORTS).map(([k, p]) => `<span style="--c:
 $('bDiff').innerHTML = DIFFICULTIES.map((d) => `<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('');
 $('bDiff').value = D;
 $('bDiff').addEventListener('change', (e) => {
+  if (A) return;
   D = e.target.value;
   P = phaseNow();
   save();
@@ -222,7 +290,7 @@ function portHtml(d, p, conn) {
   return `<div class="port ${p.dir}${conn.has(p.id) ? ' on' : ''}" tabindex="0" data-uid="${esc(d.uid)}" data-port="${p.id}" data-type="${p.type}" data-dir="${p.dir}" style="--c:${t.color}" title="${esc(t.cable + ': ' + t.desc)}"><i></i><span>${esc(p.label)}${p.req ? '' : ''}</span></div>`;
 }
 function render() {
-  const ev = evaluate(CATALOG, S, P); lastEval = ev;
+  const ev = A ? evaluateAcademy(CATALOG, S, A) : evaluate(CATALOG, S, P); lastEval = ev;
   board.querySelectorAll('.dev').forEach((el) => el.remove());
   const frag = document.createDocumentFragment();
   for (const d of S.devices) {
@@ -676,6 +744,16 @@ $('bReset').onclick = () => {
 /* ---------- teste de transmissão ---------- */
 function clearTest() { if (flowing.size) { flowing = new Set(); } board.querySelectorAll('.dev.air').forEach((el) => el.classList.remove('air')); }
 $('bTest').onclick = () => {
+  if (A) {
+    const ev = evaluateAcademy(CATALOG, S, A);
+    recordAttempt(A.id);
+    if (ev.allOk) recordSuccess(A.id);
+    flowing = new Set(liveCables(S, ev.air).map((c) => c.id));
+    render();
+    board.querySelectorAll('.dev').forEach((el) => el.classList.toggle('air', ev.air.has(el.dataset.uid)));
+    setTimeout(() => showAcademyResult(ev), 600);
+    return;
+  }
   const ev = evaluate(CATALOG, S, P);
   flowing = new Set(liveCables(S, ev.air).map((c) => c.id));
   render();
@@ -684,6 +762,28 @@ $('bTest').onclick = () => {
   if (net) stage.scrollTo({ left: Math.max(0, net.x - stage.clientWidth + 260), top: Math.max(0, net.y - 40), behavior: 'smooth' });
   setTimeout(() => showResult(ev), 1400);
 };
+
+// Resultado da Academia: não usa verba, estrelas, XP nem cartas da campanha.
+function showAcademyResult(ev) {
+  const ok = ev.allOk, next = nextExercise(A.id);
+  const rows = ev.reqs.map((r) => `<li class="${r.ok ? 'ok' : ''}">${r.ok ? icon('check', 20) : starIcon(false, 20)}<div><b>${esc(r.label)}</b>${r.hint ? `<span>${esc(r.hint)}</span>` : ''}</div></li>`).join('');
+  $('resBody').innerHTML = `<p class="cl">Academia · ${esc(A.title)}</p>
+  <h2 id="rT" class="big ${ok ? '' : 'no'}">${ok ? 'Exercício concluído!' : 'Ainda falta um passo'}</h2>
+  <p>${ok ? 'Você montou o caminho com o mesmo motor da campanha. Pode repetir ou avançar.' : 'Confira os itens abaixo e ajuste a bancada. A dica faz parte do treino.'}</p>
+  <ul class="why">${rows}</ul>
+  <div class="acts">
+    ${ok && next ? '<button class="btn go" id="aNext">Próximo exercício</button>' : ''}
+    ${ok && !next ? '<button class="btn go" id="aBack">Voltar à Academia</button>' : ''}
+    <button class="btn" id="aRetry">Continuar ajustando</button>
+    <button class="btn" id="aLeave">Sair para a campanha</button>
+  </div>`;
+  showModal('result');
+  if ($('aNext')) $('aNext').onclick = () => { $('result').classList.remove('show'); enterAcademy(next.id); };
+  if ($('aBack')) $('aBack').onclick = () => { $('result').classList.remove('show'); openAcademy({ currentId: A.id, onStart: enterAcademy, onExit: exitAcademy }); };
+  if ($('aRetry')) $('aRetry').onclick = () => $('result').classList.remove('show');
+  if ($('aLeave')) $('aLeave').onclick = () => { $('result').classList.remove('show'); exitAcademy(); };
+  $('aRetry').focus();
+}
 // Bloco do resultado com os encaixes recusados (recolhível). Aberto quando passou da tolerância.
 function mistBlock(open) {
   const n = S.mistakes || 0, t = tolerance();
@@ -855,6 +955,7 @@ $('fasesBody').addEventListener('click', (e) => {
   const b = e.target.closest('[data-play]');
   if (!b) return;
   confirmWipe = false; $('fases').classList.remove('show');
+  if (A) exitAcademy({ quiet: true });
   if (chosen && b.dataset.play === F.id) { $('bFases').focus(); return; }
   loadPhase(b.dataset.play);
 });
@@ -865,6 +966,7 @@ $('bFases').onclick = openFases;
 function loadPhase(id, { brief = true } = {}) {
   const b = BRIEFINGS.find((x) => x.id === id);
   if (!b || !unlocked(b)) return;
+  if (A) exitAcademy({ quiet: true });
   if (chosen) save();
   F = b; REF = refBill(F); chosen = true;
   try { localStorage.setItem(PHASE_KEY, F.id); } catch {}
@@ -960,6 +1062,7 @@ $('report').addEventListener('click', (e) => { if (e.target === $('report')) clo
 
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
+  if (academyOpen()) { closeAcademy(); return; }
   if (encyclopediaOpen()) { closeEncyclopedia(); return; }
   if ($('report').classList.contains('show')) { closeReport(); return; }
   if ($('fases').classList.contains('show')) { closeFases(); return; }

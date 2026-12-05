@@ -126,6 +126,10 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 .catency{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin-top:6px;border:1px dashed #47505c;border-radius:7px;background:transparent;color:var(--mute);font:600 15px "Barlow Condensed",sans-serif}
 .catency:hover{border-color:var(--amb);color:var(--amb)}
 .catency .ic{display:inline-flex;color:var(--amb)}
+/* Academia e Enciclopédia na mesma linha, logo abaixo da busca. */
+.catlinks{display:flex;gap:6px;margin-top:6px}
+.catlinks .catency{margin-top:0;flex:1;min-width:0}
+.catlinks .catency span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .catEmpty{font-size:13px;color:var(--mute);padding:10px 0}
 .item{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:2px 8px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:6px;font-family:Barlow,sans-serif}
 .item:hover{border-color:#47505c}
@@ -165,7 +169,7 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 <div class="wrap">
   <aside class="pane pane-l" id="paneCat" aria-label="Catálogo de equipamentos">
     <div class="phd"><h2>Catálogo</h2><button class="ptog" id="tCat" aria-controls="cat" aria-expanded="true"><span class="ic"></span><span class="lbl"></span></button></div>
-    <div class="catsearch"><input id="catQ" type="search" placeholder="Buscar equipamento…" aria-label="Buscar equipamento no catálogo" autocomplete="off"><span class="ccount" id="catCount" aria-live="polite"></span><button class="catency" id="bEncy" type="button" aria-haspopup="dialog" title="Enciclopédia de equipamentos: portas, cabos e papéis (mesmo catálogo)"><span class="ic"></span><span>Enciclopédia</span></button></div>
+    <div class="catsearch"><input id="catQ" type="search" placeholder="Buscar equipamento…" aria-label="Buscar equipamento no catálogo" autocomplete="off"><span class="ccount" id="catCount" aria-live="polite"></span><div class="catlinks"><button class="catency" id="bAcademy" type="button" aria-haspopup="dialog" title="Academia: exercícios curtos de montagem na mesma bancada"><span class="ic"></span><span>Academia</span></button><button class="catency" id="bEncy" type="button" aria-haspopup="dialog" title="Enciclopédia de equipamentos: portas, cabos e papéis (mesmo catálogo)"><span class="ic"></span><span>Enciclopédia</span></button></div></div>
     <div class="pbody cat" id="cat"></div>
     <div class="rail" id="railCat" aria-hidden="true"><span class="vt">Catálogo</span></div>
   </aside>
@@ -262,7 +266,7 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
    <div class="phd"><button class="ptog" id="tSide" aria-controls="sideBody" aria-expanded="true"><span class="ic"></span><span class="lbl"></span><span class="sum" id="tSideSum"></span></button><h2>Checklist do evento</h2></div>
    <div class="rail" id="railSide" aria-hidden="true"></div>
    <div class="pbody side" id="sideBody">
-    <p class="lead">Atualiza enquanto você monta. Teste a transmissão quando achar que está pronto.</p>
+    <p class="lead" id="sideLead">Atualiza enquanto você monta. Teste a transmissão quando achar que está pronto.</p>
     <div class="prog"><div class="bar" id="reqBar" role="progressbar" aria-label="Checklist cumprido" aria-valuemin="0"><i></i></div><b id="reqCount">0/0</b></div>
     <ul class="reqs" id="reqs"></ul>
     <div class="hcard"><button class="btn cardbtn" id="bCard" aria-describedby="cardNote"><span class="ic"></span><span id="bCardLbl">Usar carta de ajuda</span></button><p id="cardNote"></p></div>
@@ -456,12 +460,43 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
   .ec-thbig{width:60px;height:60px}.ec-thbig .ec-art{width:50px;height:50px}
 }
 </style>
+<style>
+/* Academia: exercícios curtos na mesma bancada. A campanha (briefing, cartas, verba, dificuldade) sai de cena. */
+html.academy #bBrief,html.academy .diffsel,html.academy .hcard,html.academy .money{display:none}
+#academy{z-index:28;background:#000d}
+#academy .sheet{max-width:820px;padding:20px;display:flex;flex-direction:column;max-height:calc(100vh - 32px);max-height:calc(100svh - 32px)}
+.ac-head{display:flex;align-items:flex-start;gap:12px}
+.ac-head h2{margin:0;font-size:32px;line-height:1.05}
+.ac-head .cl{margin:0 0 2px}
+.ac-head .btn{margin-left:auto;flex:none}
+.ac-note{margin:6px 0 0}
+.ac-progress{display:flex;align-items:center;gap:12px;margin:12px 0}
+.ac-progress .bar{flex:1}
+.ac-progress b{font:700 15px "Barlow Condensed",sans-serif;color:var(--mute);white-space:nowrap}
+.ac-list{list-style:none;margin:0;padding:0;display:grid;gap:10px;overflow:auto;min-height:0}
+.ac-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:6px}
+.ac-card.cur{border-color:var(--amb);box-shadow:0 0 0 1px var(--amb)}
+.ac-card.done{border-color:#2fcf6355}
+.ac-k{display:flex;align-items:center;gap:10px;color:var(--mute);font:600 12px Barlow,sans-serif;letter-spacing:.07em;text-transform:uppercase}
+.ac-tag{display:inline-flex;align-items:center;gap:4px;margin-left:auto;color:var(--grn);font:700 12px Barlow,sans-serif}
+.ac-tag .ic{display:inline-flex}
+.ac-card h3{margin:0;font:700 24px/1.1 "Barlow Condensed",sans-serif}
+.ac-card p{margin:0;color:#c3cad4;font-size:14px}
+.ac-steps{margin:2px 0 0;padding-left:18px;color:var(--mute);font-size:13.5px}
+.ac-steps li{margin:2px 0}
+.ac-meta{display:flex;align-items:center;gap:10px;margin-top:4px}
+.ac-meta span{color:var(--mute);font-size:13px}
+.ac-meta .btn{margin-left:auto}
+.ac-foot{border-top:1px solid var(--line);padding-top:12px;position:sticky;bottom:0;background:var(--panel)}
+@media(max-width:640px){#academy .sheet{padding:14px;max-height:calc(100svh - 16px)}.ac-head h2{font-size:26px}.ac-card h3{font-size:21px}}
+</style>
 <div class="modal" id="brief" role="dialog" aria-modal="true" aria-labelledby="bT"><div class="sheet" id="briefBody"></div></div>
 <div class="modal" id="result" role="dialog" aria-modal="true" aria-labelledby="rT"><div class="sheet" id="resBody"></div></div>
 <div class="modal" id="career" role="dialog" aria-modal="true" aria-labelledby="cT"><div class="sheet" id="careerBody"></div></div>
 <div class="modal" id="fases" role="dialog" aria-modal="true" aria-labelledby="fT"><div class="sheet" id="fasesBody"></div></div>
 <div class="modal" id="report" role="dialog" aria-modal="true" aria-labelledby="rpT"><div class="sheet" id="reportBody" tabindex="-1"></div></div>
 <div class="modal" id="encyclopedia" role="dialog" aria-modal="true" aria-labelledby="eT"><div class="sheet" id="encyclopediaBody"></div></div>
+<div class="modal" id="academy" role="dialog" aria-modal="true" aria-labelledby="aT"><div class="sheet" id="academyBody"></div></div>
 <div id="toast" role="status"><span id="tMsg"></span><button id="tAct"></button></div>
 
 <script type="module" src="src/ui/app.js"></script>
