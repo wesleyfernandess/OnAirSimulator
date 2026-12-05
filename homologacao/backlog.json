@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-05T14:20:20.613Z",
+  "updatedAt": "2026-12-05T14:45:55.692Z",
   "tasks": [
     {
       "id": "AUTO-001",
@@ -433,7 +433,7 @@
         "tests/e2e/qa_carreira_inicial.py",
         "tests/career.test.mjs"
       ],
-      "updatedAt": "2026-12-05T14:20:20.612Z"
+      "updatedAt": "2026-12-05T14:45:55.691Z"
     },
     {
       "id": "P1-009",
@@ -453,7 +453,7 @@
       "evidence": [
         "tests/e2e/qa_operador.py"
       ],
-      "updatedAt": "2026-12-05T14:20:20.613Z"
+      "updatedAt": "2026-12-05T14:45:55.692Z"
     },
     {
       "id": "P1-010",
@@ -474,7 +474,7 @@
         "tests/catalog.test.mjs",
         "docs/planejamento/catalogo-taxonomia.md"
       ],
-      "updatedAt": "2026-12-05T14:20:20.613Z"
+      "updatedAt": "2026-12-05T14:45:55.692Z"
     },
     {
       "id": "P1-011",
@@ -494,7 +494,7 @@
       "evidence": [
         "tests/e2e/qa_catalogo.py"
       ],
-      "updatedAt": "2026-12-05T14:20:20.613Z"
+      "updatedAt": "2026-12-05T14:45:55.692Z"
     },
     {
       "id": "P1-012",
@@ -516,7 +516,7 @@
         "tests/catalog.test.mjs",
         "homologacao/data.json"
       ],
-      "updatedAt": "2026-12-05T14:20:20.613Z"
+      "updatedAt": "2026-12-05T14:45:55.692Z"
     },
     {
       "id": "P1-013",
@@ -536,7 +536,7 @@
       "evidence": [
         "tests/e2e/qa_academy.py"
       ],
-      "updatedAt": "2026-12-05T14:20:20.613Z"
+      "updatedAt": "2026-12-05T14:45:55.692Z"
     },
     {
       "id": "P1-014",
@@ -557,7 +557,7 @@
       "evidence": [
         "tests/e2e/qa_sos.py"
       ],
-      "updatedAt": "2026-12-05T14:20:20.613Z"
+      "updatedAt": "2026-12-05T14:45:55.692Z"
     },
     {
       "id": "P1-015",
@@ -579,7 +579,7 @@
       "evidence": [
         "tests/e2e/qa_campaign2.py"
       ],
-      "updatedAt": "2026-12-05T14:20:20.613Z"
+      "updatedAt": "2026-12-05T14:45:55.692Z"
     },
     {
       "id": "P2-003",
@@ -600,44 +600,45 @@
         "tests/e2e/qa_carreira_inicial.py",
         "tests/e2e/qa_catalogo.py"
       ],
-      "updatedAt": "2026-12-05T14:20:20.613Z"
+      "updatedAt": "2026-12-05T14:45:55.692Z"
     },
     {
       "id": "P2-004",
       "area": "campanha",
       "priority": "P2",
-      "title": "Ampliar a campanha de 36 para ~60 fases",
-      "status": "PENDING",
+      "title": "Ampliar a campanha para ~60 fases (subdividida)",
+      "status": "BLOCKED",
       "dependsOn": [
-        "P1-015",
-        "P2-008"
+        "P2-020",
+        "P2-021",
+        "P2-022"
       ],
       "files": [
-        "src/data/campaign2.js",
-        "src/data/briefings.js",
-        "src/data/solutions.js"
+        "src/data/campaign4.js",
+        "src/data/campaign5.js",
+        "src/data/campaign6.js"
       ],
-      "acceptance": "Novas fases com eixo próprio, sem duplicar assinaturas, referência/alternativa, 3 estrelas e QA.",
+      "acceptance": "Subdividida em P2-020, P2-021 e P2-022.",
       "evidence": [],
-      "updatedAt": "2026-12-05T14:20:20.613Z"
+      "updatedAt": "2026-12-05T14:45:55.692Z"
     },
     {
       "id": "P2-005",
       "area": "catalogo",
       "priority": "P2",
-      "title": "Ampliar a biblioteca de 122 para ~400 itens",
-      "status": "PENDING",
+      "title": "Biblioteca de ~420 itens (subdividida)",
+      "status": "BLOCKED",
       "dependsOn": [
-        "P1-012"
+        "P2-023",
+        "P2-024",
+        "P2-025"
       ],
       "files": [
-        "src/data/equipment.js",
-        "src/data/taxonomy.js",
-        "src/data/roles.js"
+        "src/data/equipment.js"
       ],
-      "acceptance": "Novas famílias com capacidade real, sem cosméticos; registrar separadamente equipamentos, acessórios, cabos, consumíveis e profissionais.",
+      "acceptance": "Subdividida em P2-023, P2-024 e P2-025.",
       "evidence": [],
-      "updatedAt": "2026-12-05T14:20:20.613Z"
+      "updatedAt": "2026-12-05T14:45:55.692Z"
     },
     {
       "id": "P2-006",
@@ -654,25 +655,26 @@
       ],
       "acceptance": "Corrigir gimbal/monopé/câmera/mesa/encoder/replay/profissionais e criar arte para variantes sem reutilização enganosa.",
       "evidence": [],
-      "updatedAt": "2026-12-05T14:20:20.613Z"
+      "updatedAt": "2026-12-05T14:45:55.692Z"
     },
     {
       "id": "P2-007",
       "area": "motor",
       "priority": "P2",
-      "title": "Extensões de motor: P10, fibra, NDI, PoE, Dante, intercom, tally",
+      "title": "Motor restante: roteamento, comprimento, redundância e protocolos",
       "status": "PENDING",
       "dependsOn": [
-        "P1-010"
+        "P2-011"
       ],
       "files": [
         "src/engine/graph.js",
-        "src/data/ports.js",
-        "src/data/equipment.js"
+        "src/data/ports.js"
       ],
-      "acceptance": "Contratos incrementais, testes negativos e nenhuma conexão de controle tratada como programa.",
-      "evidence": [],
-      "updatedAt": "2026-12-05T14:20:20.613Z"
+      "acceptance": "Portas novas já validadas; falta roteamento interno, comprimento, redundância e semântica de PoE/NDI/Dante.",
+      "evidence": [
+        "tests/motor-expansion.test.mjs"
+      ],
+      "updatedAt": "2026-12-05T14:45:55.692Z"
     },
     {
       "id": "P2-008",
@@ -690,7 +692,7 @@
       ],
       "acceptance": "Entrevista/webinar/podcast em ordem pedagógica, capítulos coerentes e saves preservados.",
       "evidence": [],
-      "updatedAt": "2026-12-05T14:20:20.613Z"
+      "updatedAt": "2026-12-05T14:45:55.692Z"
     },
     {
       "id": "ONLINE-001",
@@ -708,7 +710,7 @@
       ],
       "acceptance": "Tabelas centrais, RLS, ranking público seguro, start-run/submit-run com validação e testes estáticos.",
       "evidence": [],
-      "updatedAt": "2026-12-05T14:20:20.613Z"
+      "updatedAt": "2026-12-05T14:45:55.692Z"
     },
     {
       "id": "ONLINE-002",
@@ -726,26 +728,27 @@
       ],
       "acceptance": "Modo visitante, OTP via SDK quando configurado, fila/debounce, conflito por revisão, migração explícita e rankings vazios sem backend.",
       "evidence": [],
-      "updatedAt": "2026-12-05T14:20:20.613Z"
+      "updatedAt": "2026-12-05T14:45:55.692Z"
     },
     {
       "id": "ONLINE-003",
       "area": "online",
       "priority": "P2",
       "title": "UI de conta, OTP, status de sync e rankings",
-      "status": "PENDING",
+      "status": "VALIDATED",
       "dependsOn": [
         "ONLINE-002"
       ],
       "files": [
-        "src/ui/auth.js",
-        "src/ui/rankings.js",
-        "index.html",
-        "src/ui/app.js"
+        "src/ui/online.js",
+        "src/ui/app.js",
+        "index.html"
       ],
-      "acceptance": "Modal acessível, modo visitante, mensagem clara sem configuração, sem fake login; rankings com estado vazio.",
-      "evidence": [],
-      "updatedAt": "2026-12-05T14:20:20.613Z"
+      "acceptance": "UI visitante/OTP/rankings com fallback e QA.",
+      "evidence": [
+        "tests/e2e/qa_online.py"
+      ],
+      "updatedAt": "2026-12-05T14:45:55.692Z"
     },
     {
       "id": "ONLINE-004",
@@ -761,7 +764,7 @@
       ],
       "acceptance": "Arquitetura, threat model, setup local, plano de QA e limites declarados.",
       "evidence": [],
-      "updatedAt": "2026-12-05T14:20:20.613Z"
+      "updatedAt": "2026-12-05T14:45:55.692Z"
     },
     {
       "id": "ONLINE-005",
@@ -779,100 +782,107 @@
       ],
       "acceptance": "Projeto sob controle da equipe, SMTP testado, dois navegadores sincronizados, RLS e ranking validados. Sem credenciais no repositório.",
       "evidence": [],
-      "updatedAt": "2026-12-05T14:20:20.613Z"
+      "updatedAt": "2026-12-05T14:45:55.692Z"
     },
     {
       "id": "P2-009",
       "area": "operacao",
-      "priority": "P3",
-      "title": "Inspector, planta física, ensaio e imprevistos operacionais",
-      "status": "PENDING",
+      "priority": "P2",
+      "title": "Inspector/planta/ensaio (subdividida)",
+      "status": "BLOCKED",
       "dependsOn": [
-        "P2-007"
+        "P2-027",
+        "P2-028"
       ],
       "files": [
-        "src/ui/",
-        "src/engine/"
+        "src/ui/"
       ],
-      "acceptance": "Inspector derivado do modelo, planta 2D compartilhando IDs, ensaio e falhas reproduzíveis.",
+      "acceptance": "Inspector pronto; planta/ensaio em P2-027/P2-028.",
       "evidence": [],
-      "updatedAt": "2026-12-05T14:20:20.613Z"
+      "updatedAt": "2026-12-05T14:45:55.692Z"
     },
     {
       "id": "P5-002",
       "area": "entrega",
       "priority": "P5",
       "title": "PR único consolidado para o Wesley",
-      "status": "PENDING",
+      "status": "BLOCKED",
       "dependsOn": [
-        "P1-015",
-        "P2-004",
-        "ONLINE-003"
+        "P2-020",
+        "P2-021",
+        "P2-022",
+        "P2-023",
+        "P2-024",
+        "P2-025",
+        "ONLINE-006"
       ],
       "files": [
         "RELATORIO-FINAL.md",
         "release-homologacao/"
       ],
-      "acceptance": "Um único PR contra main, commits organizados, sem merge, com evidências e limitações.",
+      "acceptance": "Só depois do escopo global e da revisão do Eddy; um PR, sem merge.",
       "evidence": [],
-      "updatedAt": "2026-12-05T14:20:20.613Z"
+      "updatedAt": "2026-12-05T14:45:55.692Z"
     },
     {
       "id": "P2-010",
       "area": "campanha",
       "priority": "P2",
       "title": "Fases C7-C12 e campanha de 42 fases",
-      "status": "RUNNING",
+      "status": "VALIDATED",
       "dependsOn": [
         "P1-015"
       ],
       "files": [
         "src/data/campaign3.js",
-        "src/data/briefings.js",
-        "src/data/solutions.js",
         "tests/campaign3.test.mjs"
       ],
-      "acceptance": "Seis fases novas com eixo próprio, ref/alt, 3 estrelas, verba, findProblem nulo e testes.",
-      "evidence": [],
-      "updatedAt": "2026-12-05T14:20:20.613Z"
+      "acceptance": "6 fases novas validadas; 42 fases.",
+      "evidence": [
+        "tests/campaign3.test.mjs",
+        "tests/e2e/qa_campaign3.py"
+      ],
+      "updatedAt": "2026-12-05T14:45:55.692Z"
     },
     {
       "id": "P2-011",
       "area": "catalogo",
       "priority": "P2",
-      "title": "Ampliar catálogo para ~152 itens com variantes reais",
-      "status": "RUNNING",
+      "title": "Catálogo de 167 itens e 24 tipos de porta",
+      "status": "VALIDATED",
       "dependsOn": [
         "P1-012"
       ],
       "files": [
         "src/data/equipment.js",
-        "src/data/taxonomy.js",
-        "src/data/roles.js",
-        "tests/catalog.test.mjs"
+        "src/data/ports.js"
       ],
-      "acceptance": "Cerca de 30 variantes funcionais, portas/capacidades reais, taxonomia válida e testes.",
-      "evidence": [],
-      "updatedAt": "2026-12-05T14:20:20.613Z"
+      "acceptance": "Variantes e portas novas com testes.",
+      "evidence": [
+        "tests/catalog.test.mjs",
+        "tests/motor-expansion.test.mjs"
+      ],
+      "updatedAt": "2026-12-05T14:45:55.692Z"
     },
     {
       "id": "P2-012",
       "area": "interface",
       "priority": "P2",
-      "title": "Inspector de equipamento e painel de recordes",
-      "status": "RUNNING",
+      "title": "Inspector e painel de recordes",
+      "status": "VALIDATED",
       "dependsOn": [
         "P1-010"
       ],
       "files": [
         "src/ui/inspector.js",
-        "src/ui/records.js",
+        "src/ui/records.js"
+      ],
+      "acceptance": "Inspector e recordes com QA.",
+      "evidence": [
         "tests/e2e/qa_inspector.py",
         "tests/e2e/qa_records.py"
       ],
-      "acceptance": "Inspector derivado do modelo, portas/estado/conexões, recordes e certificações sem dados inventados.",
-      "evidence": [],
-      "updatedAt": "2026-12-05T14:20:20.613Z"
+      "updatedAt": "2026-12-05T14:45:55.692Z"
     },
     {
       "id": "P2-013",
@@ -894,59 +904,318 @@
         "tests/certifications.test.mjs",
         "tests/e2e/qa_certifications.py"
       ],
-      "updatedAt": "2026-12-05T14:20:20.613Z"
+      "updatedAt": "2026-12-05T14:45:55.692Z"
     },
     {
       "id": "P2-014",
       "area": "campanha",
       "priority": "P2",
-      "title": "Campanha de ~60 fases",
-      "status": "PENDING",
+      "title": "Campanha de ~60 fases (subdividida)",
+      "status": "BLOCKED",
       "dependsOn": [
-        "P2-010"
+        "P2-020",
+        "P2-021",
+        "P2-022"
       ],
       "files": [
-        "src/data/campaign3.js",
         "src/data/campaign4.js"
       ],
-      "acceptance": "Completar as fases restantes com eixos próprios e QA.",
+      "acceptance": "Subdividida em P2-020..P2-022.",
       "evidence": [],
-      "updatedAt": "2026-12-05T14:20:20.613Z"
+      "updatedAt": "2026-12-05T14:45:55.692Z"
     },
     {
       "id": "P2-015",
       "area": "catalogo",
       "priority": "P2",
-      "title": "Biblioteca de ~400 itens",
+      "title": "Biblioteca de ~400 itens (subdividida)",
+      "status": "BLOCKED",
+      "dependsOn": [
+        "P2-023",
+        "P2-024",
+        "P2-025"
+      ],
+      "files": [
+        "src/data/equipment.js"
+      ],
+      "acceptance": "Subdividida em P2-023..P2-025.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T14:45:55.692Z"
+    },
+    {
+      "id": "P2-016",
+      "area": "operacao",
+      "priority": "P2",
+      "title": "Planta/ensaio/operação (subdividida)",
+      "status": "BLOCKED",
+      "dependsOn": [
+        "P2-027",
+        "P2-028"
+      ],
+      "files": [
+        "src/ui/"
+      ],
+      "acceptance": "Subdividida em P2-027/P2-028.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T14:45:55.692Z"
+    },
+    {
+      "id": "P2-020",
+      "area": "campanha",
+      "priority": "P2",
+      "title": "Fases C13-C18",
+      "status": "PENDING",
+      "dependsOn": [
+        "P2-010"
+      ],
+      "files": [
+        "src/data/campaign4.js",
+        "src/data/solutions-campaign4.js",
+        "tests/campaign4.test.mjs"
+      ],
+      "acceptance": "6 fases novas com ref/alt, 3 estrelas, verba e QA.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T14:45:55.692Z"
+    },
+    {
+      "id": "P2-021",
+      "area": "campanha",
+      "priority": "P2",
+      "title": "Fases C19-C24",
+      "status": "PENDING",
+      "dependsOn": [
+        "P2-020"
+      ],
+      "files": [
+        "src/data/campaign5.js",
+        "src/data/solutions-campaign5.js",
+        "tests/campaign5.test.mjs"
+      ],
+      "acceptance": "6 fases novas com ref/alt, 3 estrelas, verba e QA.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T14:45:55.692Z"
+    },
+    {
+      "id": "P2-022",
+      "area": "campanha",
+      "priority": "P2",
+      "title": "Fases C25-C30",
+      "status": "PENDING",
+      "dependsOn": [
+        "P2-021"
+      ],
+      "files": [
+        "src/data/campaign6.js",
+        "src/data/solutions-campaign6.js",
+        "tests/campaign6.test.mjs"
+      ],
+      "acceptance": "6 fases novas com ref/alt, 3 estrelas, verba e QA.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T14:45:55.692Z"
+    },
+    {
+      "id": "P2-023",
+      "area": "catalogo",
+      "priority": "P2",
+      "title": "Expandir vídeo/broadcast para ~200 itens",
       "status": "PENDING",
       "dependsOn": [
         "P2-011"
       ],
       "files": [
         "src/data/equipment.js",
-        "src/data/taxonomy.js"
+        "src/data/taxonomy.js",
+        "tests/catalog.test.mjs"
       ],
-      "acceptance": "Expandir famílias com capacidade real e registrar o que depende de motor novo.",
+      "acceptance": "Novas variantes de câmera, switcher, captura, monitor, gravação, replay/GC/playback com capacidade real.",
       "evidence": [],
-      "updatedAt": "2026-12-05T14:20:20.613Z"
+      "updatedAt": "2026-12-05T14:45:55.692Z"
     },
     {
-      "id": "P2-016",
+      "id": "P2-024",
+      "area": "catalogo",
+      "priority": "P2",
+      "title": "Expandir áudio/comunicação para ~250 itens",
+      "status": "PENDING",
+      "dependsOn": [
+        "P2-023"
+      ],
+      "files": [
+        "src/data/equipment.js",
+        "src/data/taxonomy.js"
+      ],
+      "acceptance": "Mesas, interfaces, stageboxes, microfones, intercom, tally e retornos com portas reais.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T14:45:55.692Z"
+    },
+    {
+      "id": "P2-025",
+      "area": "catalogo",
+      "priority": "P2",
+      "title": "Expandir rede/energia/suportes/estrutura para ~420 itens",
+      "status": "PENDING",
+      "dependsOn": [
+        "P2-024"
+      ],
+      "files": [
+        "src/data/equipment.js",
+        "src/data/taxonomy.js"
+      ],
+      "acceptance": "Famílias restantes com capacidade real e sem cosméticos.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T14:45:55.692Z"
+    },
+    {
+      "id": "P2-026",
+      "area": "assets",
+      "priority": "P2",
+      "title": "Auditoria visual e assets específicos",
+      "status": "PENDING",
+      "dependsOn": [
+        "P2-011"
+      ],
+      "files": [
+        "assets/icons/",
+        "src/data/equipment.js"
+      ],
+      "acceptance": "Corrigir reutilizações enganosas e criar arte para novas famílias.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T14:45:55.692Z"
+    },
+    {
+      "id": "P2-027",
       "area": "operacao",
       "priority": "P2",
-      "title": "Planta 2D, ensaio, imprevistos e operação integrada",
+      "title": "Planta física 2D e visita técnica",
       "status": "PENDING",
       "dependsOn": [
         "P2-012"
       ],
       "files": [
         "src/ui/",
-        "src/engine/",
-        "simulador-corte/"
+        "src/data/venues.js"
       ],
-      "acceptance": "Planta compartilhando IDs, ensaio, falhas reproduzíveis e fontes reais no corte.",
+      "acceptance": "Planta com zonas, distâncias, energia/rede e visita que altera a montagem.",
       "evidence": [],
-      "updatedAt": "2026-12-05T14:20:20.613Z"
+      "updatedAt": "2026-12-05T14:45:55.692Z"
+    },
+    {
+      "id": "P2-028",
+      "area": "operacao",
+      "priority": "P2",
+      "title": "Ensaio, imprevistos e ciclo completo do evento",
+      "status": "PENDING",
+      "dependsOn": [
+        "P2-027"
+      ],
+      "files": [
+        "src/data/",
+        "src/ui/"
+      ],
+      "acceptance": "Ensaio, falhas reproduzíveis e etapas do evento integradas.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T14:45:55.692Z"
+    },
+    {
+      "id": "P2-029",
+      "area": "produtora",
+      "priority": "P2",
+      "title": "Produtora, patrimônio, estoque, contratos e agenda",
+      "status": "PENDING",
+      "dependsOn": [
+        "P2-028"
+      ],
+      "files": [
+        "src/data/",
+        "src/ui/"
+      ],
+      "acceptance": "Gestão inicial com contratos validados e sem economia quebrada.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T14:45:55.692Z"
+    },
+    {
+      "id": "P2-030",
+      "area": "produtora",
+      "priority": "P2",
+      "title": "Equipe, logística, veículos e manutenção",
+      "status": "PENDING",
+      "dependsOn": [
+        "P2-029"
+      ],
+      "files": [
+        "src/data/",
+        "src/ui/"
+      ],
+      "acceptance": "Área de equipe e logística com consequências reais.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T14:45:55.692Z"
+    },
+    {
+      "id": "P2-031",
+      "area": "conteudo",
+      "priority": "P2",
+      "title": "Presets, comparador, editor de fases e i18n",
+      "status": "PENDING",
+      "dependsOn": [
+        "P2-030"
+      ],
+      "files": [
+        "src/ui/",
+        "src/data/"
+      ],
+      "acceptance": "Ferramentas declarativas com validação e import/export seguro.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T14:45:55.692Z"
+    },
+    {
+      "id": "AUT-004",
+      "area": "autonomia",
+      "priority": "P2",
+      "title": "Reativar supervisor com backlog granular",
+      "status": "RUNNING",
+      "dependsOn": [
+        "AUT-001"
+      ],
+      "files": [
+        "tools/autonomy/"
+      ],
+      "acceptance": "Sessão real executada e commit produzido.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T14:45:55.692Z"
+    },
+    {
+      "id": "ONLINE-006",
+      "area": "online",
+      "priority": "P2",
+      "title": "Validar submissão com o motor oficial no servidor",
+      "status": "RUNNING",
+      "dependsOn": [
+        "ONLINE-001"
+      ],
+      "files": [
+        "supabase/functions/submit-run/",
+        "tools/homologacao/build-edge-engine.mjs",
+        "tests/edge-engine.test.mjs"
+      ],
+      "acceptance": "Bundle gerado, verificação real e teste local.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T14:45:55.692Z"
+    },
+    {
+      "id": "ONLINE-007",
+      "area": "online",
+      "priority": "P2",
+      "title": "Provisionar Supabase/SMTP e validar OTP/sync/ranking",
+      "status": "BLOCKED",
+      "dependsOn": [
+        "ONLINE-006"
+      ],
+      "files": [
+        "docs/online/"
+      ],
+      "acceptance": "Projeto autorizado, SMTP, dois navegadores, RLS e ranking.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T14:45:55.692Z"
     }
   ]
 }

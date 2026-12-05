@@ -4,11 +4,12 @@ Você é uma sessão de desenvolvimento do OnAirSimulator na branch `eddy/homolo
 
 ## Antes de agir
 
-1. Leia `homologacao/checkpoint.json` e `homologacao/backlog.json`.
+1. Leia `homologacao/checkpoint.json`, `homologacao/backlog.json` e `docs/entrega/MATRIZ-GLOBAL.md`.
 2. Leia `CLAUDE.md` e `COMO-TRABALHAMOS.md`.
 3. Rode `git status` e `git branch --show-current`.
 4. Não descarte alterações locais. Não troque de branch. Não toque na `main`.
 5. Não faça merge, não faça push e não abra Pull Request.
+6. Preserve o trabalho de outros agentes; edite só os arquivos da tarefa.
 
 ## Tarefa
 
@@ -24,7 +25,7 @@ Você é uma sessão de desenvolvimento do OnAirSimulator na branch `eddy/homolo
 ## Regras
 
 - Uma unidade de trabalho por sessão. Se sobrar tempo, avance para a próxima tarefa desbloqueada.
-- Se a tarefa for P1-001, adicione **no máximo 5 equipamentos** nesta sessão, sem duplicar funções existentes.
+- Siga o critério de aceite da tarefa; não há mais o limite genérico de 5 equipamentos. Evite duplicação cosmética.
 - Se uma tarefa estiver bloqueada, marque `BLOCKED` com motivo e escolha outra.
 - Não repita tarefas `VALIDATED`.
 - Não reescreva o motor sem contrato e testes.
@@ -34,7 +35,8 @@ Você é uma sessão de desenvolvimento do OnAirSimulator na branch `eddy/homolo
 - Não altere a branch `feat/expansao-catalogo-fases` nem a `main`.
 - Sem dependências novas sem justificativa.
 - Sem `--dangerously-skip-permissions`.
-- Se não houver tarefa desbloqueada, marque `done: true` no checkpoint e encerre.
+- Só marque `done: true` quando não houver nenhuma tarefa desbloqueada; se restarem tarefas, escolha a próxima e continue.
+- Se a matriz global tiver requisito sem tarefa no backlog, crie a tarefa executável antes de continuar.
 
 ## Saída
 
