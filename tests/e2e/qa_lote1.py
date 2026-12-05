@@ -1,8 +1,13 @@
 """QA do lote 1: catálogo expandido, busca e fases 5–10.
 Uso: python -m http.server 8791 (na raiz) e python tests/e2e/qa_lote1.py.
 Screenshots em $QA_OUT (padrão: temp/qa-lote1)."""
-import os, tempfile
+import json, os, tempfile
 from playwright.sync_api import sync_playwright
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+DATA_PATH = os.path.join(ROOT, 'homologacao', 'data.json')
+DATA = json.load(open(DATA_PATH, encoding='utf-8')) if os.path.exists(DATA_PATH) else {}
+SELECTABLE = DATA.get('counts', {}).get('selectable', 82)
 
 PORT = os.environ.get('QA_PORT', '8791')
 BASE = f'http://localhost:{PORT}/'
@@ -45,7 +50,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(250)
     check('dificuldade normal restaura verba', '4.000' in page.inner_text('#tot'))
 
-    check('catálogo mostra 82 equipamentos', '82 equipamentos' in page.inner_text('#catCount'))
+    check(f'catálogo mostra {SELECTABLE} equipamentos', f'{SELECTABLE} equipamentos' in page.inner_text('#catCount'))
     check('busca visível', page.is_visible('#catQ'))
     page.fill('#catQ', 'ptz')
     page.wait_for_timeout(200)
@@ -65,7 +70,7 @@ with sync_playwright() as p:
     check('busca sem resultado mostra aviso', page.locator('#cat .catEmpty').count() == 1)
     page.fill('#catQ', '')
     page.wait_for_timeout(200)
-    check('limpar busca volta aos 82', page.locator('#cat .item').count() == 82)
+    check(f'limpar busca volta aos {SELECTABLE}', page.locator('#cat .item').count() == SELECTABLE)
 
     page.evaluate("document.getElementById('bFases').click()")
     page.wait_for_selector('#fases.show')

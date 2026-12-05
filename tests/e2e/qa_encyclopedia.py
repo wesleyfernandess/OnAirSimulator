@@ -13,6 +13,11 @@ OUT = os.environ.get('QA_OUT', os.path.join(tempfile.gettempdir(), 'qa-encyclope
 EVID = os.path.join(os.path.dirname(__file__), '..', '..', 'homologacao', 'evidencias')
 os.makedirs(OUT, exist_ok=True)
 os.makedirs(EVID, exist_ok=True)
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+DATA = json.load(open(os.path.join(ROOT, 'homologacao', 'data.json'), encoding='utf-8'))
+TOTAL_EQ = DATA['counts']['equipment']
+SEL_EQ = DATA['counts']['selectable']
+FIXED_EQ = DATA['counts']['fixed']
 RESULTS, CONSOLE = [], []
 
 
@@ -50,10 +55,10 @@ with sync_playwright() as p:
     check('modal da enciclopédia abre', page.locator('#encyclopedia.show').count() == 1)
 
     total = page.evaluate("document.querySelectorAll('#eList [data-pick]').length")
-    check('lista tem uma ficha por equipamento do catálogo', total == 87, f'{total} fichas')
-    check('contador confirma a mesma base do catálogo', '87 de 87' in page.inner_text('#eCount'))
+    check('lista tem uma ficha por equipamento do catálogo', total == TOTAL_EQ, f'{total} fichas')
+    check('contador confirma a mesma base do catálogo', f'{TOTAL_EQ} de {TOTAL_EQ}' in page.inner_text('#eCount'))
     note = page.inner_text('.ec-note')
-    check('nota declara base única e itens fixos', '87' in note and '82' in note and 'segunda base' in note, note[:90])
+    check('nota declara base única e itens fixos', str(TOTAL_EQ) in note and str(SEL_EQ) in note and str(FIXED_EQ) in note and 'segunda base' in note, note[:90])
 
     card = page.inner_text('#eCard').lower()
     check('ficha mostra papéis e portas', 'papéis no jogo' in card and 'portas e conexões' in card)

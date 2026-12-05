@@ -604,10 +604,132 @@ export const BRIEFINGS = [
       { id: 'audio', label: 'Técnico de áudio contratado', check: { type: 'count', role: 'audio-tech', min: 1 }, hint: 'Lapela, bodypack, mão, ambiente e gravação: alguém precisa cuidar do áudio e conferir se a gravação está rodando.' },
       { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'O jardim é pequeno: HDMI resolve o vídeo. O dinheiro vai para os transmissores, a gravação e a equipe.' }
     ]
+  },
+  {
+    id: 'f14-entrevista',
+    title: 'Fase 14 · Entrevista de estúdio',
+    client: 'Canal de notícias · entrevista de estúdio',
+    minLevel: 14,
+    budget: 5200,
+    stars: { efficiency: 1.05, mistakes: 0 },
+    venue: ['local-tomada', 'local-internet'],
+    summary: 'Entrevista de 45 minutos num estúdio pequeno, com apresentador e convidado sentados frente a frente. Duas câmeras, uma lapela em cada um e o programa voltando no ouvido do apresentador pelo IFB: ele precisa ouvir o convidado e a própria voz sem tirar o olho do ponto de câmera.',
+    rundown: [
+      ['20:00', 'Cartela de abertura', 'Vinheta do programa e o nome do convidado, rodando do corte.'],
+      ['20:01', 'Apresentador abre', 'Boas-vindas com o convidado já sentado, lapela presa na camisa.'],
+      ['20:03', 'Entrevista', 'Perguntas e respostas no mesmo cenário, alternando entre o plano do apresentador e o do convidado.'],
+      ['20:30', 'Reportagem', 'Um vídeo gravado entra no corte enquanto os dois acompanham pelo retorno.'],
+      ['20:44', 'Encerramento', 'Despedida, cartela final e saída do ar.']
+    ],
+    notes: [
+      'Lapela não transmite sozinha: cada uma entra no bodypack de cinto, que manda o áudio por RF para o receptor de 4 canais.',
+      'O apresentador acompanha o programa pelo IFB: a mesa manda uma saída auxiliar para a estação IFB e ele usa o receptor de cinto no ouvido. Assim ele sabe quando a reportagem acabou, sem olhar para a régie.',
+      'A mesa tem só duas saídas XLR e o programa precisa ir para o corte e para o IFB ao mesmo tempo: o distribuidor de áudio resolve sem trocar cabo no meio da entrevista.',
+      'O estúdio libera 3 tomadas e um ponto de internet cabeada. São 8 equipamentos ligados: duas réguas dão conta.',
+      'O canal paga $ 5.200 pela entrevista. O que sobrar depois de equipamentos, cabos e equipe é o lucro da produtora.'
+    ],
+    requirements: [
+      { id: 'cams', label: '2 câmeras chegando no ar', check: { type: 'reach', role: 'camera', min: 2 }, hint: 'Uma câmera no apresentador e outra no convidado. As duas entram no corte por HDMI.' },
+      { id: 'lapel', label: 'Lapela no apresentador e no convidado', check: { type: 'reach', role: 'mic-lapel', min: 2 }, hint: 'A lapela tem saída XLR, mas não transmite sozinha: ligue cada uma no seu bodypack de cinto.' },
+      { id: 'bodypack', label: '2 bodypacks pareados', check: { type: 'reach', role: 'mic-bodypack', min: 2 }, hint: 'Cada bodypack precisa de pilha e de um canal livre no receptor de 4 canais. É ele que leva a lapela até a mesa.' },
+      { id: 'mics', label: '2 microfones no ar', check: { type: 'reach', role: 'mic', min: 2 }, hint: 'As duas lapelas chegando na transmissão contam como dois microfones no ar.' },
+      { id: 'mixer', label: 'Corte no computador ou mesa', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'O corte recebe as duas câmeras e o áudio e manda o programa para a internet.' },
+      { id: 'return', label: 'Retorno de programa no ouvido do apresentador', check: { type: 'fed', role: 'headphone', min: 1 }, hint: 'Mande uma saída auxiliar da mesa para a estação IFB; o receptor de cinto leva o programa ao ouvido do apresentador. Um amplificador de fones com fone com fio também cumpre o retorno.' },
+      { id: 'mv', label: 'Monitor para o operador', check: { type: 'monitor' }, hint: 'Ligue um monitor numa saída do corte para acompanhar o enquadramento e o áudio.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Switcher, duas câmeras, monitor, mesa, receptor, distribuidor e estação IFB pedem energia. São 3 tomadas: use duas réguas.' },
+      { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'A entrevista é sentada, mas nenhuma câmera fica na mão: um tripé por câmera.' },
+      { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa cortar entre o apresentador e o convidado durante a conversa.' },
+      { id: 'crew', label: '2 cinegrafistas no estúdio', check: { type: 'count', role: 'camera-operator', min: 2 }, hint: 'Duas câmeras, dois cinegrafistas: um acompanha cada pessoa.' },
+      { id: 'audio', label: 'Técnico de áudio contratado', check: { type: 'count', role: 'audio-tech', min: 1 }, hint: 'Lapelas, bodypacks, IFB e distribuidor: alguém precisa cuidar do áudio e conferir as pilhas.' },
+      { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'O estúdio é pequeno: não gaste com SDI nem com estrutura de show. O dinheiro vai para os transmissores, o IFB e a equipe.' }
+    ]
+  },
+  {
+    id: 'f15-podcast-4',
+    title: 'Fase 15 · Podcast com quatro participantes',
+    client: 'Rede PodCasters · gravação semanal',
+    minLevel: 15,
+    budget: 5600,
+    stars: { efficiency: 1.05, mistakes: 0 },
+    venue: ['local-tomada', 'local-internet'],
+    summary: 'Podcast semanal de 1h30 com quatro pessoas em volta da mesa. Cada participante tem o próprio microfone e o próprio retorno de fone; a conversa é cortada por duas câmeras e gravada em áudio separada da live, para o arquivo do programa.',
+    rundown: [
+      ['19:00', 'Cartela de abertura', 'Vinheta do programa e o quadro do episódio.'],
+      ['19:02', 'Apresentação dos participantes', 'Cada um se apresenta no seu microfone; o corte abre no plano geral e fecha no close de quem fala.'],
+      ['19:10', 'Bloco principal', 'Conversa de quarenta minutos, com quatro canais abertos ao mesmo tempo.'],
+      ['20:00', 'Recados e patrocinador', 'Leitura dos apoios, com o plano geral da mesa no ar.'],
+      ['20:20', 'Encerramento', 'Despedida e cartela final; a gravação de áudio é encerrada para conferência.']
+    ],
+    notes: [
+      'São quatro pessoas falando ao mesmo tempo: cada uma precisa do seu microfone e do seu pedestal, sem compartilhar canal.',
+      'O retorno tem que chegar nos quatro fones: a mesa manda uma saída auxiliar para o amplificador de fones de rack, que alimenta os quatro. É a mesma mixagem para todos; mixes diferentes pedem uma mesa com mais auxiliares.',
+      'A gravação em áudio é separada da live: a mesa manda uma saída para o gravador, fora do caminho da transmissão.',
+      'Duas câmeras bastam para o formato: um plano geral da mesa e um close de quem fala, com um tripé cada.',
+      'O estúdio libera 3 tomadas e um ponto de internet cabeada. São 8 equipamentos ligados: duas réguas dão conta.',
+      'A rede paga $ 5.600 pelo episódio. Equipamentos, cabos e equipe precisam caber na verba.'
+    ],
+    requirements: [
+      { id: 'cams', label: '2 câmeras chegando no ar', check: { type: 'reach', role: 'camera', min: 2 }, hint: 'Um plano geral da mesa e um close de quem fala: as duas câmeras entram no corte por HDMI.' },
+      { id: 'mics', label: '4 microfones no ar', check: { type: 'reach', role: 'mic', min: 4 }, hint: 'Quatro participantes, quatro microfones chegando na transmissão. Cada um no seu canal da mesa.' },
+      { id: 'stands', label: 'Um pedestal por microfone', check: { type: 'perRole', role: 'mic-stand', per: 'mic' }, hint: 'Microfone de mesa sem pedestal fica no ar ou na mão de alguém: coloque um tripé de microfone em cada um.' },
+      { id: 'returns', label: 'Retorno nos quatro fones', check: { type: 'fed', role: 'headphone', min: 4 }, hint: 'A mesa manda uma saída auxiliar para o amplificador de fones de rack, e cada participante usa um fone. Sem o amplificador, o retorno não chega em todos.' },
+      { id: 'rec-audio', label: 'Gravação em áudio do episódio', check: { type: 'fed', role: 'audio-recorder', min: 1 }, hint: 'O gravador precisa receber a mixagem que saiu da mesa. Gravar uma câmera isolada não serve.' },
+      { id: 'mixer', label: 'Corte no computador ou mesa', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'O corte junta as duas câmeras e o áudio da mesa e manda o programa para a internet.' },
+      { id: 'mv', label: 'Monitor para o operador', check: { type: 'monitor' }, hint: 'Ligue um monitor numa saída do corte para acompanhar quem está no ar.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Switcher, duas câmeras, monitor, mesa, amplificador de fones e gravador pedem energia. São 3 tomadas: use duas réguas.' },
+      { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'O episódio é longo: nenhuma câmera fica na mão.' },
+      { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Com quatro pessoas na mesa, alguém precisa escolher quem está no ar.' },
+      { id: 'crew', label: '2 cinegrafistas no estúdio', check: { type: 'count', role: 'camera-operator', min: 2 }, hint: 'Duas câmeras, dois cinegrafistas: um no plano geral e outro no close.' },
+      { id: 'audio', label: 'Técnico de áudio contratado', check: { type: 'count', role: 'audio-tech', min: 1 }, hint: 'Quatro microfones, quatro retornos e a gravação: o áudio precisa de alguém dedicado.' },
+      { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'O estúdio é pequeno: HDMI resolve o vídeo. O dinheiro vai para os microfones, o retorno de todos e a gravação.' }
+    ]
+  },
+  {
+    id: 'f16-congresso',
+    title: 'Fase 16 · Congresso com múltiplos retornos',
+    client: 'Instituto Horizonte · congresso anual',
+    minLevel: 16,
+    budget: 7200,
+    stars: { efficiency: 1.05, mistakes: 0 },
+    venue: ['local-tomada', 'local-tomada-palco', 'local-internet'],
+    summary: 'Plenária de 3 horas num auditório com o palco a 20 metros da régie. Três microfones no palco (púlpito e dois de mão), plateia reagindo, duas caixas de retorno para os palestrantes, in-ear para quem apresenta e o PA do auditório para a plateia. A câmera do fundo fica longe e vai de SDI; a do palco vai de HDMI.',
+    rundown: [
+      ['08:00', 'Abertura', 'Cartela do congresso e chamada para a plenária.'],
+      ['08:10', 'Palestra de abertura', 'O palestrante fala no púlpito e caminha pelo palco com microfone de mão.'],
+      ['09:00', 'Mesa-redonda', 'Três convidados no palco; o operador alterna entre o plano geral e o close de quem fala.'],
+      ['10:30', 'Perguntas da plateia', 'O microfone ambiente capta as perguntas e os aplausos; o retorno ajuda quem está no palco a ouvir a sala.'],
+      ['11:00', 'Encerramento', 'Agradecimento, cartela final e saída do ar.']
+    ],
+    notes: [
+      'O palco fica a 20 m da régie. O stagebox recolhe os microfones do palco e sobe um cabo só até a mesa, em vez de puxar um XLR por microfone pelo corredor.',
+      'A mesa digital tem quatro saídas: a primeira vai para o corte, a segunda para o distribuidor que alimenta as duas caixas de retorno e o transmissor in-ear, e a terceira para o PA do auditório.',
+      'Retorno não é PA: as caixas viradas para o palco existem para quem fala se ouvir; a plateia ouve pelas caixas do PA, que recebem outra saída da mesa.',
+      'A câmera do fundo da plateia fica a mais de 20 m: HDMI não chega. Leve SDI até a régie e use um switcher que aceite SDI e HDMI.',
+      'O auditório libera 3 tomadas na régie e 4 no palco, além do ponto de internet cabeada. Uma régua em cada lado resolve os equipamentos extras.',
+      'O instituto paga $ 7.200 pelo congresso. Equipamentos, cabos e equipe precisam caber na verba.'
+    ],
+    requirements: [
+      { id: 'cams', label: '2 câmeras chegando no ar', check: { type: 'reach', role: 'camera', min: 2 }, hint: 'A câmera do fundo pega o palco inteiro e a do palco fecha nos convidados.' },
+      { id: 'sdi', label: 'Câmera do fundo chegando por SDI', check: { type: 'via', role: 'camera', cable: 'sdi', min: 1 }, hint: 'A câmera do fundo está a mais de 20 m da régie. Use uma câmera com saída SDI (ou HDMI + conversor ao lado dela) e leve SDI até o switcher.' },
+      { id: 'mixer', label: 'Corte no computador ou mesa', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'O switcher recebe as câmeras, o áudio da mesa e manda o programa para a internet.' },
+      { id: 'stagebox', label: 'Áudio do palco passando pelo stagebox', check: { type: 'reach', role: 'stagebox', min: 1 }, hint: 'Ligue os microfones do palco no stagebox e leve as saídas dele até a mesa. Assim o áudio do palco chega na transmissão sem um cabo por microfone.' },
+      { id: 'mics', label: '3 microfones do palco no ar', check: { type: 'reach', role: 'mic', min: 3 }, hint: 'Púlpito e dois microfones de mão para a mesa-redonda: três fontes de voz chegando na transmissão.' },
+      { id: 'amb', label: 'Perguntas e aplausos da plateia no ar', check: { type: 'reach', role: 'mic-ambient', min: 1 }, hint: 'Microfone ambiente apontado para a plateia, entrando na mesa de som. Sem ele, quem assiste não ouve as perguntas.' },
+      { id: 'pa', label: 'Plateia ouvindo pelo PA do auditório', check: { type: 'fed', role: 'pa-speaker', min: 1 }, hint: 'Uma saída da mesa vai para a caixa ativa do PA. O público precisa ouvir quem está no palco.' },
+      { id: 'returns', label: 'Duas caixas de retorno no palco', check: { type: 'fed', role: 'stage-monitor', min: 2 }, hint: 'A saída auxiliar da mesa passa pelo distribuidor e alimenta as duas caixas viradas para o palco. Os palestrantes precisam se ouvir.' },
+      { id: 'iem', label: 'In-ear do apresentador', check: { type: 'fed', role: 'headphone', min: 1 }, hint: 'O distribuidor manda o programa para o transmissor in-ear; o receptor de cinto, com pilha, vai no ouvido do apresentador.' },
+      { id: 'mv', label: 'Monitor para o operador', check: { type: 'monitor' }, hint: 'Ligue um monitor numa saída do switcher. Se ele só tiver SDI, use um monitor com entrada SDI.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Na régie: switcher, monitor, mesa, distribuidor e PA. No palco: stagebox, duas câmeras, duas caixas de retorno e o transmissor in-ear. Use uma régua em cada lado.' },
+      { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'A plenária é longa e as câmeras ficam paradas: um tripé por câmera.' },
+      { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa cortar entre palco, plateia e fundo do auditório durante a plenária.' },
+      { id: 'crew', label: '2 cinegrafistas no auditório', check: { type: 'count', role: 'camera-operator', min: 2 }, hint: 'Uma câmera no fundo e outra no palco: duas pessoas acompanhando o evento.' },
+      { id: 'audio', label: 'Técnico de áudio contratado', check: { type: 'count', role: 'audio-tech', min: 1 }, hint: 'Stagebox, retornos, PA, in-ear e ambiente: o áudio do congresso precisa de alguém dedicado.' },
+      { id: 'video', label: 'Técnico de vídeo contratado', check: { type: 'count', role: 'video-tech', min: 1 }, hint: 'SDI do fundo, switcher híbrido e monitoração: alguém precisa conferir os cabos e o sinal.' },
+      { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'O dinheiro vai para o stagebox, os retornos, o in-ear e a equipe. Não superdimensione o vídeo: duas câmeras bastam.' }
+    ]
   }
 ];
 
-export const UPCOMING = [
-  { id: 'f14-entrevista', title: 'Fase 14 · Entrevista de estúdio', minLevel: 14 },
-  { id: 'f15-congresso',  title: 'Fase 15 · Congresso com múltiplos retornos', minLevel: 15 },
-];
+// Todas as fases do roadmap de expansão (lote 2) estão implementadas até a F16.
+// A lista fica vazia até o contrato do próximo lote; o portal mostra só fases jogáveis.
+export const UPCOMING = [];

@@ -557,3 +557,90 @@ test('lote P1-004: amp de fones de rack distribui o retorno para vários fones',
   for (const uid of ['f1', 'f2', 'f3']) assert.ok(fed.has(uid), `o retorno deveria chegar em ${uid}`);
   assert.equal(bill(CATALOG, s).cables.fone, 3, 'o amp de rack não inventa cabo: conta os 3 fones ligados');
 });
+
+// --- Lote P1-005: F14–F16 precisam funcionar no motor, não só existir no briefing ---
+const withoutDevice = (state, uid) => {
+  state.devices = state.devices.filter((d) => d.uid !== uid);
+  state.cables = state.cables.filter((c) => c.from.uid !== uid && c.to.uid !== uid);
+  return state;
+};
+
+test('lote P1-005: entrevista usa bodypack e IFB, sem atalho pelo fone com fio', () => {
+  const b = BRIEFINGS.find((x) => x.id === 'f14-entrevista');
+  assert.ok(b, 'a fase 14 precisa existir');
+  const ref = REFERENCES[b.id]();
+  const bp = ref.devices.find((d) => d.type === 'tx-bodypack');
+  assert.ok(bp, 'a referência precisa de bodypack para as lapelas');
+  const semBp = withoutDevice(REFERENCES[b.id](), bp.uid);
+  const evBp = evaluate(CATALOG, semBp, b);
+  assert.equal(evBp.reqs.find((r) => r.id === 'lapel').ok, false, 'sem bodypack a lapela não chega na mesa');
+  assert.equal(evBp.reqs.find((r) => r.id === 'bodypack').ok, false, 'sem bodypack não há transmissor de cinto');
+
+  const ifbRx = ref.devices.find((d) => d.type === 'ifb-rx');
+  assert.ok(ifbRx, 'a referência precisa do receptor IFB');
+  const semIfbRx = withoutDevice(REFERENCES[b.id](), ifbRx.uid);
+  assert.equal(evaluate(CATALOG, semIfbRx, b).reqs.find((r) => r.id === 'return').ok, false, 'sem o receptor IFB o apresentador não ouve o programa');
+  assert.equal(CATALOG['ifb-rx'].roles.includes('headphone'), true, 'o receptor IFB conta como retorno de fone');
+});
+
+test('lote P1-005: podcast com 4 participantes exige 4 retornos e gravação separada', () => {
+  const b = BRIEFINGS.find((x) => x.id === 'f15-podcast-4');
+  assert.ok(b, 'a fase 15 precisa existir');
+  const ref = REFERENCES[b.id]();
+  assert.equal(ref.devices.filter((d) => d.type === 'mic-fio').length, 4, 'a referência precisa de 4 microfones');
+  assert.equal(ref.devices.filter((d) => d.type === 'tripe-mic').length, 4, 'um pedestal por microfone');
+
+  const amp = ref.devices.find((d) => d.type === 'amp-fone-rack');
+  assert.ok(amp, 'a referência precisa do amplificador de fones de rack');
+  const semAmp = withoutDevice(REFERENCES[b.id](), amp.uid);
+  assert.equal(evaluate(CATALOG, semAmp, b).reqs.find((r) => r.id === 'returns').ok, false, 'sem o amplificador o retorno não chega nos quatro fones');
+
+  const rec = ref.devices.find((d) => d.type === 'gravador-audio');
+  assert.ok(rec, 'a referência precisa do gravador de áudio');
+  const semRec = withoutDevice(REFERENCES[b.id](), rec.uid);
+  assert.equal(evaluate(CATALOG, semRec, b).reqs.find((r) => r.id === 'rec-audio').ok, false, 'sem gravador não há gravação do episódio');
+});
+
+test('lote P1-005: congresso exige SDI do fundo, stagebox e PA separado do retorno', () => {
+  const b = BRIEFINGS.find((x) => x.id === 'f16-congresso');
+  assert.ok(b, 'a fase 16 precisa existir');
+  const ref = REFERENCES[b.id]();
+  const box = ref.devices.find((d) => d.type === 'stagebox-analogico');
+  assert.ok(box, 'a referência precisa do stagebox');
+  const semBox = withoutDevice(REFERENCES[b.id](), box.uid);
+  const evBox = evaluate(CATALOG, semBox, b);
+  assert.equal(evBox.reqs.find((r) => r.id === 'stagebox').ok, false, 'sem stagebox o áudio do palco não passa por ele');
+  assert.equal(evBox.reqs.find((r) => r.id === 'mics').ok, false, 'sem stagebox os microfones do palco não chegam no ar');
+
+  // Sem o cabo SDI (mas com um HDMI no lugar) a câmera ainda chega, porém não conta para o requisito de SDI.
+  const state = REFERENCES[b.id]();
+  const sw = state.devices.find((d) => d.type === 'switcher-hibrido');
+  const camFundo = state.devices.find((d) => state.cables.some((c) => c.from.uid === d.uid && c.type === 'sdi'));
+  assert.ok(camFundo, 'a referência precisa de uma câmera saindo por SDI');
+  state.cables = state.cables.filter((c) => !(c.from.uid === camFundo.uid && c.type === 'sdi'));
+  state.cables.push({ id: 'hdmi-fundo', from: { uid: camFundo.uid, port: 'out-hdmi-1' }, to: { uid: sw.uid, port: 'in-hdmi-2' }, type: 'hdmi' });
+  const evSdi = evaluate(CATALOG, state, b);
+  assert.equal(evSdi.reqs.find((r) => r.id === 'cams').ok, true, 'a câmera ainda chega pelo HDMI');
+  assert.equal(evSdi.reqs.find((r) => r.id === 'sdi').ok, false, 'sem cabo SDI o requisito de câmera longe não passa');
+
+  // Retorno não é PA: a caixa do palco e a caixa da plateia são requisitos separados.
+  const ref2 = REFERENCES[b.id]();
+  const pa = ref2.devices.find((d) => d.type === 'caixa-ativa');
+  assert.ok(pa, 'a referência precisa do PA do auditório');
+  assert.equal(CATALOG['caixa-ativa'].roles.includes('pa-speaker'), true);
+  const semPa = withoutDevice(REFERENCES[b.id](), pa.uid);
+  assert.equal(evaluate(CATALOG, semPa, b).reqs.find((r) => r.id === 'pa').ok, false, 'sem o PA a plateia não ouve');
+  assert.equal(evaluate(CATALOG, semPa, b).reqs.find((r) => r.id === 'returns').ok, true, 'o retorno do palco continua funcionando sem o PA');
+});
+
+test('lote P1-005: alternativas trocam a família de vídeo da referência', () => {
+  for (const id of ['f14-entrevista', 'f15-podcast-4']) {
+    const types = new Set(ALTERNATIVES[id]().devices.map((d) => d.type));
+    assert.ok(types.has('switcher') || types.has('switcher-hdmi-8'), `${id}: a alternativa precisa usar mesa de corte`);
+    assert.ok(!types.has('pc'), `${id}: a alternativa não repete o computador de corte`);
+    assert.ok(!types.has('cap-hdmi'), `${id}: a alternativa não repete a placa de captura PCIe`);
+  }
+  const f16 = new Set(ALTERNATIVES['f16-congresso']().devices.map((d) => d.type));
+  assert.ok(f16.has('pc') && f16.has('cap-sdi') && f16.has('cap-hdmi'), 'a alternativa da F16 usa computador com placas SDI e HDMI');
+  assert.ok(!f16.has('switcher-hibrido'), 'a alternativa da F16 não repete a mesa híbrida');
+});
