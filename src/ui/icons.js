@@ -42,8 +42,17 @@ const I = {
   // GitHub genérico: chave de código (sem logotipo de marca).
   code:     '<path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 5l-3 14"/>',
   copy:     '<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/>',
-  star:     '<path d="M12 2.8l2.8 5.7 6.3.9-4.55 4.45 1.07 6.27L12 17.2l-5.62 2.95 1.07-6.27L2.9 9.4l6.3-.9z"/>'
+  star:     '<path d="M12 2.8l2.8 5.7 6.3.9-4.55 4.45 1.07 6.27L12 17.2l-5.62 2.95 1.07-6.27L2.9 9.4l6.3-.9z"/>',
+  // P2-006: chaves usadas pelo catálogo que não existiam no mapa e caíam no fallback (conv).
+  // Caixa de som / subwoofer / monitor de palco (role pa-speaker).
+  speaker:  '<rect x="5" y="3" width="14" height="17" rx="2"/><circle cx="12" cy="9" r="2.6"/><circle cx="12" cy="15.5" r="1.6"/>',
+  // Retorno de fone / in-ear (role headphone).
+  headphone: '<path d="M4 14v-3a8 8 0 0 1 16 0v3"/><rect x="2.5" y="13.5" width="4" height="6" rx="1.6"/><rect x="17.5" y="13.5" width="4" height="6" rx="1.6"/>',
+  // Switcher/chaveador HDMI (distinto do conversor: seta de troca entrando na caixa).
+  switch:   '<rect x="2" y="7" width="20" height="10" rx="2"/><path d="M5 12h6m0 0-2-2m2 2-2 2M15 12h4"/>'
 };
+// Mapa de ícones exposto para auditoria (tests/catalog-icons.test.mjs) e uso no app.
+export const ICONS = I;
 export const icon = (name, size = 22) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[name] || I.conv}</svg>`;
 

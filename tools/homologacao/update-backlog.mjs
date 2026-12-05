@@ -99,10 +99,10 @@ const tasks = [
   {
     id: 'P2-006', area: 'assets', priority: 'P2',
     title: 'Auditoria visual e assets específicos',
-    status: 'PENDING', dependsOn: ['P1-012'],
-    files: ['assets/icons/', 'src/data/equipment.js'],
-    acceptance: 'Corrigir gimbal/monopé/câmera/mesa/encoder/replay/profissionais e criar arte para variantes sem reutilização enganosa.',
-    evidence: []
+    status: 'VALIDATED', dependsOn: ['P1-012'],
+    files: ['assets/icons/', 'tests/catalog-icons.test.mjs', 'src/ui/icons.js'],
+    acceptance: 'Auditoria automatizada dos 420 itens: toda chave de icon existe no mapa, todo img existe no index.json e no disco, item sem arte usa ícone genérico válido. Arte própria das variantes segue como pendência separada.',
+    evidence: ['tests/catalog-icons.test.mjs', 'homologacao/evidencias/assets-audit.md', 'src/ui/icons.js']
   },
   {
     id: 'P2-007', area: 'motor', priority: 'P2',

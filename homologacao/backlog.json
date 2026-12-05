@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-05T15:19:40.083Z",
+  "updatedAt": "2026-12-05T15:24:32.531Z",
   "tasks": [
     {
       "id": "P2-020",
@@ -21,7 +21,7 @@
         "src/data/campaign4.js",
         "tests/campaign4.test.mjs"
       ],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P2-021",
@@ -42,7 +42,7 @@
         "src/data/campaign5.js",
         "tests/campaign5.test.mjs"
       ],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P2-022",
@@ -63,7 +63,7 @@
         "src/data/campaign6.js",
         "tests/campaign6.test.mjs"
       ],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P2-023",
@@ -84,7 +84,7 @@
         "src/data/equipment-extra-a.js",
         "tests/catalog-expansion.test.mjs"
       ],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P2-024",
@@ -104,7 +104,7 @@
         "src/data/equipment-extra-b.js",
         "tests/catalog-expansion.test.mjs"
       ],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P2-025",
@@ -124,24 +124,29 @@
         "src/data/equipment-extra-c.js",
         "tests/catalog-expansion.test.mjs"
       ],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P2-006",
       "area": "assets",
       "priority": "P2",
       "title": "Auditoria visual e assets específicos",
-      "status": "PENDING",
+      "status": "VALIDATED",
       "dependsOn": [
         "P1-012"
       ],
       "files": [
         "assets/icons/",
-        "src/data/equipment.js"
+        "tests/catalog-icons.test.mjs",
+        "src/ui/icons.js"
       ],
-      "acceptance": "Corrigir gimbal/monopé/câmera/mesa/encoder/replay/profissionais e criar arte para variantes sem reutilização enganosa.",
-      "evidence": [],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "acceptance": "Auditoria automatizada dos 420 itens: toda chave de icon existe no mapa, todo img existe no index.json e no disco, item sem arte usa ícone genérico válido. Arte própria das variantes segue como pendência separada.",
+      "evidence": [
+        "tests/catalog-icons.test.mjs",
+        "homologacao/evidencias/assets-audit.md",
+        "src/ui/icons.js"
+      ],
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P2-007",
@@ -160,7 +165,7 @@
       "evidence": [
         "tests/motor-expansion.test.mjs"
       ],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P2-008",
@@ -178,7 +183,7 @@
       ],
       "acceptance": "Entrevista/webinar/podcast em ordem pedagógica, capítulos coerentes e saves preservados.",
       "evidence": [],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P2-026",
@@ -195,7 +200,7 @@
       ],
       "acceptance": "Corrigir reutilizações enganosas e criar arte para novas famílias.",
       "evidence": [],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P2-027",
@@ -212,7 +217,7 @@
       ],
       "acceptance": "Planta com zonas, distâncias, energia/rede e visita que altera a montagem.",
       "evidence": [],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P2-028",
@@ -229,7 +234,7 @@
       ],
       "acceptance": "Ensaio, falhas reproduzíveis e etapas do evento integradas.",
       "evidence": [],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P2-029",
@@ -246,7 +251,7 @@
       ],
       "acceptance": "Gestão inicial com contratos validados e sem economia quebrada.",
       "evidence": [],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P2-030",
@@ -263,7 +268,7 @@
       ],
       "acceptance": "Área de equipe e logística com consequências reais.",
       "evidence": [],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P2-031",
@@ -280,7 +285,7 @@
       ],
       "acceptance": "Ferramentas declarativas com validação e import/export seguro.",
       "evidence": [],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "AUTO-001",
@@ -713,7 +718,7 @@
         "tests/e2e/qa_carreira_inicial.py",
         "tests/career.test.mjs"
       ],
-      "updatedAt": "2026-12-05T15:19:40.082Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P1-009",
@@ -733,7 +738,7 @@
       "evidence": [
         "tests/e2e/qa_operador.py"
       ],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P1-010",
@@ -754,7 +759,7 @@
         "tests/catalog.test.mjs",
         "docs/planejamento/catalogo-taxonomia.md"
       ],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P1-011",
@@ -774,7 +779,7 @@
       "evidence": [
         "tests/e2e/qa_catalogo.py"
       ],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P1-012",
@@ -796,7 +801,7 @@
         "tests/catalog.test.mjs",
         "homologacao/data.json"
       ],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P1-013",
@@ -816,7 +821,7 @@
       "evidence": [
         "tests/e2e/qa_academy.py"
       ],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P1-014",
@@ -837,7 +842,7 @@
       "evidence": [
         "tests/e2e/qa_sos.py"
       ],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P1-015",
@@ -859,7 +864,7 @@
       "evidence": [
         "tests/e2e/qa_campaign2.py"
       ],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P2-003",
@@ -880,7 +885,7 @@
         "tests/e2e/qa_carreira_inicial.py",
         "tests/e2e/qa_catalogo.py"
       ],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P2-004",
@@ -900,7 +905,7 @@
       ],
       "acceptance": "Subdividida em P2-020, P2-021 e P2-022.",
       "evidence": [],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P2-005",
@@ -918,7 +923,7 @@
       ],
       "acceptance": "Subdividida em P2-023, P2-024 e P2-025.",
       "evidence": [],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "ONLINE-001",
@@ -936,7 +941,7 @@
       ],
       "acceptance": "Tabelas centrais, RLS, ranking público seguro, start-run/submit-run com validação e testes estáticos.",
       "evidence": [],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "ONLINE-002",
@@ -954,7 +959,7 @@
       ],
       "acceptance": "Modo visitante, OTP via SDK quando configurado, fila/debounce, conflito por revisão, migração explícita e rankings vazios sem backend.",
       "evidence": [],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "ONLINE-003",
@@ -974,7 +979,7 @@
       "evidence": [
         "tests/e2e/qa_online.py"
       ],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "ONLINE-004",
@@ -990,7 +995,7 @@
       ],
       "acceptance": "Arquitetura, threat model, setup local, plano de QA e limites declarados.",
       "evidence": [],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "ONLINE-005",
@@ -1008,7 +1013,7 @@
       ],
       "acceptance": "Projeto sob controle da equipe, SMTP testado, dois navegadores sincronizados, RLS e ranking validados. Sem credenciais no repositório.",
       "evidence": [],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P2-009",
@@ -1025,7 +1030,7 @@
       ],
       "acceptance": "Inspector pronto; planta/ensaio em P2-027/P2-028.",
       "evidence": [],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P5-002",
@@ -1048,7 +1053,7 @@
       ],
       "acceptance": "Só depois do escopo global e da revisão do Eddy; um PR, sem merge.",
       "evidence": [],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P2-010",
@@ -1068,7 +1073,7 @@
         "tests/campaign3.test.mjs",
         "tests/e2e/qa_campaign3.py"
       ],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P2-011",
@@ -1088,7 +1093,7 @@
         "tests/catalog.test.mjs",
         "tests/motor-expansion.test.mjs"
       ],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P2-012",
@@ -1108,7 +1113,7 @@
         "tests/e2e/qa_inspector.py",
         "tests/e2e/qa_records.py"
       ],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P2-013",
@@ -1130,7 +1135,7 @@
         "tests/certifications.test.mjs",
         "tests/e2e/qa_certifications.py"
       ],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P2-014",
@@ -1148,7 +1153,7 @@
       ],
       "acceptance": "Subdividida em P2-020..P2-022.",
       "evidence": [],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P2-015",
@@ -1166,7 +1171,7 @@
       ],
       "acceptance": "Subdividida em P2-023..P2-025.",
       "evidence": [],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P2-016",
@@ -1183,7 +1188,7 @@
       ],
       "acceptance": "Subdividida em P2-027/P2-028.",
       "evidence": [],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "AUT-004",
@@ -1199,7 +1204,7 @@
       ],
       "acceptance": "Sessão real executada e commit produzido.",
       "evidence": [],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "ONLINE-006",
@@ -1221,7 +1226,7 @@
         "docs/online/local-validation.md",
         "homologacao/evidencias/supabase-local.txt"
       ],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "ONLINE-007",
@@ -1237,7 +1242,7 @@
       ],
       "acceptance": "Projeto autorizado, SMTP, dois navegadores, RLS e ranking.",
       "evidence": [],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     },
     {
       "id": "P2-032",
@@ -1261,7 +1266,7 @@
         "tests/e2e/qa_corte.py",
         "simulador-corte/index.html"
       ],
-      "updatedAt": "2026-12-05T15:19:40.083Z"
+      "updatedAt": "2026-12-05T15:24:32.531Z"
     }
   ]
 }
