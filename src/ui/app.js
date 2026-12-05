@@ -1,6 +1,7 @@
 // Interface: catálogo, bancada (cards + cabos SVG), checklist, briefing e teste.
 import { PORTS } from '../data/ports.js';
-import { EQUIPMENT, CATALOG, CATEGORIES } from '../data/equipment.js';
+import { EQUIPMENT, CATALOG } from '../data/equipment.js';
+import { DEPARTMENTS, departmentById, categoryById } from '../data/taxonomy.js';
 import { BRIEFINGS, UPCOMING } from '../data/briefings.js';
 import { REFERENCES } from '../data/solutions.js';
 import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem } from '../engine/graph.js';
@@ -99,9 +100,132 @@ function phaseHeader() {
 }
 $('bFases').querySelector('.ic').innerHTML = icon('phases', 22);
 phaseHeader();
-$('cat').innerHTML = CATEGORIES.map((c) => `<h3>${c}</h3>` + EQUIPMENT.filter((e) => e.cat === c).map((e) =>
-  `<button class="item" data-add="${e.id}">${art(e, 56)}<b>${esc(e.name)} <em>${money(e.price)}</em></b><span>${esc(e.desc)}</span></button>`).join('')).join('');
-$('cat').addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (b && !eatClick) addDevice(b.dataset.add); });
+/* ---------- catálogo: departamentos, busca e aba Equipe ---------- */
+// Agrupado pela taxonomia (taxonomy.js). Desktop: departamentos recolhíveis (<details>), categorias como subtítulo.
+// Celular (≤1000 px): faixa de departamentos (chips) e uma fileira de itens que rola na horizontal.
+// Com busca, mostra só o que bate (todas as palavras, sem acento e sem caixa), com os departamentos abertos.
+// Fixos do local não entram; profissionais (kind 'professional') ficam na aba Equipe.
+const CAT_KEY = 'onair-catalogo-v1';
+const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const byPrice = (a, b) => a.price - b.price || a.name.localeCompare(b.name, 'pt-BR');
+const GEAR = EQUIPMENT.filter((e) => !e.fixed && e.kind !== 'professional');
+const TEAM = EQUIPMENT.filter((e) => !e.fixed && e.kind === 'professional');
+const HAY = new Map(EQUIPMENT.map((e) => [e.id, norm([e.name, e.desc, e.subcategory, departmentById(e.department)?.name,
+  categoryById(e.department, e.category)?.name, ...(e.tags || []), ...e.ports.map((p) => PORTS[p.type]?.label)].filter(Boolean).join(' '))]));
+const mobileCat = matchMedia('(max-width:1000px)');
+let CV = { view: 'equip', q: '', open: new Set(['video']), dept: 'video' };
+try {
+  const raw = JSON.parse(localStorage.getItem(CAT_KEY));
+  if (Array.isArray(raw?.open)) CV.open = new Set(raw.open.filter((d) => departmentById(d)));
+  if (departmentById(raw?.dept)) CV.dept = raw.dept;
+} catch {}
+const saveCat = () => { try { localStorage.setItem(CAT_KEY, JSON.stringify({ open: [...CV.open], dept: CV.dept })); } catch {} };
+const matches = (list, q) => { const words = norm(q).split(/\s+/).filter(Boolean); return words.length ? list.filter((e) => words.every((w) => HAY.get(e.id).includes(w))) : list; };
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const itemHtml = (e) => {
+  // Capacidade só quando diz algo (ex. "4 entradas · 1 saída", "8 tomadas"); "0 entradas" é ruído.
+  const cap = e.kind === 'equipment' && e.capacity && !/\b0 (entradas|saídas)/.test(e.capacity) ? e.capacity : '';
+  const meta = [e.subcategory, cap].filter(Boolean).join(' · ');
+  return `<button class="item" data-add="${esc(e.id)}">${art(e, 56)}<b>${esc(e.name)} <em>${esc(money(e.price))}</em></b><span>${esc(e.desc)}</span>${meta ? `<small>${esc(meta)}</small>` : ''}</button>`;
+};
+// Itens de um departamento, com subtítulo por categoria na ordem da taxonomia (mais barato primeiro).
+const byCategory = (dept, items) => dept.categories.map((c) => {
+  const its = items.filter((e) => e.category === c.id).sort(byPrice);
+  return its.length ? `<h3>${esc(c.name)}</h3>${its.map(itemHtml).join('')}` : '';
+}).join('');
+function renderCat() {
+  const team = CV.view === 'team', base = team ? TEAM : GEAR, q = CV.q.trim();
+  const list = matches(base, q), other = q ? matches(team ? GEAR : TEAM, q).length : 0;
+  const mobile = mobileCat.matches;
+  const depts = DEPARTMENTS.map((d) => [d, list.filter((e) => e.department === d.id)]).filter(([, its]) => its.length);
+  let html = '';
+  if (!list.length) {
+    html = `<p class="cempty">Nada ${team ? 'na equipe' : 'no catálogo'} com <b>“${esc(q)}”</b>. Tente outra palavra, como câmera, SDI, microfone ou energia.</p>`;
+  } else if (team) {
+    html = depts.map(([d, its]) => `<div class="dgrp" data-dept="${esc(d.id)}" role="group" aria-label="${esc(d.name)}">${byCategory(d, its)}</div>`).join('');
+  } else if (mobile && q) {
+    html = `<div class="dgrp" data-dept="busca" role="group" aria-label="Resultados da busca">${depts.map(([d, its]) => byCategory(d, its)).join('')}</div>`;
+  } else if (mobile) {
+    if (!depts.some(([d]) => d.id === CV.dept)) CV.dept = depts[0][0].id;
+    html = `<div class="dchips" role="group" aria-label="Departamentos">${depts.map(([d, its]) => `<button type="button" data-chip="${esc(d.id)}" aria-pressed="${d.id === CV.dept}">${esc(d.name)} <b>${its.length}</b></button>`).join('')}</div>`
+      + depts.map(([d, its]) => `<div class="dgrp" data-dept="${esc(d.id)}" role="group" aria-label="${esc(d.name)}"${d.id === CV.dept ? '' : ' hidden'}>${byCategory(d, its)}</div>`).join('');
+  } else {
+    html = depts.map(([d, its]) => `<details class="dept${q ? ' hit' : ''}" data-dept="${esc(d.id)}"${q || CV.open.has(d.id) ? ' open' : ''}><summary><span>${esc(d.name)}</span><b aria-label="${esc(plural(its.length, 'item', 'itens'))}">${its.length}</b></summary><div class="dgrp" data-dept="${esc(d.id)}">${byCategory(d, its)}</div></details>`).join('');
+  }
+  $('cat').innerHTML = html;
+  $('cat').setAttribute('aria-labelledby', team ? 'tabTeam' : 'tabEquip');
+  // Contagem, abas e atalho para a outra aba quando a busca só acha lá.
+  const what = team ? ['profissional', 'profissionais'] : ['equipamento', 'equipamentos'];
+  $('catCount').textContent = q ? `${list.length} de ${plural(base.length, ...what)}` : plural(base.length, ...what);
+  $('catQ').placeholder = team ? 'Buscar profissional' : 'Buscar equipamento';
+  const all = $('catAll');
+  if (q && other) { all.hidden = false; all.dataset.act = 'other'; all.textContent = `Ver ${other} em ${team ? 'Equipamentos' : 'Equipe'}`; }
+  else if (!q && !team && !mobile) {
+    const anyOpen = depts.some(([d]) => CV.open.has(d.id));
+    all.hidden = false; all.dataset.act = anyOpen ? 'close' : 'open'; all.textContent = anyOpen ? 'Recolher tudo' : 'Abrir tudo';
+  } else all.hidden = true;
+  $('catQx').hidden = !CV.q;
+}
+function setCatView(view, focus) {
+  CV.view = view;
+  for (const b of $('catTabs').querySelectorAll('[role="tab"]')) {
+    const on = b.dataset.catview === view;
+    b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
+    if (on && focus) b.focus();
+  }
+  renderCat();
+}
+$('catQIc').innerHTML = icon('search', 18);
+$('catQ').addEventListener('input', (e) => { CV.q = e.target.value; renderCat(); });
+$('catQ').addEventListener('keydown', (e) => { if (e.key === 'Escape' && CV.q) { e.preventDefault(); e.stopPropagation(); $('catQ').value = CV.q = ''; renderCat(); } });
+$('catQx').onclick = () => { $('catQ').value = CV.q = ''; renderCat(); $('catQ').focus(); };
+$('catTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-catview]'); if (b) setCatView(b.dataset.catview); });
+// Abas com setas (padrão de tablist).
+$('catTabs').addEventListener('keydown', (e) => {
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+  e.preventDefault(); setCatView(CV.view === 'team' ? 'equip' : 'team', true);
+});
+$('catAll').onclick = () => {
+  const act = $('catAll').dataset.act;
+  if (act === 'other') { setCatView(CV.view === 'team' ? 'equip' : 'team'); return; }
+  CV.open = act === 'open' ? new Set(DEPARTMENTS.map((d) => d.id)) : new Set();
+  saveCat(); renderCat();
+};
+// Abrir/recolher departamento (desktop) fica salvo; durante a busca os grupos abrem sozinhos e não contam.
+$('cat').addEventListener('toggle', (e) => {
+  const d = e.target;
+  if (!d.matches?.('details.dept') || CV.q.trim()) return;
+  const had = CV.open.has(d.dataset.dept);
+  if (d.open === had) return;
+  if (d.open) CV.open.add(d.dataset.dept); else CV.open.delete(d.dataset.dept);
+  saveCat();
+  const anyOpen = CV.open.size > 0, all = $('catAll');
+  all.dataset.act = anyOpen ? 'close' : 'open'; all.textContent = anyOpen ? 'Recolher tudo' : 'Abrir tudo';
+}, true);
+$('cat').addEventListener('click', (e) => {
+  const chip = e.target.closest('[data-chip]');
+  if (chip) {
+    CV.dept = chip.dataset.chip; saveCat(); renderCat();
+    const c = $('cat').querySelector(`[data-chip="${CSS.escape(CV.dept)}"]`);
+    c?.focus({ preventScroll: true }); c?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    return;
+  }
+  const b = e.target.closest('[data-add]'); if (b && !eatClick) addDevice(b.dataset.add);
+});
+mobileCat.addEventListener?.('change', renderCat);
+// Carta de ajuda: mostra no catálogo os itens que resolvem (troca de aba, limpa a busca se esconde, abre o departamento).
+function revealCat(ids) {
+  ids = ids.filter((id) => CATALOG[id] && !CATALOG[id].fixed);
+  if (!ids.length) return [];
+  const team = ids.every((id) => CATALOG[id].kind === 'professional');
+  const shown = ids.filter((id) => (CATALOG[id].kind === 'professional') === team);
+  if (CV.q.trim() && matches(shown.map((id) => CATALOG[id]), CV.q).length < shown.length) { CV.q = ''; $('catQ').value = ''; }
+  const dept = CATALOG[shown[0]].department;
+  if (!team) { CV.dept = dept; shown.forEach((id) => CV.open.add(CATALOG[id].department)); saveCat(); }
+  setCatView(team ? 'team' : 'equip');
+  return shown.map((id) => $('cat').querySelector(`[data-add="${CSS.escape(id)}"]`)).filter(Boolean);
+}
+renderCat();
 $('legend').innerHTML = Object.entries(PORTS).map(([k, p]) => `<span style="--c:${p.color}"><i></i>${p.label}</span>`).join('');
 
 // Item novo: procura o primeiro espaço livre numa grade (passo 24 px) que não encoste em nenhum card,
@@ -368,7 +492,7 @@ function useHelpCard() {
   } else if (p.kind === 'missing') {
     openPane('side'); openPane('cat');
     setHint({ req: reqIdx >= 0 ? reqIdx : null }); applyHint();
-    const items = [...$('cat').querySelectorAll('[data-add]')].filter((b) => p.role && CATALOG[b.dataset.add]?.roles.includes(p.role));
+    const items = p.role ? revealCat(EQUIPMENT.filter((e) => e.roles.includes(p.role)).map((e) => e.id)) : [];
     items.forEach((b) => b.classList.add('hint'));
     if (items[0]) { items[0].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior }); items[0].focus({ preventScroll: true }); }
     else $('reqs').querySelector('li.hint')?.scrollIntoView({ block: 'nearest', behavior });
@@ -385,7 +509,7 @@ const LAYOUT_KEY = 'onair-layout-v1';
 let L = { cat: true, side: true }, sideSum = '';
 try { const raw = JSON.parse(localStorage.getItem(LAYOUT_KEY)); if (raw && typeof raw === 'object') L = { cat: raw.cat !== false, side: raw.side !== false }; } catch {}
 const PANES = {
-  cat: { btn: $('tCat'), body: $('cat'), rail: $('railCat'), name: 'catálogo', key: '[' },
+  cat: { btn: $('tCat'), body: $('catBody'), rail: $('railCat'), name: 'catálogo', key: '[' },
   side: { btn: $('tSide'), body: $('sideBody'), rail: $('railSide'), name: 'checklist', key: ']' }
 };
 function labelPane(k) {

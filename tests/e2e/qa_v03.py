@@ -16,6 +16,20 @@ F1 = 'f1-forum'
 BKEY = f'onair-bancada-{F1}'          # bancada da Fase 1 (antes da v0.2 era 'regie-montagem-v1')
 NCAB = f"JSON.parse(localStorage.getItem('{BKEY}')).state.cables.length"
 
+
+def cat_item(p, typ):
+    """Catálogo por departamentos recolhíveis (chips no celular) e aba Equipe: deixa o item visível e devolve o locator."""
+    sel = f'#cat [data-add="{typ}"]'
+    if p.locator(sel).count() == 0:
+        p.click('#catTabs [aria-selected="false"]')
+    it = p.locator(sel)
+    if not it.is_visible():
+        dept = it.evaluate("el => el.closest('[data-dept]').dataset.dept")
+        chip = p.locator(f'#cat [data-chip="{dept}"]')
+        if chip.count(): chip.click()
+        else: p.click(f'#cat details[data-dept="{dept}"] > summary')
+    return p.locator(sel)
+
 def check(name, cond, info=''):
     RESULTS.append((bool(cond), name, info))
     print(('OK    ' if cond else 'FALHA ') + name + (f'  [{info}]' if info else ''))
@@ -141,7 +155,7 @@ with sync_playwright() as pw:
     check('1. briefing abre ao escolher a Fase 1', p.is_visible('#brief.show'))
     p.click('#bStart')
     for t in ['cam-fixa', 'cap-sdi', 'pc', 'regua']:
-        p.click(f'#cat [data-add="{t}"]'); p.wait_for_timeout(80)
+        cat_item(p, t).click(); p.wait_for_timeout(80)
     uids = p.eval_on_selector_all('.dev', 'els=>els.map(e=>e.dataset.uid)')
     check('1. uids esperados na bancada', uids == ['local-tomada#1', 'local-internet#2', 'cam-fixa#3', 'cap-sdi#4', 'pc#5', 'regua#6'], str(uids))
     seq = [panel(p)]
@@ -188,7 +202,7 @@ with sync_playwright() as pw:
     ctx, p = new_page(br, 2600, 1900, ls={})
     pick_f1(p); p.click('#bStart')
     for d in REF['devices'][2:]:
-        p.click(f'#cat [data-add="{d["type"]}"]'); p.wait_for_timeout(30)
+        cat_item(p, d['type']).click(); p.wait_for_timeout(30)
     uids = p.eval_on_selector_all('.dev', 'els=>els.map(e=>e.dataset.uid)')
     check('REF-UI. mesmos uids da referência', uids == [d['uid'] for d in REF['devices']])
     ok_all = True
@@ -254,7 +268,7 @@ with sync_playwright() as pw:
     check('6. briefing não reabre após reload', not p.is_visible('#brief.show'))
 
     # ---------- 3a. cinegrafista: 2 estrelas ----------
-    p.click('#cat [data-add="cinegrafista"]'); p.wait_for_timeout(100)
+    cat_item(p, 'cinegrafista').click(); p.wait_for_timeout(100)
     print('   painel +cinegrafista:', panel(p))
     body = test_tx(p)
     print('   resultado +cinegrafista:\n     ' + body.replace('\n', '\n     '))
@@ -263,7 +277,7 @@ with sync_playwright() as pw:
     p.screenshot(path=OUT + 'resultado-2-estrelas.png')
     close_result(p)
     # ---------- 3b. estoura a verba ----------
-    p.click('#cat [data-add="tecnico-audio"]'); p.wait_for_timeout(100)
+    cat_item(p, 'tecnico-audio').click(); p.wait_for_timeout(100)
     pn = panel(p); print('   painel estourado:', pn)
     over_bar = p.evaluate("document.getElementById('costBar').classList.contains('over')")
     bar_color = p.eval_on_selector('#costBar i', 'e=>getComputedStyle(e).backgroundColor')
@@ -366,7 +380,7 @@ with sync_playwright() as pw:
     check('7. briefing no celular sem cortes', not ov, '; '.join(ov[:4]))
     p.click('#bStart')
     for t in ['regua', 'pc']:
-        p.locator(f'#cat [data-add="{t}"]').tap(); p.wait_for_timeout(100)
+        cat_item(p, t).tap(); p.wait_for_timeout(100)
     tot0 = p.inner_text('#tot')
     def tapdot(uid, port):
         loc = p.locator(f'.port[data-uid="{uid}"][data-port="{port}"] i'); loc.scroll_into_view_if_needed()

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CATALOG } from '../src/data/equipment.js';
 import { BRIEFINGS } from '../src/data/briefings.js';
-import { canConnect, computeActive, onAir, evaluate, bill, stars, levelFor, applyResult, XP_PER_LEVEL, showing, reachedThrough, sourcesOf, MAX_CARDS, cardsOf, useCard, findProblem } from '../src/engine/graph.js';
+import { canConnect, computeActive, onAir, evaluate, bill, stars, levelFor, applyResult, XP_PER_LEVEL, showing, reachedThrough, sourcesOf, MAX_CARDS, cardsOf, useCard, findProblem, TRANSPARENT_ROLES, liveCables } from '../src/engine/graph.js';
 import { referenceF1, REFERENCES } from '../src/data/solutions.js';
 
 const F1 = BRIEFINGS[0];
@@ -391,6 +391,10 @@ const FX = {
   proj:    { price: 60, roles: ['projection', 'slides'], ports: [P('in-ac', 'in', 'ac', true), P('out-hdmi-1', 'out', 'hdmi'), P('out-hdmi-2', 'out', 'hdmi')] },
   dist:    { price: 20, roles: [], ports: [P('in-ac', 'in', 'ac', true), P('in-hdmi-1', 'in', 'hdmi'), P('out-hdmi-1', 'out', 'hdmi'), P('out-hdmi-2', 'out', 'hdmi')] },
   tv:      { price: 30, roles: ['return-tv'], ports: [P('in-ac', 'in', 'ac', true), P('in-hdmi-1', 'in', 'hdmi')] },
+  distR:   { price: 20, roles: ['distributor'], ports: [P('in-ac', 'in', 'ac', true), P('in-hdmi-1', 'in', 'hdmi'), P('out-hdmi-1', 'out', 'hdmi'), P('out-hdmi-2', 'out', 'hdmi')] },
+  conv:    { price: 15, roles: ['converter'], ports: [P('in-ac', 'in', 'ac', true), P('in-hdmi-1', 'in', 'hdmi'), P('out-hdmi-1', 'out', 'hdmi')] },
+  cam:     { price: 50, roles: ['camera'], ports: [P('in-ac', 'in', 'ac', true), P('out-tally', 'out', 'tally'), P('out-dmx', 'out', 'dmx'), P('out-hdmi-1', 'out', 'hdmi')] },
+  ctl:     { price: 40, roles: ['mixer'], ports: [P('in-ac', 'in', 'ac', true), P('in-tally', 'in', 'tally'), P('in-dmx', 'in', 'dmx'), P('in-hdmi-1', 'in', 'hdmi'), P('out-rj45', 'out', 'rj45')] },
 };
 function fxScene(types) {
   const s = { devices: [], cables: [] };
@@ -736,4 +740,42 @@ test('findProblem budget: só a verba falhando', () => {
   const p = findProblem(CATALOG, referenceF1(), b);
   assert.deepEqual(p, { kind: 'budget', msg: `Custo dentro da verba: custo $ ${REF_COST.toLocaleString('pt-BR')} acima da verba de $ ${(REF_COST - 1).toLocaleString('pt-BR')}. Procure um caminho mais barato.` });
   assert.equal(findProblem(CATALOG, referenceF1(), FB), null);
+});
+
+// ---- cabos de controle (CONTROL) e roles transparentes no check shows ----
+test('controle: tally e DMX ligados não levam a câmera ao ar', () => {
+  const { s, ids, link } = fxScene(['cam', 'ctl']);
+  link('cam', 'out-tally', 'ctl', 'in-tally', 'tally');
+  link('cam', 'out-dmx', 'ctl', 'in-dmx', 'dmx');
+  link('ctl', 'out-rj45', 'net', 'in-rj45-1', 'rj45');
+  const air = onAir(FX, s);
+  assert.equal(air.has(ids.ctl), true, 'o corte vai ao ar pela rede');
+  assert.equal(air.has(ids.cam), false, 'tally/DMX não carregam programa');
+  assert.equal(liveCables(s, air).some(c => c.type === 'tally' || c.type === 'dmx'), false);
+  const r = fxEval(s, [{ id: 'cam', check: { type: 'reach', role: 'camera', min: 1 } }]).cam;
+  assert.equal(r.ok, false);
+  link('cam', 'out-hdmi-1', 'ctl', 'in-hdmi-1');
+  assert.equal(onAir(FX, s).has(ids.cam), true, 'com HDMI a câmera vai ao ar');
+});
+
+test('shows: TRANSPARENT_ROLES exporta converter, capture e distributor', () => {
+  assert.deepEqual([...TRANSPARENT_ROLES].sort(), ['capture', 'converter', 'distributor']);
+});
+
+test('shows: TV ← distribuidor (role distributor) ← PC de projeção continua mostrando a projeção', () => {
+  const { s, ids, link } = fxScene(['proj', 'distR', 'tv']);
+  link('proj', 'out-hdmi-1', 'distR', 'in-hdmi-1');
+  link('distR', 'out-hdmi-1', 'tv', 'in-hdmi-1');
+  assert.deepEqual([...sourcesOf(FX, s, ids.tv)], [ids.proj]);
+  assert.equal(fxEval(s, [SHOWS]).tv.ok, true);
+});
+
+test('shows: TV ← conversor ← distribuidor ← PC de projeção atravessa os dois', () => {
+  const { s, ids, link, unplug } = fxScene(['proj', 'distR', 'conv', 'tv']);
+  link('proj', 'out-hdmi-1', 'distR', 'in-hdmi-1');
+  link('distR', 'out-hdmi-1', 'conv', 'in-hdmi-1');
+  link('conv', 'out-hdmi-1', 'tv', 'in-hdmi-1');
+  assert.deepEqual([...sourcesOf(FX, s, ids.tv)], [ids.proj]);
+  unplug('conv');
+  assert.equal(fxEval(s, [SHOWS]).tv.ok, false, 'conversor sem energia não repassa');
 });

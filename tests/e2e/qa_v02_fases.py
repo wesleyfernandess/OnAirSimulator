@@ -13,6 +13,20 @@ RESULTS, CONSOLE = [], []
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 
 
+
+def cat_item(p, typ):
+    """Catálogo por departamentos recolhíveis (chips no celular) e aba Equipe: deixa o item visível e devolve o locator."""
+    sel = f'#cat [data-add="{typ}"]'
+    if p.locator(sel).count() == 0:
+        p.click('#catTabs [aria-selected="false"]')
+    it = p.locator(sel)
+    if not it.is_visible():
+        dept = it.evaluate("el => el.closest('[data-dept]').dataset.dept")
+        chip = p.locator(f'#cat [data-chip="{dept}"]')
+        if chip.count(): chip.click()
+        else: p.click(f'#cat details[data-dept="{dept}"] > summary')
+    return p.locator(sel)
+
 def check(name, cond, info=''):
     RESULTS.append((bool(cond), name, info))
     print(('OK    ' if cond else 'FALHA ') + name + (f'  [{info}]' if info else ''), flush=True)
@@ -98,7 +112,7 @@ def req(p, label_part):
 
 def add(p, typ):
     before = set(p.eval_on_selector_all('.dev', 'els=>els.map(e=>e.dataset.uid)'))
-    p.locator(f'#cat [data-add="{typ}"]').click(); p.wait_for_timeout(60)
+    cat_item(p, typ).click(); p.wait_for_timeout(60)
     after = p.eval_on_selector_all('.dev', 'els=>els.map(e=>e.dataset.uid)')
     return [u for u in after if u not in before][0]
 
