@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OnAirSimulator · Operação</title>
+<meta name="description" content="Opere a mesa de corte com as fontes reais da sua montagem: multiview, preview, program e os comandos do diretor.">
+<meta name="theme-color" content="#111316">
+<link rel="icon" href="../assets/brand/logo-mark.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/brand/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/brand/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="operacao.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html" aria-label="Voltar para o OnAirSimulator">
+    <img src="../assets/brand/logo-mark.svg" width="38" height="38" alt="">
+    <span class="brand-text">OnAirSimulator<small>Operação</small></span>
+  </a>
+  <div class="phasebar">
+    <label for="phase">Fase
+      <select id="phase" aria-label="Escolher a fase"></select>
+    </label>
+    <button class="btn" id="load" type="button">Carregar montagem</button>
+    <a class="btn ghost" id="back" href="../index.html">Voltar ao jogo</a>
+  </div>
+</header>
+
+<div class="phaseline">
+  <div class="phase-id">
+    <span class="chapter" id="phaseChapter">Operação</span>
+    <span class="client" id="phaseClient"></span>
+  </div>
+  <div class="chips">
+    <span class="chip" id="benchMeta">Sem bancada</span>
+    <span class="chip quiet" id="assemblyMeta"></span>
+  </div>
+</div>
+
+<section class="empty" id="emptyPanel" hidden aria-live="polite">
+  <div class="empty-card">
+    <p class="eyebrow" id="emptyPhase"></p>
+    <h2 id="emptyTitle">Nenhuma montagem salva nesta fase</h2>
+    <p id="emptyText"></p>
+    <p class="empty-note" id="emptyNote"></p>
+    <div class="empty-actions">
+      <a class="btn go" href="../index.html">Montar no jogo</a>
+      <button class="btn" id="emptyReload" type="button">Recarregar montagem</button>
+    </div>
+  </div>
+</section>
+
+<main class="op" id="opMain" hidden>
+  <section class="stage" aria-label="Mesa de corte">
+    <div class="monitors">
+      <figure class="monitor preview" id="pvwBox">
+        <div class="mon-head"><span>PREVIEW</span><b id="pvwName">PRETO</b></div>
+        <canvas id="pvw" width="640" height="360" aria-hidden="true"></canvas>
+      </figure>
+      <figure class="monitor program" id="pgmBox">
+        <div class="mon-head"><span>PROGRAM</span><b id="pgmName">PRETO</b></div>
+        <canvas id="pgm" width="640" height="360" aria-hidden="true"></canvas>
+      </figure>
+    </div>
+
+    <div class="deck">
+      <button class="cut" id="cut" type="button" disabled>CUT<small>Espaço</small></button>
+      <button class="take" id="take" type="button" disabled>TAKE<small>Enter</small></button>
+      <div class="deck-note">
+        <span class="lab">Ao vivo</span>
+        <span>O programa só muda quando você corta. O placar começa quando o diretor chama.</span>
+      </div>
+    </div>
+
+    <section class="mv-wrap" aria-labelledby="mvTitle">
+      <div class="mv-head">
+        <h2 id="mvTitle">Multiview</h2>
+        <span id="mvCount">0 fontes</span>
+      </div>
+      <div class="mv" id="sources"></div>
+      <p class="hint" id="mvHint">Clique numa fonte para o preview. CUT leva o preview ao program.</p>
+    </section>
+  </section>
+
+  <aside class="side" aria-label="Diretor e placar">
+    <section class="cue-card" aria-labelledby="cueTitle">
+      <div class="lab" id="cueTitle">Diretor</div>
+      <div class="cue" id="cue" aria-live="polite">Carregue uma montagem para começar.</div>
+      <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+      <div class="cue-actions">
+        <button class="btn go" id="start" type="button" disabled>Iniciar programa</button>
+        <button class="btn" id="stop" type="button" hidden>Parar</button>
+      </div>
+    </section>
+
+    <section class="score" aria-label="Placar da operação">
+      <div><b id="hits">0</b><span>acertos</span></div>
+      <div><b id="errors">0</b><span>erros</span></div>
+      <div><b id="acc">—</b><span>aproveitamento</span></div>
+    </section>
+
+    <section class="logbox" aria-labelledby="logTitle">
+      <div class="lab" id="logTitle">Log do diretor</div>
+      <ol id="log" class="log"><li class="empty">Aguardando o início do programa.</li></ol>
+    </section>
+
+    <section class="result" id="result" hidden aria-live="polite">
+      <div class="lab">Resultado da operação</div>
+      <div class="res-pct" id="resPct">0%</div>
+      <p id="resTxt"></p>
+      <div class="res-stats">
+        <div><b id="resHits">0</b><span>acertos</span></div>
+        <div><b id="resErrors">0</b><span>erros</span></div>
+        <div><b id="resTotal">0</b><span>comandos</span></div>
+      </div>
+      <p class="res-note" id="resNote"></p>
+      <button class="btn go" id="resAgain" type="button">Operar de novo</button>
+    </section>
+  </aside>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<footer class="foot">
+  A Operação deriva as fontes da bancada salva e avalia só o corte. A montagem e a carreira não são alteradas.
+</footer>
+
+<noscript><p class="noscript">A Operação precisa de JavaScript ativado para ler a bancada e operar a mesa.</p></noscript>
+
+<script type="module" src="operacao.js"></script>
+</body>
+</html>
