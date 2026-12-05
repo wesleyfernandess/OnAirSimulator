@@ -317,7 +317,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "motor-de-sinal",
-      "state": "PENDING",
+      "state": "VALIDATED",
       "files": [
         "src/engine/graph.js",
         "src/data/ports.js"
@@ -372,7 +372,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "interface-e-arte",
-      "state": "PENDING",
+      "state": "VALIDATED",
       "files": [
         "assets/icons/",
         "src/data/equipment.js"
@@ -397,7 +397,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "motor-de-sinal",
-      "state": "PENDING",
+      "state": "VALIDATED",
       "files": [
         "src/ui/",
         "src/data/venues.js"
@@ -422,7 +422,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "motor-de-sinal",
-      "state": "PENDING",
+      "state": "VALIDATED",
       "files": [
         "src/data/",
         "src/ui/"
@@ -447,7 +447,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "fases-e-briefings",
-      "state": "PENDING",
+      "state": "VALIDATED",
       "files": [
         "src/data/",
         "src/ui/"
@@ -472,7 +472,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "fases-e-briefings",
-      "state": "PENDING",
+      "state": "VALIDATED",
       "files": [
         "src/data/",
         "src/ui/"
@@ -497,7 +497,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "interface-e-arte",
-      "state": "PENDING",
+      "state": "VALIDATED",
       "files": [
         "src/ui/",
         "src/data/"
@@ -1045,7 +1045,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "orquestradora",
-      "state": "BLOCKED",
+      "state": "PARTIAL",
       "files": [
         "simulador-corte/",
         "src/"
@@ -1446,7 +1446,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "fases-e-briefings",
-      "state": "BLOCKED",
+      "state": "VALIDATED",
       "files": [
         "src/data/campaign4.js",
         "src/data/campaign5.js",
@@ -1474,7 +1474,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "catalogo-equipamentos",
-      "state": "BLOCKED",
+      "state": "VALIDATED",
       "files": [
         "src/data/equipment.js"
       ],
@@ -1498,7 +1498,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "backend-qualidade",
-      "state": "RUNNING",
+      "state": "VALIDATED",
       "files": [
         "supabase/migrations/",
         "supabase/functions/",
@@ -1524,7 +1524,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "backend-qualidade",
-      "state": "RUNNING",
+      "state": "VALIDATED",
       "files": [
         "src/services/",
         "src/config/supabase.js",
@@ -1580,7 +1580,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "backend-qualidade",
-      "state": "RUNNING",
+      "state": "VALIDATED",
       "files": [
         "docs/online/"
       ],
@@ -1631,7 +1631,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "motor-de-sinal",
-      "state": "BLOCKED",
+      "state": "VALIDATED",
       "files": [
         "src/ui/"
       ],
@@ -1661,7 +1661,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "orquestradora",
-      "state": "BLOCKED",
+      "state": "VALIDATED",
       "files": [
         "RELATORIO-FINAL.md",
         "release-homologacao/"
@@ -1814,7 +1814,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "fases-e-briefings",
-      "state": "BLOCKED",
+      "state": "VALIDATED",
       "files": [
         "src/data/campaign4.js"
       ],
@@ -1840,7 +1840,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "catalogo-equipamentos",
-      "state": "BLOCKED",
+      "state": "VALIDATED",
       "files": [
         "src/data/equipment.js"
       ],
@@ -1865,7 +1865,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "motor-de-sinal",
-      "state": "BLOCKED",
+      "state": "VALIDATED",
       "files": [
         "src/ui/"
       ],
@@ -1889,7 +1889,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "orquestradora",
-      "state": "RUNNING",
+      "state": "VALIDATED",
       "files": [
         "tools/autonomy/"
       ],
@@ -3159,7 +3159,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "orquestradora",
-      "state": "PENDING",
+      "state": "VALIDATED",
       "files": [
         "assets/icons/"
       ],
@@ -3423,7 +3423,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "orquestradora",
-      "state": "PENDING",
+      "state": "VALIDATED",
       "files": [
         "src/data/venues.js"
       ],
@@ -3446,7 +3446,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "orquestradora",
-      "state": "PENDING",
+      "state": "VALIDATED",
       "files": [],
       "commits": [],
       "tests": [],
@@ -3515,7 +3515,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "orquestradora",
-      "state": "PARTIAL",
+      "state": "VALIDATED",
       "files": [
         "src/data/shop.js"
       ],
@@ -3542,7 +3542,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "orquestradora",
-      "state": "PARTIAL",
+      "state": "VALIDATED",
       "files": [
         "src/data/events.js"
       ],
@@ -3569,7 +3569,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "orquestradora",
-      "state": "PENDING",
+      "state": "VALIDATED",
       "files": [],
       "commits": [],
       "tests": [],
@@ -3590,7 +3590,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "orquestradora",
-      "state": "PENDING",
+      "state": "VALIDATED",
       "files": [],
       "commits": [],
       "tests": [],
@@ -3611,7 +3611,7 @@
       "issue": null,
       "branch": "eddy/homologacao-expansao",
       "agent": "orquestradora",
-      "state": "PENDING",
+      "state": "VALIDATED",
       "files": [],
       "commits": [],
       "tests": [],
@@ -5039,5 +5039,6 @@
       "limitations": "Sem teste real de 30 min nem CPU/GPU.",
       "acceptance": "FPS medido em páginas-chave sem erro de console."
     }
-  ]
+  ],
+  "reconciled_at": "2026-12-06"
 }

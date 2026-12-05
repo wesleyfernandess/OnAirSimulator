@@ -264,3 +264,7 @@ A matriz consolida backlog, issues oficiais, matriz de entrega, prompts do orque
 - **INTEG-01** — Integrações preparadas (sessão, fontes, adaptadores e controles): **VALIDATED**. Evidência: homologacao/evidencias/fontes-sincronizada.png. Limitação: Mocks e contratos; conexão real exige autorização.
 - **REPLAY-01** — Host e adaptador da frente de replay externa: **VALIDATED**. Evidência: homologacao/evidencias/replay-audit.md. Limitação: Não integra a partida real da branch externa; PR #33 preservado.
 - **PERF-01** — Monitor de desempenho e escala adaptativa: **VALIDATED**. Evidência: homologacao/evidencias/desempenho.json. Limitação: Sem teste real de 30 min nem CPU/GPU.
+
+## Reconciliação final (2026-12-06)
+
+A matriz foi atualizada com base no código e nas evidências finais: planta, visita, ensaio, produtora, equipe, logística, presets, comparador, editor, assets e serviços online locais passaram a VALIDATED. Permanecem PARTIAL: avaliações formais de capítulo, cargos por competência, migração de saves e ciclo completo integrado. Permanecem BLOCKED: projeto Supabase hospedado, SMTP/OTP real, sync/ranking oficiais e integrações com software real.
