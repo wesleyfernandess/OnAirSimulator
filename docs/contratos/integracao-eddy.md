@@ -10,9 +10,9 @@ de quem já está jogando. Fonte: branch `eddy/homologacao-expansao`. Cada commi
 |---|---|---|---|
 | 1 | Catálogo novo: portas, taxonomia, roles, equipamentos e aba Equipe | catálogo → motor (se precisar) → interface → QA | próximo |
 | 2 | Dificuldades (Fácil, Normal, Profissional): motor, dados e seletor | motor → fases → interface → QA | em andamento |
-| 3 | Fases C1–C3 | fases → QA | |
-| 4 | Fases C4–C6 | fases → QA | |
-| 5 | Fases F5–F20 e esportes, em lotes de 3 | fases → QA | |
+| 3 | Fases F5–F7 (show, futsal, webinar) | fases → QA | em andamento |
+| 4 | Fases F8–F16, em lotes de 3 | fases → QA | |
+| 5 | Esportes F17–F20 e campanha C1–C12, em lotes de 3 | fases → QA | |
 | 6 | Tela inicial com **Modo Carreira** e **Modo Livre**; tutorial A1–A8, B1–B2 e promoção de cargo na Carreira | fases → motor → interface → QA | decidido (ver abaixo) |
 | 7 | Enciclopédia e inspetor | interface → QA | |
 | 8 | Academia | fases → interface → QA | |
