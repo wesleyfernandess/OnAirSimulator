@@ -544,9 +544,26 @@ function togglePane(k) {
   const p = PANES[k];
   L[k] = !L[k];
   if (!L[k] && p.body.contains(document.activeElement)) p.btn.focus();
+  const w0 = stage.clientWidth, s0 = stage.scrollLeft;
   syncPane(k);
+  if (k === 'side') followRightEdge(w0, s0);
   try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(L)); } catch {}
   redrawSoon();
+}
+// O painel direito muda a largura do palco pela direita: rola junto (frame a frame durante a
+// transição) para a bancada acompanhar a borda direita, como acontece com o painel esquerdo.
+// O palco encolhe exatamente o que a rolagem precisa avançar, então sempre há espaço para rolar;
+// ao fechar, a rolagem volta (limitada a 0, e aí o palco cresce e nada fica escondido).
+let edgeRaf = 0;
+function followRightEdge(w0, s0) {
+  cancelAnimationFrame(edgeRaf);
+  if (getComputedStyle(document.querySelector('.wrap')).gridTemplateColumns.split(' ').length < 3) return; // layout em coluna (celular)
+  const t0 = performance.now();
+  const step = () => {
+    stage.scrollLeft = s0 + (w0 - stage.clientWidth);
+    if (performance.now() - t0 < 450) edgeRaf = requestAnimationFrame(step);
+  };
+  step();
 }
 // Cabos dependem da posição das portas: redesenha quando a bancada muda de tamanho.
 let rafWires = 0;
@@ -769,14 +786,14 @@ function setDifficulty(id) {
   if ($('briefVerba')) $('briefVerba').innerHTML = verbaHtml();
 }
 function openBrief(focusDiff) {
-  $('briefBody').innerHTML = `<p class="cl">${esc(F.client)}</p><h2 id="bT">${esc(F.title)}</h2>
+  $('briefBody').innerHTML = `<div class="mhd"><p class="cl">${esc(F.client)}</p><h2 id="bT">${esc(F.title)}</h2></div>
   <div class="verba" id="briefVerba" aria-live="polite">${verbaHtml()}</div>
   <p>${esc(F.summary)}</p>
   <ul class="run">${F.rundown.map(([t, a, b]) => `<li><time>${t}</time><div><b>${esc(a)}</b><span>${esc(b)}</span></div></li>`).join('')}</ul>
   <ul class="notes">${F.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
   ${diffHtml()}
   <div class="acts"><button class="btn go" id="bStart">${seen ? 'Voltar para a bancada' : 'Começar a montagem'}</button></div>`;
-  showModal('brief'); $('brief').scrollTop = 0;
+  showModal('brief'); $('briefBody').scrollTop = 0;
   $('diffSel').addEventListener('change', (e) => { if (e.target.name === 'diff') setDifficulty(e.target.value); });
   if (focusDiff === true) {
     const r = $('diffSel').querySelector('input:checked');
@@ -846,7 +863,7 @@ function showResult(ev) {
     const parts = [gained.xp > 0 ? `+${gained.xp} XP` : '', gained.money > 0 ? `+${money(gained.money)}` : ''].filter(Boolean);
     const cardWon = gained.cards > 0 ? `<div class="gcard">${icon('helpCard', 26)}+1 carta de ajuda</div>`
       : st.stars === 3 && prevBest < 3 ? `<p class="gcard max">Você já tem ${MAX_CARDS} cartas de ajuda (o máximo).</p>` : '';
-    $('resBody').innerHTML = `${resKicker()}<h2 id="rT" class="big">No ar!</h2>
+    $('resBody').innerHTML = `<div class="mhd">${resKicker()}<h2 id="rT" class="big">No ar!</h2></div>
     ${starRow(st.stars, 56)}
     <ul class="why">${rows.map(([ok, t, d]) => `<li class="${ok ? 'ok' : ''}">${ok ? icon('check', 22) : starIcon(false, 22)}<div><b>${esc(t)}</b><span>${esc(d)}</span></div></li>`).join('')}</ul>
     ${mistBlock(overMist)}
@@ -861,7 +878,7 @@ function showResult(ev) {
     if ($('rFases')) $('rFases').onclick = () => { $('result').classList.remove('show'); openFases(); };
   } else {
     const fails = ev.reqs.filter((r) => !r.ok);
-    $('resBody').innerHTML = `${resKicker()}<h2 id="rT" class="big no">Ainda não dá para ir ao ar</h2>
+    $('resBody').innerHTML = `<div class="mhd">${resKicker()}<h2 id="rT" class="big no">Ainda não dá para ir ao ar</h2></div>
     <p>${fails.length} ${fails.length > 1 ? 'itens do checklist ainda falham' : 'item do checklist ainda falha'}. Os cabos com sinal chegando na internet estão piscando na bancada.</p>
     <ul class="fails">${fails.map((r) => `<li><b>${esc(r.label)}</b>${r.detail ? ` (${esc(r.detail)})` : ''}${hintsOn() && r.hint ? `<span>${esc(r.hint)}</span>` : ''}</li>`).join('')}</ul>
     ${hintsOn() ? '' : '<p class="nohint">Dificuldade Profissional: sem dicas no teste. A carta de ajuda continua valendo.</p>'}
@@ -876,10 +893,13 @@ function showResult(ev) {
 }
 
 /* ---------- carreira: partes comuns (modal e tela de fases) ---------- */
-function careerTop(hid, kicker) {
+// Cabeçalho fixo da janela (nível e caixa) e estatísticas que rolam com o miolo.
+function careerHead(hid) {
+  return `<div class="mhd"><p class="cl">Carreira da produtora</p><div class="cr-top"><h2 id="${hid}">Nível ${levelFor(C.xp).level}</h2><div class="cash"><span>Caixa da produtora</span><b>${esc(money(C.money))}</b></div></div></div>`;
+}
+function careerStats() {
   const { level, xpInLevel, xpForNext } = levelFor(C.xp);
-  return `<div class="cr-top"><h2 id="${hid}">${kicker}Nível ${level}</h2><div class="cash"><span>Caixa da produtora</span><b>${esc(money(C.money))}</b></div>
-      <div class="bar" role="progressbar" aria-label="XP no nível" aria-valuemin="0" aria-valuemax="${xpForNext}" aria-valuenow="${xpInLevel}"><i style="width:${(xpInLevel / xpForNext) * 100}%"></i></div>
+  return `<div class="cr-top cr-st"><div class="bar" role="progressbar" aria-label="XP no nível" aria-valuemin="0" aria-valuemax="${xpForNext}" aria-valuenow="${xpInLevel}"><i style="width:${(xpInLevel / xpForNext) * 100}%"></i></div>
       <div class="xp">${xpInLevel} / ${xpForNext} XP para o nível ${level + 1}</div>
       <div class="cr-cards"><span class="ci" role="img" aria-label="${esc(cardLabel(cardsOf(C)))} de ${MAX_CARDS}">${Array.from({ length: MAX_CARDS }, (_, i) => `<span class="${i < cardsOf(C) ? '' : 'off'}">${icon('helpCard', 22)}</span>`).join('')}</span>
       <b>${cardsOf(C)} de ${MAX_CARDS} cartas de ajuda</b><span>Ganhe 1 ao fechar uma fase com 3 estrelas pela primeira vez. A carta mostra o primeiro problema da montagem.</span></div></div>`;
@@ -921,7 +941,7 @@ function openCareer() {
         : `<span class="tag">${icon('lock', 18)}Nível ${esc(u.minLevel)}</span>`}
         <span>${open ? 'Você já tem nível. A fase chega numa próxima versão.' : `Libera no nível ${esc(u.minLevel)}`}</span></li>`;
     }).join('');
-  $('careerBody').innerHTML = `<p class="cl">Carreira da produtora</p>${careerTop('cT', '')}
+  $('careerBody').innerHTML = `${careerHead('cT')}${careerStats()}
     <ul class="phases">${cards}</ul>
     ${wipeFoot('<button class="btn go" id="cClose">Voltar para a bancada</button><button class="btn" id="cFases">Fases</button>')}`;
   showModal('career');
@@ -947,9 +967,9 @@ function phaseCard(b) {
     ${(() => {
       // Verba com a dificuldade salva na bancada daquela fase (a atual usa D, que pode não ter sido salva ainda).
       const d = diffDef(b.id === F.id ? D : savedDifficulty(readBench(b.id), DIFF_IDS, DEFAULT_DIFFICULTY)), pb = applyDifficulty(b, d);
-      return `${pb.budget != null ? `<span class="vb">Verba ${esc(money(pb.budget))}</span>` : ''}<span class="who">Dificuldade <span class="dtag" data-d="${esc(d.id)}">${esc(d.name)}</span></span>`;
+      return `<div class="meta vb">${pb.budget != null ? `<b>Verba ${esc(money(pb.budget))}</b>` : '<span></span>'}<span>${p ? esc(plays(p)) : 'Nunca jogada'}</span></div>
+    <div class="meta">${starRow(p?.bestStars || 0, 20, 'mini')}<span>Dificuldade<span class="dtag" data-d="${esc(d.id)}">${esc(d.name)}</span></span></div>`;
     })()}
-    <div class="meta">${starRow(p?.bestStars || 0, 20, 'mini')}<span>${p ? esc(plays(p)) : 'Nunca jogada'}</span></div>
     ${open ? `<button class="btn go" data-play="${esc(b.id)}" aria-label="Jogar ${esc(b.title)}">${cur ? 'Continuar' : 'Jogar'}</button>`
       : `<div class="lk">${icon('lock', 20)}Libera no nível ${esc(b.minLevel)}</div>`}</li>`;
 }
@@ -962,7 +982,7 @@ function soonCard(u) {
 }
 function openFases() {
   ['brief', 'result', 'career'].forEach((m) => $(m).classList.remove('show'));
-  $('fasesBody').innerHTML = `<p class="cl">Carreira da produtora</p>${careerTop('fT', '')}
+  $('fasesBody').innerHTML = `${careerHead('fT')}${careerStats()}
     <h2 style="font-size:28px;margin:0 0 10px">Escolha a fase</h2>
     <ul class="fgrid">${BRIEFINGS.map(phaseCard).join('')}${UPCOMING.map(soonCard).join('')}</ul>
     <div class="fsim"><div><b>Simulador de corte</b><span>Treine o corte com o diretor dando os comandos.</span></div><a class="btn" href="${SIM_URL}" target="_blank" rel="noopener">Abrir simulador</a></div>
@@ -971,7 +991,7 @@ function openFases() {
   showModal('fases');
   bindWipe(openFases);
   if ($('fClose')) $('fClose').onclick = closeFases;
-  if (!wasOpen) { $('fases').scrollTop = 0; $('fasesBody').querySelector('.fcard.cur [data-play], [data-play]')?.focus({ preventScroll: true }); }
+  if (!wasOpen) { $('fasesBody').scrollTop = 0; $('fasesBody').querySelector('.fcard.cur [data-play], [data-play]')?.focus({ preventScroll: true }); }
 }
 function closeFases() { if (!chosen) return; confirmWipe = false; $('fases').classList.remove('show'); $('bFases').focus(); }
 $('fasesBody').addEventListener('click', (e) => {
@@ -1031,7 +1051,7 @@ function openReport(from) {
   reportFrom = from || document.activeElement;
   const text = reportText();
   const mailto = `mailto:${encodeURIComponent(REPORT_MAIL).replace('%40', '@')}?subject=${encodeURIComponent(`[OnAirSimulator] ${F.title}`)}&body=${encodeURIComponent(text)}`;
-  $('reportBody').innerHTML = `<p class="cl">Ajude a melhorar o jogo</p><h2 id="rpT">Reportar um problema</h2>
+  $('reportBody').innerHTML = `<div class="mhd"><p class="cl">Ajude a melhorar o jogo</p><h2 id="rpT">Reportar um problema</h2></div>
     <p>Achou um erro, travou numa fase ou tem uma sugestão? Escolha o jeito mais fácil para você. O relatório leva só dados técnicos da partida, nada pessoal.</p>
     <div class="rp-opts">
       ${REPORT_MAIL ? `<section class="rp-opt" aria-labelledby="rpMail"><h3 id="rpMail"><span class="ic">${icon('mail', 24)}</span>Por e-mail</h3>
@@ -1070,7 +1090,7 @@ function openReport(from) {
   // Não bloqueia a navegação: o link abre a issue em nova aba enquanto o relatório é copiado.
   if ($('rpIssue')) $('rpIssue').onclick = () => { copied('rpGhOk', 'Relatório copiado. Cole na issue.'); };
   $('rpClose').onclick = closeReport;
-  showModal('report'); $('report').scrollTop = 0;
+  showModal('report'); $('reportBody').scrollTop = 0;
   $('reportBody').focus();
 }
 function closeReport() {
