@@ -1,0 +1,72 @@
+# Checkpoint: expansão do catálogo e fases (issue #26)
+
+Atualizado em 2026-12-05. Este arquivo existe para uma nova sessão retomar o trabalho lendo apenas o repositório.
+
+## Estado
+
+- Repositório: `https://github.com/wesleyfernandess/OnAirSimulator`
+- Diretório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
+- Branch: `feat/expansao-catalogo-fases`
+- Base: `a0fd8cf` (`main` no início do lote)
+- Issue: `#26`, atribuída a `eddysangalli`
+- Pull request: ainda não aberto no momento deste checkpoint
+- Merge: **não realizado** (e não deve ser feito pelo colaborador)
+
+## Commits do lote
+
+| Commit | Conteúdo |
+|---|---|
+| `bfd8946` | 45 equipamentos + fases 5–10 + referências |
+| `761b0ec` | `src/data/roles.js` + `tests/catalog.test.mjs` |
+| `166b012` | busca no catálogo + `tests/e2e/qa_lote1.py` |
+
+O commit seguinte deve conter este contrato e o checkpoint.
+
+## Validado
+
+- `npm test`: **89/89**.
+- `tests/e2e/qa_lote1.py`: **13/13** no Chromium, 1440×900 e 390×844.
+- F5–F10: referência passa em todos os requisitos, custo dentro da verba, 3 estrelas e `findProblem` nulo.
+- F9/F10: monitor ligado direto na saída do PC; distribuidor alimenta encoder/TV/teleprompter.
+- Catálogo: IDs únicos, portas válidas, roles documentados, ícones existentes no índice e no disco.
+- Compatibilidade: IDs antigos preservados; F1–F4 intactas.
+
+## Arquivos alterados
+
+- `src/data/equipment.js` (+45 equipamentos)
+- `src/data/briefings.js` (+6 fases, `UPCOMING` atualizado)
+- `src/data/solutions.js` (+6 referências)
+- `src/data/roles.js` (novo)
+- `tests/catalog.test.mjs` (novo)
+- `tests/e2e/qa_lote1.py` (novo)
+- `index.html` (campo de busca e CSS local)
+- `src/ui/app.js` (filtro do catálogo)
+- `docs/contratos/v0.6-expansao-catalogo-fases.md` (novo)
+- `docs/contratos/expansao-catalogo-fases-checkpoint.md` (este arquivo)
+- `CLAUDE.md` (roles, abstrações e roadmap do lote)
+
+## Próxima ação concreta
+
+1. Atualizar `CLAUDE.md` com o dicionário de roles e as abstrações do motor.
+2. Rodar `npm test` e o QA de navegador novamente.
+3. Commitar docs e atualizar este checkpoint com o hash final.
+4. Fazer push.
+5. Abrir Pull Request para o Wesley com resumo, métricas, evidências, limitações e `Closes #26` somente se o lote inteiro resolver a issue.
+6. **Não fazer merge.**
+
+## Backlog dos próximos lotes (não iniciar antes da revisão do PR)
+
+- Lote 2: áudio profissional, intercom/tally, stageboxes e retornos; fases de entrevista, leilão e congresso.
+- Lote 3: broadcast/SDI, unidades móveis, fibra e produção remota; fases de vôlei, basquete e futebol.
+- Lote 4: energia (nobreak/gerador), projeção/LED, iluminação; fases de formatura, casamento e festival.
+- Dificuldades fácil/normal/profissional: depende de decisão de UI e persistência.
+- Novos assets: inventariar lacunas; manter WebP 256×256, fundo transparente, sem marca/texto.
+- Capas de fase, enciclopédia de equipamentos, filtros por conexão e organização por capítulos: alinhar com as issues #2 e #23.
+- Preparação para multiplayer: manter IDs estáveis e estado serializável; não implementar backend neste ciclo.
+
+## Limitações conhecidas
+
+- O motor não simula processamento interno (GC, replay, PTZ, matriz, phantom, PoE, NDI, Dante, distância de cabo).
+- `receptor-iem` usa o tipo RF para o retorno; é uma abstração didática documentada.
+- O catálogo cresceu para 77 itens; a busca resolve a navegação básica, mas filtros por conexão/categoria ainda são backlog.
+- Nenhum novo asset foi criado neste lote; os 45 itens reutilizam os 191 ícones existentes.
