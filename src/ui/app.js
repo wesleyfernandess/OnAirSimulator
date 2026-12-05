@@ -7,6 +7,7 @@ import { REFERENCES } from '../data/solutions.js';
 import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
 import { icon, starIcon } from './icons.js';
 import { routeCables, roundedPath } from './route.js';
+import { t, tn, tx, num, lang, langDef, applyI18n, langSelect, fromBase } from '../i18n/i18n.js';
 
 // Ícone ilustrado quando existe; senão, o ícone de traço.
 const art = (e, size) => e.img
@@ -15,7 +16,14 @@ const art = (e, size) => e.img
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const money = (n) => (n < 0 ? '-\u00a0' : '') + '$\u00a0' + Math.abs(n).toLocaleString('pt-BR');
+// Moeda do jogo ($) com o número formatado pelo idioma (pt/es 4.000, en 4,000).
+const money = (n) => (n < 0 ? '-\u00a0' : '') + '$\u00a0' + num(Math.abs(n));
+// Frase traduzida em HTML: o texto da chave é escapado e as variáveis entram como HTML pronto (o chamador escapa).
+const tH = (key, html) => esc(t(key)).replace(/\{(\w+)\}/g, (m, k) => (k in html ? html[k] : m));
+
+// Avisos que vêm do motor em pt (canConnect, missing, findProblem, detalhe do checklist): traduzidos pelos moldes
+// eng.* de strings.js (fromBase em i18n.js). Sem molde que bata, fica o texto original.
+const engMsg = (msg) => fromBase(msg, 'eng.');
 const SIM_URL = 'simulador-corte/index.html';
 const CAREER_KEY = 'onair-carreira-v1';
 const PHASE_KEY = 'onair-fase-atual';
@@ -62,13 +70,13 @@ const venueCols = () => {
   return w >= VENUE_X + VENUE_COL + CARD_W + 16 ? 2 : 1;
 };
 const fresh = () => {
-  const venue = (F.venue || DEFAULT_VENUE).filter((t) => CATALOG[t]);
+  const venue = (F.venue || DEFAULT_VENUE).filter((k) => CATALOG[k]);
   const devices = [], cols = venueCols();
   let y = 24;
   for (let i = 0; i < venue.length; i += cols) {
     const row = venue.slice(i, i + cols);
     row.forEach((type, j) => devices.push({ uid: `${type}#${i + j + 1}`, type, x: VENUE_X + j * VENUE_COL, y }));
-    y += 40 + Math.max(...row.map((t) => 60 + 30 * (CATALOG[t].ports?.length || 0)));
+    y += 40 + Math.max(...row.map((k) => 60 + 30 * (CATALOG[k].ports?.length || 0)));
   }
   return { seq: venue.length, mistakes: 0, mistakeLog: [], cables: [], devices };
 };
@@ -96,22 +104,22 @@ const save = () => { try { localStorage.setItem(benchKey(F.id), JSON.stringify({
 function careerBtn() {
   const lv = levelFor(C.xp).level;
   const n = cardsOf(C);
-  $('bCareer').innerHTML = `Nv <b>${lv}</b><span class="cdc" title="Cartas de ajuda">${icon('helpCard', 18)}<b>${n}</b></span><span class="cm"> · ${esc(money(C.money))}</span>`;
-  $('bCareer').setAttribute('aria-label', `Carreira: nível ${lv}, ${money(C.money)} em caixa, ${cardLabel(n)}`);
+  $('bCareer').innerHTML = `${esc(t('app.career.lv'))} <b>${lv}</b><span class="cdc" title="${esc(t('app.cards.title'))}">${icon('helpCard', 18)}<b>${n}</b></span><span class="cm"> · ${esc(money(C.money))}</span>`;
+  $('bCareer').setAttribute('aria-label', t('app.career.aria', { lv, money: money(C.money), cards: cardLabel(n) }));
 }
-const cardLabel = (n) => `${n} ${n === 1 ? 'carta' : 'cartas'} de ajuda`;
-const starRow = (n, size, cls = 'stars') => `<div class="${cls}" role="img" aria-label="${n} de 3 estrelas">${[1, 2, 3].map((i) => starIcon(i <= n, size)).join('')}</div>`;
+const cardLabel = (n) => tn('card.count', n);
+const starRow = (n, size, cls = 'stars') => `<div class="${cls}" role="img" aria-label="${esc(t('stars.aria', { n }))}">${[1, 2, 3].map((i) => starIcon(i <= n, size)).join('')}</div>`;
 
 /* ---------- catálogo ---------- */
 function phaseHeader() {
   const d = diffDef(D);
-  $('phase').innerHTML = `${esc(F.title)} <span class="dtag" data-d="${esc(d.id)}">${esc(d.name)}</span>`;
-  $('phaseNo').textContent = `F${BRIEFINGS.indexOf(F) + 1}`;
-  $('bFases').setAttribute('aria-label', `Fases (atual: ${F.title}, dificuldade ${d.name})`);
-  $('bFases').title = 'Escolher fase';
+  $('phase').innerHTML = `${esc(tx(F.title))} <span class="dtag" data-d="${esc(d.id)}">${esc(tx(d.name))}</span>`;
+  $('phaseNo').textContent = t('app.phaseNo', { n: BRIEFINGS.indexOf(F) + 1 });
+  $('bFases').setAttribute('aria-label', t('app.phases.aria', { title: tx(F.title), diff: tx(d.name) }));
+  $('bFases').title = t('app.phases.title');
   // Selo no checklist: abre o briefing no seletor de dificuldade.
-  $('bDiff').innerHTML = `<span>Dificuldade</span><b class="dtag" data-d="${esc(d.id)}">${esc(d.name)}</b><em>Trocar</em>`;
-  $('bDiff').setAttribute('aria-label', `Dificuldade: ${d.name}. Trocar no briefing`);
+  $('bDiff').innerHTML = `<span>${esc(t('diff.label'))}</span><b class="dtag" data-d="${esc(d.id)}">${esc(tx(d.name))}</b><em>${esc(t('diff.change'))}</em>`;
+  $('bDiff').setAttribute('aria-label', t('diff.aria', { d: tx(d.name) }));
 }
 $('bFases').querySelector('.ic').innerHTML = icon('phases', 22);
 phaseHeader();
@@ -122,11 +130,14 @@ phaseHeader();
 // Fixos do local não entram; profissionais (kind 'professional') ficam na aba Equipe.
 const CAT_KEY = 'onair-catalogo-v1';
 const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-const byPrice = (a, b) => a.price - b.price || a.name.localeCompare(b.name, 'pt-BR');
+const byPrice = (a, b) => a.price - b.price || tx(a.name).localeCompare(tx(b.name), langDef().htmlLang);
 const GEAR = EQUIPMENT.filter((e) => !e.fixed && e.kind !== 'professional');
 const TEAM = EQUIPMENT.filter((e) => !e.fixed && e.kind === 'professional');
-const HAY = new Map(EQUIPMENT.map((e) => [e.id, norm([e.name, e.desc, e.subcategory, departmentById(e.department)?.name,
-  categoryById(e.department, e.category)?.name, ...(e.tags || []), ...e.ports.map((p) => PORTS[p.type]?.label)].filter(Boolean).join(' '))]));
+// Texto de busca de cada item no idioma atual (refeito ao trocar de idioma).
+let HAY;
+const buildHay = () => { HAY = new Map(EQUIPMENT.map((e) => [e.id, norm([e.name, e.desc, e.subcategory, departmentById(e.department)?.name,
+  categoryById(e.department, e.category)?.name, ...(e.tags || []), ...e.ports.map((p) => PORTS[p.type]?.label)].filter(Boolean).map((v) => tx(v)).join(' '))])); };
+buildHay();
 const mobileCat = matchMedia('(max-width:1000px)');
 let CV = { view: 'equip', q: '', open: new Set(['video']), dept: 'video' };
 try {
@@ -136,17 +147,16 @@ try {
 } catch {}
 const saveCat = () => { try { localStorage.setItem(CAT_KEY, JSON.stringify({ open: [...CV.open], dept: CV.dept })); } catch {} };
 const matches = (list, q) => { const words = norm(q).split(/\s+/).filter(Boolean); return words.length ? list.filter((e) => words.every((w) => HAY.get(e.id).includes(w))) : list; };
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const itemHtml = (e) => {
   // Capacidade só quando diz algo (ex. "4 entradas · 1 saída", "8 tomadas"); "0 entradas" é ruído.
   const cap = e.kind === 'equipment' && e.capacity && !/\b0 (entradas|saídas)/.test(e.capacity) ? e.capacity : '';
-  const meta = [e.subcategory, cap].filter(Boolean).join(' · ');
-  return `<button class="item" data-add="${esc(e.id)}">${art(e, 56)}<b>${esc(e.name)} <em>${esc(money(e.price))}</em></b><span>${esc(e.desc)}</span>${meta ? `<small>${esc(meta)}</small>` : ''}</button>`;
+  const meta = [tx(e.subcategory), tx(cap)].filter(Boolean).join(' · ');
+  return `<button class="item" data-add="${esc(e.id)}">${art(e, 56)}<b>${esc(tx(e.name))} <em>${esc(money(e.price))}</em></b><span>${esc(tx(e.desc))}</span>${meta ? `<small>${esc(meta)}</small>` : ''}</button>`;
 };
 // Itens de um departamento, com subtítulo por categoria na ordem da taxonomia (mais barato primeiro).
 const byCategory = (dept, items) => dept.categories.map((c) => {
   const its = items.filter((e) => e.category === c.id).sort(byPrice);
-  return its.length ? `<h3>${esc(c.name)}</h3>${its.map(itemHtml).join('')}` : '';
+  return its.length ? `<h3>${esc(tx(c.name))}</h3>${its.map(itemHtml).join('')}` : '';
 }).join('');
 function renderCat() {
   const team = CV.view === 'team', base = team ? TEAM : GEAR, q = CV.q.trim();
@@ -155,29 +165,29 @@ function renderCat() {
   const depts = DEPARTMENTS.map((d) => [d, list.filter((e) => e.department === d.id)]).filter(([, its]) => its.length);
   let html = '';
   if (!list.length) {
-    html = `<p class="cempty">Nada ${team ? 'na equipe' : 'no catálogo'} com <b>“${esc(q)}”</b>. Tente outra palavra, como câmera, SDI, microfone ou energia.</p>`;
+    html = `<p class="cempty">${tH(team ? 'cat.empty.team' : 'cat.empty.equip', { q: `<b>“${esc(q)}”</b>` })}</p>`;
   } else if (team) {
-    html = depts.map(([d, its]) => `<div class="dgrp" data-dept="${esc(d.id)}" role="group" aria-label="${esc(d.name)}">${byCategory(d, its)}</div>`).join('');
+    html = depts.map(([d, its]) => `<div class="dgrp" data-dept="${esc(d.id)}" role="group" aria-label="${esc(tx(d.name))}">${byCategory(d, its)}</div>`).join('');
   } else if (mobile && q) {
-    html = `<div class="dgrp" data-dept="busca" role="group" aria-label="Resultados da busca">${depts.map(([d, its]) => byCategory(d, its)).join('')}</div>`;
+    html = `<div class="dgrp" data-dept="busca" role="group" aria-label="${esc(t('cat.results.aria'))}">${depts.map(([d, its]) => byCategory(d, its)).join('')}</div>`;
   } else if (mobile) {
     if (!depts.some(([d]) => d.id === CV.dept)) CV.dept = depts[0][0].id;
-    html = `<div class="dchips" role="group" aria-label="Departamentos">${depts.map(([d, its]) => `<button type="button" data-chip="${esc(d.id)}" aria-pressed="${d.id === CV.dept}">${esc(d.name)} <b>${its.length}</b></button>`).join('')}</div>`
-      + depts.map(([d, its]) => `<div class="dgrp" data-dept="${esc(d.id)}" role="group" aria-label="${esc(d.name)}"${d.id === CV.dept ? '' : ' hidden'}>${byCategory(d, its)}</div>`).join('');
+    html = `<div class="dchips" role="group" aria-label="${esc(t('cat.depts.aria'))}">${depts.map(([d, its]) => `<button type="button" data-chip="${esc(d.id)}" aria-pressed="${d.id === CV.dept}">${esc(tx(d.name))} <b>${its.length}</b></button>`).join('')}</div>`
+      + depts.map(([d, its]) => `<div class="dgrp" data-dept="${esc(d.id)}" role="group" aria-label="${esc(tx(d.name))}"${d.id === CV.dept ? '' : ' hidden'}>${byCategory(d, its)}</div>`).join('');
   } else {
-    html = depts.map(([d, its]) => `<details class="dept${q ? ' hit' : ''}" data-dept="${esc(d.id)}"${q || CV.open.has(d.id) ? ' open' : ''}><summary><span>${esc(d.name)}</span><b aria-label="${esc(plural(its.length, 'item', 'itens'))}">${its.length}</b></summary><div class="dgrp" data-dept="${esc(d.id)}">${byCategory(d, its)}</div></details>`).join('');
+    html = depts.map(([d, its]) => `<details class="dept${q ? ' hit' : ''}" data-dept="${esc(d.id)}"${q || CV.open.has(d.id) ? ' open' : ''}><summary><span>${esc(tx(d.name))}</span><b aria-label="${esc(tn('cat.items', its.length))}">${its.length}</b></summary><div class="dgrp" data-dept="${esc(d.id)}">${byCategory(d, its)}</div></details>`).join('');
   }
   $('cat').innerHTML = html;
   $('cat').setAttribute('aria-labelledby', team ? 'tabTeam' : 'tabEquip');
   // Contagem, abas e atalho para a outra aba quando a busca só acha lá.
-  const what = team ? ['profissional', 'profissionais'] : ['equipamento', 'equipamentos'];
-  $('catCount').textContent = q ? `${list.length} de ${plural(base.length, ...what)}` : plural(base.length, ...what);
-  $('catQ').placeholder = team ? 'Buscar profissional' : 'Buscar equipamento';
+  const total = tn(team ? 'cat.count.team' : 'cat.count.equip', base.length);
+  $('catCount').textContent = q ? t('cat.count.of', { n: num(list.length), total }) : total;
+  $('catQ').placeholder = t(team ? 'cat.search.team' : 'cat.search.equip');
   const all = $('catAll');
-  if (q && other) { all.hidden = false; all.dataset.act = 'other'; all.textContent = `Ver ${other} em ${team ? 'Equipamentos' : 'Equipe'}`; }
+  if (q && other) { all.hidden = false; all.dataset.act = 'other'; all.textContent = t(team ? 'cat.other.equip' : 'cat.other.team', { n: num(other) }); }
   else if (!q && !team && !mobile) {
     const anyOpen = depts.some(([d]) => CV.open.has(d.id));
-    all.hidden = false; all.dataset.act = anyOpen ? 'close' : 'open'; all.textContent = anyOpen ? 'Recolher tudo' : 'Abrir tudo';
+    all.hidden = false; all.dataset.act = anyOpen ? 'close' : 'open'; all.textContent = t(anyOpen ? 'cat.collapse' : 'cat.expand');
   } else all.hidden = true;
   $('catQx').hidden = !CV.q;
 }
@@ -215,7 +225,7 @@ $('cat').addEventListener('toggle', (e) => {
   if (d.open) CV.open.add(d.dataset.dept); else CV.open.delete(d.dataset.dept);
   saveCat();
   const anyOpen = CV.open.size > 0, all = $('catAll');
-  all.dataset.act = anyOpen ? 'close' : 'open'; all.textContent = anyOpen ? 'Recolher tudo' : 'Abrir tudo';
+  all.dataset.act = anyOpen ? 'close' : 'open'; all.textContent = t(anyOpen ? 'cat.collapse' : 'cat.expand');
 }, true);
 $('cat').addEventListener('click', (e) => {
   const chip = e.target.closest('[data-chip]');
@@ -241,7 +251,8 @@ function revealCat(ids) {
   return shown.map((id) => $('cat').querySelector(`[data-add="${CSS.escape(id)}"]`)).filter(Boolean);
 }
 renderCat();
-$('legend').innerHTML = Object.entries(PORTS).map(([k, p]) => `<span style="--c:${p.color}"><i></i>${p.label}</span>`).join('');
+const legend = () => { $('legend').innerHTML = Object.entries(PORTS).map(([k, p]) => `<span style="--c:${p.color}"><i></i>${esc(tx(p.label))}</span>`).join(''); };
+legend();
 
 // Item novo: procura o primeiro espaço livre numa grade (passo 24 px) que não encoste em nenhum card,
 // inclusive os fixos do local. Varre a faixa visível na horizontal e desce linha a linha a partir do topo
@@ -299,20 +310,20 @@ function addDevice(type, at) {
     if (!at && (d.y + el.offsetHeight > stage.scrollTop + stage.clientHeight || d.y < stage.scrollTop))
       stage.scrollTo({ top: Math.max(0, d.y - 24), behavior: 'smooth' });
   }
-  toast(`${CATALOG[type].name} na bancada.`);
+  toast(t('bench.added', { name: tx(CATALOG[type].name) }));
 }
 function removeDevice(uid) {
   const d = S.devices.find((d) => d.uid === uid), cab = S.cables.filter((c) => c.from.uid === uid || c.to.uid === uid);
   S.devices = S.devices.filter((x) => x !== d); S.cables = S.cables.filter((c) => !cab.includes(c));
   clearTest(); render();
-  toast(`${CATALOG[d.type].name} removido.`, 'Desfazer', () => { S.devices.push(d); S.cables.push(...cab); render(); });
+  toast(t('bench.removed', { name: tx(CATALOG[d.type].name) }), t('act.undo'), () => { S.devices.push(d); S.cables.push(...cab); render(); });
 }
 
 /* ---------- render ---------- */
 let lastEval = null;
 function portHtml(d, p, conn) {
-  const t = PORTS[p.type];
-  return `<div class="port ${p.dir}${conn.has(p.id) ? ' on' : ''}" tabindex="0" data-uid="${esc(d.uid)}" data-port="${p.id}" data-type="${p.type}" data-dir="${p.dir}" style="--c:${t.color}" title="${esc(t.cable + ': ' + t.desc)}"><i></i><span>${esc(p.label)}${p.req ? '' : ''}</span></div>`;
+  const pt = PORTS[p.type];
+  return `<div class="port ${p.dir}${conn.has(p.id) ? ' on' : ''}" tabindex="0" data-uid="${esc(d.uid)}" data-port="${p.id}" data-type="${p.type}" data-dir="${p.dir}" style="--c:${pt.color}" title="${esc(tx(pt.cable) + ': ' + tx(pt.desc))}"><i></i><span>${esc(tx(p.label))}</span></div>`;
 }
 function render() {
   const ev = evaluate(CATALOG, S, P); lastEval = ev;
@@ -326,9 +337,9 @@ function render() {
     el.dataset.uid = d.uid; el.style.left = d.x + 'px'; el.style.top = d.y + 'px';
     const ins = e.ports.filter((p) => p.dir === 'in').map((p) => portHtml(d, p, conn)).join('');
     const outs = e.ports.filter((p) => p.dir === 'out').map((p) => portHtml(d, p, conn)).join('');
-    el.innerHTML = `<div class="hd">${art(e, 34)}<b>${esc(e.name)}</b>${e.fixed ? '' : '<button class="x" aria-label="Remover">×</button>'}</div>`
-      + (miss.length ? `<div class="warn">${esc(miss.join(' · '))}</div>` : '')
-      + (e.ports.length ? `<div class="ports"><div class="col">${ins}</div><div class="col">${outs}</div></div>` : `<div class="note">${esc(e.desc)}</div>`);
+    el.innerHTML = `<div class="hd">${art(e, 34)}<b>${esc(tx(e.name))}</b>${e.fixed ? '' : `<button class="x" aria-label="${esc(t('bench.removeName', { name: tx(e.name) }))}" title="${esc(t('bench.remove'))}">×</button>`}</div>`
+      + (miss.length ? `<div class="warn">${esc(miss.map(engMsg).join(' · '))}</div>` : '')
+      + (e.ports.length ? `<div class="ports"><div class="col">${ins}</div><div class="col">${outs}</div></div>` : `<div class="note">${esc(tx(e.desc))}</div>`);
     frag.append(el);
   }
   board.append(frag); fitBoard();
@@ -364,7 +375,7 @@ function drawWires(dragUid) {
     if (!e) return '';
     const [a, b] = e, pts = dragUid && (c.from.uid === dragUid || c.to.uid === dragUid) ? null : routes.get(c.id);
     const col = PORTS[c.type].color;
-    return `<path d="${pts ? roundedPath(pts) : curve(a, b)}" stroke="${col}" style="color:${col}" class="${c.type === 'rf' ? 'rf' : ''}${flowing.has(c.id) ? ' flow' : ''}" data-cable="${esc(c.id)}"><title>${esc(PORTS[c.type].cable)} · toque para tirar</title></path>`;
+    return `<path d="${pts ? roundedPath(pts) : curve(a, b)}" stroke="${col}" style="color:${col}" class="${c.type === 'rf' ? 'rf' : ''}${flowing.has(c.id) ? ' flow' : ''}" data-cable="${esc(c.id)}"><title>${esc(t('bench.wire', { cable: tx(PORTS[c.type].cable) }))}</title></path>`;
   }).join('');
 }
 function panel(ev) {
@@ -372,10 +383,10 @@ function panel(ev) {
   $('reqCount').textContent = `${done}/${total}`;
   $('reqBar').firstElementChild.style.width = (total ? (done / total) * 100 : 0) + '%';
   $('reqBar').setAttribute('aria-valuemax', total); $('reqBar').setAttribute('aria-valuenow', done);
-  $('reqs').innerHTML = ev.reqs.map((r, i) => `<li data-i="${i}" class="${r.ok ? 'ok' : ''}"><span class="s"></span><span>${esc(r.label)}</span><span class="d">${esc(r.detail || '')}</span></li>`).join('');
+  $('reqs').innerHTML = ev.reqs.map((r, i) => `<li data-i="${i}" class="${r.ok ? 'ok' : ''}"><span class="s"></span><span>${esc(tx(r.label))}</span><span class="d">${esc(engMsg(r.detail || ''))}</span></li>`).join('');
   const b = bill(CATALOG, S);
   const over = P.budget != null && b.total > P.budget;
-  $('tot').innerHTML = esc(money(b.total)) + (P.budget != null ? ` <small>de ${esc(money(P.budget))}</small>` : '');
+  $('tot').innerHTML = esc(money(b.total)) + (P.budget != null ? ` <small>${esc(t('money.of', { v: money(P.budget) }))}</small>` : '');
   $('tot').classList.toggle('over', over);
   const cb = $('costBar');
   cb.hidden = P.budget == null;
@@ -384,50 +395,50 @@ function panel(ev) {
     cb.classList.toggle('over', over);
     cb.setAttribute('aria-valuemax', P.budget); cb.setAttribute('aria-valuenow', Math.min(b.total, P.budget));
     const pr = P.budget - b.total;
-    $('profit').textContent = !b.items ? 'Monte o setup para ver o lucro previsto' : pr >= 0 ? `Lucro previsto: ${money(pr)}` : `Prejuízo: ${money(-pr)} (estourou a verba)`;
+    $('profit').textContent = !b.items ? t('money.empty') : pr >= 0 ? t('money.profit', { v: money(pr) }) : t('money.loss', { v: money(-pr) });
     $('profit').classList.toggle('neg', pr < 0);
   } else $('profit').textContent = '';
   mistUI(); cardUI();
-  $('totNote').textContent = `${b.items} itens · equipamentos ${money(b.gear)} · cabos ${money(b.cableCost)}`;
+  $('totNote').textContent = tn('money.note', b.items, { gear: money(b.gear), cables: money(b.cableCost) });
   const rows = Object.entries(b.cables);
-  $('cables').innerHTML = rows.length ? rows.map(([t, n]) => `<li><span>${esc(PORTS[t].cable)}</span><b>${n}×</b></li>`).join('') : '<li><span style="color:var(--mute)">Nenhum cabo ainda</span></li>';
+  $('cables').innerHTML = rows.length ? rows.map(([k, n]) => `<li><span>${esc(tx(PORTS[k].cable))}</span><b>${num(n)}×</b></li>`).join('') : `<li><span style="color:var(--mute)">${esc(t('side.noCables'))}</span></li>`;
   railSummary(done, total, b.total, over);
 }
 // Resumo do checklist recolhido: trilho vertical (desktop) e texto no botão (celular).
 function railSummary(done, total, cost, over) {
-  const num = (n) => Math.abs(n).toLocaleString('pt-BR');
+  const n0 = (n) => num(Math.abs(n));
   const pct = total ? (done / total) * 100 : 0, hasBudget = P.budget != null;
-  $('railSide').innerHTML = `<div class="rs${total && done === total ? ' done' : ''}"><b>${esc(`${done}/${total}`)}</b><small>itens</small></div>`
+  $('railSide').innerHTML = `<div class="rs${total && done === total ? ' done' : ''}"><b>${esc(`${done}/${total}`)}</b><small>${esc(t('rail.items'))}</small></div>`
     + `<span class="vbar"><i style="height:${pct}%"></i></span>`
-    + `<div class="rs${over ? ' over' : ''}"><small>$</small><b>${esc(num(cost))}</b>${hasBudget ? `<small>de ${esc(num(P.budget))}</small>` : ''}</div>`
+    + `<div class="rs${over ? ' over' : ''}"><small>$</small><b>${esc(n0(cost))}</b>${hasBudget ? `<small>${esc(t('money.of', { v: n0(P.budget) }))}</small>` : ''}</div>`
     + (hasBudget ? `<span class="vbar${over ? ' over' : ''}"><i style="height:${Math.min(100, (cost / P.budget) * 100)}%"></i></span>` : '')
-    + '<span class="vt">Checklist</span>';
+    + `<span class="vt">${esc(t('rail.checklist'))}</span>`;
   $('tSideSum').innerHTML = `${esc(`${done}/${total}`)} · <span class="${over ? 'over' : ''}">${esc(money(cost))}</span>`;
-  sideSum = `${done} de ${total} itens, custo ${money(cost)}${hasBudget ? ` de ${money(P.budget)}` : ''}${over ? ', verba estourada' : ''}`;
+  const sum = t(hasBudget ? 'side.sum.budget' : 'side.sum', { done, total, cost: money(cost), budget: hasBudget ? money(P.budget) : '' });
+  sideSum = over ? t('side.sum.over', { sum }) : sum;
   labelPane('side');
 }
 
 /* ---------- erros de conexão: contador e histórico dos encaixes recusados ---------- */
 const tolerance = () => P.stars?.mistakes ?? 0;
-const mistCount = (n, t) => `Erros de conexão: ${n} de ${t} ${t === 1 ? 'tolerado' : 'tolerados'}`;
-const MIST_WHY = 'Encaixe recusado não fica na bancada: sua montagem não tem esse cabo. Conta só para a 3ª estrela.';
+const mistCount = (n, tol) => tn('mist.count', tol, { m: num(n) });
 // Lista do histórico (mais recente primeiro). Bancadas antigas podem ter erros contados sem detalhe.
 function mistList() {
   const log = S.mistakeLog || [], n = S.mistakes || 0;
-  const items = log.slice().reverse().map((m) => `<li><b>${esc(m.from.name)} (${esc(m.from.port)}) → ${esc(m.to.name)} (${esc(m.to.port)})</b>${esc(m.msg)}</li>`).join('');
-  const extra = n > log.length ? `<p class="mlog-note">${n - log.length} ${n - log.length === 1 ? 'erro anterior' : 'erros anteriores'} sem detalhe (o histórico guarda os últimos 20).</p>` : '';
+  const items = log.slice().reverse().map((m) => `<li><b>${esc(tx(m.from.name))} (${esc(tx(m.from.port))}) → ${esc(tx(m.to.name))} (${esc(tx(m.to.port))})</b>${esc(engMsg(m.msg))}</li>`).join('');
+  const extra = n > log.length ? `<p class="mlog-note">${esc(tn('mist.older', n - log.length))}</p>` : '';
   return (items ? `<ul class="mlog">${items}</ul>` : '') + extra;
 }
 let mistOpen = false;
 function mistUI() {
-  const n = S.mistakes || 0, t = tolerance(), b = $('mist');
-  b.textContent = mistCount(n, t);
-  b.classList.toggle('over', n > t);
+  const n = S.mistakes || 0, tol = tolerance(), b = $('mist');
+  b.textContent = mistCount(n, tol);
+  b.classList.toggle('over', n > tol);
   b.setAttribute('aria-expanded', String(mistOpen));
-  b.title = n ? 'Ver os encaixes recusados' : 'Nenhum encaixe recusado nesta bancada';
+  b.title = t(n ? 'mist.see' : 'mist.none.title');
   $('mistLog').hidden = !mistOpen;
-  if (mistOpen) $('mistLog').innerHTML = (n ? mistList() : '<p class="mlog-note">Nenhum encaixe recusado. Erro de conexão é ligar tipo errado (ex. HDMI em SDI) ou saída com saída.</p>')
-    + (n ? `<p class="mlog-note">${esc(MIST_WHY)}</p>` : '');
+  if (mistOpen) $('mistLog').innerHTML = (n ? mistList() : `<p class="mlog-note">${esc(t('mist.none'))}</p>`)
+    + (n ? `<p class="mlog-note">${esc(t('mist.why'))}</p>` : '');
 }
 $('mist').onclick = () => { mistOpen = !mistOpen; mistUI(); };
 function logMistake(a, b, msg) {
@@ -441,13 +452,12 @@ function logMistake(a, b, msg) {
 }
 
 /* ---------- cartas de ajuda ---------- */
-const NO_CARDS = 'Ganhe cartas fechando fases com 3 estrelas.';
 function cardUI() {
   const n = cardsOf(C), b = $('bCard');
   b.querySelector('.ic').innerHTML = icon('helpCard', 20);
-  $('bCardLbl').textContent = `Usar carta de ajuda (${n})`;
+  $('bCardLbl').textContent = t('card.useN', { n: num(n) });
   b.setAttribute('aria-disabled', String(n <= 0));
-  $('cardNote').textContent = n > 0 ? 'Mostra na bancada o primeiro problema da montagem. Não tira estrela.' : NO_CARDS;
+  $('cardNote').textContent = t(n > 0 ? 'card.note' : 'card.none');
 }
 $('bCard').onclick = () => useHelpCard();
 // Destaque temporário do problema. Sobrevive a um render() enquanto não expira.
@@ -474,22 +484,22 @@ function setHint(h) {
 const openPane = (k) => { if (!L[k]) togglePane(k); };
 // Gasta 1 carta (se houver problema) e aponta o primeiro problema: equipamento na bancada, requisito/catálogo ou custo.
 function useHelpCard() {
-  if (cardsOf(C) <= 0) { toast(NO_CARDS); return; }
+  if (cardsOf(C) <= 0) { toast(t('card.none')); return; }
   const p = findProblem(CATALOG, S, P);
   $('result').classList.remove('show');
-  if (!p) { toast('Tudo certo: teste a transmissão.'); return; }
+  if (!p) { toast(t('card.allGood')); return; }
   const r = useCard(C);
-  if (!r.ok) { toast(NO_CARDS); return; }
+  if (!r.ok) { toast(t('card.none')); return; }
   C = r.career; saveCareer(); careerBtn(); cardUI();
-  const left = cardsOf(C), tail = left === 0 ? ' Era sua última carta.' : ` ${left === 1 ? 'Resta' : 'Restam'} ${cardLabel(left)}.`;
-  const dot = (t) => /[.!?]$/.test(t) ? t : t + '.';
+  const left = cardsOf(C), tail = left === 0 ? t('card.last') : tn('card.left', left);
+  const dot = (s) => /[.!?]$/.test(s) ? s : s + '.';
   // 'inactive' traz só o motivo ("Sem energia"): o nome do equipamento vem na frente.
   const pd = p.uid && S.devices.find((x) => x.uid === p.uid);
   // 'budget': valores formatados na moeda do jogo (o motor manda números crus).
   const cost = bill(CATALOG, S).total;
-  const msg = dot(p.kind === 'inactive' && pd ? `${CATALOG[pd.type].name}: ${p.msg}`
-    : p.kind === 'budget' && P.budget != null && cost > P.budget ? `Custo ${money(cost)} acima da verba de ${money(P.budget)}. Procure um caminho mais barato`
-    : p.msg);
+  const msg = dot(p.kind === 'inactive' && pd ? `${tx(CATALOG[pd.type].name)}: ${engMsg(p.msg)}`
+    : p.kind === 'budget' && P.budget != null && cost > P.budget ? t('card.overBudget', { cost: money(cost), budget: money(P.budget) })
+    : engMsg(p.msg));
   const behavior = reduceMotion() ? 'auto' : 'smooth';
   const ev = evaluate(CATALOG, S, P);
   const reqIdx = ev.reqs.findIndex((q) => !q.ok && p.msg?.startsWith(`${q.label ?? q.id}:`));
@@ -516,7 +526,7 @@ function useHelpCard() {
     setHint({}); $('money').classList.add('hint');
     $('money').scrollIntoView({ block: 'nearest', behavior });
   }
-  toast(`Carta de ajuda: ${msg}${tail}`, 'Entendi', null, false, 9000);
+  toast(t('card.toast', { msg, tail }), t('act.gotIt'), null, false, 9000);
 }
 
 /* ---------- painéis recolhíveis (catálogo e checklist) ---------- */
@@ -524,14 +534,14 @@ const LAYOUT_KEY = 'onair-layout-v1';
 let L = { cat: true, side: true }, sideSum = '';
 try { const raw = JSON.parse(localStorage.getItem(LAYOUT_KEY)); if (raw && typeof raw === 'object') L = { cat: raw.cat !== false, side: raw.side !== false }; } catch {}
 const PANES = {
-  cat: { btn: $('tCat'), body: $('catBody'), rail: $('railCat'), name: 'catálogo', key: '[' },
-  side: { btn: $('tSide'), body: $('sideBody'), rail: $('railSide'), name: 'checklist', key: ']' }
+  cat: { btn: $('tCat'), body: $('catBody'), rail: $('railCat'), key: '[' },
+  side: { btn: $('tSide'), body: $('sideBody'), rail: $('railSide'), key: ']' }
 };
 function labelPane(k) {
-  const p = PANES[k], open = L[k], label = `${open ? 'Ocultar' : 'Mostrar'} ${p.name}`;
+  const p = PANES[k], open = L[k], label = t(`pane.${open ? 'hide' : 'show'}.${k}`);
   p.btn.setAttribute('aria-expanded', String(open));
-  p.btn.setAttribute('aria-label', label + (!open && k === 'side' && sideSum ? ` (${sideSum})` : ''));
-  p.btn.title = `${label} (atalho ${p.key})`;
+  p.btn.setAttribute('aria-label', !open && k === 'side' && sideSum ? t('pane.withSum', { label, sum: sideSum }) : label);
+  p.btn.title = t('pane.shortcut', { label, key: p.key });
   p.btn.querySelector('.lbl').textContent = label;
   p.btn.querySelector('.ic').innerHTML = icon(open ? 'panelClose' : 'panelOpen', 22);
 }
@@ -577,8 +587,8 @@ document.querySelector('.wrap').addEventListener('transitionend', (e) => { if (e
 if ('ResizeObserver' in window) new ResizeObserver(redrawSoon).observe(stage);
 addEventListener('keydown', (e) => {
   if ((e.key !== '[' && e.key !== ']') || e.ctrlKey || e.metaKey || e.altKey) return;
-  const t = e.target;
-  if (t?.closest?.('input,select,textarea') || t?.isContentEditable || document.querySelector('.modal.show')) return;
+  const tg = e.target;
+  if (tg?.closest?.('input,select,textarea') || tg?.isContentEditable || document.querySelector('.modal.show')) return;
   e.preventDefault(); togglePane(e.key === '[' ? 'cat' : 'side');
 });
 
@@ -599,7 +609,7 @@ function tryConnect(a, b) {
   if (!r.ok) {
     // Só conta como erro o encaixe errado de lógica (tipo ou direção). Porta ocupada ou clique no mesmo equipamento é só aviso.
     if (r.reason === 'type' || r.reason === 'dir') logMistake(a, b, r.msg);
-    toast(r.msg, null, null, true); return;
+    toast(engMsg(r.msg), null, null, true); return;
   }
   S.cables.push(r.cable); clearTest(); render();
 }
@@ -652,7 +662,7 @@ addEventListener('pointerup', (e) => {
   const w = wire; wire = null; tempSvg.innerHTML = '';
   const target = document.elementFromPoint(e.clientX, e.clientY)?.closest('.port');
   if (target && !(target.dataset.uid === w.ref.uid && target.dataset.port === w.ref.port)) { markCompat(null); tryConnect(w.ref, portRef(target)); }
-  else if (!w.moved) { pending = w.ref; markCompat(w.ref); toast(`${PORTS[w.ref.type].label} selecionada. Toque na porta de destino.`); tPending = true; }
+  else if (!w.moved) { pending = w.ref; markCompat(w.ref); toast(t('bench.portSelected', { port: tx(PORTS[w.ref.type].label) })); tPending = true; }
   else markCompat(null);
 });
 board.addEventListener('click', (e) => {
@@ -662,7 +672,7 @@ board.addEventListener('click', (e) => {
   if (p) {
     const c = S.cables.find((c) => c.id === p.dataset.cable);
     S.cables = S.cables.filter((k) => k !== c); clearTest(); render();
-    toast(`${PORTS[c.type].cable} removido.`, 'Desfazer', () => { S.cables.push(c); render(); });
+    toast(t('bench.cableRemoved', { cable: tx(PORTS[c.type].cable) }), t('act.undo'), () => { S.cables.push(c); render(); });
   }
 });
 board.addEventListener('keydown', (e) => {
@@ -767,17 +777,17 @@ function toast(msg, action, fn, isErr, ms) {
 
 /* ---------- briefing ---------- */
 // Verba e tolerância da dificuldade atual (atualiza sem redesenhar o briefing quando troca a dificuldade).
-const tolPhrase = (t) => t === 0 ? 'nenhum encaixe errado' : `até ${t} ${t === 1 ? 'encaixe errado' : 'encaixes errados'}`;
+const tolPhrase = (n) => n === 0 ? t('brief.tol.zero') : tn('brief.tol', n);
 function verbaHtml() {
   const d = diffDef(D);
-  return (P.budget != null ? `<b>Verba disponível: ${esc(money(P.budget))}</b><span>O que sobrar é o lucro da sua produtora</span>` : '')
-    + `<span class="vd">Dificuldade <span class="dtag" data-d="${esc(d.id)}">${esc(d.name)}</span> · 3ª estrela com ${esc(tolPhrase(tolerance()))}</span>`;
+  return (P.budget != null ? `<b>${esc(t('brief.budget', { v: money(P.budget) }))}</b><span>${esc(t('brief.profit'))}</span>` : '')
+    + `<span class="vd">${esc(t('diff.label'))} <span class="dtag" data-d="${esc(d.id)}">${esc(tx(d.name))}</span> · ${esc(t('brief.star3', { tol: tolPhrase(tolerance()) }))}</span>`;
 }
 // Seletor de dificuldade (rádios): nome e resumo de cada perfil. Trocar não mexe na bancada.
 function diffHtml() {
-  return `<fieldset class="diff" id="diffSel"><legend>Dificuldade</legend>
-    <p class="dnote">Muda a verba, a folga da 3ª estrela e as dicas. A montagem e o checklist são os mesmos. Dá para trocar depois pelo botão Briefing, sem perder a bancada.</p>
-    <div class="dopts">${DIFFICULTIES.map((d) => `<label class="dopt"><input type="radio" name="diff" value="${esc(d.id)}"${d.id === D ? ' checked' : ''} aria-describedby="ds-${esc(d.id)}"><span><b>${esc(d.name)}</b><small id="ds-${esc(d.id)}">${esc(d.summary)}</small></span></label>`).join('')}</div></fieldset>`;
+  return `<fieldset class="diff" id="diffSel"><legend>${esc(t('diff.label'))}</legend>
+    <p class="dnote">${esc(t('diff.note'))}</p>
+    <div class="dopts">${DIFFICULTIES.map((d) => `<label class="dopt"><input type="radio" name="diff" value="${esc(d.id)}"${d.id === D ? ' checked' : ''} aria-describedby="ds-${esc(d.id)}"><span><b>${esc(tx(d.name))}</b><small id="ds-${esc(d.id)}">${esc(tx(d.summary))}</small></span></label>`).join('')}</div></fieldset>`;
 }
 function setDifficulty(id) {
   if (!DIFF_IDS.includes(id) || id === D) return;
@@ -786,26 +796,31 @@ function setDifficulty(id) {
   if ($('briefVerba')) $('briefVerba').innerHTML = verbaHtml();
 }
 function openBrief(focusDiff) {
-  $('briefBody').innerHTML = `<div class="mhd"><p class="cl">${esc(F.client)}</p><h2 id="bT">${esc(F.title)}</h2></div>
+  const sc = $('briefBody').scrollTop;
+  $('briefBody').innerHTML = `<div class="mhd"><p class="cl">${esc(tx(F.client))}</p><h2 id="bT">${esc(tx(F.title))}</h2></div>
   <div class="verba" id="briefVerba" aria-live="polite">${verbaHtml()}</div>
-  <p>${esc(F.summary)}</p>
-  <ul class="run">${F.rundown.map(([t, a, b]) => `<li><time>${t}</time><div><b>${esc(a)}</b><span>${esc(b)}</span></div></li>`).join('')}</ul>
-  <ul class="notes">${F.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
+  <p>${esc(tx(F.summary))}</p>
+  <ul class="run">${F.rundown.map(([time, a, b]) => `<li><time>${esc(time)}</time><div><b>${esc(tx(a))}</b><span>${esc(tx(b))}</span></div></li>`).join('')}</ul>
+  <ul class="notes">${F.notes.map((n) => `<li>${esc(tx(n))}</li>`).join('')}</ul>
   ${diffHtml()}
-  <div class="acts"><button class="btn go" id="bStart">${seen ? 'Voltar para a bancada' : 'Começar a montagem'}</button></div>`;
+  <div class="acts"><button class="btn go" id="bStart">${esc(t(seen ? 'act.back' : 'brief.start'))}</button></div>`;
+  if (focusDiff === 'relang') { $('briefBody').scrollTop = sc; bindBrief(); return; }
   showModal('brief'); $('briefBody').scrollTop = 0;
-  $('diffSel').addEventListener('change', (e) => { if (e.target.name === 'diff') setDifficulty(e.target.value); });
+  bindBrief();
   if (focusDiff === true) {
     const r = $('diffSel').querySelector('input:checked');
     $('diffSel').scrollIntoView({ block: 'center' }); r.focus({ preventScroll: true });
   } else $('bStart').focus({ preventScroll: true });
+}
+function bindBrief() {
+  $('diffSel').addEventListener('change', (e) => { if (e.target.name === 'diff') setDifficulty(e.target.value); });
   $('bStart').onclick = () => { seen = true; save(); $('brief').classList.remove('show'); };
 }
 $('bBrief').onclick = () => openBrief();
 $('bDiff').onclick = () => openBrief(true);
 $('bReset').onclick = () => {
   const old = S; S = fresh(); clearTest(); render();
-  toast('Bancada zerada.', 'Desfazer', () => { S = old; render(); });
+  toast(t('bench.cleared'), t('act.undo'), () => { S = old; render(); });
 };
 
 /* ---------- teste de transmissão ---------- */
@@ -821,21 +836,23 @@ $('bTest').onclick = () => {
 };
 // Bloco do resultado com os encaixes recusados (recolhível). Aberto quando passou da tolerância.
 function mistBlock(open) {
-  const n = S.mistakes || 0, t = tolerance();
+  const n = S.mistakes || 0, tol = tolerance();
   if (!n) return '';
-  return `<details class="rmist"${open ? ' open' : ''}><summary class="${n > t ? 'over' : ''}">${esc(mistCount(n, t))}</summary>
-    <p>${esc(MIST_WHY)}</p>${mistList()}</details>`;
+  return `<details class="rmist"${open ? ' open' : ''}><summary class="${n > tol ? 'over' : ''}">${esc(mistCount(n, tol))}</summary>
+    <p>${esc(t('mist.why'))}</p>${mistList()}</details>`;
 }
 // Botão da carta de ajuda no resultado (teste falhou).
 function cardBlock() {
   const n = cardsOf(C);
-  return `<div class="rcard"><button class="btn cardbtn" id="rCard" aria-disabled="${n <= 0}" aria-describedby="rCardNote">${icon('helpCard', 20)}Usar carta de ajuda (${n})</button>
-    <p id="rCardNote">${n > 0 ? 'Mostra na bancada o primeiro problema da montagem. Não tira estrela.' : esc(NO_CARDS)}</p></div>`;
+  return `<div class="rcard"><button class="btn cardbtn" id="rCard" aria-disabled="${n <= 0}" aria-describedby="rCardNote">${icon('helpCard', 20)}${esc(t('card.useN', { n: num(n) }))}</button>
+    <p id="rCardNote">${esc(t(n > 0 ? 'card.note' : 'card.none'))}</p></div>`;
 }
 // Profissional (hints === false): resultado sem o texto de dica dos requisitos que falharam.
 const hintsOn = () => P.difficulty?.hints !== false;
-const resKicker = () => { const d = diffDef(D); return `<p class="cl">Teste de transmissão · <span class="dtag" data-d="${esc(d.id)}">${esc(d.name)}</span></p>`; };
-const reportBtn = `<button class="btn ghost" id="rReport" aria-haspopup="dialog">${icon('report', 20)}Reportar</button>`;
+const resKicker = () => { const d = diffDef(D); return `<p class="cl">${esc(t('res.kicker'))} · <span class="dtag" data-d="${esc(d.id)}">${esc(tx(d.name))}</span></p>`; };
+const reportBtn = () => `<button class="btn ghost" id="rReport" aria-haspopup="dialog">${icon('report', 20)}${esc(t('app.report'))}</button>`;
+// O resultado é calculado uma vez (carreira, XP, carta) e desenhado por resDraw; trocar o idioma só redesenha.
+let resDraw = null;
 function showResult(ev) {
   const b = bill(CATALOG, S);
   const n = S.mistakes || 0, tol = tolerance();
@@ -846,71 +863,83 @@ function showResult(ev) {
     C = career; saveCareer(); careerBtn(); cardUI();
     const after = levelFor(C.xp).level;
     const factor = P.stars?.efficiency ?? 1.05;
-    const effWhy = [];
-    if (REF && b.total > REF.total * factor) effWhy.push(`Setup ${money(b.total - REF.total)} acima da referência`);
+    const overRef = REF && b.total > REF.total * factor;
     const freed = BRIEFINGS.filter((x) => (x.minLevel ?? 1) > before && (x.minLevel ?? 1) <= after);
     const overMist = n > tol;
-    if (overMist) effWhy.push(`${n} ${n > 1 ? 'erros' : 'erro'} de conexão (a fase tolera ${tol})`);
-    const tolText = tol === 0 ? 'nenhum encaixe recusado' : `até ${tol} ${tol === 1 ? 'encaixe recusado' : 'encaixes recusados'}`;
-    const rows = [
-      [true, 'No ar', 'O sinal de todas as fontes chegou na internet.'],
-      [st.withinBudget, 'Dentro da verba', st.withinBudget ? (st.budget != null ? `Sobrou ${money(st.profit)} de lucro.` : 'Sem verba definida.') : `Estourou a verba em ${money(st.cost - st.budget)}`],
-      [st.stars === 3, 'Setup enxuto e montagem limpa', st.stars === 3
-        ? `Custo perto da referência e ${n === 0 ? 'nenhum encaixe recusado' : `${n} de ${tol} ${tol === 1 ? 'erro tolerado' : 'erros tolerados'}`}.`
-        : !st.withinBudget ? 'Primeiro feche dentro da verba.'
-        : effWhy.join(' · ') + (overMist ? `. Para a 3ª estrela, monte de novo com ${tolText}.` : '.')]
-    ];
-    const parts = [gained.xp > 0 ? `+${gained.xp} XP` : '', gained.money > 0 ? `+${money(gained.money)}` : ''].filter(Boolean);
-    const cardWon = gained.cards > 0 ? `<div class="gcard">${icon('helpCard', 26)}+1 carta de ajuda</div>`
-      : st.stars === 3 && prevBest < 3 ? `<p class="gcard max">Você já tem ${MAX_CARDS} cartas de ajuda (o máximo).</p>` : '';
-    $('resBody').innerHTML = `<div class="mhd">${resKicker()}<h2 id="rT" class="big">No ar!</h2></div>
-    ${starRow(st.stars, 56)}
-    <ul class="why">${rows.map(([ok, t, d]) => `<li class="${ok ? 'ok' : ''}">${ok ? icon('check', 22) : starIcon(false, 22)}<div><b>${esc(t)}</b><span>${esc(d)}</span></div></li>`).join('')}</ul>
-    ${mistBlock(overMist)}
-    ${after > before ? `<div class="lvlup">Subiu para o nível ${after}!</div>` : ''}
-    ${freed.length ? `<p><b>Fase liberada:</b> ${esc(freed.map((x) => x.title).join(', '))}</p>` : ''}
-    ${parts.length ? `<div class="gain">${esc(parts.join(' · '))}</div>` : (cardWon ? '' : '<p class="gain none">Nada novo: faça melhor que seu recorde para ganhar mais.</p>')}
-    ${cardWon}
-    <div class="cmp"><div><span>Seu setup</span><b>${money(b.total)}</b><span>${b.items} itens</span></div>${REF ? `<div><span>Setup de referência</span><b>${money(REF.total)}</b><span>${REF.items} itens</span></div>` : ''}</div>
-    <div class="acts"><button class="btn" id="rClose">Continuar ajustando</button>${freed.length
-      ? '<button class="btn" id="rFases">Ver fases</button>' : '<button class="btn" id="rCareer">Ver carreira</button>'}<a class="btn go" href="${SIM_URL}" target="_blank" rel="noopener">Ir ao ar e cortar</a>${reportBtn}</div>`;
-    if ($('rCareer')) $('rCareer').onclick = () => { $('result').classList.remove('show'); openCareer(); };
-    if ($('rFases')) $('rFases').onclick = () => { $('result').classList.remove('show'); openFases(); };
+    resDraw = () => {
+      const effWhy = [];
+      if (overRef) effWhy.push(t('res.why.ref', { v: money(b.total - REF.total) }));
+      if (overMist) effWhy.push(tn('res.why.mist', n, { tol: num(tol) }));
+      const tolText = tol === 0 ? t('res.tol.zero') : tn('res.tol', tol);
+      const rows = [
+        [true, t('res.row.air'), t('res.row.air.d')],
+        [st.withinBudget, t('res.row.budget'), st.withinBudget ? (st.budget != null ? t('res.row.budget.ok', { v: money(st.profit) }) : t('res.row.budget.none')) : t('res.row.budget.over', { v: money(st.cost - st.budget) })],
+        [st.stars === 3, t('res.row.lean'), st.stars === 3
+          ? t('res.row.lean.ok', { x: n === 0 ? t('res.row.lean.clean') : tn('res.row.lean.tol', tol, { m: num(n) }) })
+          : !st.withinBudget ? t('res.row.lean.budgetFirst')
+          : effWhy.join(' · ') + (overMist ? '. ' + t('res.retry', { tol: tolText }) : '.')]
+      ];
+      const parts = [gained.xp > 0 ? t('res.xp', { n: num(gained.xp) }) : '', gained.money > 0 ? `+${money(gained.money)}` : ''].filter(Boolean);
+      const cardWon = gained.cards > 0 ? `<div class="gcard">${icon('helpCard', 26)}${esc(t('res.cardWon'))}</div>`
+        : st.stars === 3 && prevBest < 3 ? `<p class="gcard max">${esc(t('res.cardMax', { n: MAX_CARDS }))}</p>` : '';
+      $('resBody').innerHTML = `<div class="mhd">${resKicker()}<h2 id="rT" class="big">${esc(t('res.onair'))}</h2></div>
+      ${starRow(st.stars, 56)}
+      <ul class="why">${rows.map(([ok, ti, d]) => `<li class="${ok ? 'ok' : ''}">${ok ? icon('check', 22) : starIcon(false, 22)}<div><b>${esc(ti)}</b><span>${esc(d)}</span></div></li>`).join('')}</ul>
+      ${mistBlock(overMist)}
+      ${after > before ? `<div class="lvlup">${esc(t('res.levelUp', { n: after }))}</div>` : ''}
+      ${freed.length ? `<p><b>${esc(t('res.unlocked'))}</b> ${esc(freed.map((x) => tx(x.title)).join(', '))}</p>` : ''}
+      ${parts.length ? `<div class="gain">${esc(parts.join(' · '))}</div>` : (cardWon ? '' : `<p class="gain none">${esc(t('res.nothing'))}</p>`)}
+      ${cardWon}
+      <div class="cmp"><div><span>${esc(t('res.yours'))}</span><b>${esc(money(b.total))}</b><span>${esc(tn('cat.items', b.items))}</span></div>${REF ? `<div><span>${esc(t('res.ref'))}</span><b>${esc(money(REF.total))}</b><span>${esc(tn('cat.items', REF.items))}</span></div>` : ''}</div>
+      <div class="acts"><button class="btn" id="rClose">${esc(t('res.keep'))}</button>${freed.length
+        ? `<button class="btn" id="rFases">${esc(t('res.seePhases'))}</button>` : `<button class="btn" id="rCareer">${esc(t('res.seeCareer'))}</button>`}<a class="btn go" href="${SIM_URL}" target="_blank" rel="noopener">${esc(t('res.goLive'))}</a>${reportBtn()}</div>`;
+      if ($('rCareer')) $('rCareer').onclick = () => { $('result').classList.remove('show'); openCareer(); };
+      if ($('rFases')) $('rFases').onclick = () => { $('result').classList.remove('show'); openFases(); };
+      bindResult();
+    };
   } else {
     const fails = ev.reqs.filter((r) => !r.ok);
-    $('resBody').innerHTML = `<div class="mhd">${resKicker()}<h2 id="rT" class="big no">Ainda não dá para ir ao ar</h2></div>
-    <p>${fails.length} ${fails.length > 1 ? 'itens do checklist ainda falham' : 'item do checklist ainda falha'}. Os cabos com sinal chegando na internet estão piscando na bancada.</p>
-    <ul class="fails">${fails.map((r) => `<li><b>${esc(r.label)}</b>${r.detail ? ` (${esc(r.detail)})` : ''}${hintsOn() && r.hint ? `<span>${esc(r.hint)}</span>` : ''}</li>`).join('')}</ul>
-    ${hintsOn() ? '' : '<p class="nohint">Dificuldade Profissional: sem dicas no teste. A carta de ajuda continua valendo.</p>'}
-    ${cardBlock()}
-    ${mistBlock(false)}
-    <div class="acts"><button class="btn go" id="rClose">Voltar para a bancada</button>${reportBtn}</div>`;
-    $('rCard').onclick = () => useHelpCard();
+    resDraw = () => {
+      $('resBody').innerHTML = `<div class="mhd">${resKicker()}<h2 id="rT" class="big no">${esc(t('res.notYet'))}</h2></div>
+      <p>${esc(tn('res.fails', fails.length))}</p>
+      <ul class="fails">${fails.map((r) => `<li><b>${esc(tx(r.label))}</b>${r.detail ? ` (${esc(engMsg(r.detail))})` : ''}${hintsOn() && r.hint ? `<span>${esc(tx(r.hint))}</span>` : ''}</li>`).join('')}</ul>
+      ${hintsOn() ? '' : `<p class="nohint">${esc(t('res.noHints', { d: tx(diffDef(D).name) }))}</p>`}
+      ${cardBlock()}
+      ${mistBlock(false)}
+      <div class="acts"><button class="btn go" id="rClose">${esc(t('act.back'))}</button>${reportBtn()}</div>`;
+      $('rCard').onclick = () => useHelpCard();
+      bindResult();
+    };
   }
-  $('rReport').onclick = () => openReport($('rReport'));
+  resDraw();
   showModal('result'); $('rClose').focus();
+}
+function bindResult() {
+  $('rReport').onclick = () => openReport($('rReport'));
   $('rClose').onclick = () => $('result').classList.remove('show');
 }
 
 /* ---------- carreira: partes comuns (modal e tela de fases) ---------- */
 // Cabeçalho fixo da janela (nível e caixa) e estatísticas que rolam com o miolo.
-function careerHead(hid) {
-  return `<div class="mhd"><p class="cl">Carreira da produtora</p><div class="cr-top"><h2 id="${hid}">Nível ${levelFor(C.xp).level}</h2><div class="cash"><span>Caixa da produtora</span><b>${esc(money(C.money))}</b></div></div></div>`;
+// Seletor de idioma dentro de uma janela (a tela de fases cobre o cabeçalho na primeira visita).
+const langPicker = (id) => `<label class="btn langsel inmodal"><span class="ic" aria-hidden="true">${icon('globe', 20)}</span><span class="code" aria-hidden="true">${esc(lang().toUpperCase())}</span><select id="${id}" aria-label="${esc(t('lang.aria'))}" title="${esc(t('lang.label'))}"></select></label>`;
+function careerHead(hid, picker) {
+  return `<div class="mhd">${picker ? `<div class="mtop"><p class="cl">${esc(t('career.kicker'))}</p>${langPicker(picker)}</div>` : `<p class="cl">${esc(t('career.kicker'))}</p>`}<div class="cr-top"><h2 id="${hid}">${esc(t('career.level', { n: levelFor(C.xp).level }))}</h2><div class="cash"><span>${esc(t('career.cash'))}</span><b>${esc(money(C.money))}</b></div></div></div>`;
 }
 function careerStats() {
   const { level, xpInLevel, xpForNext } = levelFor(C.xp);
-  return `<div class="cr-top cr-st"><div class="bar" role="progressbar" aria-label="XP no nível" aria-valuemin="0" aria-valuemax="${xpForNext}" aria-valuenow="${xpInLevel}"><i style="width:${(xpInLevel / xpForNext) * 100}%"></i></div>
-      <div class="xp">${xpInLevel} / ${xpForNext} XP para o nível ${level + 1}</div>
-      <div class="cr-cards"><span class="ci" role="img" aria-label="${esc(cardLabel(cardsOf(C)))} de ${MAX_CARDS}">${Array.from({ length: MAX_CARDS }, (_, i) => `<span class="${i < cardsOf(C) ? '' : 'off'}">${icon('helpCard', 22)}</span>`).join('')}</span>
-      <b>${cardsOf(C)} de ${MAX_CARDS} cartas de ajuda</b><span>Ganhe 1 ao fechar uma fase com 3 estrelas pela primeira vez. A carta mostra o primeiro problema da montagem.</span></div></div>`;
+  return `<div class="cr-top cr-st"><div class="bar" role="progressbar" aria-label="${esc(t('career.xpBar'))}" aria-valuemin="0" aria-valuemax="${xpForNext}" aria-valuenow="${xpInLevel}"><i style="width:${(xpInLevel / xpForNext) * 100}%"></i></div>
+      <div class="xp">${esc(t('career.xp', { a: num(xpInLevel), b: num(xpForNext), n: level + 1 }))}</div>
+      <div class="cr-cards"><span class="ci" role="img" aria-label="${esc(t('career.cardsAria', { cards: cardLabel(cardsOf(C)), max: MAX_CARDS }))}">${Array.from({ length: MAX_CARDS }, (_, i) => `<span class="${i < cardsOf(C) ? '' : 'off'}">${icon('helpCard', 22)}</span>`).join('')}</span>
+      <b>${esc(t('career.cards', { n: cardsOf(C), max: MAX_CARDS }))}</b><span>${esc(t('career.cardsHow'))}</span></div></div>`;
 }
-const plays = (p) => `${p.plays} ${p.plays === 1 ? 'partida' : 'partidas'}`;
+const plays = (p) => tn('career.plays', p.plays);
 // Rodapé com "Recomeçar carreira" e confirmação na própria tela. `back` = botão de voltar (ou vazio).
 let confirmWipe = false;
 function wipeFoot(back) {
   return `<div class="cr-foot">${confirmWipe
-    ? `<p>Apagar nível, XP, dinheiro e recordes? As montagens nas bancadas continuam.</p><div class="acts" style="margin:0"><button class="btn" id="wNo">Cancelar</button><button class="btn danger solid" id="wYes">Apagar carreira</button></div>`
-    : `<div class="acts" style="margin:0">${back}<button class="btn danger" id="wWipe">Recomeçar carreira</button></div>`}</div>`;
+    ? `<p>${esc(t('career.wipe.ask'))}</p><div class="acts" style="margin:0"><button class="btn" id="wNo">${esc(t('act.cancel'))}</button><button class="btn danger solid" id="wYes">${esc(t('career.wipe.yes'))}</button></div>`
+    : `<div class="acts" style="margin:0">${back}<button class="btn danger" id="wWipe">${esc(t('career.wipe'))}</button></div>`}</div>`;
 }
 function bindWipe(reopen) {
   if (confirmWipe) {
@@ -919,7 +948,7 @@ function bindWipe(reopen) {
       confirmWipe = false; C = newCareer(); saveCareer(); careerBtn(); cardUI();
       // A fase atual pode ter trancado de novo: volta para a primeira liberada, sem abrir briefing.
       if (!unlocked(F)) loadPhase(BRIEFINGS.find(unlocked).id, { brief: false });
-      reopen(); toast('Carreira zerada. As bancadas continuam como estavam.');
+      reopen(); toast(t('career.wipe.done'));
     };
     $('wNo').focus();
   } else $('wWipe').onclick = () => { confirmWipe = true; reopen(); };
@@ -928,22 +957,23 @@ function bindWipe(reopen) {
 /* ---------- carreira (modal) ---------- */
 function openCareer() {
   const lv = level();
+  const lockTag = (n) => `<span class="tag">${icon('lock', 18)}${esc(t('career.level', { n }))}</span>`;
   const cards = BRIEFINGS.map((b) => {
     const p = C.phases?.[b.id], open = unlocked(b);
     return open
-      ? `<li><b>${esc(b.title)}</b>${starRow(p?.bestStars || 0, 20, 'mini')}
-      <span>${p ? `Melhor lucro ${esc(money(p.bestProfit))} · ${plays(p)}` : 'Ainda não testada. Monte e teste a transmissão.'}</span></li>`
-      : `<li class="locked"><b>${esc(b.title)}</b><span class="tag">${icon('lock', 18)}Nível ${esc(b.minLevel)}</span><span>Libera no nível ${esc(b.minLevel)}</span></li>`;
+      ? `<li><b>${esc(tx(b.title))}</b>${starRow(p?.bestStars || 0, 20, 'mini')}
+      <span>${esc(p ? t('career.best', { v: money(p.bestProfit), plays: plays(p) }) : t('career.untested'))}</span></li>`
+      : `<li class="locked"><b>${esc(tx(b.title))}</b>${lockTag(b.minLevel)}<span>${esc(t('career.unlockAt', { n: b.minLevel }))}</span></li>`;
   }).join('') + UPCOMING.map((u) => {
       const open = lv >= u.minLevel;
-      return `<li class="${open ? '' : 'locked'}"><b>${esc(u.title)}</b>${open
-        ? '<span class="tag soon">Em breve</span>'
-        : `<span class="tag">${icon('lock', 18)}Nível ${esc(u.minLevel)}</span>`}
-        <span>${open ? 'Você já tem nível. A fase chega numa próxima versão.' : `Libera no nível ${esc(u.minLevel)}`}</span></li>`;
+      return `<li class="${open ? '' : 'locked'}"><b>${esc(tx(u.title))}</b>${open
+        ? `<span class="tag soon">${esc(t('career.soon'))}</span>`
+        : lockTag(u.minLevel)}
+        <span>${esc(open ? t('career.soonNote') : t('career.unlockAt', { n: u.minLevel }))}</span></li>`;
     }).join('');
   $('careerBody').innerHTML = `${careerHead('cT')}${careerStats()}
     <ul class="phases">${cards}</ul>
-    ${wipeFoot('<button class="btn go" id="cClose">Voltar para a bancada</button><button class="btn" id="cFases">Fases</button>')}`;
+    ${wipeFoot(`<button class="btn go" id="cClose">${esc(t('act.back'))}</button><button class="btn" id="cFases">${esc(t('app.phases'))}</button>`)}`;
   showModal('career');
   bindWipe(openCareer);
   if (!confirmWipe) {
@@ -958,40 +988,46 @@ $('career').addEventListener('click', (e) => { if (e.target === $('career')) clo
 careerBtn();
 
 /* ---------- tela de fases ---------- */
+// Título "Fase 1 · Nome": a parte antes do " · " vira o selo do card.
+const splitTitle = (title) => { const s = tx(title); return s.includes(' · ') ? s.split(' · ') : ['', s]; };
 function phaseCard(b) {
   const p = C.phases?.[b.id], open = unlocked(b), cur = chosen && b.id === F.id;
-  const [k, name] = b.title.includes(' · ') ? b.title.split(' · ') : ['', b.title];
+  const [k, name] = splitTitle(b.title);
   return `<li class="fcard${open ? '' : ' locked'}${cur ? ' cur' : ''}">
-    <div class="k"><span>${esc(k)}</span>${cur ? '<em>Na bancada</em>' : ''}</div>
-    <h3>${esc(name)}</h3><span class="who">${esc(b.client)}</span>
+    <div class="k"><span>${esc(k)}</span>${cur ? `<em>${esc(t('phases.onBench'))}</em>` : ''}</div>
+    <h3>${esc(name)}</h3><span class="who">${esc(tx(b.client))}</span>
     ${(() => {
       // Verba com a dificuldade salva na bancada daquela fase (a atual usa D, que pode não ter sido salva ainda).
       const d = diffDef(b.id === F.id ? D : savedDifficulty(readBench(b.id), DIFF_IDS, DEFAULT_DIFFICULTY)), pb = applyDifficulty(b, d);
-      return `<div class="meta vb">${pb.budget != null ? `<b>Verba ${esc(money(pb.budget))}</b>` : '<span></span>'}<span>${p ? esc(plays(p)) : 'Nunca jogada'}</span></div>
-    <div class="meta">${starRow(p?.bestStars || 0, 20, 'mini')}<span>Dificuldade<span class="dtag" data-d="${esc(d.id)}">${esc(d.name)}</span></span></div>`;
+      return `<div class="meta vb">${pb.budget != null ? `<b>${esc(t('phases.budget', { v: money(pb.budget) }))}</b>` : '<span></span>'}<span>${esc(p ? plays(p) : t('phases.never'))}</span></div>
+    <div class="meta">${starRow(p?.bestStars || 0, 20, 'mini')}<span>${esc(t('diff.label'))}<span class="dtag" data-d="${esc(d.id)}">${esc(tx(d.name))}</span></span></div>`;
     })()}
-    ${open ? `<button class="btn go" data-play="${esc(b.id)}" aria-label="Jogar ${esc(b.title)}">${cur ? 'Continuar' : 'Jogar'}</button>`
-      : `<div class="lk">${icon('lock', 20)}Libera no nível ${esc(b.minLevel)}</div>`}</li>`;
+    ${open ? `<button class="btn go" data-play="${esc(b.id)}" aria-label="${esc(t('phases.playAria', { title: tx(b.title) }))}">${esc(t(cur ? 'phases.continue' : 'phases.play'))}</button>`
+      : `<div class="lk">${icon('lock', 20)}${esc(t('career.unlockAt', { n: b.minLevel }))}</div>`}</li>`;
 }
 function soonCard(u) {
   const open = level() >= u.minLevel;
-  const [k, name] = u.title.includes(' · ') ? u.title.split(' · ') : ['', u.title];
+  const [k, name] = splitTitle(u.title);
   return `<li class="fcard locked${open ? ' soon' : ''}"><div class="k"><span>${esc(k)}</span></div><h3>${esc(name)}</h3>
-    <span class="who">${open ? 'Você já tem nível. A fase chega numa próxima versão.' : 'Próxima fase da carreira.'}</span>
-    <div class="lk">${icon('lock', 20)}${open ? 'Em breve' : `Libera no nível ${esc(u.minLevel)}`}</div></li>`;
+    <span class="who">${esc(t(open ? 'career.soonNote' : 'phases.next'))}</span>
+    <div class="lk">${icon('lock', 20)}${esc(open ? t('career.soon') : t('career.unlockAt', { n: u.minLevel }))}</div></li>`;
 }
 function openFases() {
   ['brief', 'result', 'career'].forEach((m) => $(m).classList.remove('show'));
-  $('fasesBody').innerHTML = `${careerHead('fT')}${careerStats()}
-    <h2 style="font-size:28px;margin:0 0 10px">Escolha a fase</h2>
+  const wasOpen = $('fases').classList.contains('show'), sc = $('fasesBody').scrollTop;
+  const langFocus = document.activeElement?.id === 'langF';
+  $('fasesBody').innerHTML = `${careerHead('fT', 'langF')}${careerStats()}
+    <h2 style="font-size:28px;margin:0 0 10px">${esc(t('phases.choose'))}</h2>
     <ul class="fgrid">${BRIEFINGS.map(phaseCard).join('')}${UPCOMING.map(soonCard).join('')}</ul>
-    <div class="fsim"><div><b>Simulador de corte</b><span>Treine o corte com o diretor dando os comandos.</span></div><a class="btn" href="${SIM_URL}" target="_blank" rel="noopener">Abrir simulador</a></div>
-    ${wipeFoot(chosen ? '<button class="btn" id="fClose">Voltar para a bancada</button>' : '')}`;
-  const wasOpen = $('fases').classList.contains('show');
+    <div class="fsim"><div><b>${esc(t('phases.sim'))}</b><span>${esc(t('phases.sim.d'))}</span></div><a class="btn" href="${SIM_URL}" target="_blank" rel="noopener">${esc(t('phases.sim.open'))}</a></div>
+    ${wipeFoot(chosen ? `<button class="btn" id="fClose">${esc(t('act.back'))}</button>` : '')}`;
   showModal('fases');
   bindWipe(openFases);
   if ($('fClose')) $('fClose').onclick = closeFases;
+  langSelect($('langF'));
+  if (langFocus) $('langF').focus({ preventScroll: true });
   if (!wasOpen) { $('fasesBody').scrollTop = 0; $('fasesBody').querySelector('.fcard.cur [data-play], [data-play]')?.focus({ preventScroll: true }); }
+  else $('fasesBody').scrollTop = sc;
 }
 function closeFases() { if (!chosen) return; confirmWipe = false; $('fases').classList.remove('show'); $('bFases').focus(); }
 $('fasesBody').addEventListener('click', (e) => {
@@ -1016,29 +1052,30 @@ function loadPhase(id, { brief = true } = {}) {
   loadBench(); flowing = new Set();
   phaseHeader(); render(); stage.scrollTo(0, 0);
   if (brief && !seen) openBrief();
-  else if (brief) toast(`${F.title} na bancada.`);
+  else if (brief) toast(t('bench.added', { name: tx(F.title) }));
 }
 
 /* ---------- reportar (e-mail ou GitHub) ---------- */
 // Endereço de contato vem da meta "onair-report-mail" do index.html (um lugar só para trocar).
 const REPORT_MAIL = document.querySelector('meta[name="onair-report-mail"]')?.content.trim() || '';
 const ISSUE_URL = document.querySelector('meta[name="onair-report-issue"]')?.content.trim() || '';
-// Relatório técnico, sem nada pessoal: fase, nível, bancada, requisitos falhando, erros, navegador, tela, data.
+// Relatório técnico, sem nada pessoal: fase, nível, bancada, requisitos falhando, erros, idioma, navegador, tela, data.
 function reportText() {
-  const ev = evaluate(CATALOG, S, P), fails = ev.reqs.filter((r) => !r.ok).map((r) => r.label ?? r.id);
-  return ['O que aconteceu:', '', '', '', '---', 'Dados técnicos (sem dados pessoais)',
-    `Fase: ${F.title} (${F.id})`,
-    `Nível: ${level()}`,
-    `Equipamentos na bancada: ${S.devices.length}`,
-    `Cabos: ${S.cables.length}`,
-    `Requisitos falhando: ${fails.length ? fails.join('; ') : 'nenhum'}`,
-    `Dificuldade: ${diffDef(D).name}`,
-    `Erros de conexão: ${S.mistakes || 0} (a fase tolera ${tolerance()})`,
-    `Cartas de ajuda: ${cardsOf(C)}`,
-    `Navegador: ${navigator.userAgent}`,
-    `Tela: ${innerWidth}×${innerHeight} (densidade ${devicePixelRatio || 1})`,
-    `Data: ${new Date().toISOString()}`,
-    `Página: ${location.origin}${location.pathname}`].join('\r\n');
+  const ev = evaluate(CATALOG, S, P), fails = ev.reqs.filter((r) => !r.ok).map((r) => tx(r.label ?? r.id));
+  return [t('rep.t.what'), '', '', '', '---', t('rep.t.data'),
+    t('rep.t.phase', { v: `${tx(F.title)} (${F.id})` }),
+    t('rep.t.level', { v: level() }),
+    t('rep.t.devices', { v: S.devices.length }),
+    t('rep.t.cables', { v: S.cables.length }),
+    t('rep.t.fails', { v: fails.length ? fails.join('; ') : t('rep.t.none') }),
+    t('rep.t.diff', { v: `${tx(diffDef(D).name)} (${D})` }),
+    t('rep.t.mist', { n: S.mistakes || 0, tol: tolerance() }),
+    t('rep.t.cards', { v: cardsOf(C) }),
+    t('rep.t.lang', { v: lang() }),
+    t('rep.t.browser', { v: navigator.userAgent }),
+    t('rep.t.screen', { w: innerWidth, h: innerHeight, d: devicePixelRatio || 1 }),
+    t('rep.t.date', { v: new Date().toISOString() }),
+    t('rep.t.page', { v: `${location.origin}${location.pathname}` })].join('\r\n');
 }
 // Copia texto; sem clipboard API tenta execCommand com o campo selecionado.
 async function copyText(text, field) {
@@ -1047,49 +1084,51 @@ async function copyText(text, field) {
   return false;
 }
 let reportFrom = null;
-function openReport(from) {
-  reportFrom = from || document.activeElement;
+function openReport(from, relang) {
+  if (!relang) reportFrom = from || document.activeElement;
   const text = reportText();
-  const mailto = `mailto:${encodeURIComponent(REPORT_MAIL).replace('%40', '@')}?subject=${encodeURIComponent(`[OnAirSimulator] ${F.title}`)}&body=${encodeURIComponent(text)}`;
-  $('reportBody').innerHTML = `<div class="mhd"><p class="cl">Ajude a melhorar o jogo</p><h2 id="rpT">Reportar um problema</h2></div>
-    <p>Achou um erro, travou numa fase ou tem uma sugestão? Escolha o jeito mais fácil para você. O relatório leva só dados técnicos da partida, nada pessoal.</p>
+  const mailto = `mailto:${encodeURIComponent(REPORT_MAIL).replace('%40', '@')}?subject=${encodeURIComponent(`[OnAirSimulator] ${tx(F.title)}`)}&body=${encodeURIComponent(text)}`;
+  const e = (k) => esc(t(k));
+  $('reportBody').innerHTML = `<div class="mhd"><p class="cl">${e('rep.kicker')}</p><h2 id="rpT">${e('rep.title')}</h2></div>
+    <p>${e('rep.intro')}</p>
     <div class="rp-opts">
-      ${REPORT_MAIL ? `<section class="rp-opt" aria-labelledby="rpMail"><h3 id="rpMail"><span class="ic">${icon('mail', 24)}</span>Por e-mail</h3>
-        <p class="who">Mais fácil, não precisa de conta.</p>
-        <a class="btn go" id="rpMailto" href="${esc(mailto)}">${icon('mail', 20)}Abrir e-mail</a>
-        <p class="who">Não abriu nenhum app de e-mail? Copie o endereço e o relatório e mande pelo seu e-mail.</p>
-        <div class="rp-addr"><input id="rpAddr" readonly value="${esc(REPORT_MAIL)}" aria-label="Endereço de e-mail"><button class="btn" id="rpCopyAddr">${icon('copy', 18)}Copiar</button></div>
-        <button class="btn" id="rpCopyText">${icon('copy', 20)}Copiar relatório</button>
+      ${REPORT_MAIL ? `<section class="rp-opt" aria-labelledby="rpMail"><h3 id="rpMail"><span class="ic">${icon('mail', 24)}</span>${e('rep.mail')}</h3>
+        <p class="who">${e('rep.mail.easy')}</p>
+        <a class="btn go" id="rpMailto" href="${esc(mailto)}">${icon('mail', 20)}${e('rep.mail.open')}</a>
+        <p class="who">${e('rep.mail.manual')}</p>
+        <div class="rp-addr"><input id="rpAddr" readonly value="${esc(REPORT_MAIL)}" aria-label="${e('rep.mail.addr')}"><button class="btn" id="rpCopyAddr">${icon('copy', 18)}${e('rep.copy')}</button></div>
+        <button class="btn" id="rpCopyText">${icon('copy', 20)}${e('rep.copyText')}</button>
         <p class="ok" id="rpMailOk" role="status"></p></section>`
       // Sem endereço configurado (meta vazia): sem opção de e-mail, só copiar o relatório.
-      : `<section class="rp-opt" aria-labelledby="rpCopyH"><h3 id="rpCopyH"><span class="ic">${icon('copy', 24)}</span>Copiar o relatório</h3>
-        <p class="who">Copia os dados técnicos para você colar onde preferir.</p>
-        <button class="btn" id="rpCopyText">${icon('copy', 20)}Copiar relatório</button>
+      : `<section class="rp-opt" aria-labelledby="rpCopyH"><h3 id="rpCopyH"><span class="ic">${icon('copy', 24)}</span>${e('rep.copyTitle')}</h3>
+        <p class="who">${e('rep.copyWhere')}</p>
+        <button class="btn" id="rpCopyText">${icon('copy', 20)}${e('rep.copyText')}</button>
         <p class="ok" id="rpMailOk" role="status"></p></section>`}
-      ${ISSUE_URL ? `<section class="rp-opt" aria-labelledby="rpGh"><h3 id="rpGh"><span class="ic">${icon('code', 24)}</span>Pelo GitHub</h3>
-        <p class="who">Para quem já usa GitHub. Abre uma issue no repositório do jogo.</p>
-        <a class="btn" id="rpIssue" href="${esc(ISSUE_URL)}" target="_blank" rel="noopener">${icon('code', 20)}Abrir issue no GitHub</a>
-        <p class="who">Ao abrir, o relatório é copiado: cole na issue.</p>
+      ${ISSUE_URL ? `<section class="rp-opt" aria-labelledby="rpGh"><h3 id="rpGh"><span class="ic">${icon('code', 24)}</span>${e('rep.gh')}</h3>
+        <p class="who">${e('rep.gh.who')}</p>
+        <a class="btn" id="rpIssue" href="${esc(ISSUE_URL)}" target="_blank" rel="noopener">${icon('code', 20)}${e('rep.gh.open')}</a>
+        <p class="who">${e('rep.gh.paste')}</p>
         <p class="ok" id="rpGhOk" role="status"></p></section>` : ''}
     </div>
-    <details class="rp-raw" id="rpRaw"><summary>Ver o relatório</summary><textarea id="rpText" readonly aria-label="Relatório técnico">${esc(text)}</textarea></details>
-    <div class="acts"><button class="btn" id="rpClose">Fechar</button></div>`;
+    <details class="rp-raw" id="rpRaw"><summary>${e('rep.see')}</summary><textarea id="rpText" readonly aria-label="${e('rep.textAria')}">${esc(text)}</textarea></details>
+    <div class="acts"><button class="btn" id="rpClose">${e('act.close')}</button></div>`;
   const field = $('rpText');
-  const copied = async (okId, msg) => {
+  const copied = async (okId, key) => {
     const ok = await copyText(text, field);
     if (!ok) { $('rpRaw').open = true; field.focus(); field.select(); }
-    $(okId).textContent = ok ? msg : 'Não deu para copiar sozinho: o relatório está selecionado abaixo. Copie com Ctrl+C (no celular, segure e copie).';
+    $(okId).textContent = t(ok ? key : 'rep.copyFail');
   };
   if ($('rpCopyAddr')) $('rpCopyAddr').onclick = async () => {
     let ok = false;
     try { await navigator.clipboard.writeText(REPORT_MAIL); ok = true; } catch {}
     if (!ok) { $('rpAddr').focus(); $('rpAddr').select(); try { ok = document.execCommand('copy'); } catch {} }
-    $('rpMailOk').textContent = ok ? 'Endereço copiado.' : 'Endereço selecionado: copie com Ctrl+C.';
+    $('rpMailOk').textContent = t(ok ? 'rep.addrCopied' : 'rep.addrSelected');
   };
-  $('rpCopyText').onclick = () => copied('rpMailOk', REPORT_MAIL ? 'Relatório copiado. Cole no corpo do e-mail.' : 'Relatório copiado.');
+  $('rpCopyText').onclick = () => copied('rpMailOk', REPORT_MAIL ? 'rep.copiedMail' : 'rep.copied');
   // Não bloqueia a navegação: o link abre a issue em nova aba enquanto o relatório é copiado.
-  if ($('rpIssue')) $('rpIssue').onclick = () => { copied('rpGhOk', 'Relatório copiado. Cole na issue.'); };
+  if ($('rpIssue')) $('rpIssue').onclick = () => { copied('rpGhOk', 'rep.copiedIssue'); };
   $('rpClose').onclick = closeReport;
+  if (relang) return;
   showModal('report'); $('reportBody').scrollTop = 0;
   $('reportBody').focus();
 }
@@ -1110,6 +1149,34 @@ addEventListener('keydown', (e) => {
   $('result').classList.remove('show'); if (seen) $('brief').classList.remove('show');
 });
 addEventListener('resize', redrawSoon);
+
+/* ---------- idioma ---------- */
+// Seletor no cabeçalho (lista de LANGS). Trocar re-renderiza tudo sem recarregar e sem mexer na bancada:
+// textos fixos do HTML, catálogo, bancada, checklist e o modal que estiver aberto (o resultado só é redesenhado,
+// nunca recalculado, para não pontuar de novo).
+$('bBrief').querySelector('.ic').innerHTML = icon('brief', 22);
+$('langBox').querySelector('.ic').innerHTML = icon('globe', 20);
+langSelect($('lang'));
+function staticTexts() {
+  applyI18n();
+  document.title = t('app.title');
+  $('langCode').textContent = lang().toUpperCase();
+  $('lang').title = t('lang.label');
+}
+staticTexts();
+addEventListener('onair:lang', () => {
+  staticTexts();
+  buildHay(); legend(); phaseHeader(); careerBtn(); renderCat();
+  render();
+  for (const k of Object.keys(PANES)) labelPane(k);
+  const open = (id) => $(id).classList.contains('show');
+  if (open('brief')) openBrief('relang');
+  if (open('result') && resDraw) resDraw();
+  if (open('career')) openCareer();
+  if (open('fases')) openFases();
+  if (open('report')) openReport(null, true);
+  $('toast').classList.remove('show');
+});
 
 render();
 if (!chosen) openFases();
