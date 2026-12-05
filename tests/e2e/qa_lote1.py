@@ -34,7 +34,7 @@ with sync_playwright() as p:
     page.goto(BASE)
     enter_bench(page)
 
-    check('catálogo mostra 77 equipamentos', '77 equipamentos' in page.inner_text('#catCount'))
+    check('catálogo mostra 82 equipamentos', '82 equipamentos' in page.inner_text('#catCount'))
     check('busca visível', page.is_visible('#catQ'))
     page.fill('#catQ', 'ptz')
     page.wait_for_timeout(200)
@@ -54,7 +54,7 @@ with sync_playwright() as p:
     check('busca sem resultado mostra aviso', page.locator('#cat .catEmpty').count() == 1)
     page.fill('#catQ', '')
     page.wait_for_timeout(200)
-    check('limpar busca volta aos 77', page.locator('#cat .item').count() == 77)
+    check('limpar busca volta aos 82', page.locator('#cat .item').count() == 82)
 
     page.evaluate("document.getElementById('bFases').click()")
     page.wait_for_selector('#fases.show')

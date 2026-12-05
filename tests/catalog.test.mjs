@@ -8,7 +8,7 @@ import { ROLES } from '../src/data/roles.js';
 import { BRIEFINGS, UPCOMING } from '../src/data/briefings.js';
 import { REFERENCES } from '../src/data/solutions.js';
 import { PORTS } from '../src/data/ports.js';
-import { bill, evaluate, stars, findProblem, canConnect } from '../src/engine/graph.js';
+import { bill, evaluate, stars, findProblem, canConnect, computeActive, fedFromMics, missing, onAir } from '../src/engine/graph.js';
 
 const iconIndex = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/icons/index.json', import.meta.url)), 'utf8'));
 const iconPaths = new Set(Object.entries(iconIndex).flatMap(([cat, names]) => names.map((name) => `${cat}/${name}`)));
@@ -82,7 +82,23 @@ test('catálogo: base expandida sem perder os equipamentos antigos', () => {
   for (const id of ['cam-fixa', 'cam-mirrorless', 'switcher', 'pc', 'mic-sf', 'mesa-som', 'regua', 'operador']) {
     assert.ok(CATALOG[id], `equipamento antigo ausente: ${id}`);
   }
-  assert.ok(EQUIPMENT.filter((e) => !e.fixed).length >= 75, 'catálogo selecionável abaixo da meta do lote');
+  assert.ok(EQUIPMENT.filter((e) => !e.fixed).length >= 82, 'catálogo selecionável abaixo da meta do lote');
+});
+
+test('catálogo: lote P1-001 adiciona distribuição e captura sem substituir função antiga', () => {
+  const novos = ['dist-audio', 'gravador-audio', 'da-sdi', 'monitor-campo', 'captura-sdi-usb'];
+  assert.deepEqual(novos.filter((id) => !CATALOG[id]), []);
+  assert.ok(CATALOG['gravador-audio'].roles.includes('audio-recorder'), 'gravador de áudio precisa de role própria');
+  assert.ok(!CATALOG['gravador-audio'].roles.includes('recorder'), 'audio-recorder não pode inflar o gravador de vídeo');
+  for (const id of ['dist-audio', 'da-sdi', 'monitor-campo', 'captura-sdi-usb']) {
+    assert.ok(!CATALOG[id].roles.includes('recorder'), `${id}: não pode disputar o role recorder`);
+  }
+  // Nenhum item novo repete a assinatura de portas de um equipamento existente.
+  const sig = (e) => e.ports.map((p) => `${p.dir}:${p.type}:${p.req ? 'req' : ''}`).sort().join('|');
+  for (const id of novos) {
+    const iguais = EQUIPMENT.filter((e) => e.id !== id && sig(e) === sig(CATALOG[id])).map((e) => e.id);
+    assert.deepEqual(iguais, [], `${id}: portas idênticas a ${iguais.join(', ')}`);
+  }
 });
 
 test('fases: ids únicos, progressão de nível e conteúdo obrigatório', () => {
@@ -254,4 +270,100 @@ test('negativo: sem o monitor o requisito de multiview não passa', () => {
   state.cables = state.cables.filter((c) => c.from.uid !== mon.uid && c.to.uid !== mon.uid);
   const req = evaluate(CATALOG, state, b).reqs.find((r) => r.check.type === 'monitor');
   assert.equal(req.ok, false);
+});
+
+
+// --- Lote P1-001: os itens novos precisam funcionar no motor, não só existir na lista ---
+const bench = (pairs) => ({ devices: pairs.map(([uid, type]) => ({ uid, type })), cables: [] });
+const wire = (state, from, to) => {
+  const d = state.devices.find((x) => x.uid === from.uid);
+  const p = CATALOG[d.type].ports.find((x) => x.id === from.port);
+  state.cables.push({ id: `c${state.cables.length + 1}`, from, to, type: p.type });
+  return state;
+};
+
+test('lote P1-001: distribuidores levam o mesmo sinal para vários destinos', () => {
+  const audio = bench([
+    ['tomada', 'local-tomada'], ['palco', 'local-tomada-palco'],
+    ['mic', 'mic-fio'], ['dist', 'dist-audio'], ['mesa', 'mesa-som'], ['iface', 'interface'], ['grav', 'gravador-audio'],
+  ]);
+  wire(audio, { uid: 'tomada', port: 'out-ac-1' }, { uid: 'dist', port: 'in-ac-1' });
+  wire(audio, { uid: 'tomada', port: 'out-ac-2' }, { uid: 'mesa', port: 'in-ac-1' });
+  wire(audio, { uid: 'tomada', port: 'out-ac-3' }, { uid: 'iface', port: 'in-ac-1' });
+  wire(audio, { uid: 'palco', port: 'out-ac-1' }, { uid: 'grav', port: 'in-ac-1' });
+  wire(audio, { uid: 'mic', port: 'out-xlr-1' }, { uid: 'dist', port: 'in-xlr-1' });
+  wire(audio, { uid: 'dist', port: 'out-xlr-1' }, { uid: 'mesa', port: 'in-xlr-1' });
+  wire(audio, { uid: 'dist', port: 'out-xlr-2' }, { uid: 'iface', port: 'in-xlr-1' });
+  wire(audio, { uid: 'dist', port: 'out-xlr-3' }, { uid: 'grav', port: 'in-xlr-1' });
+  const active = computeActive(CATALOG, audio);
+  for (const uid of ['dist', 'mesa', 'iface', 'grav']) assert.ok(active.get(uid), `${uid} deveria estar ativo`);
+  const fed = fedFromMics(CATALOG, audio, active);
+  for (const uid of ['mesa', 'iface', 'grav']) assert.ok(fed.has(uid), `o áudio do microfone deveria chegar em ${uid}`);
+  assert.equal(bill(CATALOG, audio).cables.xlr, 4, 'o distribuidor não inventa cabo: conta os 4 XLR ligados');
+
+  const video = bench([
+    ['tomada', 'local-tomada'], ['palco', 'local-tomada-palco'],
+    ['cam', 'cam-broadcast'], ['da', 'da-sdi'], ['sw', 'switcher-sdi'], ['mon', 'monitor-sdi'], ['rec', 'gravador-sdi'], ['net', 'local-internet'],
+  ]);
+  wire(video, { uid: 'tomada', port: 'out-ac-1' }, { uid: 'da', port: 'in-ac-1' });
+  wire(video, { uid: 'tomada', port: 'out-ac-2' }, { uid: 'sw', port: 'in-ac-1' });
+  wire(video, { uid: 'tomada', port: 'out-ac-3' }, { uid: 'mon', port: 'in-ac-1' });
+  wire(video, { uid: 'palco', port: 'out-ac-1' }, { uid: 'cam', port: 'in-ac-1' });
+  wire(video, { uid: 'palco', port: 'out-ac-2' }, { uid: 'rec', port: 'in-ac-1' });
+  wire(video, { uid: 'cam', port: 'out-sdi-1' }, { uid: 'da', port: 'in-sdi-1' });
+  wire(video, { uid: 'da', port: 'out-sdi-1' }, { uid: 'sw', port: 'in-sdi-1' });
+  wire(video, { uid: 'da', port: 'out-sdi-2' }, { uid: 'mon', port: 'in-sdi-1' });
+  wire(video, { uid: 'da', port: 'out-sdi-3' }, { uid: 'rec', port: 'in-sdi-1' });
+  wire(video, { uid: 'sw', port: 'out-rj45-1' }, { uid: 'net', port: 'in-rj45-1' });
+  const air = onAir(CATALOG, video);
+  for (const uid of ['cam', 'da', 'sw']) assert.ok(air.has(uid), `${uid} deveria estar no ar`);
+  assert.ok(computeActive(CATALOG, video).get('mon'), 'o monitor deveria receber o sinal do distribuidor');
+  assert.ok(computeActive(CATALOG, video).get('rec'), 'o gravador deveria receber o sinal do distribuidor');
+  const ocupada = canConnect(CATALOG, video, { uid: 'da', port: 'out-sdi-1' }, { uid: 'mon', port: 'in-sdi-1' });
+  assert.equal(ocupada.reason, 'busy', 'uma saída do distribuidor só liga num destino');
+});
+
+test('lote P1-001: monitor de campo exige pilha e captura SDI entra no notebook', () => {
+  const campo = bench([['cam', 'cam-fixa'], ['mon', 'monitor-campo'], ['pilhas', 'pilhas'], ['tomada', 'local-tomada']]);
+  wire(campo, { uid: 'tomada', port: 'out-ac-1' }, { uid: 'cam', port: 'in-ac-1' });
+  wire(campo, { uid: 'cam', port: 'out-hdmi-1' }, { uid: 'mon', port: 'in-hdmi-1' });
+  let active = computeActive(CATALOG, campo);
+  assert.equal(active.get('mon'), false, 'monitor de campo sem pilha não funciona');
+  assert.deepEqual(missing(CATALOG, campo, 'mon', active), ['Sem pilhas']);
+  wire(campo, { uid: 'pilhas', port: 'out-pilha-1' }, { uid: 'mon', port: 'in-pilha-1' });
+  active = computeActive(CATALOG, campo);
+  assert.equal(active.get('mon'), true, 'com pilha o monitor de campo liga');
+
+  const cap = bench([
+    ['cam', 'cam-broadcast'], ['cap', 'captura-sdi-usb'], ['nb', 'notebook'], ['net', 'local-internet'], ['tomada', 'local-tomada'],
+  ]);
+  wire(cap, { uid: 'tomada', port: 'out-ac-1' }, { uid: 'cam', port: 'in-ac-1' });
+  wire(cap, { uid: 'tomada', port: 'out-ac-2' }, { uid: 'nb', port: 'in-ac-1' });
+  wire(cap, { uid: 'cam', port: 'out-sdi-1' }, { uid: 'cap', port: 'in-sdi-1' });
+  wire(cap, { uid: 'cap', port: 'out-usb-1' }, { uid: 'nb', port: 'in-usb-1' });
+  wire(cap, { uid: 'nb', port: 'out-rj45-1' }, { uid: 'net', port: 'in-rj45-1' });
+  const air = onAir(CATALOG, cap);
+  for (const uid of ['cam', 'cap', 'nb']) assert.ok(air.has(uid), `${uid} deveria estar no ar pela captura SDI → USB`);
+});
+
+test('negativo: gravador de áudio não substitui o gravador do programa', () => {
+  const b = BRIEFINGS.find((x) => x.id === 'f8-camara');
+  const state = REFERENCES[b.id]();
+  const rec = state.devices.find((d) => d.type === 'gravador-sdi');
+  state.devices = state.devices.filter((d) => d.uid !== rec.uid);
+  state.cables = state.cables.filter((c) => c.from.uid !== rec.uid && c.to.uid !== rec.uid);
+  const free = (uid, dir, type) => {
+    const d = state.devices.find((x) => x.uid === uid);
+    return CATALOG[d.type].ports.find((p) => p.dir === dir && p.type === type
+      && !state.cables.some((c) => (c.from.uid === uid && c.from.port === p.id) || (c.to.uid === uid && c.to.port === p.id)));
+  };
+  const mesa = state.devices.find((d) => d.type === 'mesa-som');
+  const regua = state.devices.find((d) => d.type === 'regua');
+  const out = free(mesa.uid, 'out', 'xlr'), ac = free(regua.uid, 'out', 'ac');
+  assert.ok(out && ac, 'a referência precisa deixar uma saída XLR e uma tomada livres');
+  state.devices.push({ uid: 'aud#99', type: 'gravador-audio' });
+  state.cables.push({ id: 'aud-xlr', from: { uid: mesa.uid, port: out.id }, to: { uid: 'aud#99', port: 'in-xlr-1' }, type: 'xlr' });
+  state.cables.push({ id: 'aud-ac', from: { uid: regua.uid, port: ac.id }, to: { uid: 'aud#99', port: 'in-ac-1' }, type: 'ac' });
+  assert.equal(computeActive(CATALOG, state).get('aud#99'), true, 'o gravador de áudio está ligado');
+  assert.equal(evaluate(CATALOG, state, b).reqs.find((r) => r.id === 'rec').ok, false, 'gravar áudio não é gravar o programa de vídeo');
 });

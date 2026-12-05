@@ -193,6 +193,20 @@ export const EQUIPMENT = [
   { id: 'coordenador', cat: 'Suporte e equipe', icon: 'person', img: 'equipe/operador', name: 'Coordenador técnico (diária)', price: 700, roles: ['coordinator'],
     desc: 'Comanda a equipe e fala com o cliente. Em produção grande, alguém precisa tomar decisão sem parar o evento.', ports: [] },
 
+  // --- Lote de homologação P1-001: distribuição de sinal e captura ---
+  // Cada item adiciona uma combinação de portas que ainda não existia, sem substituir função antiga.
+  { id: 'dist-audio', cat: 'Áudio', icon: 'conv', img: 'audio/distribuidor-audio', name: 'Distribuidor de áudio 1 → 4', price: 70, roles: [],
+    desc: 'Copia uma saída XLR para até quatro destinos ao mesmo tempo, como mesa do PA, transmissão, gravador e retorno. Uma saída só liga num lugar; para o mesmo áudio em vários, distribua.', ports: [...P('in', 'xlr'), ...P('out', 'xlr', 4), ...AC] },
+  { id: 'gravador-audio', cat: 'Áudio', icon: 'card', img: 'audio/gravador-audio-rack', name: 'Gravador de áudio 2 canais', price: 180, roles: ['audio-recorder'],
+    desc: 'Grava a mixagem em cartão ou SSD, fora do caminho da transmissão. Se a live cair, o áudio do evento continua salvo para conferência e backup.', ports: [...P('in', 'xlr', 2), ...AC] },
+
+  { id: 'da-sdi', cat: 'Vídeo', icon: 'conv', img: 'hdmi/distribuidor-hdmi', name: 'Distribuidor SDI 1 → 4', price: 110, roles: [],
+    desc: 'Copia uma saída SDI para até quatro destinos de uma vez: corte, monitor, gravador e retorno. Uma saída de câmera só liga num lugar; para o mesmo sinal em vários, distribua.', ports: [...P('in', 'sdi'), ...P('out', 'sdi', 4), ...AC] },
+  { id: 'monitor-campo', cat: 'Vídeo', icon: 'monitor', img: 'video/monitor-campo', name: 'Monitor de campo 7"', price: 80, roles: ['monitor'],
+    desc: 'Monitor pequeno preso na câmera para o operador ver o enquadramento. Funciona a pilha, então não precisa de tomada no meio do salão.', ports: [...P('in', 'hdmi'), ...P('in', 'pilha', 1, true)] },
+  { id: 'captura-sdi-usb', cat: 'Vídeo', icon: 'conv', img: 'video/captura-externa-usb', name: 'Captura SDI → USB', price: 90, roles: [],
+    desc: 'Transforma uma câmera SDI numa entrada USB para o notebook. Use quando o computador não tem slot PCIe para uma placa de captura.', ports: [...P('in', 'sdi'), ...P('out', 'usb')] },
+
   // Fixos do local (não aparecem no catálogo)
   { id: 'local-tomada', cat: 'Local', icon: 'outlet', img: 'energia/tomada-parede', name: 'Tomada do local', price: 0, roles: [], fixed: true,
     desc: 'O local libera só 3 tomadas perto da house mix.', ports: P('out', 'ac', 3) },

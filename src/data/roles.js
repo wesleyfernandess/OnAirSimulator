@@ -42,6 +42,7 @@ export const ROLES = {
   'pa-feed': 'Saída de áudio já mixada pela mesa do PA do local.',
   'pa-speaker': 'Caixa de som do PA para a plateia.',
   'stage-monitor': 'Caixa de retorno virada para o artista.',
+  'audio-recorder': 'Grava o áudio do programa em arquivo, como backup ou conferência.',
   // Estrutura, operação e suporte
   tripod: 'Tripé, pedestal, monopé ou gimbal que sustenta a câmera.',
   operator: 'Pessoa que opera o corte no dia.',
