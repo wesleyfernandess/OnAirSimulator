@@ -34,6 +34,8 @@ const I = {
   book:     '<path d="M12 6.5C10 4.9 7.6 4.5 4 4.5v13c3.6 0 6 .4 8 2 2-1.6 4.4-2 8-2v-13c-3.6 0-6 .4-8 2z"/><path d="M12 6.5v13"/><path d="M18 4.5v6l-2-1.4-2 1.4v-6"/>',
   // Academia: capelo de formatura (modo treino).
   academy:  '<path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11.2V16c0 1.7 2.5 3 5.5 3s5.5-1.3 5.5-3v-4.8"/><path d="M21.5 9v5"/>',
+  // Sandbox: caixa de ferramentas aberta (modo livre).
+  sandbox:  '<path d="M3 8.5 5 4h14l2 4.5"/><rect x="3" y="8.5" width="18" height="11" rx="2"/><path d="M9.5 8.5V6h5v2.5"/><path d="M3 13h18"/>',
   mail:     '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/>',
   // GitHub genérico: chave de código (sem logotipo de marca).
   code:     '<path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 5l-3 14"/>',

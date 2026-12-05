@@ -5,9 +5,11 @@ import { BRIEFINGS, UPCOMING, DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/b
 import { REFERENCES } from '../data/solutions.js';
 import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
 import { exerciseById, exerciseIndex, nextExercise, freshAcademyState, evaluateAcademy } from '../data/academy.js';
+import { SANDBOX, freshSandboxState, evaluateSandbox } from '../data/sandbox.js';
 import { icon, starIcon } from './icons.js';
 import { openEncyclopedia, closeEncyclopedia, encyclopediaOpen } from './encyclopedia.js';
 import { openAcademy, closeAcademy, academyOpen, recordAttempt, recordSuccess } from './academy.js';
+import { openSandbox, closeSandbox, sandboxOpen } from './sandbox.js';
 import { routeCables, roundedPath } from './route.js';
 
 // Ícone ilustrado quando existe; senão, o ícone de traço.
@@ -66,6 +68,11 @@ let P = phaseNow();
 let A = null;
 const academyBenchKey = (id) => `onair-academia-bancada-${id}`;
 
+// Modo Sandbox: bancada livre, sem briefing, verba ou estrelas. Nunca aplica resultado na carreira.
+// A bancada do sandbox tem chave própria e não sobrescreve a bancada da fase.
+let SB = false;
+const SANDBOX_KEY = 'onair-sandbox-bancada-v1';
+
 // Bancada nova: equipamentos fixos do local (briefing.venue) em grade a partir do canto superior esquerdo,
 // para caberem na área visível da bancada mesmo com 4 fixos: 2 colunas quando a bancada visível comporta
 // (24 + 230 + 210 + margem), senão 1 coluna (celular). A altura da linha considera o número de portas do card.
@@ -87,7 +94,7 @@ const freshPhase = () => {
   return { seq: venue.length, mistakes: 0, mistakeLog: [], cables: [], devices };
 };
 // A bancada da Academia vem do exercício (equipamentos e cabos iniciais), nunca do briefing.
-const fresh = () => (A ? freshAcademyState(A) : freshPhase());
+const fresh = () => (SB ? freshSandboxState(CATALOG) : A ? freshAcademyState(A) : freshPhase());
 let S = fresh(), seen = false;
 function loadBench() {
   S = fresh(); seen = false;
@@ -108,6 +115,7 @@ P = phaseNow();
 const save = () => {
   try {
     if (A) localStorage.setItem(academyBenchKey(A.id), JSON.stringify({ state: S }));
+    else if (SB) localStorage.setItem(SANDBOX_KEY, JSON.stringify({ state: S }));
     else localStorage.setItem(benchKey(F.id), JSON.stringify({ state: S, seen, difficulty: D }));
   } catch {}
 };
@@ -150,6 +158,50 @@ function exitAcademy({ quiet = false } = {}) {
   phaseHeader(); render(); stage.scrollTo(0, 0);
   if (!quiet) toast(`${F.title} na bancada.`);
 }
+
+/* ---------- Sandbox (modo livre) ---------- */
+// A bancada do sandbox é independente: chave própria, sem verba, estrelas ou carreira.
+// Entrar guarda a bancada atual (fase ou exercício) para devolvê-la inteira na saída.
+function loadSandbox() {
+  S = freshSandboxState(CATALOG);
+  try {
+    const raw = JSON.parse(localStorage.getItem(SANDBOX_KEY));
+    if (raw?.state?.devices?.length) S = raw.state;
+  } catch {}
+  if (!Number.isFinite(S.mistakes)) S.mistakes = 0;
+  if (!Array.isArray(S.mistakeLog)) S.mistakeLog = [];
+  // Pseudo-fase só para a bancada: sem requisitos, verba, estrelas nem tolerância de carreira.
+  // Nunca é avaliada por evaluate()/stars(); o diagnóstico do sandbox é outro (evaluateSandbox).
+  P = { id: SANDBOX.id, title: SANDBOX.title, requirements: [], budget: null, stars: { mistakes: 0, efficiency: 1 } };
+}
+function enterSandbox() {
+  if (SB) return;
+  save(); // guarda a bancada atual antes de trocar de modo
+  if (A) exitAcademy({ quiet: true });
+  SB = true;
+  loadSandbox();
+  pending = null; drag = null; wire = null; tempSvg.innerHTML = '';
+  hideToast(); clearHint(); clearTest();
+  document.documentElement.classList.add('sandbox');
+  $('sideLead').textContent = 'Modo livre: monte com o catálogo inteiro. O checklist é só um diagnóstico e nada aqui vale XP, dinheiro ou estrela.';
+  $('bTest').querySelector('.full').textContent = 'Testar montagem';
+  phaseHeader(); render(); stage.scrollTo(0, 0);
+  save();
+  toast('Sandbox: bancada livre.');
+}
+function exitSandbox({ quiet = false } = {}) {
+  if (!SB) return;
+  save(); // guarda a montagem livre na chave do sandbox
+  SB = false;
+  document.documentElement.classList.remove('sandbox');
+  $('sideLead').textContent = 'Atualiza enquanto você monta. Teste a transmissão quando achar que está pronto.';
+  $('bTest').querySelector('.full').textContent = 'Testar transmissão';
+  pending = null; drag = null; wire = null; tempSvg.innerHTML = '';
+  hideToast(); clearHint(); clearTest();
+  loadBench(); // volta a fase, a dificuldade e a bancada salva da campanha
+  phaseHeader(); render(); stage.scrollTo(0, 0);
+  if (!quiet) toast(`${F.title} na bancada.`);
+}
 function careerBtn() {
   const lv = levelFor(C.xp).level;
   const n = cardsOf(C);
@@ -161,6 +213,14 @@ const starRow = (n, size, cls = 'stars') => `<div class="${cls}" role="img" aria
 
 /* ---------- catálogo ---------- */
 function phaseHeader() {
+  if (SB) {
+    $('phase').innerHTML = `${esc(SANDBOX.title)} <b class="dchip">Livre</b>`;
+    $('phaseNo').textContent = 'SB';
+    if ($('bDiff')) $('bDiff').disabled = true;
+    $('bFases').setAttribute('aria-label', `Fases (Sandbox aberto: ${SANDBOX.title})`);
+    $('bFases').title = 'Sair do Sandbox e escolher uma fase';
+    return;
+  }
   if (A) {
     $('phase').innerHTML = `${esc(A.title)} <b class="dchip">Treino</b>`;
     $('phaseNo').textContent = `A${exerciseIndex(A.id) + 1}`;
@@ -185,6 +245,9 @@ $('bEncy').onclick = openEncyclopedia;
 // Academia: exercícios curtos na mesma bancada. Não mexe em verba, XP ou cartas da campanha.
 $('bAcademy').querySelector('.ic').innerHTML = icon('academy', 18);
 $('bAcademy').onclick = () => openAcademy({ currentId: A?.id || null, onStart: enterAcademy, onExit: A ? exitAcademy : null });
+// Sandbox: bancada livre na mesma interface, com chave de save própria. Nunca toca XP, dinheiro, cartas ou fases.
+$('bSandbox').querySelector('.ic').innerHTML = icon('sandbox', 18);
+$('bSandbox').onclick = () => openSandbox({ active: SB, onStart: enterSandbox, onExit: exitSandbox });
 // Busca local do catálogo: filtra por nome, descrição e categoria, sem acento e sem caixa.
 // O catálogo cresceu para 77 itens; a lista completa continua igual, só ganhou um filtro.
 const catAll = EQUIPMENT.filter((e) => !e.fixed);
@@ -209,7 +272,7 @@ $('legend').innerHTML = Object.entries(PORTS).map(([k, p]) => `<span style="--c:
 $('bDiff').innerHTML = DIFFICULTIES.map((d) => `<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('');
 $('bDiff').value = D;
 $('bDiff').addEventListener('change', (e) => {
-  if (A) return;
+  if (A || SB) return;
   D = e.target.value;
   P = phaseNow();
   save();
@@ -290,7 +353,7 @@ function portHtml(d, p, conn) {
   return `<div class="port ${p.dir}${conn.has(p.id) ? ' on' : ''}" tabindex="0" data-uid="${esc(d.uid)}" data-port="${p.id}" data-type="${p.type}" data-dir="${p.dir}" style="--c:${t.color}" title="${esc(t.cable + ': ' + t.desc)}"><i></i><span>${esc(p.label)}${p.req ? '' : ''}</span></div>`;
 }
 function render() {
-  const ev = A ? evaluateAcademy(CATALOG, S, A) : evaluate(CATALOG, S, P); lastEval = ev;
+  const ev = SB ? evaluateSandbox(CATALOG, S) : A ? evaluateAcademy(CATALOG, S, A) : evaluate(CATALOG, S, P); lastEval = ev;
   board.querySelectorAll('.dev').forEach((el) => el.remove());
   const frag = document.createDocumentFragment();
   for (const d of S.devices) {
@@ -744,6 +807,16 @@ $('bReset').onclick = () => {
 /* ---------- teste de transmissão ---------- */
 function clearTest() { if (flowing.size) { flowing = new Set(); } board.querySelectorAll('.dev.air').forEach((el) => el.classList.remove('air')); }
 $('bTest').onclick = () => {
+  if (SB) {
+    const ev = evaluateSandbox(CATALOG, S);
+    flowing = new Set(liveCables(S, ev.air).map((c) => c.id));
+    render();
+    board.querySelectorAll('.dev').forEach((el) => el.classList.toggle('air', ev.air.has(el.dataset.uid)));
+    const net = S.devices.find((d) => d.type === 'local-internet');
+    if (net) stage.scrollTo({ left: Math.max(0, net.x - stage.clientWidth + 260), top: Math.max(0, net.y - 40), behavior: 'smooth' });
+    setTimeout(() => showSandboxResult(ev), 600);
+    return;
+  }
   if (A) {
     const ev = evaluateAcademy(CATALOG, S, A);
     recordAttempt(A.id);
@@ -783,6 +856,22 @@ function showAcademyResult(ev) {
   if ($('aRetry')) $('aRetry').onclick = () => $('result').classList.remove('show');
   if ($('aLeave')) $('aLeave').onclick = () => { $('result').classList.remove('show'); exitAcademy(); };
   $('aRetry').focus();
+}
+// Resultado do Sandbox: só diagnóstico. Sem estrelas, verba, XP, cartas ou gravação na carreira.
+function showSandboxResult(ev) {
+  const b = bill(CATALOG, S), ok = ev.allOk;
+  const rows = ev.reqs.map((r) => `<li class="${r.ok ? 'ok' : ''}">${r.ok ? icon('check', 20) : starIcon(false, 20)}<div><b>${esc(r.label)}${r.detail ? ` (${esc(r.detail)})` : ''}</b>${r.hint && !r.ok ? `<span>${esc(r.hint)}</span>` : ''}</div></li>`).join('');
+  $('resBody').innerHTML = `<p class="cl">Sandbox · bancada livre</p>
+  <h2 id="rT" class="big ${ok ? '' : 'no'}">${ok ? 'Sinal chegando na internet' : 'Diagnóstico da bancada'}</h2>
+  <p>${ok ? 'Toda fonte ligada encontrou caminho até o ponto de internet. A montagem funcionaria como na campanha.' : 'Ainda falta um passo para o sinal chegar na internet. O checklist mostra o que ajustar, e nada aqui vale nota.'}</p>
+  <ul class="why">${rows}</ul>
+  <p class="small muted">Modo livre: nada aqui gera XP, dinheiro, estrelas ou cartas. A campanha continua exatamente como estava.</p>
+  <div class="cmp"><div><span>Custo da bancada</span><b>${money(b.total)}</b><span>${b.items} ${b.items === 1 ? 'item' : 'itens'}</span></div></div>
+  <div class="acts"><button class="btn go" id="sCloseRes">Continuar montando</button><button class="btn" id="sToCampaign">Sair para a campanha</button></div>`;
+  showModal('result');
+  $('sCloseRes').onclick = () => $('result').classList.remove('show');
+  $('sToCampaign').onclick = () => { $('result').classList.remove('show'); exitSandbox(); };
+  $('sCloseRes').focus();
 }
 // Bloco do resultado com os encaixes recusados (recolhível). Aberto quando passou da tolerância.
 function mistBlock(open) {
@@ -956,6 +1045,7 @@ $('fasesBody').addEventListener('click', (e) => {
   if (!b) return;
   confirmWipe = false; $('fases').classList.remove('show');
   if (A) exitAcademy({ quiet: true });
+  if (SB) exitSandbox({ quiet: true });
   if (chosen && b.dataset.play === F.id) { $('bFases').focus(); return; }
   loadPhase(b.dataset.play);
 });
@@ -967,6 +1057,7 @@ function loadPhase(id, { brief = true } = {}) {
   const b = BRIEFINGS.find((x) => x.id === id);
   if (!b || !unlocked(b)) return;
   if (A) exitAcademy({ quiet: true });
+  if (SB) exitSandbox({ quiet: true });
   if (chosen) save();
   F = b; REF = refBill(F); chosen = true;
   try { localStorage.setItem(PHASE_KEY, F.id); } catch {}
@@ -984,14 +1075,15 @@ const REPORT_MAIL = document.querySelector('meta[name="onair-report-mail"]')?.co
 const ISSUE_URL = document.querySelector('meta[name="onair-report-issue"]')?.content.trim() || '';
 // Relatório técnico, sem nada pessoal: fase, nível, bancada, requisitos falhando, erros, navegador, tela, data.
 function reportText() {
-  const ev = evaluate(CATALOG, S, P), fails = ev.reqs.filter((r) => !r.ok).map((r) => r.label ?? r.id);
+  const ev = SB ? evaluateSandbox(CATALOG, S) : evaluate(CATALOG, S, P), fails = ev.reqs.filter((r) => !r.ok).map((r) => r.label ?? r.id);
   return ['O que aconteceu:', '', '', '', '---', 'Dados técnicos (sem dados pessoais)',
-    `Fase: ${F.title} (${F.id})`,
+    `Modo: ${SB ? 'Sandbox (bancada livre)' : A ? `Academia (${A.id})` : `Campanha (${F.id})`}`,
+    `Fase: ${SB ? 'Sandbox' : A ? A.title : `${F.title} (${F.id})`}`,
     `Nível: ${level()}`,
     `Equipamentos na bancada: ${S.devices.length}`,
     `Cabos: ${S.cables.length}`,
     `Requisitos falhando: ${fails.length ? fails.join('; ') : 'nenhum'}`,
-    `Erros de conexão: ${S.mistakes || 0} (a fase tolera ${tolerance()})`,
+    `Erros de conexão: ${S.mistakes || 0} (${SB ? 'modo livre, sem tolerância' : `a fase tolera ${tolerance()}`})`,
     `Cartas de ajuda: ${cardsOf(C)}`,
     `Navegador: ${navigator.userAgent}`,
     `Tela: ${innerWidth}×${innerHeight} (densidade ${devicePixelRatio || 1})`,
@@ -1062,6 +1154,7 @@ $('report').addEventListener('click', (e) => { if (e.target === $('report')) clo
 
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
+  if (sandboxOpen()) { closeSandbox(); return; }
   if (academyOpen()) { closeAcademy(); return; }
   if (encyclopediaOpen()) { closeEncyclopedia(); return; }
   if ($('report').classList.contains('show')) { closeReport(); return; }

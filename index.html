@@ -127,8 +127,8 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 .catency:hover{border-color:var(--amb);color:var(--amb)}
 .catency .ic{display:inline-flex;color:var(--amb)}
 /* Academia e Enciclopédia na mesma linha, logo abaixo da busca. */
-.catlinks{display:flex;gap:6px;margin-top:6px}
-.catlinks .catency{margin-top:0;flex:1;min-width:0}
+.catlinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.catlinks .catency{margin-top:0;flex:1 1 92px;min-width:0}
 .catlinks .catency span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .catEmpty{font-size:13px;color:var(--mute);padding:10px 0}
 .item{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:2px 8px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:6px;font-family:Barlow,sans-serif}
@@ -169,7 +169,7 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 <div class="wrap">
   <aside class="pane pane-l" id="paneCat" aria-label="Catálogo de equipamentos">
     <div class="phd"><h2>Catálogo</h2><button class="ptog" id="tCat" aria-controls="cat" aria-expanded="true"><span class="ic"></span><span class="lbl"></span></button></div>
-    <div class="catsearch"><input id="catQ" type="search" placeholder="Buscar equipamento…" aria-label="Buscar equipamento no catálogo" autocomplete="off"><span class="ccount" id="catCount" aria-live="polite"></span><div class="catlinks"><button class="catency" id="bAcademy" type="button" aria-haspopup="dialog" title="Academia: exercícios curtos de montagem na mesma bancada"><span class="ic"></span><span>Academia</span></button><button class="catency" id="bEncy" type="button" aria-haspopup="dialog" title="Enciclopédia de equipamentos: portas, cabos e papéis (mesmo catálogo)"><span class="ic"></span><span>Enciclopédia</span></button></div></div>
+    <div class="catsearch"><input id="catQ" type="search" placeholder="Buscar equipamento…" aria-label="Buscar equipamento no catálogo" autocomplete="off"><span class="ccount" id="catCount" aria-live="polite"></span><div class="catlinks"><button class="catency" id="bAcademy" type="button" aria-haspopup="dialog" title="Academia: exercícios curtos de montagem na mesma bancada"><span class="ic"></span><span>Academia</span></button><button class="catency" id="bSandbox" type="button" aria-haspopup="dialog" title="Sandbox: bancada livre para testar o catálogo inteiro sem mexer na carreira"><span class="ic"></span><span>Sandbox</span></button><button class="catency" id="bEncy" type="button" aria-haspopup="dialog" title="Enciclopédia de equipamentos: portas, cabos e papéis (mesmo catálogo)"><span class="ic"></span><span>Enciclopédia</span></button></div></div>
     <div class="pbody cat" id="cat"></div>
     <div class="rail" id="railCat" aria-hidden="true"><span class="vt">Catálogo</span></div>
   </aside>
@@ -490,6 +490,14 @@ html.academy #bBrief,html.academy .diffsel,html.academy .hcard,html.academy .mon
 .ac-foot{border-top:1px solid var(--line);padding-top:12px;position:sticky;bottom:0;background:var(--panel)}
 @media(max-width:640px){#academy .sheet{padding:14px;max-height:calc(100svh - 16px)}.ac-head h2{font-size:26px}.ac-card h3{font-size:21px}}
 </style>
+<style>
+/* Sandbox: bancada livre. A campanha e a Academia saem de cena; verba e custo continuam como diagnóstico. */
+html.sandbox #bBrief,html.sandbox .diffsel,html.sandbox .hcard,html.sandbox #mist{display:none}
+#sandbox{z-index:28;background:#000d}
+#sandbox .sheet{max-width:760px;padding:20px;display:flex;flex-direction:column;max-height:calc(100vh - 32px);max-height:calc(100svh - 32px)}
+#sandbox .ac-steps{margin-bottom:4px}
+@media(max-width:640px){#sandbox .sheet{padding:14px;max-height:calc(100svh - 16px)}#sandbox .ac-head h2{font-size:26px}}
+</style>
 <div class="modal" id="brief" role="dialog" aria-modal="true" aria-labelledby="bT"><div class="sheet" id="briefBody"></div></div>
 <div class="modal" id="result" role="dialog" aria-modal="true" aria-labelledby="rT"><div class="sheet" id="resBody"></div></div>
 <div class="modal" id="career" role="dialog" aria-modal="true" aria-labelledby="cT"><div class="sheet" id="careerBody"></div></div>
@@ -497,6 +505,7 @@ html.academy #bBrief,html.academy .diffsel,html.academy .hcard,html.academy .mon
 <div class="modal" id="report" role="dialog" aria-modal="true" aria-labelledby="rpT"><div class="sheet" id="reportBody" tabindex="-1"></div></div>
 <div class="modal" id="encyclopedia" role="dialog" aria-modal="true" aria-labelledby="eT"><div class="sheet" id="encyclopediaBody"></div></div>
 <div class="modal" id="academy" role="dialog" aria-modal="true" aria-labelledby="aT"><div class="sheet" id="academyBody"></div></div>
+<div class="modal" id="sandbox" role="dialog" aria-modal="true" aria-labelledby="sT"><div class="sheet" id="sandboxBody"></div></div>
 <div id="toast" role="status"><span id="tMsg"></span><button id="tAct"></button></div>
 
 <script type="module" src="src/ui/app.js"></script>
