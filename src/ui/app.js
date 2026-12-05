@@ -5,6 +5,7 @@ import { BRIEFINGS, UPCOMING } from '../data/briefings.js';
 import { REFERENCES } from '../data/solutions.js';
 import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem } from '../engine/graph.js';
 import { icon, starIcon } from './icons.js';
+import { routeCables, roundedPath } from './route.js';
 
 // Ícone ilustrado quando existe; senão, o ícone de traço.
 const art = (e, size) => e.img
@@ -100,7 +101,7 @@ $('bFases').querySelector('.ic').innerHTML = icon('phases', 22);
 phaseHeader();
 $('cat').innerHTML = CATEGORIES.map((c) => `<h3>${c}</h3>` + EQUIPMENT.filter((e) => e.cat === c).map((e) =>
   `<button class="item" data-add="${e.id}">${art(e, 56)}<b>${esc(e.name)} <em>${money(e.price)}</em></b><span>${esc(e.desc)}</span></button>`).join('')).join('');
-$('cat').addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (b) addDevice(b.dataset.add); });
+$('cat').addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (b && !eatClick) addDevice(b.dataset.add); });
 $('legend').innerHTML = Object.entries(PORTS).map(([k, p]) => `<span style="--c:${p.color}"><i></i>${p.label}</span>`).join('');
 
 // Item novo: procura o primeiro espaço livre numa grade (passo 24 px) que não encoste em nenhum card,
@@ -109,31 +110,54 @@ $('legend').innerHTML = Object.entries(PORTS).map(([k, p]) => `<span style="--c:
 const BOARD_W = 2200, BOARD_H = 1500, GAP = 16, STEP = 24;
 const boardH = () => Math.max(BOARD_H, ...S.devices.map((d) => d.y + 400));
 function fitBoard() { board.style.height = boardH() + 'px'; }
+const boxesOf = (skip) => [...board.querySelectorAll('.dev')].filter((el) => el.dataset.uid !== skip)
+  .map((el) => [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight]);
+const fits = (boxes, h) => (x, y) => !boxes.some(([bx, by, bw, bh]) => x < bx + bw + GAP && x + CARD_W + GAP > bx && y < by + bh + GAP && y + h + GAP > by);
 function freeSpot(h, skip) {
-  const boxes = [...board.querySelectorAll('.dev')].filter((el) => el.dataset.uid !== skip)
-    .map((el) => [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight]);
+  const free = fits(boxesOf(skip), h);
   const vw = stage.clientWidth || innerWidth;
   const x0 = Math.max(STEP, Math.floor(stage.scrollLeft / STEP) * STEP);
   const xMax = Math.max(x0, Math.min(BOARD_W - CARD_W - GAP, stage.scrollLeft + vw - CARD_W - GAP));
   const y0 = Math.max(STEP, Math.floor(stage.scrollTop / STEP) * STEP);
-  const free = (x, y) => !boxes.some(([bx, by, bw, bh]) => x < bx + bw + GAP && x + CARD_W + GAP > bx && y < by + bh + GAP && y + h + GAP > by);
   for (let y = y0; ; y += STEP)
     for (let x = x0; x <= xMax; x += STEP) if (free(x, y)) return [x, y];
 }
-function addDevice(type) {
+// Item solto num ponto da bancada: fica ali se couber; senão vai para o espaço livre mais próximo
+// (anéis de passo STEP em volta do ponto). Se nada couber por perto, cai no freeSpot.
+const clampX = (x) => Math.max(0, Math.min(BOARD_W - CARD_W, x));
+function nearSpot(x, y, h, skip) {
+  x = clampX(Math.round(x)); y = Math.max(0, Math.round(y));
+  const free = fits(boxesOf(skip), h);
+  if (free(x, y)) return [x, y];
+  let best = null, bd = Infinity;
+  for (let r = 1; r <= 40 && r * STEP < bd; r++)
+    for (let i = -r; i <= r; i++) for (const [dx, dy] of [[i, -r], [i, r], [-r, i], [r, i]]) {
+      const cx = x + dx * STEP, cy = y + dy * STEP;
+      if (cx < 0 || cx > BOARD_W - CARD_W || cy < 0) continue;
+      const dd = Math.hypot(cx - x, cy - y);
+      if (dd < bd && free(cx, cy)) { bd = dd; best = [cx, cy]; }
+    }
+  return best || freeSpot(h, skip);
+}
+const estH = (type) => {
   const ports = CATALOG[type].ports;
-  const rows = Math.max(ports.filter((p) => p.dir === 'in').length, ports.filter((p) => p.dir === 'out').length);
+  return 60 + Math.max(1, Math.max(ports.filter((p) => p.dir === 'in').length, ports.filter((p) => p.dir === 'out').length)) * 34;
+};
+// `at` = [x, y] na bancada (item arrastado do catálogo); sem `at`, procura o primeiro espaço livre visível.
+function addDevice(type, at) {
   const d = { uid: `${type}#${++S.seq}`, type };
-  [d.x, d.y] = freeSpot(60 + Math.max(1, rows) * 34);
+  [d.x, d.y] = at ? nearSpot(at[0], at[1], estH(type)) : freeSpot(estH(type));
   S.devices.push(d);
   clearTest(); render();
   // Confere com a altura real do card (aviso de energia, nomes longos) e reposiciona se encostou em outro.
   const el = board.querySelector(`.dev[data-uid="${CSS.escape(d.uid)}"]`);
   if (el) {
-    const [x, y] = freeSpot(el.offsetHeight, d.uid);
     const clash = [...board.querySelectorAll('.dev')].some((o) => o !== el && d.x < o.offsetLeft + o.offsetWidth + GAP && d.x + el.offsetWidth + GAP > o.offsetLeft && d.y < o.offsetTop + o.offsetHeight + GAP && d.y + el.offsetHeight + GAP > o.offsetTop);
-    if (clash) { d.x = x; d.y = y; el.style.left = x + 'px'; el.style.top = y + 'px'; fitBoard(); drawWires(); save(); }
-    if (d.y + el.offsetHeight > stage.scrollTop + stage.clientHeight || d.y < stage.scrollTop)
+    if (clash) {
+      const [x, y] = at ? nearSpot(d.x, d.y, el.offsetHeight, d.uid) : freeSpot(el.offsetHeight, d.uid);
+      d.x = x; d.y = y; el.style.left = x + 'px'; el.style.top = y + 'px'; fitBoard(); drawWires(); save();
+    }
+    if (!at && (d.y + el.offsetHeight > stage.scrollTop + stage.clientHeight || d.y < stage.scrollTop))
       stage.scrollTo({ top: Math.max(0, d.y - 24), behavior: 'smooth' });
   }
   toast(`${CATALOG[type].name} na bancada.`);
@@ -180,12 +204,28 @@ function dotPos(uid, port) {
 }
 const curve = ([x1, y1], [x2, y2]) => { const dx = Math.max(50, Math.abs(x2 - x1) / 2); return `M${x1} ${y1}C${x1 + dx} ${y1},${x2 - dx} ${y2},${x2} ${y2}`; };
 let flowing = new Set();
-function drawWires() {
-  wiresSvg.innerHTML = S.cables.map((c) => {
+// Cabos contornando os cards (route.js): a saída (from) fica na direita do card, a entrada (to) na esquerda.
+// Recalcula tudo a cada desenho, menos durante o arrasto de um card (`dragUid`): aí os cabos desse card
+// viram curva (fluido) e os outros mantêm a última rota; no fim do arrasto, recalcula.
+// Sem rota (caso degenerado), o cabo cai para a curva.
+let routes = new Map();
+function drawWires(dragUid) {
+  const ends = new Map();
+  for (const c of S.cables) {
     const a = dotPos(c.from.uid, c.from.port), b = dotPos(c.to.uid, c.to.port);
-    if (!a || !b) return '';
+    if (a && b) ends.set(c.id, [a, b]);
+  }
+  if (!dragUid) {
+    const boxes = [...board.querySelectorAll('.dev')].map((el) => ({ id: el.dataset.uid, x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }));
+    const list = [...ends].map(([id, [a, b]]) => ({ id, a: { x: a[0], y: a[1], side: 'right' }, b: { x: b[0], y: b[1], side: 'left' } }));
+    try { routes = routeCables(boxes, list); } catch { routes = new Map(); }
+  }
+  wiresSvg.innerHTML = S.cables.map((c) => {
+    const e = ends.get(c.id);
+    if (!e) return '';
+    const [a, b] = e, pts = dragUid && (c.from.uid === dragUid || c.to.uid === dragUid) ? null : routes.get(c.id);
     const col = PORTS[c.type].color;
-    return `<path d="${curve(a, b)}" stroke="${col}" style="color:${col}" class="${c.type === 'rf' ? 'rf' : ''}${flowing.has(c.id) ? ' flow' : ''}" data-cable="${esc(c.id)}"><title>${esc(PORTS[c.type].cable)} · toque para tirar</title></path>`;
+    return `<path d="${pts ? roundedPath(pts) : curve(a, b)}" stroke="${col}" style="color:${col}" class="${c.type === 'rf' ? 'rf' : ''}${flowing.has(c.id) ? ' flow' : ''}" data-cable="${esc(c.id)}"><title>${esc(PORTS[c.type].cable)} · toque para tirar</title></path>`;
   }).join('');
 }
 function panel(ev) {
@@ -433,7 +473,7 @@ board.addEventListener('pointerdown', (e) => {
 addEventListener('pointermove', (e) => {
   if (drag) {
     drag.d.x = Math.max(0, Math.min(2000, e.clientX - drag.ox)); drag.d.y = Math.max(0, Math.min(board.offsetHeight - 80, e.clientY - drag.oy));
-    drag.el.style.left = drag.d.x + 'px'; drag.el.style.top = drag.d.y + 'px'; drawWires();
+    drag.el.style.left = drag.d.x + 'px'; drag.el.style.top = drag.d.y + 'px'; drawWires(drag.d.uid);
   } else if (wire) {
     if (Math.hypot(e.clientX - wire.sx, e.clientY - wire.sy) > 6) wire.moved = true;
     const b = board.getBoundingClientRect(), end = [e.clientX - b.left, e.clientY - b.top];
@@ -441,10 +481,10 @@ addEventListener('pointermove', (e) => {
     tempSvg.innerHTML = `<path d="${curve(a, z)}" fill="none" stroke="${PORTS[wire.ref.type].color}" stroke-width="4" stroke-dasharray="8 6" stroke-linecap="round"/>`;
   }
 });
-function endDrag() { if (!drag) return; drag.el.style.zIndex = ''; drag.el.querySelector('.hd').style.cursor = ''; drag = null; save(); }
+function endDrag() { if (!drag) return; drag.el.style.zIndex = ''; drag.el.querySelector('.hd').style.cursor = ''; drag = null; drawWires(); save(); }
 // O navegador cancelou o ponteiro (drag nativo, gesto do sistema, janela perdeu o foco): encerra arrasto e cabo sem ligar nada.
 function cancelPointer() {
-  endDrag();
+  endDrag(); endCatDrag(false);
   if (wire) { wire = null; tempSvg.innerHTML = ''; if (!pending) markCompat(null); }
 }
 addEventListener('pointercancel', cancelPointer);
@@ -478,6 +518,80 @@ board.addEventListener('keydown', (e) => {
   }
   if (e.key === 'Escape') { pending = null; markCompat(null); hidePendingToast(); }
 });
+
+/* ---------- arrastar do catálogo para a bancada ---------- */
+// Pointer Events (sem drag nativo). Mouse e caneta: arrasta depois de mover alguns px. Toque: só depois de segurar
+// HOLD_MS parado, para não brigar com a rolagem do catálogo. Fantasma segue o ponteiro; o contorno na bancada mostra
+// onde o card vai cair (canto superior esquerdo sob o ponteiro, empurrado para o espaço livre mais próximo).
+// Soltar fora da bancada (ou Esc) cancela. Clique/toque simples e Enter/Espaço continuam adicionando no espaço livre.
+const HOLD_MS = 250, DRAG_PX = 6, SCROLL_PX = 10;
+let cdrag = null, eatClick = false;
+const catEl = $('cat');
+catEl.addEventListener('pointerdown', (e) => {
+  const it = e.target.closest('[data-add]');
+  if (!it || e.button > 0 || cdrag) return;
+  cdrag = { type: it.dataset.add, id: e.pointerId, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch', live: false, timer: 0, spot: null };
+  if (cdrag.touch) cdrag.timer = setTimeout(() => { if (cdrag && !cdrag.live) startCatDrag(); }, HOLD_MS);
+});
+// Durante o arrasto por toque, o dedo não rola a página nem o catálogo.
+catEl.addEventListener('touchmove', (e) => { if (cdrag?.live) e.preventDefault(); }, { passive: false });
+catEl.addEventListener('contextmenu', (e) => { if (cdrag) e.preventDefault(); });
+function startCatDrag() {
+  const e = CATALOG[cdrag.type];
+  cdrag.live = true;
+  const g = document.createElement('div');
+  g.className = 'dev ghost'; g.setAttribute('aria-hidden', 'true');
+  g.innerHTML = `<div class="hd">${art(e, 34)}<b>${esc(e.name)}</b></div>`;
+  const o = document.createElement('div');
+  o.className = 'drop'; o.hidden = true; o.style.height = estH(cdrag.type) + 'px';
+  document.body.append(g); board.append(o);
+  cdrag.ghost = g; cdrag.outline = o;
+  document.documentElement.classList.add('cat-dragging');
+  moveCatDrag(cdrag.x, cdrag.y);
+}
+function overStage(x, y) {
+  const r = stage.getBoundingClientRect();
+  if (x < r.left || x > r.right || y < r.top || y > r.bottom) return false;
+  return !!document.elementFromPoint(x, y)?.closest('#stage');
+}
+function moveCatDrag(x, y) {
+  const c = cdrag;
+  c.ghost.style.transform = `translate(${x}px,${y}px)`;
+  if (!overStage(x, y)) { c.spot = null; c.outline.hidden = true; return; }
+  const b = board.getBoundingClientRect();
+  c.spot = nearSpot(x - b.left, y - b.top, estH(c.type));
+  c.outline.hidden = false;
+  c.outline.style.left = c.spot[0] + 'px'; c.outline.style.top = c.spot[1] + 'px';
+}
+function endCatDrag(drop) {
+  const c = cdrag;
+  if (!c) return;
+  cdrag = null; clearTimeout(c.timer);
+  if (!c.live) return;
+  c.ghost.remove(); c.outline.remove();
+  document.documentElement.classList.remove('cat-dragging');
+  // O clique que vem logo depois do arrasto não adiciona outro item.
+  eatClick = true; setTimeout(() => { eatClick = false; }, 0);
+  if (drop && c.spot) {
+    const b = board.getBoundingClientRect();
+    addDevice(c.type, [clampX(c.x - b.left), Math.max(0, c.y - b.top)]);
+  }
+}
+addEventListener('pointermove', (e) => {
+  const c = cdrag;
+  if (!c || e.pointerId !== c.id) return;
+  c.x = e.clientX; c.y = e.clientY;
+  const dist = Math.hypot(c.x - c.sx, c.y - c.sy);
+  if (!c.live) {
+    if (c.touch) { if (dist > SCROLL_PX) endCatDrag(false); } // mexeu antes de segurar: é rolagem
+    else if (dist > DRAG_PX) startCatDrag();
+    return;
+  }
+  e.preventDefault();
+  moveCatDrag(c.x, c.y);
+});
+addEventListener('pointerup', (e) => { if (cdrag && e.pointerId === cdrag.id) endCatDrag(true); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && cdrag?.live) { e.stopImmediatePropagation(); endCatDrag(false); } }, true);
 
 /* ---------- toast ---------- */
 let tTimer = 0, tPending = false;
@@ -801,9 +915,9 @@ addEventListener('keydown', (e) => {
   if ($('career').classList.contains('show')) closeCareer();
   $('result').classList.remove('show'); if (seen) $('brief').classList.remove('show');
 });
-addEventListener('resize', drawWires);
+addEventListener('resize', redrawSoon);
 
 render();
 if (!chosen) openFases();
 else if (!seen) openBrief();
-document.fonts?.ready.then(drawWires);
+document.fonts?.ready.then(() => drawWires());
