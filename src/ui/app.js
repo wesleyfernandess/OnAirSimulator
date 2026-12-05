@@ -767,6 +767,10 @@ function logMistake(a, b, msg) {
 // O contador de estrelas continua sendo só S.mistakes/logMistake; isto é apoio didático.
 const recentErrors = [];
 const errorTries = new Map();
+// Exposto só para inspeção/QA: cópia dos últimos 5 erros, sem persistir no save.
+if (typeof window !== 'undefined' && window.OnAirBench) {
+  Object.defineProperty(window.OnAirBench, 'lastErrors', { get: () => recentErrors.slice(), configurable: true });
+}
 
 const errorSide = (ref) => {
   const device = S.devices.find((x) => x.uid === ref.uid);

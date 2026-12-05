@@ -211,9 +211,13 @@ with sync_playwright() as p:
           suggestion)
     check('dica longa explica o padrão técnico', 'padrões diferentes' in page.inner_text('#cpLong'))
     check('últimos erros guarda as duas tentativas', page.locator('#lastErrors li').count() == 2)
+    check('memória da bancada guarda os erros sem persistir', page.evaluate('window.OnAirBench.lastErrors.length') == 2)
     check('painel de erros tem título e contagem', 'Últimos erros (2)' in page.inner_text('#lastErrorsWrap'))
     check('erro não abre modal bloqueante', page.locator('.modal.show').count() == 0)
     page.screenshot(path=os.path.join(OUT, 'erro-longo.png'))
+    page.click('#lastErrorsWrap summary')
+    page.wait_for_timeout(200)
+    page.screenshot(path=os.path.join(OUT, 'ultimos-erros.png'))
     page.click('#cpClose')
     page.wait_for_timeout(120)
 
@@ -250,6 +254,13 @@ with sync_playwright() as p:
           and bar_box['x'] + bar_box['width'] <= 391, str(bar_box))
     check('mobile 390: todos os botões da barra visíveis', bool(buttons) and max(buttons) <= 390, str(buttons))
     check('mobile 390: rótulos de zona presentes', mp.locator('#zones .zone').count() == 3)
+    before_m = mp.evaluate('window.OnAirBench.state.devices.map(d => [d.x, d.y])')
+    mp.click('#bOrganize')
+    mp.wait_for_timeout(350)
+    after_m = mp.evaluate('window.OnAirBench.state.devices.map(d => [d.x, d.y])')
+    width_after_m = mp.evaluate('document.documentElement.scrollWidth')
+    check('mobile 390: Organizar funciona sem overflow', before_m != after_m and width_after_m <= 390,
+          f'scrollWidth={width_after_m}')
     mp.screenshot(path=os.path.join(OUT, 'mobile-390.png'))
 
     # Erro também no celular: painel não pode estourar a largura.

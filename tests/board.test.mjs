@@ -70,6 +70,7 @@ test('board: organizeLayout preserva ids, tipo e não mexe nos cabos', () => {
     assert.ok(Number.isFinite(d.x) && Number.isFinite(d.y));
     assert.ok(d.x >= 0 && d.x <= 1200 - CARD_W);
     assert.ok(d.y >= 0 && d.y <= 800);
+    assert.ok(d.y + 110 <= 800, 'card deve caber dentro da altura da bancada');
     assert.equal('cables' in d, false);
   }
   const cam = out.find((d) => d.uid === 'cam#1');
@@ -150,4 +151,21 @@ test('board: layoutStats devolve comprimento e cruzamentos finitos', () => {
   assert.ok(Number.isInteger(stats.intersections) && stats.intersections >= 0);
   assert.equal(stats.cables, 2);
   assert.deepEqual(layoutStats([], null), { length: 0, intersections: 0, cables: 0 });
+});
+
+test('board: layoutStats aproxima cruzamento entre cabos de equipamentos diferentes', () => {
+  const devices = [
+    { uid: 'a', x: 0, y: 0, w: 100, h: 100 },       // centro (50, 50)
+    { uid: 'b', x: 400, y: 0, w: 100, h: 100 },     // centro (450, 50)
+    { uid: 'c', x: 200, y: -50, w: 100, h: 100 },   // centro (250, 0)
+    { uid: 'd', x: 200, y: 250, w: 100, h: 100 }    // centro (250, 300)
+  ];
+  const cables = [
+    { id: 'h', from: { uid: 'a' }, to: { uid: 'b' }, type: 'hdmi' },
+    { id: 'v', from: { uid: 'c' }, to: { uid: 'd' }, type: 'sdi' }
+  ];
+  const stats = layoutStats(devices, cables);
+  assert.equal(stats.cables, 2);
+  assert.ok(stats.intersections >= 1, `cruzamentos=${stats.intersections}`);
+  assert.ok(Number.isFinite(stats.length));
 });
