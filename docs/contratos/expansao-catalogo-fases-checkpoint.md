@@ -57,9 +57,10 @@ O commit seguinte deve conter este contrato e o checkpoint.
 
 ## Backlog dos próximos lotes (não iniciar antes da revisão do PR)
 
-- Lote 2: áudio profissional, intercom/tally, stageboxes e retornos; fases de entrevista, leilão e congresso.
-- Lote 3: broadcast/SDI, unidades móveis, fibra e produção remota; fases de vôlei, basquete e futebol.
-- Lote 4: energia (nobreak/gerador), projeção/LED, iluminação; fases de formatura, casamento e festival.
+- Lote 2: áudio profissional, comunicação e retorno; 15 equipamentos e 5 fases (entrevista, podcast com 4 participantes, leilão, congresso e casamento). Intercom/tally/Dante dependem de decisão do Wesley.
+- Lote 3: broadcast/SDI e esportes; 15 equipamentos e 5 fases (vôlei, basquete, futebol regional, kart e unidade móvel).
+- Lote 4: energia, projeção/LED e iluminação; 15 equipamentos e 5 fases (formatura, espetáculo escolar, festival, programa de auditório e premiação).
+- Lote 5: TV e grandes produções; 10 equipamentos e 5 fases (apuração, reportagem externa, telejornal avançado, futebol profissional e grande final).
 - Dificuldades fácil/normal/profissional: depende de decisão de UI e persistência.
 - Novos assets: inventariar lacunas; manter WebP 256×256, fundo transparente, sem marca/texto.
 - Capas de fase, enciclopédia de equipamentos, filtros por conexão e organização por capítulos: alinhar com as issues #2 e #23.
