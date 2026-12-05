@@ -11,6 +11,8 @@ import { SANDBOX, freshSandboxState, evaluateSandbox } from '../data/sandbox.js'
 import { SOS, SOS_MODE, sosById, sosIndex, nextSos, freshSosState, evaluateSos } from '../data/sos.js';
 import { icon, starIcon } from './icons.js';
 import { openEncyclopedia, closeEncyclopedia, encyclopediaOpen } from './encyclopedia.js';
+import { openAuth } from './online.js';
+import { getSyncEngine } from '../services/sync.js';
 import { openAcademy, closeAcademy, academyOpen, recordAttempt, recordSuccess } from './academy.js';
 import { openSandbox, closeSandbox, sandboxOpen } from './sandbox.js';
 import { openSos, closeSos, sosOpen, recordSosAttempt, recordSosSuccess } from './sos.js';
@@ -48,7 +50,15 @@ let C = newCareer();
 try { const raw = JSON.parse(localStorage.getItem(CAREER_KEY)); if (raw && typeof raw === 'object' && raw.phases) C = { ...newCareer(), ...raw }; } catch {}
 // Carreira antiga sem `cards` (ou valor inválido) começa com 1 carta de ajuda.
 C.cards = cardsOf(C);
-const saveCareer = () => { try { localStorage.setItem(CAREER_KEY, JSON.stringify(C)); } catch {} };
+// Sincronização opcional: sem Supabase configurado/sessão, o engine fica em modo local.
+const syncEngine = getSyncEngine();
+let syncOnline = false;
+syncEngine.onStatus((s) => { syncOnline = s === 'cloud' || s === 'saving'; });
+syncEngine.initialize().catch(() => {});
+const saveCareer = () => {
+  try { localStorage.setItem(CAREER_KEY, JSON.stringify(C)); } catch {}
+  if (syncOnline) syncEngine.queueSave();
+};
 const level = () => levelFor(C.xp).level;
 const unlocked = (b) => phaseUnlocked(C, b, level());
 // Próxima missão: primeira fase aberta ainda não jogada; senão, a primeira aberta.
@@ -150,6 +160,7 @@ const save = () => {
     else if (SB) localStorage.setItem(SANDBOX_KEY, JSON.stringify({ state: S }));
     else localStorage.setItem(benchKey(F.id), JSON.stringify({ state: S, seen, difficulty: D }));
   } catch {}
+  if (syncOnline) syncEngine.queueSave();
 };
 
 /* ---------- Academia (modo treino) ---------- */
@@ -1240,6 +1251,9 @@ function openCareer() {
 }
 function closeCareer() { confirmWipe = false; $('career').classList.remove('show'); $('bCareer').focus(); }
 $('bCareer').onclick = openCareer;
+// Online opcional: sem Supabase configurado, abre o aviso de modo visitante.
+$('bOnline').querySelector('.ic').innerHTML = icon('globe', 18);
+$('bOnline').onclick = openAuth;
 $('career').addEventListener('click', (e) => { if (e.target === $('career')) closeCareer(); });
 careerBtn();
 
@@ -1274,11 +1288,13 @@ function openFases() {
     <h2 style="font-size:28px;margin:0 0 10px">Escolha a fase</h2>
     <ul class="fgrid">${chapters}${UPCOMING.length ? '<li class="fchapter">Próximas fases</li>' : ''}${UPCOMING.map(soonCard).join('')}</ul>
     <div class="fsim"><div><b>Simulador de corte</b><span>Treine o corte com o diretor dando os comandos.</span></div><a class="btn" href="${SIM_URL}" target="_blank" rel="noopener">Abrir simulador</a></div>
+    <div class="acts" style="margin-top:10px"><button class="btn" id="fOnline">Conta online e rankings</button></div>
     ${wipeFoot(chosen ? '<button class="btn" id="fClose">Voltar para a bancada</button>' : '')}`;
   const wasOpen = $('fases').classList.contains('show');
   showModal('fases');
   bindWipe(openFases);
   if ($('fClose')) $('fClose').onclick = closeFases;
+  if ($('fOnline')) $('fOnline').onclick = () => { $('fases').classList.remove('show'); openAuth(); };
   if (!wasOpen) { $('fases').scrollTop = 0; $('fasesBody').querySelector('.fcard.cur [data-play], [data-play]')?.focus({ preventScroll: true }); }
 }
 function closeFases() { if (!chosen) return; confirmWipe = false; $('fases').classList.remove('show'); $('bFases').focus(); }

@@ -71,8 +71,8 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 #bCareer{display:inline-flex;align-items:center;gap:5px}
 #bCareer .cdc{display:inline-flex;align-items:center;gap:2px;color:var(--amb)}#bCareer .cdc b{color:var(--ink)}
 #bReport{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}#bReport .ic{display:inline-flex;color:var(--amb)}
-@media(max-width:1100px){#bReport .lbl{display:none}#bReport{min-width:44px;padding:0 10px;justify-content:center}}
-@media(max-width:640px){#bReport{padding:0 8px}#bCareer{gap:3px}}
+@media(max-width:1100px){#bReport .lbl{display:none}#bReport{min-width:44px;padding:0 10px;justify-content:center}#bOnline .lbl{display:none}#bOnline{min-width:44px;padding:0 10px;justify-content:center}}
+@media(max-width:640px){#bReport{padding:0 8px}#bCareer{gap:3px}#bOnline{display:none}}
 @media(max-width:399px){.top{gap:4px;padding:0 6px}.top .btn{padding:0 7px}#bFases .ic{display:none}#bReport{min-width:44px}#bCareer .cdc{display:none}#bReport{padding:0 6px}.top h1 .logo{height:32px;width:32px}}
 </style>
 <header class="top">
@@ -82,6 +82,7 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 <label class="btn diffsel" title="Dificuldade da fase"><span class="lbl">Dificuldade</span><select id="bDiff" aria-label="Dificuldade da fase"></select></label>
   <button class="btn" id="bBrief">Briefing</button>
   <button class="btn" id="bCareer" aria-haspopup="dialog">Nv <b>1</b><span class="cm"></span></button>
+  <button class="btn" id="bOnline" aria-haspopup="dialog" title="Conta, sincronização e rankings"><span class="ic"></span><span class="lbl">Online</span></button>
   <button class="btn" id="bReport" aria-haspopup="dialog" title="Reportar um problema ou sugestão"><span class="ic"></span><span class="lbl">Reportar</span></button>
   <button class="btn" id="bReset"><span class="full">Recomeçar</span><span class="short">Zerar</span></button>
   <button class="btn go" id="bTest"><span class="full">Testar transmissão</span><span class="short">Testar</span></button>

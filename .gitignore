@@ -14,3 +14,11 @@ homologacao/.test/
 homologacao/server.pid
 homologacao/server.port
 release-homologacao/
+
+# Supabase local (nunca versionar credenciais, estado ou volumes)
+supabase/.temp/
+supabase/.branches/
+supabase/.env
+.env
+.env.*
+!.env.example
