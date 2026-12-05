@@ -2,6 +2,7 @@
 Uso: python tests/e2e/qa_sos.py (lê homologacao/server.port) ou QA_PORT=<porta>."""
 import os, sys
 from playwright.sync_api import sync_playwright
+from _seed import seed_intro
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 PORT = os.environ.get('QA_PORT')
@@ -36,6 +37,7 @@ def enter_bench(pg):
 with sync_playwright() as p:
     browser = p.chromium.launch()
     page = browser.new_page(viewport={'width': 1440, 'height': 900})
+    seed_intro(page)
     page.on('console', lambda m: CONSOLE.append(m.text) if m.type == 'error' else None)
     page.on('pageerror', lambda e: CONSOLE.append(str(e)))
     page.goto(f'{BASE}/index.html')
@@ -46,7 +48,8 @@ with sync_playwright() as p:
     page.evaluate("document.getElementById('bSos').click()")
     page.wait_for_selector('#sos.show')
     check('modal do SOS abre', page.locator('#sos.show').count() == 1)
-    check('SOS lista chamados', page.locator('[data-sos-start]').count() >= 10)
+    check('SOS lista vinte chamados', page.locator('[data-sos-start]').count() == 20)
+    check('SOS anuncia os vinte chamados', '20 chamados' in page.inner_text('#sosBody'))
     page.screenshot(path=os.path.join(OUT, 'sos-lista.png'), full_page=True)
 
     page.evaluate("document.querySelector('[data-sos-start=\"cam-sem-energia\"]').click()")
@@ -84,6 +87,7 @@ with sync_playwright() as p:
     check('SOS não altera a carreira', career_before == career_after)
 
     mobile = browser.new_page(viewport={'width': 390, 'height': 844})
+    seed_intro(mobile)
     mobile.on('console', lambda m: CONSOLE.append(m.text) if m.type == 'error' else None)
     mobile.on('pageerror', lambda e: CONSOLE.append(str(e)))
     mobile.goto(f'{BASE}/index.html')

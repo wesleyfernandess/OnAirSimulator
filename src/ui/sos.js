@@ -62,7 +62,7 @@ function shell(progress, currentId, canExit) {
       <div><p class="cl">Modo plantão</p><h2 id="soT">${esc('Plantão SOS')}</h2></div>
       <button class="btn" id="soClose" type="button">Fechar</button>
     </div>
-    <p class="small muted ac-note">Dez chamados de emergência: a bancada chega montada e com uma falha plantada. Leia o sintoma, encontre o problema e deixe o sinal chegar na internet. Cada chamado abre sempre igual, então dá para repetir e comparar.</p>
+    <p class="small muted ac-note">${SOS.length} chamados de emergência: a bancada chega montada e com uma falha plantada. Leia o sintoma, encontre o problema e deixe o sinal chegar na internet. Cada chamado abre sempre igual, então dá para repetir e comparar.</p>
     <ul class="ac-steps">
       <li>Não há instrução de montagem: o diagnóstico é seu. O checklist mostra quais sintomas ainda falham.</li>
       <li>Você pode adicionar equipamentos, ligar cabos e clicar num cabo para removê-lo.</li>

@@ -3,6 +3,7 @@ Uso: python tests/e2e/qa_academy.py (lê homologacao/server.port) ou QA_PORT=<po
 Screenshots em homologacao/evidencias/."""
 import os, sys
 from playwright.sync_api import sync_playwright
+from _seed import seed_intro
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 PORT = os.environ.get('QA_PORT')
@@ -37,6 +38,7 @@ def enter_bench(pg):
 with sync_playwright() as p:
     browser = p.chromium.launch()
     page = browser.new_page(viewport={'width': 1440, 'height': 900})
+    seed_intro(page)
     page.on('console', lambda m: CONSOLE.append(m.text) if m.type == 'error' else None)
     page.on('pageerror', lambda e: CONSOLE.append(str(e)))
     page.goto(f'{BASE}/index.html')
@@ -46,7 +48,9 @@ with sync_playwright() as p:
     page.evaluate("document.getElementById('bAcademy').click()")
     page.wait_for_selector('#academy.show')
     check('modal da Academia abre', page.locator('#academy.show').count() == 1)
-    check('Academia lista exercícios', page.locator('[data-start]').count() >= 6)
+    check('Academia lista os 20 exercícios', page.locator('[data-start]').count() == 20,
+          f"{page.locator('[data-start]').count()} exercícios")
+    check('contador começa em 0/20', '0/20 concluídos' in page.inner_text('#academyBody'))
     page.screenshot(path=os.path.join(OUT, 'academia-lista.png'), full_page=True)
 
     page.evaluate("document.querySelector('[data-start=\"energia-camera\"]').click()")
@@ -76,12 +80,14 @@ with sync_playwright() as p:
 
     page.evaluate("document.getElementById('bAcademy').click()")
     page.wait_for_selector('#academy.show')
+    check('contador avança para 1/20', '1/20 concluídos' in page.inner_text('#academyBody'))
     check('modal oferece sair da Academia', page.locator('#aExit').count() == 1)
     page.evaluate("document.querySelector('#aExit').click()")
     page.wait_for_timeout(300)
     check('sair volta para a fase da campanha', 'Fase 1' in page.inner_text('#phase'))
 
     mobile = browser.new_page(viewport={'width': 390, 'height': 844})
+    seed_intro(mobile)
     mobile.on('console', lambda m: CONSOLE.append(m.text) if m.type == 'error' else None)
     mobile.on('pageerror', lambda e: CONSOLE.append(str(e)))
     mobile.goto(f'{BASE}/index.html')

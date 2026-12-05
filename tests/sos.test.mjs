@@ -1,4 +1,4 @@
-// Testes do Plantão SOS: dez chamados determinísticos, falha plantada e correção de referência.
+// Testes do Plantão SOS: vinte chamados determinísticos, falha plantada e correção de referência.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CATALOG } from '../src/data/equipment.js';
@@ -7,14 +7,17 @@ import {
   freshSosState, evaluateSos, applySosFix,
 } from '../src/data/sos.js';
 
-test('sos: dez chamados com id único, conteúdo obrigatório e sem carreira', () => {
+const CATEGORIES = ['energia', 'vídeo', 'áudio', 'captura', 'rede', 'distribuição', 'comunicação', 'configuração'];
+
+test('sos: vinte chamados com id único, conteúdo obrigatório e sem carreira', () => {
   assert.equal(SOS_MODE.noCareer, true);
-  assert.ok(SOS.length >= 10, `o modo SOS precisa de pelo menos 10 chamados (tem ${SOS.length})`);
+  assert.equal(SOS.length, 20, `o modo SOS precisa de exatamente 20 chamados (tem ${SOS.length})`);
   assert.equal(sosCount(), SOS.length);
   const ids = new Set();
   for (const c of SOS) {
     assert.ok(c.id && !ids.has(c.id), `id repetido: ${c.id}`);
     ids.add(c.id);
+    assert.ok(CATEGORIES.includes(c.category), `${c.id}: categoria desconhecida (${c.category})`);
     assert.ok(c.title && c.client && c.symptom && c.hint, `${c.id}: título/cliente/sintoma/dica ausente`);
     assert.ok(Number.isFinite(c.minutes) && c.minutes > 0, `${c.id}: duração inválida`);
     assert.ok(Array.isArray(c.devices) && c.devices.length >= 2, `${c.id}: bancada vazia`);
@@ -22,6 +25,13 @@ test('sos: dez chamados com id único, conteúdo obrigatório e sem carreira', (
     assert.ok(Array.isArray(c.checks) && c.checks.length >= 1, `${c.id}: sem itens de sucesso`);
     assert.ok(Array.isArray(c.fix?.wires) && c.fix.wires.length >= 1, `${c.id}: sem correção de referência`);
     for (const k of c.checks) assert.ok(k.id && k.label && typeof k.test === 'function', `${c.id}/${k.id}: item inválido`);
+  }
+});
+
+test('sos: as oito famílias de diagnóstico estão cobertas', () => {
+  const used = new Set(SOS.map((c) => c.category));
+  for (const want of ['energia', 'vídeo', 'áudio', 'captura', 'rede', 'distribuição', 'comunicação', 'configuração']) {
+    assert.ok(used.has(want), `nenhum chamado da categoria ${want}`);
   }
 });
 
@@ -68,6 +78,18 @@ test('sos: o mesmo chamado abre sempre igual e a correção não polui a bancada
     applySosFix(CATALOG, a, c);
     assert.equal(JSON.stringify(a), initialJson, `${c.id}: applySosFix mutou o estado recebido`);
     assert.deepEqual(evaluateSos(CATALOG, freshSosState(c), c).reqs.map((r) => r.ok), evaluateSos(CATALOG, freshSosState(c), c).reqs.map((r) => r.ok));
+  }
+});
+
+test('sos: modo sem carreira não carrega verba, XP, dinheiro nem bancada de fase', () => {
+  assert.equal(SOS_MODE.id, 'sos');
+  assert.equal(SOS_MODE.noCareer, true);
+  for (const c of SOS) {
+    for (const k of ['budget', 'xp', 'money', 'career', 'stars', 'phase']) {
+      assert.ok(!(k in c), `${c.id}: campo de carreira inesperado (${k})`);
+    }
+    const state = freshSosState(c);
+    assert.ok(!('career' in state) && !('phase' in state), `${c.id}: estado do SOS contém dados da campanha`);
   }
 });
 
