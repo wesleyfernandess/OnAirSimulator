@@ -1,10 +1,10 @@
 {
   "project": "OnAirSimulator",
   "portal": "Homologacao",
-  "generatedAt": "2026-12-05T05:25:06.122Z",
+  "generatedAt": "2026-12-05T05:36:49.381Z",
   "branch": "eddy/homologacao-expansao",
-  "commit": "184867b",
-  "commitDate": "2026-12-05T02:24:54-03:00",
+  "commit": "8e3fd10",
+  "commitDate": "2026-12-05T02:36:33-03:00",
   "baseline": "a1bfbaa",
   "checkpoint": {
     "version": 1,
@@ -13,20 +13,20 @@
     "baseline": "a1bfbaa",
     "status": "RUNNING",
     "done": false,
-    "session": 8,
-    "currentTask": "P3-002",
-    "nextTask": "P3-003",
-    "lastCommit": "184867b",
-    "lastStableCommit": "184867b",
+    "session": 9,
+    "currentTask": "P3-003",
+    "nextTask": "P1-004",
+    "lastCommit": "8e3fd10",
+    "lastStableCommit": "8e3fd10",
     "tests": {
-      "node": "127/127",
-      "browser": "18/18 jogo; 28/28 enciclopedia; 12/12 academia; 12/12 sandbox; 17/17 portal"
+      "node": "132/132",
+      "browser": "18/18 jogo; 28/28 enciclopedia; 12/12 academia; 12/12 sandbox; 13/13 SOS; 17/17 portal"
     },
     "blockers": [
       "Claude Code CLI sem autenticacao valida neste ambiente (Invalid API key). Usar perfil OpenCode."
     ],
-    "notes": "P3-002 concluida: Sandbox com bancada livre, diagnostico pelo motor, save proprio e isolamento total da carreira. 127/127 testes; QA 12/12 sandbox. Proxima frente: P3-003 (SOS).",
-    "updatedAt": "2026-12-05T02:25:05.4337572-03:00",
+    "notes": "P3-003 concluida: Plantao SOS com 10 chamados reproduziveis, diagnostico, correcao, progresso e isolamento da carreira. 132/132 testes; QA 13/13 SOS. Proxima frente: P1-004 (mais equipamentos).",
+    "updatedAt": "2026-12-05T02:36:48.6740048-03:00",
     "autonomy": {
       "supervisorTest": "PASS mock (2 sessoes) + PASS real OpenCode (2 sessoes)",
       "executor": "OpenCode real; Claude Code com auth invalida",
@@ -66,11 +66,18 @@
       "entry": "#bSandbox",
       "tests": "12/12",
       "noCareer": true
+    },
+    "sos": {
+      "status": "ready",
+      "entry": "#bSos",
+      "challenges": 10,
+      "tests": "13/13",
+      "noCareer": true
     }
   },
   "backlog": {
     "version": 1,
-    "updatedAt": "2026-12-05T02:25:05.4968717-03:00",
+    "updatedAt": "2026-12-05T02:36:48.7497928-03:00",
     "tasks": [
       {
         "id": "AUTO-001",
@@ -346,7 +353,7 @@
         "area": "modos",
         "priority": "P3",
         "title": "Modo SOS com falhas reproduziveis",
-        "status": "PENDING",
+        "status": "VALIDATED",
         "dependsOn": [
           "P1-002"
         ],
@@ -355,6 +362,46 @@
           "src/data/solutions.js"
         ],
         "acceptance": "Dez desafios possiveis, deterministicos e testados.",
+        "evidence": [
+          "8e3fd10",
+          "src/data/sos.js",
+          "src/ui/sos.js",
+          "tests/sos.test.mjs",
+          "tests/e2e/qa_sos.py"
+        ]
+      },
+      {
+        "id": "P1-004",
+        "area": "catalogo",
+        "priority": "P1",
+        "title": "Adicionar 5 equipamentos de audio diretos sem duplicacao",
+        "status": "PENDING",
+        "dependsOn": [
+          "P3-003"
+        ],
+        "files": [
+          "src/data/equipment.js",
+          "src/data/roles.js",
+          "tests/catalog.test.mjs"
+        ],
+        "acceptance": "Splitter, distribuidor, stagebox analogico, IFB e amp de fones; portas atuais, icones existentes, sem duplicar; testes e commit.",
+        "evidence": []
+      },
+      {
+        "id": "P1-005",
+        "area": "campanha",
+        "priority": "P1",
+        "title": "Adicionar F14 entrevista, F15 podcast 4 e F16 congresso",
+        "status": "PENDING",
+        "dependsOn": [
+          "P1-004"
+        ],
+        "files": [
+          "src/data/briefings.js",
+          "src/data/solutions.js",
+          "tests/catalog.test.mjs"
+        ],
+        "acceptance": "Cada fase com referencia, alternativa, 3 estrelas, verba e findProblem nulo; evitar sobreposicao com fases existentes.",
         "evidence": []
       },
       {
@@ -5743,15 +5790,15 @@
   ],
   "tests": {
     "ok": true,
-    "pass": 127,
+    "pass": 132,
     "fail": 0,
     "command": "npm test",
-    "logTail": "  type: 'test'\n  ...\n1..127\n# tests 127\n# suites 0\n# pass 127\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 176.9597\n"
+    "logTail": "  type: 'test'\n  ...\n1..132\n# tests 132\n# suites 0\n# pass 132\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 178.0412\n"
   },
   "browser": {
     "pass": 17,
     "fail": 0,
-    "note": "Portal 17/17; jogo 18/18; enciclopedia 28/28; academia 12/12; sandbox 12/12.",
+    "note": "Portal 17/17; jogo 18/18; enciclopedia 28/28; academia 12/12; sandbox 12/12; SOS 13/13.",
     "portal": {
       "pass": 17,
       "fail": 0
@@ -5772,6 +5819,10 @@
       "pass": 12,
       "fail": 0
     },
-    "date": "2026-12-05T02:25:05.4983698-03:00"
+    "sos": {
+      "pass": 13,
+      "fail": 0
+    },
+    "date": "2026-12-05T02:36:48.7513080-03:00"
   }
 }

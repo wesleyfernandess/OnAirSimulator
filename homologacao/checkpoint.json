@@ -5,20 +5,20 @@
     "baseline":  "a1bfbaa",
     "status":  "RUNNING",
     "done":  false,
-    "session":  8,
-    "currentTask":  "P3-002",
-    "nextTask":  "P3-003",
-    "lastCommit":  "184867b",
-    "lastStableCommit":  "184867b",
+    "session":  9,
+    "currentTask":  "P3-003",
+    "nextTask":  "P1-004",
+    "lastCommit":  "8e3fd10",
+    "lastStableCommit":  "8e3fd10",
     "tests":  {
-                  "node":  "127/127",
-                  "browser":  "18/18 jogo; 28/28 enciclopedia; 12/12 academia; 12/12 sandbox; 17/17 portal"
+                  "node":  "132/132",
+                  "browser":  "18/18 jogo; 28/28 enciclopedia; 12/12 academia; 12/12 sandbox; 13/13 SOS; 17/17 portal"
               },
     "blockers":  [
                      "Claude Code CLI sem autenticacao valida neste ambiente (Invalid API key). Usar perfil OpenCode."
                  ],
-    "notes":  "P3-002 concluida: Sandbox com bancada livre, diagnostico pelo motor, save proprio e isolamento total da carreira. 127/127 testes; QA 12/12 sandbox. Proxima frente: P3-003 (SOS).",
-    "updatedAt":  "2026-12-05T02:25:05.4337572-03:00",
+    "notes":  "P3-003 concluida: Plantao SOS com 10 chamados reproduziveis, diagnostico, correcao, progresso e isolamento da carreira. 132/132 testes; QA 13/13 SOS. Proxima frente: P1-004 (mais equipamentos).",
+    "updatedAt":  "2026-12-05T02:36:48.6740048-03:00",
     "autonomy":  {
                      "supervisorTest":  "PASS mock (2 sessoes) + PASS real OpenCode (2 sessoes)",
                      "executor":  "OpenCode real; Claude Code com auth invalida",
@@ -58,5 +58,12 @@
                     "entry":  "#bSandbox",
                     "tests":  "12/12",
                     "noCareer":  true
-                }
+                },
+    "sos":  {
+                "status":  "ready",
+                "entry":  "#bSos",
+                "challenges":  10,
+                "tests":  "13/13",
+                "noCareer":  true
+            }
 }

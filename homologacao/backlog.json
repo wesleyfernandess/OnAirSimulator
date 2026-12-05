@@ -1,6 +1,6 @@
 {
     "version":  1,
-    "updatedAt":  "2026-12-05T02:25:05.4968717-03:00",
+    "updatedAt":  "2026-12-05T02:36:48.7497928-03:00",
     "tasks":  [
                   {
                       "id":  "AUTO-001",
@@ -290,7 +290,7 @@
                       "area":  "modos",
                       "priority":  "P3",
                       "title":  "Modo SOS com falhas reproduziveis",
-                      "status":  "PENDING",
+                      "status":  "VALIDATED",
                       "dependsOn":  [
                                         "P1-002"
                                     ],
@@ -299,6 +299,48 @@
                                     "src/data/solutions.js"
                                 ],
                       "acceptance":  "Dez desafios possiveis, deterministicos e testados.",
+                      "evidence":  [
+                                       "8e3fd10",
+                                       "src/data/sos.js",
+                                       "src/ui/sos.js",
+                                       "tests/sos.test.mjs",
+                                       "tests/e2e/qa_sos.py"
+                                   ]
+                  },
+                  {
+                      "id":  "P1-004",
+                      "area":  "catalogo",
+                      "priority":  "P1",
+                      "title":  "Adicionar 5 equipamentos de audio diretos sem duplicacao",
+                      "status":  "PENDING",
+                      "dependsOn":  [
+                                        "P3-003"
+                                    ],
+                      "files":  [
+                                    "src/data/equipment.js",
+                                    "src/data/roles.js",
+                                    "tests/catalog.test.mjs"
+                                ],
+                      "acceptance":  "Splitter, distribuidor, stagebox analogico, IFB e amp de fones; portas atuais, icones existentes, sem duplicar; testes e commit.",
+                      "evidence":  [
+
+                                   ]
+                  },
+                  {
+                      "id":  "P1-005",
+                      "area":  "campanha",
+                      "priority":  "P1",
+                      "title":  "Adicionar F14 entrevista, F15 podcast 4 e F16 congresso",
+                      "status":  "PENDING",
+                      "dependsOn":  [
+                                        "P1-004"
+                                    ],
+                      "files":  [
+                                    "src/data/briefings.js",
+                                    "src/data/solutions.js",
+                                    "tests/catalog.test.mjs"
+                                ],
+                      "acceptance":  "Cada fase com referencia, alternativa, 3 estrelas, verba e findProblem nulo; evitar sobreposicao com fases existentes.",
                       "evidence":  [
 
                                    ]

@@ -52,10 +52,11 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 
 | Teste | Resultado |
 |---|---|
-| `npm test` | **127/127** |
+| `npm test` | **132/132** |
 | QA do jogo (`tests/e2e/qa_lote1.py`) | **18/18** |
 | QA da Academia (`tests/e2e/qa_academy.py`) | **12/12** |
 | QA do Sandbox (`tests/e2e/qa_sandbox.py`) | **12/12** |
+| QA do SOS (`tests/e2e/qa_sos.py`) | **13/13** |
 | QA do portal (`tests/e2e/qa_portal.py`) | **17/17** |
 | Continuidade mock | **PASS** (2 sessões) |
 | Continuidade real OpenCode | **PASS** (2 sessões) |
@@ -65,7 +66,7 @@ Resoluções verificadas: 1440×900 e 390×844. Sem erros de console.
 
 ## 3. O que ainda NÃO foi entregue
 
-A meta de 150–200 equipamentos, 40–50 fases, SOS, capas, vídeos e integração montagem×operação **não foi concluída**. O portal mostra o estado real (87 equipamentos / 13 fases), não a meta. O pacote ZIP local foi gerado, mas não é uma publicação oficial.
+A meta de 150–200 equipamentos, 40–50 fases, capas, vídeos e integração montagem×operação **não foi concluída**. O portal mostra o estado real (87 equipamentos / 13 fases), não a meta. O pacote ZIP local foi gerado, mas não é uma publicação oficial.
 
 ### O que a sessão autônoma real acrescentou
 
@@ -78,13 +79,14 @@ Quatro sessões do supervisor OpenCode produziram:
 - **P2-002:** Enciclopédia integrada ao catálogo, com busca, filtros, portas, cabos, papéis e glossário, commit `139d082`.
 - **P3-001:** Academia com 6 exercícios, checklist pelo motor, progresso local, repetição e retorno seguro à campanha, commit `b3fb68c`.
 - **P3-002:** Sandbox com bancada livre, diagnóstico pelo motor, save próprio e isolamento total da carreira, commit `184867b`.
-- `npm test` passou de 95 para **127/127**.
-- QA do jogo 18/18, da enciclopédia 28/28, da Academia 12/12, do Sandbox 12/12 e do portal 17/17.
-- O supervisor parou ao atingir o limite de sessões. A próxima tarefa é `P3-003` (SOS).
+- **P3-003:** Plantão SOS com 10 chamados reproduzíveis, diagnóstico, correção, progresso e isolamento da carreira, commit `8e3fd10`.
+- `npm test` passou de 95 para **132/132**.
+- QA do jogo 18/18, da enciclopédia 28/28, da Academia 12/12, do Sandbox 12/12, do SOS 13/13 e do portal 17/17.
+- O supervisor parou ao atingir o limite de sessões. A próxima tarefa é `P1-004` (mais equipamentos de áudio).
 
 O backlog em `homologacao/backlog.json` organiza o restante:
 
-- P3-003: SOS com falhas reproduzíveis.
+- P1-004/005: mais equipamentos de áudio e fases 14–16.
 - P4-001: integração montagem×operação (bloqueada por contrato de motor).
 - P5-001: pacote final/ZIP.
 
