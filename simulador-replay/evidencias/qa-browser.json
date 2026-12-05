@@ -59,13 +59,13 @@
       "selected": "A",
       "outputSource": "A",
       "outputCamera": "cam-1",
-      "liveTick": 109,
+      "liveTick": 110,
       "buffer": {
         "capacity": 1800,
-        "count": 110,
+        "count": 111,
         "oldestTick": 0,
-        "newestTick": 109,
-        "seconds": 3.6666666666666665,
+        "newestTick": 110,
+        "seconds": 3.7,
         "pinnedEvents": 1,
         "bytes": 1058400
       },
@@ -112,11 +112,11 @@
     {
       "antes": {
         "tick": 47,
-        "playhead": 47.24899999999988
+        "playhead": 47.49949999999988
       },
       "depois": {
         "tick": 47,
-        "playhead": 47.24899999999988
+        "playhead": 47.49949999999988
       }
     }
   ],
@@ -125,13 +125,13 @@
     "selected": "B",
     "outputSource": "live",
     "outputCamera": "cam-2",
-    "liveTick": 159,
+    "liveTick": 162,
     "buffer": {
       "capacity": 1800,
-      "count": 160,
+      "count": 163,
       "oldestTick": 0,
-      "newestTick": 159,
-      "seconds": 5.333333333333333,
+      "newestTick": 162,
+      "seconds": 5.433333333333334,
       "pinnedEvents": 2,
       "bytes": 1058400
     },
@@ -141,7 +141,7 @@
         "name": "Últimos 10s",
         "eventId": "event-004",
         "inTick": 0,
-        "outTick": 124,
+        "outTick": 125,
         "playhead": 0,
         "cameraId": "cam-3",
         "speed": 0.5,
@@ -153,7 +153,7 @@
         "eventId": null,
         "inTick": 35,
         "outTick": 110,
-        "playhead": 147,
+        "playhead": 149,
         "cameraId": "cam-2",
         "speed": 0.25,
         "playing": false
@@ -166,7 +166,7 @@
       "slowMotion": true,
       "speedChanged": true,
       "inTick": 0,
-      "outTick": 124,
+      "outTick": 125,
       "cameraSwitches": 2,
       "returnedLive": true,
       "preparedPlayers": 3,

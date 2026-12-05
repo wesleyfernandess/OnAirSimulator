@@ -107,13 +107,13 @@ function drawTimeline() {
   const width = ctx.canvas.width;
   const height = ctx.canvas.height;
   ctx.clearRect(0, 0, width, height);
-  ctx.fillStyle = '#101714';
+  ctx.fillStyle = '#101215';
   ctx.fillRect(0, 0, width, height);
   const oldest = buffer.oldestTick;
   const newest = buffer.newestTick;
   if (oldest == null || newest == null || newest <= oldest) {
-    ctx.fillStyle = '#93a49c';
-    ctx.font = '11px ui-monospace, monospace';
+    ctx.fillStyle = '#8d96a3';
+    ctx.font = '600 12px "Barlow Condensed", Barlow, sans-serif';
     ctx.fillText('Aguardando buffer…', 8, 18);
     return;
   }
@@ -126,11 +126,11 @@ function drawTimeline() {
     const y = 4 + i * laneHeight;
     ctx.fillStyle = i % 2 ? 'rgba(255,255,255,0.025)' : 'rgba(255,255,255,0.05)';
     ctx.fillRect(left, y, right - left, laneHeight - 2);
-    ctx.fillStyle = '#93a49c';
-    ctx.font = '9px ui-monospace, monospace';
+    ctx.fillStyle = '#8d96a3';
+    ctx.font = '600 10px "Barlow Condensed", Barlow, sans-serif';
     ctx.fillText(`CAM ${i + 1}`, 4, y + laneHeight / 2);
   }
-  const colours = { GOAL: '#ff8b3d', SAVE: '#4fd18b', SHOT: '#d8e34a', FOUL: '#ff5252', MANUAL: '#39a9ff', PASS: '#6c8e80' };
+  const colours = { GOAL: '#ffb21e', SAVE: '#2fcf63', SHOT: '#d8e34a', FOUL: '#ec3b32', MANUAL: '#39a9ff', PASS: '#6c8e80' };
   for (const event of match.bus.events) {
     if (event.tick < oldest || event.tick > newest) continue;
     const x = xOf(event.tick);
@@ -142,13 +142,13 @@ function drawTimeline() {
     ctx.stroke();
     if (event.type === 'GOAL') {
       ctx.fillStyle = colours.GOAL;
-      ctx.font = 'bold 9px ui-monospace, monospace';
+      ctx.font = 'bold 9px "Barlow Condensed", Barlow, sans-serif';
       ctx.fillText('GOL', Math.min(x + 3, right - 26), 12);
     }
   }
   const player = engine.get();
   for (const [tick, colour, label] of [
-    [player.inTick, '#4fd18b', 'IN'], [player.outTick, '#ff5252', 'OUT']
+    [player.inTick, '#2fcf63', 'IN'], [player.outTick, '#ec3b32', 'OUT']
   ]) {
     if (tick == null || tick < oldest || tick > newest) continue;
     const x = xOf(tick);
@@ -158,7 +158,7 @@ function drawTimeline() {
     ctx.beginPath(); ctx.moveTo(x, 4); ctx.lineTo(x, height - 4); ctx.stroke();
     ctx.setLineDash([]);
     ctx.fillStyle = colour;
-    ctx.font = 'bold 9px ui-monospace, monospace';
+    ctx.font = 'bold 9px "Barlow Condensed", Barlow, sans-serif';
     ctx.fillText(label, Math.min(x + 3, right - 22), height - 6);
   }
   const playhead = xOf(Math.max(oldest, Math.min(newest, engine.tickFor())));
@@ -190,7 +190,7 @@ function updateEventList() {
     const row = document.createElement('div');
     row.className = 'event-row';
     row.title = `tick ${event.tick} · ${event.type}`;
-    const colour = event.type === 'GOAL' ? '#ff8b3d' : event.type === 'SAVE' ? '#4fd18b' : event.type === 'MANUAL' ? '#39a9ff' : '#6c8e80';
+    const colour = event.type === 'GOAL' ? '#ffb21e' : event.type === 'SAVE' ? '#2fcf63' : event.type === 'MANUAL' ? '#39a9ff' : '#6c8e80';
     row.innerHTML = `<i class="dot" style="background:${colour}"></i><span class="name">${eventName(event)}</span><span class="tc">${formatTimecode(event.timestampMs)}</span>`;
     row.addEventListener('click', () => {
       if (event.inTick != null) engine.prepare(engine.selected, event);

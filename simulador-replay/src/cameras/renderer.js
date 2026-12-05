@@ -113,7 +113,7 @@ function drawPlayers(ctx, state, snapshot, teamFilter) {
     ctx.stroke();
     if (height > 16) {
       ctx.fillStyle = '#08110e';
-      ctx.font = `700 ${Math.max(7, Math.min(13, height * 0.36))}px ui-monospace, monospace`;
+      ctx.font = `700 ${Math.max(7, Math.min(13, height * 0.36))}px "Barlow Condensed", Barlow, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(String((i % 11) + 1), feet.x, (feet.y + head.y) / 2);
@@ -165,25 +165,25 @@ export function renderCamera(ctx, camera, snapshot, options = {}) {
 
   const meta = snapshot ? readMeta(snapshot) : null;
   const barHeight = Math.max(20, Math.round(height * 0.11));
-  ctx.fillStyle = 'rgba(4,10,8,0.78)';
+  ctx.fillStyle = '#171a1fe6';
   ctx.fillRect(0, 0, width, barHeight);
-  ctx.font = `700 ${Math.max(10, Math.round(height * 0.055))}px ui-monospace, monospace`;
+  ctx.font = `700 ${Math.max(10, Math.round(height * 0.055))}px "Barlow Condensed", Barlow, sans-serif`;
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
-  ctx.fillStyle = options.selected ? '#ff8b3d' : '#e8f2ed';
+  ctx.fillStyle = options.selected ? '#ffb21e' : '#e9ecf1';
   ctx.fillText(`${camera.label} · ${camera.name}`, 8, barHeight / 2);
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#b9c7c0';
+  ctx.fillStyle = '#8d96a3';
   ctx.fillText(formatTimecode(meta?.clockMs || 0), width - 8, barHeight / 2);
   if (options.recording) {
-    ctx.fillStyle = '#ff4d4d';
+    ctx.fillStyle = '#ec3b32';
     ctx.beginPath();
     ctx.arc(width - 8 - ctx.measureText(formatTimecode(meta?.clockMs || 0)).width - 10, barHeight / 2, 4, 0, Math.PI * 2);
     ctx.fill();
   }
   if (options.mode && options.mode !== 'LIVE') {
-    ctx.fillStyle = '#ff8b3d';
-    ctx.font = `700 ${Math.max(9, Math.round(height * 0.05))}px ui-monospace, monospace`;
+    ctx.fillStyle = '#ffb21e';
+    ctx.font = `700 ${Math.max(9, Math.round(height * 0.05))}px "Barlow Condensed", Barlow, sans-serif`;
     ctx.textAlign = 'left';
     ctx.fillText(options.mode, 8, height - 12);
   }

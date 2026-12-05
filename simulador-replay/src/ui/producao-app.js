@@ -135,8 +135,8 @@ function renderSource(ctx, sourceId, options = {}) {
   if (resolved.black) {
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#93a49c';
-    ctx.font = 'bold 12px ui-monospace, monospace';
+    ctx.fillStyle = '#8d96a3';
+    ctx.font = '700 13px "Barlow Condensed", Barlow, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('PRETO', w / 2, h / 2);
     ctx.textAlign = 'left';
@@ -145,8 +145,8 @@ function renderSource(ctx, sourceId, options = {}) {
   if (resolved.slides) {
     ctx.fillStyle = '#101a21';
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#dbe9e0';
-    ctx.font = `bold ${Math.max(14, h * 0.1)}px ui-sans-serif, system-ui, sans-serif`;
+    ctx.fillStyle = '#e9ecf1';
+    ctx.font = `700 ${Math.max(14, h * 0.1)}px "Barlow Condensed", Barlow, sans-serif`;
     ctx.textAlign = 'center';
     ctx.fillText('SLIDES · PATROCINADOR FICTÍCIO', w / 2, h / 2);
     ctx.textAlign = 'left';
@@ -182,8 +182,8 @@ function renderAll() {
   } else {
     destCtx.fillStyle = '#050807';
     destCtx.fillRect(0, 0, w, h);
-    destCtx.fillStyle = streaming.lastError ? '#ff5252' : '#93a49c';
-    destCtx.font = 'bold 13px ui-monospace, monospace';
+    destCtx.fillStyle = streaming.lastError ? '#ec3b32' : '#8d96a3';
+    destCtx.font = '700 15px "Barlow Condensed", Barlow, sans-serif';
     destCtx.textAlign = 'center';
     destCtx.fillText(streaming.lastError ? `SEM SINAL · ${streaming.lastError.toUpperCase()}` : 'DESTINO OFFLINE', w / 2, h / 2);
     destCtx.textAlign = 'left';

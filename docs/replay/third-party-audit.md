@@ -11,6 +11,9 @@ Data: 2026-12-05. Dados obtidos da API oficial do GitHub e por execução real d
 | `cfpperche/2d-soccer-ai` | `aae021c` | MIT | Referência de produto/HUD | **Nenhum código copiado**. Replay está desligado por `REPLAYS_ENABLED = false` neste commit. |
 | `santisiri/fobal-simulator` | `c88eaf8` | **Sem LICENSE** (API retornou 404) | Nenhum | **Bloqueado**: ausência de licença = todos os direitos reservados. Não pode ser reutilizado. |
 | `aloproducao2/castdeck-local` | `56550b3` | AGPL-3.0 | Referência operacional conceitual | **Bloqueado para reutilização de código**: copyleft de rede incompatível com produto proprietário. Apenas ideias gerais (buffer, IN/OUT, jog) foram consideradas. |
+| Barlow / Barlow Condensed (Google Fonts) | v13 (arquivos `woff2` baixados em 2026-12-05) | OFL-1.1 | Identidade visual canônica do OnAirSimulator | **Incorporado com licença compatível**: seis arquivos em `simulador-replay/assets/fonts/` e aviso integral em `OFL-Barlow.txt`. Sem modificação das fontes. |
+
+As fontes são hospedadas localmente para que as páginas funcionem sem rede externa e não gerem requisições a terceiros — requisito de segurança e de identidade visual. O logotipo e ícones são os assets oficiais do próprio repositório (`assets/brand/`), portanto não são terceiros.
 
 ## Evidência da POC (executada em `C:/Users/eddyr/AppData/Local/Temp/opencode/onair-poc`)
 

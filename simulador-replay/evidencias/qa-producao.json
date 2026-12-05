@@ -34,13 +34,13 @@
       "name": "Gol",
       "inTick": 35,
       "outTick": 81,
-      "playhead": 45.4984999999999,
+      "playhead": 45.0004999999999,
       "cameraId": "cam-1",
       "speed": 0.5,
       "playing": true,
       "loop": false,
       "preparedAt": 81,
-      "playedMs": 699.9000000000001
+      "playedMs": 666.6999999999998
     }
   },
   "falha": {
@@ -61,9 +61,9 @@
     "isDelivering": false,
     "lastError": "internet",
     "stats": {
-      "framesSent": 12,
+      "framesSent": 14,
       "droppedFrames": 0,
-      "secondsLive": 0.33340000000000053
+      "secondsLive": 0.3333999999999997
     },
     "actions": {
       "starts": 1,
@@ -79,7 +79,7 @@
       {
         "kind": "fault",
         "type": "internet",
-        "at": 0.33340000000000053
+        "at": 0.3333999999999997
       }
     ]
   },

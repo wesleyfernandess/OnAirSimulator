@@ -77,48 +77,48 @@ export class GraphicsEngine {
     const boxW = Math.min(230, width * 0.55);
     const boxH = 38;
     ctx.save();
-    ctx.fillStyle = 'rgba(8,14,12,0.86)';
+    ctx.fillStyle = '#171a1fe6';
     ctx.fillRect(8, 8, boxW, boxH);
-    ctx.fillStyle = '#ff8b3d';
+    ctx.fillStyle = '#ffb21e';
     ctx.fillRect(8, 8, 4, boxH);
-    ctx.font = 'bold 13px ui-monospace, monospace';
+    ctx.font = 'bold 13px "Barlow Condensed", Barlow, sans-serif';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#e8f2ed';
+    ctx.fillStyle = '#e9ecf1';
     ctx.fillText('AZUL', 20, 20);
     ctx.fillText('LARANJA', boxW - 78, 20);
-    ctx.font = 'bold 19px ui-monospace, monospace';
-    ctx.fillStyle = '#ff8b3d';
+    ctx.font = 'bold 19px "Barlow Condensed", Barlow, sans-serif';
+    ctx.fillStyle = '#ffb21e';
     ctx.fillText(String(this.score.blue), 68, 21);
     ctx.fillText(String(this.score.orange), boxW - 18, 21);
-    ctx.font = '11px ui-monospace, monospace';
-    ctx.fillStyle = '#93a49c';
+    ctx.font = '11px "Barlow Condensed", Barlow, sans-serif';
+    ctx.fillStyle = '#8d96a3';
     ctx.fillText(`${mm}:${ss} · ${this.period}º`, 68, 37);
 
     if (this.lowerThird.visible) {
       const h = 34;
-      ctx.fillStyle = 'rgba(8,14,12,0.88)';
+      ctx.fillStyle = '#171a1ff0';
       ctx.fillRect(8, height - h - 8, Math.min(360, width - 16), h);
-      ctx.fillStyle = '#ff8b3d';
+      ctx.fillStyle = '#ffb21e';
       ctx.fillRect(8, height - h - 8, 4, h);
-      ctx.font = 'bold 13px ui-sans-serif, system-ui, sans-serif';
-      ctx.fillStyle = '#e8f2ed';
+      ctx.font = 'bold 13px Barlow, sans-serif';
+      ctx.fillStyle = '#e9ecf1';
       ctx.fillText(this.lowerThird.title, 20, height - h + 2);
       if (this.lowerThird.subtitle) {
-        ctx.font = '10px ui-monospace, monospace';
-        ctx.fillStyle = '#93a49c';
+        ctx.font = '10px "Barlow Condensed", Barlow, sans-serif';
+        ctx.fillStyle = '#8d96a3';
         ctx.fillText(this.lowerThird.subtitle, 20, height - 14);
       }
     }
     if (this.flashMs > 0) {
-      ctx.font = `bold ${Math.min(42, width * 0.09)}px ui-monospace, monospace`;
-      ctx.fillStyle = `rgba(255,139,61,${Math.min(1, this.flashMs / 600)})`;
+      ctx.font = `bold ${Math.min(42, width * 0.09)}px "Barlow Condensed", Barlow, sans-serif`;
+      ctx.fillStyle = `rgba(255,178,30,${Math.min(1, this.flashMs / 600)})`;
       ctx.textAlign = 'center';
       ctx.fillText('GOL!', width / 2, height * 0.3);
     }
     if (options.replayLabel) {
-      ctx.font = 'bold 11px ui-monospace, monospace';
+      ctx.font = 'bold 11px "Barlow Condensed", Barlow, sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#ff8b3d';
+      ctx.fillStyle = '#ffb21e';
       ctx.fillText(options.replayLabel, 8, boxH + 20);
     }
     ctx.restore();
