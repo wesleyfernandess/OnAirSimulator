@@ -207,6 +207,20 @@ export const EQUIPMENT = [
   { id: 'captura-sdi-usb', cat: 'Vídeo', icon: 'conv', img: 'video/captura-externa-usb', name: 'Captura SDI → USB', price: 90, roles: [],
     desc: 'Transforma uma câmera SDI numa entrada USB para o notebook. Use quando o computador não tem slot PCIe para uma placa de captura.', ports: [...P('in', 'sdi'), ...P('out', 'usb')] },
 
+  // --- Lote de homologação P1-004: utilidades de áudio diretas ---
+  // O distribuidor (dist-audio) e o amp de fones de 4 saídas (amp-fone) já existiam;
+  // cada item abaixo é uma combinação de portas nova, sem clonar esses dois.
+  { id: 'splitter-mic', cat: 'Áudio', icon: 'conv', img: 'audio/patch-bay', name: 'Splitter de microfone passivo (1 → 2)', price: 45, roles: [],
+    desc: 'Divide um microfone em dois caminhos iguais, por exemplo a mesa do PA e a gravação. É passivo: não precisa de energia e não altera o som.', ports: [...P('in', 'xlr'), ...P('out', 'xlr', 2)] },
+  { id: 'stagebox-analogico', cat: 'Áudio', icon: 'iface', img: 'audio/stage-box', name: 'Stagebox analógico 8 canais', price: 160, roles: [],
+    desc: 'Recolhe até 8 microfones no palco e leva os canais para a mesa por um snake. Evita puxar um XLR por microfone até a régie. No jogo, as duas saídas representam os grupos do snake.', ports: [...P('in', 'xlr', 8), ...P('out', 'xlr', 2), ...AC] },
+  { id: 'ifb-tx', cat: 'Áudio', icon: 'receiver', img: 'sem-fio/central-intercom-sem-fio', name: 'Estação transmissora IFB', price: 240, roles: ['ifb-tx'],
+    desc: 'Leva o programa e o talkback por rádio até o ponto de ouvido de quem apresenta. Recebe o programa e a fala do operador em XLR e transmite por RF.', ports: [...P('in', 'xlr', 2), ...P('out', 'rf'), ...AC] },
+  { id: 'ifb-rx', cat: 'Áudio', icon: 'receiver', img: 'sem-fio/beltpack-intercom', name: 'Receptor IFB de cinto', price: 120, roles: ['headphone'],
+    desc: 'Recebe o retorno IFB por rádio e toca no fone de ouvido do apresentador. Trabalha a pilha e precisa estar pareado com a estação IFB.', ports: [...P('in', 'rf'), ...P('in', 'pilha', 1, true), ...P('out', 'fone')] },
+  { id: 'amp-fone-rack', cat: 'Áudio', icon: 'iface', img: 'audio/amplificador', name: 'Amplificador de fones de rack (8 saídas)', price: 140, roles: [],
+    desc: 'Versão de rack com duas entradas e oito saídas de fone, para dar retorno a uma equipe maior. O amplificador de 4 saídas continua no catálogo para montagens pequenas.', ports: [...P('in', 'xlr', 2), ...P('out', 'fone', 8), ...AC] },
+
   // Fixos do local (não aparecem no catálogo)
   { id: 'local-tomada', cat: 'Local', icon: 'outlet', img: 'energia/tomada-parede', name: 'Tomada do local', price: 0, roles: [], fixed: true,
     desc: 'O local libera só 3 tomadas perto da house mix.', ports: P('out', 'ac', 3) },

@@ -463,3 +463,97 @@ test('negativo: gravador de áudio não substitui o gravador do programa', () =>
   assert.equal(computeActive(CATALOG, state).get('aud#99'), true, 'o gravador de áudio está ligado');
   assert.equal(evaluate(CATALOG, state, b).reqs.find((r) => r.id === 'rec').ok, false, 'gravar áudio não é gravar o programa de vídeo');
 });
+
+// --- Lote P1-004: utilidades de áudio novas, sem clonar dist-audio/amp-fone ---
+const P1004 = ['splitter-mic', 'stagebox-analogico', 'ifb-tx', 'ifb-rx', 'amp-fone-rack'];
+
+test('lote P1-004: utilidades de áudio novas, portas únicas e sem substituir o que já existia', () => {
+  for (const id of P1004) assert.ok(CATALOG[id], `equipamento ausente: ${id}`);
+  // Os itens que a tarefa citava e já estavam no catálogo continuam lá, sem clone.
+  assert.ok(CATALOG['dist-audio'], 'o distribuidor de áudio já existente não pode sumir');
+  assert.ok(CATALOG['amp-fone'], 'o amplificador de fones de 4 saídas não pode sumir');
+  assert.ok(CATALOG['ifb-tx'].roles.includes('ifb-tx'), 'a estação IFB precisa do role próprio');
+  assert.ok(CATALOG['ifb-rx'].roles.includes('headphone'), 'o receptor IFB conta como retorno de fone');
+  // Nenhum item novo repete a assinatura de portas de um equipamento existente.
+  const sig = (e) => e.ports.map((p) => `${p.dir}:${p.type}:${p.req ? 'req' : ''}`).sort().join('|');
+  for (const id of P1004) {
+    const iguais = EQUIPMENT.filter((e) => e.id !== id && sig(e) === sig(CATALOG[id])).map((e) => e.id);
+    assert.deepEqual(iguais, [], `${id}: portas idênticas a ${iguais.join(', ')}`);
+  }
+});
+
+test('lote P1-004: splitter de microfone leva o mesmo sinal para dois destinos', () => {
+  const s = bench([
+    ['tomada', 'local-tomada'], ['mic', 'mic-fio'], ['split', 'splitter-mic'],
+    ['mesa', 'mesa-som'], ['iface', 'interface'],
+  ]);
+  wire(s, { uid: 'tomada', port: 'out-ac-1' }, { uid: 'mesa', port: 'in-ac-1' });
+  wire(s, { uid: 'tomada', port: 'out-ac-2' }, { uid: 'iface', port: 'in-ac-1' });
+  wire(s, { uid: 'mic', port: 'out-xlr-1' }, { uid: 'split', port: 'in-xlr-1' });
+  wire(s, { uid: 'split', port: 'out-xlr-1' }, { uid: 'mesa', port: 'in-xlr-1' });
+  wire(s, { uid: 'split', port: 'out-xlr-2' }, { uid: 'iface', port: 'in-xlr-1' });
+  const active = computeActive(CATALOG, s);
+  assert.ok(active.get('split'), 'o splitter passivo não precisa de energia e deve estar ativo');
+  for (const uid of ['mesa', 'iface']) assert.ok(active.get(uid), `${uid} deveria estar ativo`);
+  const fed = fedFromMics(CATALOG, s, active);
+  for (const uid of ['mesa', 'iface']) assert.ok(fed.has(uid), `o áudio do microfone deveria chegar em ${uid}`);
+  assert.equal(bill(CATALOG, s).cables.xlr, 3, 'o splitter não inventa cabo: conta os 3 XLR ligados');
+});
+
+test('lote P1-004: stagebox recolhe vários microfones e entrega o áudio à mesa', () => {
+  const s = bench([
+    ['tomada', 'local-tomada'], ['mic1', 'mic-fio'], ['mic2', 'mic-lapela'],
+    ['box', 'stagebox-analogico'], ['mesa', 'mesa-som'],
+  ]);
+  wire(s, { uid: 'tomada', port: 'out-ac-1' }, { uid: 'box', port: 'in-ac-1' });
+  wire(s, { uid: 'tomada', port: 'out-ac-2' }, { uid: 'mesa', port: 'in-ac-1' });
+  wire(s, { uid: 'mic1', port: 'out-xlr-1' }, { uid: 'box', port: 'in-xlr-1' });
+  wire(s, { uid: 'mic2', port: 'out-xlr-1' }, { uid: 'box', port: 'in-xlr-2' });
+  wire(s, { uid: 'box', port: 'out-xlr-1' }, { uid: 'mesa', port: 'in-xlr-1' });
+  wire(s, { uid: 'box', port: 'out-xlr-2' }, { uid: 'mesa', port: 'in-xlr-2' });
+  const active = computeActive(CATALOG, s);
+  assert.ok(active.get('box'), 'o stagebox ligado na tomada deveria estar ativo');
+  assert.ok(active.get('mesa'), 'a mesa deveria estar ativa');
+  assert.ok(fedFromMics(CATALOG, s, active).has('mesa'), 'o áudio dos microfones deveria chegar na mesa pelo stagebox');
+  // Sem energia o stagebox para o som mesmo com os microfones plugados.
+  s.cables = s.cables.filter((c) => !(c.to.uid === 'box' && c.type === 'ac'));
+  assert.equal(computeActive(CATALOG, s).get('box'), false, 'stagebox sem energia não repassa o som');
+});
+
+test('lote P1-004: IFB leva o programa da mesa ao ponto de ouvido do apresentador', () => {
+  const s = bench([
+    ['tomada', 'local-tomada'], ['mic', 'mic-fio'], ['mesa', 'mesa-som'],
+    ['ifbtx', 'ifb-tx'], ['ifbrx', 'ifb-rx'], ['pilhas', 'pilhas'], ['fone', 'fone'],
+  ]);
+  wire(s, { uid: 'tomada', port: 'out-ac-1' }, { uid: 'mesa', port: 'in-ac-1' });
+  wire(s, { uid: 'tomada', port: 'out-ac-2' }, { uid: 'ifbtx', port: 'in-ac-1' });
+  wire(s, { uid: 'mic', port: 'out-xlr-1' }, { uid: 'mesa', port: 'in-xlr-1' });
+  wire(s, { uid: 'mesa', port: 'out-xlr-1' }, { uid: 'ifbtx', port: 'in-xlr-1' });
+  wire(s, { uid: 'ifbtx', port: 'out-rf-1' }, { uid: 'ifbrx', port: 'in-rf-1' });
+  wire(s, { uid: 'pilhas', port: 'out-pilha-1' }, { uid: 'ifbrx', port: 'in-pilha-1' });
+  wire(s, { uid: 'ifbrx', port: 'out-fone-1' }, { uid: 'fone', port: 'in-fone-1' });
+  const active = computeActive(CATALOG, s);
+  for (const uid of ['ifbtx', 'ifbrx', 'fone']) assert.ok(active.get(uid), `${uid} deveria estar ativo`);
+  const fed = fedFromMics(CATALOG, s, active);
+  assert.ok(fed.has('ifbrx'), 'o som deveria chegar no receptor IFB');
+  assert.ok(fed.has('fone'), 'o som deveria chegar no fone do apresentador');
+  // Sem pilha o receptor IFB não liga.
+  s.cables = s.cables.filter((c) => !(c.to.uid === 'ifbrx' && c.type === 'pilha'));
+  assert.equal(computeActive(CATALOG, s).get('ifbrx'), false, 'receptor IFB sem pilha não funciona');
+  assert.deepEqual(missing(CATALOG, s, 'ifbrx', computeActive(CATALOG, s)), ['Sem pilhas']);
+});
+
+test('lote P1-004: amp de fones de rack distribui o retorno para vários fones', () => {
+  const s = bench([
+    ['tomada', 'local-tomada'], ['mic', 'mic-fio'], ['mesa', 'mesa-som'],
+    ['amp', 'amp-fone-rack'], ['f1', 'fone'], ['f2', 'fone'], ['f3', 'fone'],
+  ]);
+  wire(s, { uid: 'tomada', port: 'out-ac-1' }, { uid: 'mesa', port: 'in-ac-1' });
+  wire(s, { uid: 'tomada', port: 'out-ac-2' }, { uid: 'amp', port: 'in-ac-1' });
+  wire(s, { uid: 'mic', port: 'out-xlr-1' }, { uid: 'mesa', port: 'in-xlr-1' });
+  wire(s, { uid: 'mesa', port: 'out-xlr-2' }, { uid: 'amp', port: 'in-xlr-1' });
+  for (const [i, f] of [['1', 'f1'], ['2', 'f2'], ['3', 'f3']]) wire(s, { uid: 'amp', port: `out-fone-${i}` }, { uid: f, port: 'in-fone-1' });
+  const fed = fedFromMics(CATALOG, s, computeActive(CATALOG, s));
+  for (const uid of ['f1', 'f2', 'f3']) assert.ok(fed.has(uid), `o retorno deveria chegar em ${uid}`);
+  assert.equal(bill(CATALOG, s).cables.fone, 3, 'o amp de rack não inventa cabo: conta os 3 fones ligados');
+});

@@ -39,6 +39,7 @@ export const ROLES = {
   'audio-tech': 'Pessoa que opera o áudio no dia.',
   headphone: 'Fone de retorno para quem está no palco ou na mesa.',
   'iem-tx': 'Transmissor de retorno in-ear.',
+  'ifb-tx': 'Estação IFB: leva o programa e o talkback por rádio ao ponto de ouvido de quem apresenta.',
   'pa-feed': 'Saída de áudio já mixada pela mesa do PA do local.',
   'pa-speaker': 'Caixa de som do PA para a plateia.',
   'stage-monitor': 'Caixa de retorno virada para o artista.',
