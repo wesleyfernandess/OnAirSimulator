@@ -54,13 +54,14 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 #go:focus-visible,#bReport:focus-visible,.rp button:focus-visible,.rp a:focus-visible,.rp summary:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
 </style>
 <header>
-  <h1><a href="../" class="home" aria-label="Voltar para o OnAirSimulator"><img src="../assets/brand/logo-mark.svg" alt="" width="40" height="40"></a>Mesa de Corte<small>Simulador de TD: siga o diretor, corte no tempo e fuja da câmera sem foco</small></h1>
+  <h1><a href="../" class="home" data-i18n-attr="aria-label:sim.home"><img src="../assets/brand/logo-mark.svg" alt="" width="40" height="40"></a><span data-i18n="sim.h1"></span><small data-i18n="sim.sub"></small></h1>
   <div class="ctl">
-    <label>Roteiro<select id="mode"><option value="g">Fórum guiado</option><option value="r">Ao vivo aleatório</option></select></label>
-    <label>Ritmo<select id="pace"><option value="6">Treino</option><option value="4" selected>Normal</option><option value="2.6">Ao vivo</option></select></label>
-    <label>Voz do diretor<select id="lang"><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option><option value="off">Só texto</option></select></label>
-    <button id="go">Começar</button>
-    <button id="bReport" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-4.5 3.5V16.5H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z"/><path d="M12 7.5v4.5"/><path d="M12 14.6v.01"/></svg>Reportar</button>
+    <label><span data-i18n="lang.label"></span><select id="uiLang" data-i18n-attr="aria-label:lang.aria"></select></label>
+    <label><span data-i18n="sim.mode"></span><select id="mode"><option value="g" data-i18n="sim.mode.g"></option><option value="r" data-i18n="sim.mode.r"></option></select></label>
+    <label><span data-i18n="sim.pace"></span><select id="pace"><option value="6" data-i18n="sim.pace.train"></option><option value="4" selected data-i18n="sim.pace.normal"></option><option value="2.6" data-i18n="sim.pace.live"></option></select></label>
+    <label><span data-i18n="sim.voice"></span><select id="lang"></select></label>
+    <button id="go" data-i18n="sim.start"></button>
+    <button id="bReport" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-4.5 3.5V16.5H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z"/><path d="M12 7.5v4.5"/><path d="M12 14.6v.01"/></svg><span data-i18n="app.report"></span></button>
   </div>
 </header>
 
@@ -69,21 +70,21 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;padding:14p
 .mon{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .scr{position:relative;background:#000;border:3px solid var(--line);border-radius:6px;overflow:hidden}
 .scr canvas{display:block;width:100%;aspect-ratio:16/9}
-.scr .tag{position:absolute;left:0;top:0;padding:2px 10px;font:700 15px "Barlow Condensed";color:#fff;background:#0009}
+.scr .tag{position:absolute;left:0;top:0;padding:2px 10px;font:700 15px "Barlow Condensed",Barlow,system-ui,sans-serif;color:#fff;background:#0009}
 #pvwBox{border-color:var(--grn)}#pvwBox .tag{background:var(--grn);color:#062}
 #pgmBox{border-color:var(--red)}#pgmBox .tag{background:var(--red)}
 .mv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
 .mv .scr{border-width:2px}.mv .tag{font-size:13px;padding:1px 6px}
 .mv .scr.p{border-color:var(--red)}.mv .scr.v{border-color:var(--grn)}
-.nf{position:absolute;inset:auto 0 0 0;text-align:center;font:700 13px "Barlow Condensed";background:var(--red);color:#fff;display:none}
+.nf{position:absolute;inset:auto 0 0 0;text-align:center;font:700 13px "Barlow Condensed",Barlow,system-ui,sans-serif;background:var(--red);color:#fff;display:none}
 .scr.f .nf{display:block}
 aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px}
 .lab{font-size:14px;color:var(--mute);font-weight:600}
-#cue{font:700 30px/1.1 "Barlow Condensed";min-height:2.2em;text-wrap:balance}
+#cue{font:700 30px/1.1 "Barlow Condensed",Barlow,system-ui,sans-serif;min-height:2.2em;text-wrap:balance}
 #cue.alarm{color:var(--red)}
 .bar{height:8px;background:var(--key);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--amb)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
-.stats b{display:block;font:700 26px "Barlow Condensed"}.stats span{font-size:13px;color:var(--mute)}
+.stats b{display:block;font:700 26px "Barlow Condensed",Barlow,system-ui,sans-serif}.stats span{font-size:13px;color:var(--mute)}
 #log{list-style:none;margin:0;padding:0;font-size:14px;max-height:230px;overflow:auto;display:grid;gap:3px}
 #log li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:2px 0}
 #log .ok{color:var(--grn)}#log .x{color:var(--red)}#log .e{color:var(--amb)}
@@ -93,16 +94,16 @@ aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;pa
 <main>
   <section>
     <div class="mon">
-      <div class="scr" id="pvwBox"><canvas id="pvw" width="640" height="360"></canvas><span class="tag">PREVIEW</span></div>
-      <div class="scr" id="pgmBox"><canvas id="pgm" width="640" height="360"></canvas><span class="tag">PROGRAM</span></div>
+      <div class="scr" id="pvwBox"><canvas id="pvw" width="640" height="360"></canvas><span class="tag" data-i18n="sim.pvw"></span></div>
+      <div class="scr" id="pgmBox"><canvas id="pgm" width="640" height="360"></canvas><span class="tag" data-i18n="sim.pgm"></span></div>
     </div>
     <div class="mv" id="mv"></div>
   </section>
   <aside>
-    <div><div class="lab">Diretor</div><div id="cue">Aperte Começar. O diretor vai chamar os cortes.</div></div>
+    <div><div class="lab" data-i18n="sim.director"></div><div id="cue"></div></div>
     <div class="bar"><i id="tbar"></i></div>
-    <div class="stats"><div><b id="sHit">0</b><span>acertos</span></div><div><b id="sErr">0</b><span>erros</span></div><div><b id="sRt">–</b><span>reação média</span></div></div>
-    <div class="lab">Registro</div>
+    <div class="stats"><div><b id="sHit">0</b><span data-i18n="sim.hits"></span></div><div><b id="sErr">0</b><span data-i18n="sim.errs"></span></div><div><b id="sRt">–</b><span data-i18n="sim.rt"></span></div></div>
+    <div class="lab" data-i18n="sim.log"></div>
     <ul id="log"></ul>
   </aside>
 </main>
@@ -111,7 +112,7 @@ aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;pa
 .deck{margin:0 max(2vw,14px) 20px;background:#0b0d10;border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 16px;align-items:center}
 .row{display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));gap:8px}
 .k{position:relative;height:58px;border:0;border-radius:9px;background:var(--key);color:var(--ink);font-size:20px;font-weight:700;cursor:pointer;box-shadow:inset 0 -3px 0 #0006;line-height:1}
-.k small{display:block;font:500 11px Barlow;color:var(--mute);margin-top:3px}
+.k small{display:block;font:500 11px Barlow,system-ui,sans-serif;color:var(--mute);margin-top:3px}
 .k:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
 .k.v{background:var(--grn);color:#042}.k.v small{color:#063}
 .k.p{background:var(--red);color:#fff}.k.p small{color:#fdd}
@@ -121,35 +122,35 @@ aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;pa
 .tr{grid-row:1/3;grid-column:3;display:grid;grid-template-columns:repeat(2,84px);gap:8px}
 .tr .k{height:58px}
 .keys{grid-column:1/-1;font-size:14px;color:var(--mute)}
-.keys kbd{font:600 13px "Barlow Condensed";background:var(--key);border-radius:4px;padding:1px 6px;color:var(--ink)}
+.keys kbd{font:600 13px "Barlow Condensed",Barlow,system-ui,sans-serif;background:var(--key);border-radius:4px;padding:1px 6px;color:var(--ink)}
 @media(max-width:700px){.deck{grid-template-columns:auto minmax(0,1fr)}.tr{grid-row:auto;grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 <section class="deck">
-  <span class="lab">PROGRAM</span><div class="row" id="rPgm"></div>
-  <span class="lab">PREVIEW</span><div class="row" id="rPvw"></div>
+  <span class="lab" data-i18n="sim.pgm"></span><div class="row" id="rPgm"></div>
+  <span class="lab" data-i18n="sim.pvw"></span><div class="row" id="rPvw"></div>
   <div class="tr">
-    <button class="k" id="bCut">CUT<small>Espaço</small></button>
-    <button class="k" id="bAuto">AUTO<small>Enter</small></button>
+    <button class="k" id="bCut">CUT<small data-i18n="sim.k.space"></small></button>
+    <button class="k" id="bAuto">AUTO<small data-i18n="sim.k.enter"></small></button>
     <button class="k" id="bDsk">DSK GC<small>G</small></button>
     <button class="k" id="bFtb">FTB<small>F</small></button>
   </div>
-  <div class="keys">Teclado: <kbd>1</kbd>–<kbd>5</kbd> preview · <kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>5</kbd> corte direto no program · <kbd>Espaço</kbd> cut · <kbd>Enter</kbd> mix · <kbd>G</kbd> GC · <kbd>F</kbd> fade to black. Funciona com Stream Deck usando a ação “Hotkey”. Cenas e nomes são fictícios. Voz do diretor gerada com ElevenLabs.</div>
+  <div class="keys" id="keys"></div>
 </section>
 
 <style>
 #res{position:fixed;inset:0;background:#000c;display:none;place-items:center;padding:16px;z-index:5}
 #res.show{display:grid}
 #res .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px;max-width:440px;width:100%;text-align:center}
-#res .big{font:700 72px/1 "Barlow Condensed";color:var(--amb)}
+#res .big{font:700 72px/1 "Barlow Condensed",Barlow,system-ui,sans-serif;color:var(--amb)}
 #res p{color:var(--mute);margin:6px 0 16px}
 #res .stats{margin-bottom:18px}
-#again{height:48px;padding:0 28px;border:0;border-radius:8px;background:var(--red);color:#fff;font:700 20px "Barlow Condensed";cursor:pointer}
+#again{height:48px;padding:0 28px;border:0;border-radius:8px;background:var(--red);color:#fff;font:700 20px "Barlow Condensed",Barlow,system-ui,sans-serif;cursor:pointer}
 </style>
 <div id="res"><div class="card">
-  <div class="lab">Resultado do programa</div>
+  <div class="lab" data-i18n="sim.res"></div>
   <div class="big" id="rPct">0%</div><p id="rTxt"></p>
-  <div class="stats"><div><b id="rRt">–</b><span>reação média</span></div><div><b id="rErr">0</b><span>erros</span></div><div><b id="rF">–</b><span>reação à falha</span></div></div>
-  <button id="again">Ir ao ar de novo</button>
+  <div class="stats"><div><b id="rRt">–</b><span data-i18n="sim.rt"></span></div><div><b id="rErr">0</b><span data-i18n="sim.errs"></span></div><div><b id="rF">–</b><span data-i18n="sim.rtFault"></span></div></div>
+  <button id="again" data-i18n="sim.again"></button>
 </div></div>
 
 <style>
@@ -177,18 +178,18 @@ aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;pa
 </style>
 <div id="rp" role="dialog" aria-modal="true" aria-labelledby="rpT"><div class="rp" id="rpBody" tabindex="-1"></div></div>
 
-<script>
+<script type="module">
+// Textos da interface e falas do diretor vêm de src/i18n (strings.js, chaves sim.*); idiomas de LANGS.
+import { t, num, lang as uiLang, langDef, LANGS, applyI18n, langSelect } from '../src/i18n/i18n.js';
 {
 const $=id=>document.getElementById(id);
-const CAMS={pt:['','Plano geral','Apresentadora','Convidados','Plateia','Telão'],en:['','Wide shot','Host','Guests','Audience','Screen'],es:['','Plano general','Presentadora','Invitados','Público','Pantalla']};
-const SHOW='PRAÇA PÚBLICA';
-const L={
- pt:{code:'pt-BR',stand:'Atenção, estúdio. Vamos ao ar.',fadeUp:'Abre o fade.',ftb:'Fade to black. Valeu, pessoal!',prep:(n,c)=>`Prepara a ${n}, ${c}.`,cut:'Corta!',mix:'Mixa.',gcOn:'Entra GC.',gcOff:'Tira GC.',fault:n=>`A ${n} perdeu o foco! Sai dela!`,back:n=>`Câmera ${n} liberada.`},
- en:{code:'en-US',stand:'Stand by, studio. Here we go.',fadeUp:'Fade up.',ftb:'Fade to black. Thanks, everyone!',prep:(n,c)=>`Ready ${n}, ${c}.`,cut:'Take!',mix:'Dissolve.',gcOn:'Key the lower third.',gcOff:'Lose the lower third.',fault:n=>`Camera ${n} lost focus! Get off it!`,back:n=>`Camera ${n} is back.`},
- es:{code:'es-MX',stand:'Atención, estudio. Salimos al aire.',fadeUp:'Abre el fundido.',ftb:'Fundido a negro. ¡Gracias, equipo!',prep:(n,c)=>`Prepara la ${n}, ${c.toLowerCase()}.`,cut:'¡Corta!',mix:'Mezcla.',gcOn:'Entra el GC.',gcOff:'Sale el GC.',fault:n=>`¡La ${n} perdió el foco! ¡Sal de ella!`,back:n=>`Cámara ${n} liberada.`}
-};
-const lang=()=>L[$('lang').value]?$('lang').value:'pt';
-const T=()=>L[lang()], cname=n=>CAMS[lang()][n];
+const SHOW='PRAÇA PÚBLICA'; // nome próprio do programa fictício (allowlist da auditoria)
+let TAGLINE=''; // faixa da cena 5, traduzida em texts() (nas cenas, `t` é o tempo)
+// Voz do diretor: idioma da interface por padrão (o seletor da interface também troca a voz), ou "Só texto".
+// Idioma sem voz gravada (LANGS[].voice) usa a fala do navegador nesse idioma.
+const vlang=()=>$('lang').value==='off'?uiLang():$('lang').value;
+const say_=(k,v)=>t('sim.dir.'+k,v,vlang());
+const cname=n=>t('sim.say.'+n,null,vlang());
 
 /* ---------- cenas ---------- */
 const src=[null];for(let i=1;i<=5;i++){const c=document.createElement('canvas');c.width=640;c.height=360;src.push(c)}
@@ -208,7 +209,7 @@ const DRAW=[null,
  (c,t)=>{bg(c);screenSign(c,180,22,280,60,30);c.fillStyle='#2c5884';rr(c,180,290,110,40,6);rr(c,350,290,110,40,6);guy(c,235,170,1.35,{...G1,talk:Math.sin(t*.6)>.3},t);guy(c,405,170,1.35,{...G2,talk:Math.sin(t*.6)<-.3},t)},
  (c,t)=>{bg(c,'#1a2433','#0c121b');crowd(c,60,7,14,15,t);guy(c,430,150,1.7,{...MIC,talk:1},t);c.fillStyle='#222';c.fillRect(468,130,8,40);c.beginPath();c.arc(472,128,7,0,7);c.fill()},
  (c,t)=>{const g=c.createLinearGradient(0,0,640,360);g.addColorStop(0,'#0d4c7a');g.addColorStop(1,'#071a30');c.fillStyle=g;c.fillRect(0,0,640,360);c.fillStyle='#ffffff10';for(let i=0;i<40;i++){const x=(i*53+t*40)%700-30;c.fillRect(x,0,3,360)}
-  c.fillStyle='#fff';c.textAlign='center';c.font='700 76px "Barlow Condensed",sans-serif';c.fillText(SHOW,320,190);c.font='600 24px Barlow,sans-serif';c.fillStyle='#ffb21e';c.fillText('FÓRUM DA CIDADE · AO VIVO',320,232)}
+  c.fillStyle='#fff';c.textAlign='center';c.font='700 76px "Barlow Condensed",sans-serif';c.fillText(SHOW,320,190);c.font='600 24px Barlow,sans-serif';c.fillStyle='#ffb21e';c.fillText(TAGLINE,320,232)}
 ];
 
 /* ---------- estado ---------- */
@@ -217,7 +218,7 @@ let run=false,cur=null,timer=0,idx=0,count=0,hits=0,scored=0,errs=0,rts=[],frt=[
 
 /* ---------- multiview + botões ---------- */
 const mv=$('mv'),tiles=[null];
-for(let i=1;i<=5;i++){const d=document.createElement('div');d.className='scr';d.innerHTML=`<canvas width="320" height="180"></canvas><span class="tag">${i} ${CAMS.pt[i]}</span><span class="nf">SEM FOCO</span>`;mv.append(d);tiles.push(d)}
+for(let i=1;i<=5;i++){const d=document.createElement('div');d.className='scr';d.innerHTML=`<canvas width="320" height="180"></canvas><span class="tag"></span><span class="nf"></span>`;mv.append(d);tiles.push(d)}
 const kp=[null],kv=[null];
 for(let i=1;i<=5;i++){for(const [row,arr,fn,h] of [['rPgm',kp,()=>take(i,'hot'),'Shift+'+i],['rPvw',kv,()=>prev(i),''+i]]){const b=document.createElement('button');b.className='k';b.innerHTML=`${i}<small>${h}</small>`;b.onclick=fn;$(row).append(b);arr.push(b)}}
 function ui(){for(let i=1;i<=5;i++){const f=!!S.fault[i];kp[i].classList.toggle('p',S.pgm===i);kv[i].classList.toggle('v',S.pvw===i);kp[i].classList.toggle('f',f);kv[i].classList.toggle('f',f);
@@ -225,28 +226,29 @@ function ui(){for(let i=1;i<=5;i++){const f=!!S.fault[i];kp[i].classList.toggle(
  $('bDsk').classList.toggle('on',S.dsk);$('bFtb').classList.toggle('p',S.ftb);$('bAuto').classList.toggle('on',!!S.trans)}
 
 /* ---------- ações ---------- */
-function err(m){if(!run)return;errs++;log(m,'e','erro')}
-function judge(n){if(!run||n===S.pgm)return;if(S.fault[n])err(`Foi pra ${n}, câmera sem foco`);else if(!cur||!(cur.t==='take'||cur.t==='fault'))err('Corte não pedido');else if(cur.t==='take'&&cur.n!==n)err(`Cortou a ${n}, pediu a ${cur.n}`)}
+function err(k,v){if(!run)return;errs++;log({k,v},'e',{k:'sim.err'})}
+function judge(n){if(!run||n===S.pgm)return;if(S.fault[n])err('sim.err.fault',{n});else if(!cur||!(cur.t==='take'||cur.t==='fault'))err('sim.err.notAsked');else if(cur.t==='take'&&cur.n!==n)err('sim.err.wrong',{n,want:cur.n})}
 function prev(n){S.pvw=n;check()}
 function cut(){if(S.trans)return;const n=S.pvw;judge(n);S.pvw=S.pgm;S.pgm=n;S.lastT='cut';check()}
 function auto(){if(S.trans||S.pvw===S.pgm)return;judge(S.pvw);S.trans={from:S.pgm,to:S.pvw,p:0}}
 function take(n){if(S.trans)return;judge(n);S.pgm=n;S.lastT='cut';check()}
-function dsk(){if(run&&(!cur||cur.t!=='dsk'))err('GC não pedido');S.dsk=!S.dsk;check()}
-function ftb(){if(run&&(!cur||cur.t!=='ftb'))err('Fade não pedido');S.ftb=!S.ftb;check()}
+function dsk(){if(run&&(!cur||cur.t!=='dsk'))err('sim.err.gc');S.dsk=!S.dsk;check()}
+function ftb(){if(run&&(!cur||cur.t!=='ftb'))err('sim.err.fade');S.ftb=!S.ftb;check()}
 $('bCut').onclick=cut;$('bAuto').onclick=auto;$('bDsk').onclick=dsk;$('bFtb').onclick=ftb;
 addEventListener('keydown',e=>{if(rpOpen()){if(e.key==='Escape'){e.preventDefault();closeReport()}return}if(e.target.tagName==='SELECT'||e.repeat)return;const m=e.code.match(/^(?:Digit|Numpad)([1-5])$/);
  if(m){e.preventDefault();e.shiftKey?take(+m[1]):prev(+m[1]);return}
  const k=e.key.toLowerCase();if(e.code==='Space'){e.preventDefault();cut()}else if(k==='enter'){e.preventDefault();auto()}else if(k==='g')dsk();else if(k==='f')ftb();else if(k==='escape'&&run)stop()});
 
 /* ---------- passos do diretor ---------- */
-const I=(key,on,vk)=>({t:'info',vk:vk||key,sayF:()=>typeof key==='function'?key():T()[key],on});
-const P=n=>({t:'pvw',n,vk:'prep'+n,sayF:()=>T().prep(n,cname(n)),need:s=>s.pvw===n,fix:s=>s.pvw=n,lbl:`PVW ${n}`});
-const C=n=>({t:'take',n,vk:'cut',sayF:()=>T().cut,need:s=>s.pgm===n&&!s.trans,fix:s=>{s.pvw=s.pgm;s.pgm=n},lbl:`Cut ${n}`});
-const M=n=>({t:'take',n,mix:1,vk:'mix',sayF:()=>T().mix,need:s=>s.pgm===n&&!s.trans&&s.lastT==='mix',fix:s=>{s.pvw=s.pgm;s.pgm=n;s.lastT='mix'},lbl:`Mix ${n}`});
-const G=v=>({t:'dsk',vk:v?'gcon':'gcoff',sayF:()=>v?T().gcOn:T().gcOff,need:s=>s.dsk===v,fix:s=>s.dsk=v,lbl:v?'GC on':'GC off'});
-const F=v=>({t:'ftb',vk:v?'ftb':'fadeup',sayF:()=>v?T().ftb:T().fadeUp,need:s=>s.ftb===v,fix:s=>s.ftb=v,lbl:v?'Fade to black':'Abre fade'});
-const X=n=>({t:'fault',n,alarm:1,vk:'fault'+n,sayF:()=>T().fault(n),on:()=>{S.fault[n]=true;beep()},need:s=>s.pgm!==n&&!s.trans,fix:s=>{s.pgm=s.pvw!==n?s.pvw:n%4+1},lbl:`Falha ${n}`,pre:2600});
-const R=n=>I(()=>T().back(n),()=>{S.fault[n]=false},'back'+n);
+// lbl = chave + variáveis (o registro é traduzido na hora de mostrar).
+const I=(key,on,vk)=>({t:'info',vk:vk||key,sayF:()=>typeof key==='function'?key():say_(key),on});
+const P=n=>({t:'pvw',n,vk:'prep'+n,sayF:()=>say_('prep',{n,c:cname(n)}),need:s=>s.pvw===n,fix:s=>s.pvw=n,lbl:{k:'sim.lbl.pvw',v:{n}}});
+const C=n=>({t:'take',n,vk:'cut',sayF:()=>say_('cut'),need:s=>s.pgm===n&&!s.trans,fix:s=>{s.pvw=s.pgm;s.pgm=n},lbl:{k:'sim.lbl.cut',v:{n}}});
+const M=n=>({t:'take',n,mix:1,vk:'mix',sayF:()=>say_('mix'),need:s=>s.pgm===n&&!s.trans&&s.lastT==='mix',fix:s=>{s.pvw=s.pgm;s.pgm=n;s.lastT='mix'},lbl:{k:'sim.lbl.mix',v:{n}}});
+const G=v=>({t:'dsk',vk:v?'gcon':'gcoff',sayF:()=>say_(v?'gcOn':'gcOff'),need:s=>s.dsk===v,fix:s=>s.dsk=v,lbl:{k:v?'sim.lbl.gcOn':'sim.lbl.gcOff'}});
+const F=v=>({t:'ftb',vk:v?'ftb':'fadeup',sayF:()=>say_(v?'ftb':'fadeUp'),need:s=>s.ftb===v,fix:s=>s.ftb=v,lbl:{k:v?'sim.lbl.ftb':'sim.lbl.fadeUp'}});
+const X=n=>({t:'fault',n,alarm:1,vk:'fault'+n,sayF:()=>say_('fault',{n}),on:()=>{S.fault[n]=true;beep()},need:s=>s.pgm!==n&&!s.trans,fix:s=>{s.pgm=s.pvw!==n?s.pvw:n%4+1},lbl:{k:'sim.lbl.fault',v:{n}},pre:2600});
+const R=n=>I(()=>say_('back',{n}),()=>{S.fault[n]=false},'back'+n);
 const SCRIPT=()=>[I('stand'),F(false),P(1),C(1),P(2),M(2),G(true),G(false),P(3),C(3),P(4),C(4),P(2),C(2),X(2),P(1),M(1),R(2),P(3),C(3),P(2),C(2),G(true),G(false),P(5),M(5),F(true)];
 let script=[];
 function gen(){count++;if(count===1)return I('stand');if(count===2)return F(false);if(count>30)return count===31?F(true):null;
@@ -263,19 +265,26 @@ let voices=[];const lv=()=>{try{voices=speechSynthesis.getVoices()}catch{}};lv()
 // Voz gravada (assets/voz/<idioma>/<fala>.mp3). Se o arquivo não carregar, usa a voz do navegador.
 const VOZ='../assets/voz/',clips={};let playing=null;
 const clip=(lg,k)=>{const id=lg+'/'+k;if(!(id in clips)){const a=new Audio(VOZ+id+'.mp3');a.preload='auto';a.onerror=()=>{clips[id]=null};clips[id]=a}return clips[id]};
-function preload(){const lg=lang();['stand','fadeup','cut','mix','gcon','gcoff','ftb',1,2,3,4,5].forEach(k=>typeof k==='number'?['prep','fault','back'].forEach(p=>!(p!=='prep'&&k===5)&&clip(lg,p+k)):clip(lg,k))}
-function say(txt,vk){$('cue').textContent=txt;if($('lang').value==='off')return;
+const hasVoice=lg=>!!LANGS.find(l=>l.code===lg)?.voice;
+function preload(){const lg=vlang();if(!hasVoice(lg))return;['stand','fadeup','cut','mix','gcon','gcoff','ftb',1,2,3,4,5].forEach(k=>typeof k==='number'?['prep','fault','back'].forEach(p=>!(p!=='prep'&&k===5)&&clip(lg,p+k)):clip(lg,k))}
+let cueKey='sim.cue0';
+function say(txt,vk){cueKey=null;$('cue').textContent=txt;if($('lang').value==='off')return;
  try{speechSynthesis.cancel()}catch{}if(playing){playing.pause();playing=null}
- const a=vk&&clip(lang(),vk);
+ const a=vk&&hasVoice(vlang())&&clip(vlang(),vk);
  if(a){a.currentTime=0;playing=a;a.play().catch(()=>tts(txt));return}
  tts(txt)}
-function tts(txt){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang=T().code;
+function tts(txt){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang=langDef(vlang()).htmlLang;
  const v=voices.find(v=>v.lang.replace('_','-')===u.lang)||voices.find(v=>v.lang.startsWith(u.lang.slice(0,2)));if(v)u.voice=v;u.rate=1.12;speechSynthesis.speak(u)}catch{}}
 let ac;function beep(){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=880;g.gain.value=.06;o.connect(g).connect(ac.destination);o.start();o.frequency.setValueAtTime(660,ac.currentTime+.15);o.stop(ac.currentTime+.32)}catch{}}
 
 /* ---------- motor ---------- */
-function log(txt,cls,right){const li=document.createElement('li');li.innerHTML=`<span></span><span class="${cls}"></span>`;li.children[0].textContent=txt;li.children[1].textContent=right;$('log').prepend(li);stats()}
-function stats(){$('sHit').textContent=`${hits}/${scored}`;$('sErr').textContent=errs;$('sRt').textContent=rts.length?avg(rts).toFixed(2)+'s':'–'}
+// Registro: cada lado é {k: chave, v: variáveis} ou texto pronto; guarda a chave para traduzir ao trocar o idioma.
+const LOG=[];
+const lt_=x=>typeof x==='string'?x:t(x.k,x.v);
+function logLi(e){const li=document.createElement('li');li.innerHTML=`<span></span><span class="${e.cls}"></span>`;li.children[0].textContent=lt_(e.txt);li.children[1].textContent=lt_(e.right);return li}
+function log(txt,cls,right){const e={txt,cls,right};LOG.push(e);$('log').prepend(logLi(e));stats()}
+const secs=x=>num(x,2)+'s';
+function stats(){$('sHit').textContent=`${hits}/${scored}`;$('sErr').textContent=errs;$('sRt').textContent=rts.length?secs(avg(rts)):'–'}
 const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
 function next(){if(!run)return;const st=$('mode').value==='g'?script[idx++]:gen();if(!st){finish();return}
  const go=()=>{if(!run)return;cur=st;st.start=performance.now();st.on&&st.on();const txt=st.sayF();say(txt,st.vk);$('cue').classList.toggle('alarm',!!st.alarm);
@@ -283,14 +292,15 @@ function next(){if(!run)return;const st=$('mode').value==='g'?script[idx++]:gen(
   scored++;st.deadline=st.start+(+$('pace').value+txt.length*.045)*1000;st.len=st.deadline-st.start;stats();check()};
  st.pre?timer=setTimeout(go,st.pre):go()}
 function check(){if(!cur||cur.done||!cur.need(S))return;cur.done=1;const rt=(performance.now()-cur.start)/1000;hits++;rts.push(rt);if(cur.t==='fault')frt.push(rt);
- log(cur.lbl,'ok','✓ '+rt.toFixed(2)+'s');cur=null;timer=setTimeout(next,700+Math.random()*1200)}
-function miss(){const c=cur;cur=null;c.fix(S);if(c.t==='fault')frt.push(+$('pace').value+2);log(c.lbl,'x','✗ perdeu');timer=setTimeout(next,900)}
+ log(cur.lbl,'ok','✓ '+secs(rt));cur=null;timer=setTimeout(next,700+Math.random()*1200)}
+function miss(){const c=cur;cur=null;c.fix(S);if(c.t==='fault')frt.push(+$('pace').value+2);log(c.lbl,'x',{k:'sim.missed'});timer=setTimeout(next,900)}
 function start(){preload();Object.assign(S,{pgm:5,pvw:4,dsk:false,ftb:true,trans:null,lastT:'cut',fault:{}});script=SCRIPT();idx=0;count=0;gen.last=null;pend=null;hits=scored=errs=0;rts=[];frt=[];
- $('log').innerHTML='';run=true;$('go').textContent='Parar';$('go').classList.add('stop');$('res').classList.remove('show');stats();next()}
-function stop(){run=false;cur=null;clearTimeout(timer);try{speechSynthesis.cancel()}catch{}S.fault={};$('go').textContent='Começar';$('go').classList.remove('stop');$('cue').classList.remove('alarm')}
+ $('log').innerHTML='';LOG.length=0;run=true;$('go').textContent=t('sim.stop');$('go').classList.add('stop');$('res').classList.remove('show');stats();next()}
+function stop(){run=false;cur=null;clearTimeout(timer);try{speechSynthesis.cancel()}catch{}S.fault={};$('go').textContent=t('sim.start');$('go').classList.remove('stop');$('cue').classList.remove('alarm')}
+let grade='';
 function finish(){stop();const pct=scored?Math.round(hits/scored*100):0;$('rPct').textContent=pct+'%';
- $('rTxt').textContent=pct>=95&&!errs?'Programa limpo. Pode assumir a mesa.':pct>=80?'Bom programa, alguns tropeços.':pct>=60?'Deu pra ir ao ar, mas o diretor ficou nervoso.':'Treina mais um pouco antes do ao vivo.';
- $('rRt').textContent=rts.length?avg(rts).toFixed(2)+'s':'–';$('rErr').textContent=errs;$('rF').textContent=frt.length?avg(frt).toFixed(2)+'s':'–';$('res').classList.add('show');$('cue').textContent='Fim do programa.'}
+ grade=pct>=95&&!errs?'sim.grade.clean':pct>=80?'sim.grade.good':pct>=60?'sim.grade.ok':'sim.grade.bad';$('rTxt').textContent=t(grade);
+ $('rRt').textContent=rts.length?secs(avg(rts)):'–';$('rErr').textContent=errs;$('rF').textContent=frt.length?secs(avg(frt)):'–';$('res').classList.add('show');cueKey='sim.cueEnd';$('cue').textContent=t(cueKey)}
 $('go').onclick=()=>run?stop():start();$('again').onclick=start;
 
 /* ---------- reportar (e-mail ou GitHub) ---------- */
@@ -300,40 +310,41 @@ const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 const SV=p=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const IC={mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/>',code:'<path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 5l-3 14"/>',copy:'<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/>'};
 const optTxt=id=>$(id).selectedOptions[0]?.textContent||$(id).value;
-function reportText(){return['O que aconteceu:','','','','---','Dados técnicos (sem dados pessoais)','Página: Simulador de corte',
- `Roteiro: ${optTxt('mode')} · Ritmo: ${optTxt('pace')} · Voz: ${optTxt('lang')}`,
- `Programa: ${run?'no ar':'parado'} · Acertos: ${hits}/${scored} · Erros: ${errs}`,
- `Navegador: ${navigator.userAgent}`,`Tela: ${innerWidth}×${innerHeight} (densidade ${devicePixelRatio||1})`,
- `Data: ${new Date().toISOString()}`,`Página: ${location.origin}${location.pathname}`].join('\r\n')}
+function reportText(){return[t('rep.t.what'),'','','','---',t('rep.t.data'),t('rep.t.page',{v:t('rep.t.sim')}),
+ t('rep.t.simCfg',{mode:optTxt('mode'),pace:optTxt('pace'),voice:optTxt('lang')}),
+ t('rep.t.simRun',{state:t(run?'rep.t.onAir':'rep.t.stopped'),hits,scored,errs}),
+ t('rep.t.lang',{v:uiLang()}),
+ t('rep.t.browser',{v:navigator.userAgent}),t('rep.t.screen',{w:innerWidth,h:innerHeight,d:devicePixelRatio||1}),
+ t('rep.t.date',{v:new Date().toISOString()}),t('rep.t.page',{v:`${location.origin}${location.pathname}`})].join('\r\n')}
 async function copyTxt(t,f){try{await navigator.clipboard.writeText(t);return true}catch{}try{f.focus();f.select();if(document.execCommand('copy'))return true}catch{}return false}
 let rpFrom=null;
-function openReport(){rpFrom=document.activeElement;const text=reportText();
- const mailto=`mailto:${encodeURIComponent(MAIL).replace('%40','@')}?subject=${encodeURIComponent('[OnAirSimulator] Simulador de corte')}&body=${encodeURIComponent(text)}`;
- $('rpBody').innerHTML=`<p class="cl">Ajude a melhorar o jogo</p><h2 id="rpT">Reportar um problema</h2>
- <p>Achou um erro ou tem uma sugestão? Escolha o jeito mais fácil para você. O relatório leva só dados técnicos, nada pessoal.</p>
- <div class="rp-opts">${MAIL?`<section class="rp-opt" aria-labelledby="rpM"><h3 id="rpM">${SV(IC.mail)}Por e-mail</h3><p class="who">Mais fácil, não precisa de conta.</p>
-  <a class="b go" href="${escH(mailto)}">${SV(IC.mail)}Abrir e-mail</a>
-  <p class="who">Não abriu nenhum app de e-mail? Copie o endereço e o relatório e mande pelo seu e-mail.</p><div class="rp-addr"><input id="rpAddr" readonly value="${escH(MAIL)}" aria-label="Endereço de e-mail"><button class="b" id="rpCA">${SV(IC.copy)}Copiar</button></div>
-  <button class="b" id="rpCT">${SV(IC.copy)}Copiar relatório</button><p class="ok" id="rpMO" role="status"></p></section>`
-  :`<section class="rp-opt" aria-labelledby="rpM"><h3 id="rpM">${SV(IC.copy)}Copiar o relatório</h3><p class="who">Copia os dados técnicos para você colar onde preferir.</p>
-  <button class="b" id="rpCT">${SV(IC.copy)}Copiar relatório</button><p class="ok" id="rpMO" role="status"></p></section>`}
- ${ISSUE?`<section class="rp-opt" aria-labelledby="rpG"><h3 id="rpG">${SV(IC.code)}Pelo GitHub</h3><p class="who">Para quem já usa GitHub. Abre uma issue no repositório do jogo.</p>
-  <a class="b" id="rpI" href="${escH(ISSUE)}" target="_blank" rel="noopener">${SV(IC.code)}Abrir issue no GitHub</a><p class="who">Ao abrir, o relatório é copiado: cole na issue.</p><p class="ok" id="rpGO" role="status"></p></section>`:''}</div>
- <details id="rpRaw"><summary>Ver o relatório</summary><textarea id="rpTx" readonly aria-label="Relatório técnico">${escH(text)}</textarea></details>
- <div class="acts"><button class="b" id="rpX">Fechar</button></div>`;
- const f=$('rpTx'),cp=async(id,msg)=>{const ok=await copyTxt(text,f);if(!ok){$('rpRaw').open=true;f.focus();f.select()}$(id).textContent=ok?msg:'Não deu para copiar sozinho: o relatório está selecionado abaixo. Copie com Ctrl+C (no celular, segure e copie).'};
- if($('rpCA'))$('rpCA').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(MAIL);ok=true}catch{}if(!ok){$('rpAddr').focus();$('rpAddr').select();try{ok=document.execCommand('copy')}catch{}}$('rpMO').textContent=ok?'Endereço copiado.':'Endereço selecionado: copie com Ctrl+C.'};
- $('rpCT').onclick=()=>cp('rpMO',MAIL?'Relatório copiado. Cole no corpo do e-mail.':'Relatório copiado.');
- if($('rpI'))$('rpI').onclick=()=>{cp('rpGO','Relatório copiado. Cole na issue.')};
- $('rpX').onclick=closeReport;$('rp').classList.add('show');$('rp').scrollTop=0;$('rpBody').focus()}
+function openReport(relang){if(relang!==true)rpFrom=document.activeElement;const text=reportText(),e=k=>escH(t(k));
+ const mailto=`mailto:${encodeURIComponent(MAIL).replace('%40','@')}?subject=${encodeURIComponent('[OnAirSimulator] '+t('rep.t.sim'))}&body=${encodeURIComponent(text)}`;
+ $('rpBody').innerHTML=`<p class="cl">${e('rep.kicker')}</p><h2 id="rpT">${e('rep.title')}</h2>
+ <p>${e('rep.intro.sim')}</p>
+ <div class="rp-opts">${MAIL?`<section class="rp-opt" aria-labelledby="rpM"><h3 id="rpM">${SV(IC.mail)}${e('rep.mail')}</h3><p class="who">${e('rep.mail.easy')}</p>
+  <a class="b go" href="${escH(mailto)}">${SV(IC.mail)}${e('rep.mail.open')}</a>
+  <p class="who">${e('rep.mail.manual')}</p><div class="rp-addr"><input id="rpAddr" readonly value="${escH(MAIL)}" aria-label="${e('rep.mail.addr')}"><button class="b" id="rpCA">${SV(IC.copy)}${e('rep.copy')}</button></div>
+  <button class="b" id="rpCT">${SV(IC.copy)}${e('rep.copyText')}</button><p class="ok" id="rpMO" role="status"></p></section>`
+  :`<section class="rp-opt" aria-labelledby="rpM"><h3 id="rpM">${SV(IC.copy)}${e('rep.copyTitle')}</h3><p class="who">${e('rep.copyWhere')}</p>
+  <button class="b" id="rpCT">${SV(IC.copy)}${e('rep.copyText')}</button><p class="ok" id="rpMO" role="status"></p></section>`}
+ ${ISSUE?`<section class="rp-opt" aria-labelledby="rpG"><h3 id="rpG">${SV(IC.code)}${e('rep.gh')}</h3><p class="who">${e('rep.gh.who')}</p>
+  <a class="b" id="rpI" href="${escH(ISSUE)}" target="_blank" rel="noopener">${SV(IC.code)}${e('rep.gh.open')}</a><p class="who">${e('rep.gh.paste')}</p><p class="ok" id="rpGO" role="status"></p></section>`:''}</div>
+ <details id="rpRaw"><summary>${e('rep.see')}</summary><textarea id="rpTx" readonly aria-label="${e('rep.textAria')}">${escH(text)}</textarea></details>
+ <div class="acts"><button class="b" id="rpX">${e('act.close')}</button></div>`;
+ const f=$('rpTx'),cp=async(id,key)=>{const ok=await copyTxt(text,f);if(!ok){$('rpRaw').open=true;f.focus();f.select()}$(id).textContent=t(ok?key:'rep.copyFail')};
+ if($('rpCA'))$('rpCA').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(MAIL);ok=true}catch{}if(!ok){$('rpAddr').focus();$('rpAddr').select();try{ok=document.execCommand('copy')}catch{}}$('rpMO').textContent=t(ok?'rep.addrCopied':'rep.addrSelected')};
+ $('rpCT').onclick=()=>cp('rpMO',MAIL?'rep.copiedMail':'rep.copied');
+ if($('rpI'))$('rpI').onclick=()=>{cp('rpGO','rep.copiedIssue')};
+ $('rpX').onclick=closeReport;if(relang===true)return;$('rp').classList.add('show');$('rp').scrollTop=0;$('rpBody').focus()}
 function closeReport(){if(!$('rp').classList.contains('show'))return;$('rp').classList.remove('show');(rpFrom&&rpFrom.isConnected?rpFrom:$('bReport')).focus()}
 const rpOpen=()=>$('rp').classList.contains('show');
-$('bReport').onclick=openReport;$('rp').addEventListener('click',e=>{if(e.target===$('rp'))closeReport()});
+$('bReport').onclick=()=>openReport();$('rp').addEventListener('click',e=>{if(e.target===$('rp'))closeReport()});
 
 /* ---------- render ---------- */
 const pv=$('pvw').getContext('2d'),pg=$('pgm').getContext('2d'),tc=tiles.slice(1).map(d=>d.querySelector('canvas').getContext('2d'));
 function put(c,n,a=1){const w=c.canvas.width,b=S.blur[n];c.globalAlpha=a;c.filter=b>.2?`blur(${b*w/640}px)`:'none';c.drawImage(src[n],0,0,w,c.canvas.height);c.filter='none';c.globalAlpha=1}
-function l3(c,a,n0){if(a<=0)return;const n=n0||(S.trans?S.trans.to:S.pgm),txt={2:['Marina Costa','Apresentadora'],3:['Paulo Reis e Ana Lima','Convidados do fórum'],4:['Plateia','Pergunta do público']}[n]||[SHOW,'Fórum da cidade'];
+function l3(c,a,n0){if(a<=0)return;const n=n0||(S.trans?S.trans.to:S.pgm),txt={2:['Marina Costa',t('sim.gc.host')],3:[t('sim.gc.and',{a:'Paulo Reis',b:'Ana Lima'}),t('sim.gc.guests')],4:[t('sim.gc.audience'),t('sim.gc.question')]}[n]||[SHOW,t('sim.gc.forum')];
  const w=360*Math.min(1,a*1.4);c.save();c.globalAlpha=Math.min(1,a*2);c.fillStyle='#0b2b4c';c.fillRect(40,262,w,58);c.fillStyle='#ffb21e';c.fillRect(40,262,6,58);c.beginPath();c.rect(40,262,w,58);c.clip();
  c.textAlign='left';c.fillStyle='#fff';c.font='700 28px "Barlow Condensed",sans-serif';c.fillText(txt[0].toUpperCase(),58,292);c.fillStyle='#9fc4e8';c.font='500 15px Barlow,sans-serif';c.fillText(txt[1],58,311);c.restore()}
 let lt=performance.now();
@@ -347,6 +358,21 @@ function loop(now){const dt=Math.min(.05,(now-lt)/1000),t=now/1000;lt=now;
  if(cur&&cur.deadline){const r=Math.max(0,(cur.deadline-now)/cur.len);$('tbar').style.width=r*100+'%';if(now>cur.deadline)miss()}else $('tbar').style.width='0';
  ui();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
+
+/* ---------- idioma ---------- */
+// Voz do diretor: opções de LANGS + "Só texto"; começa no idioma da interface.
+function voiceOptions(){const sel=$('lang'),v=sel.value;sel.innerHTML='';for(const l of LANGS){const o=document.createElement('option');o.value=l.code;o.textContent=l.name;o.lang=l.htmlLang;sel.append(o)}
+ const o=document.createElement('option');o.value='off';o.textContent=t('sim.voice.off');sel.append(o);sel.value=v||uiLang()}
+const kbd=k=>`<kbd>${escH(k)}</kbd>`;
+function texts(){applyI18n();document.title=t('sim.title');TAGLINE=t('sim.scene.tagline');
+ for(let i=1;i<=5;i++){tiles[i].querySelector('.tag').textContent=`${i} ${t('sim.cam.'+i)}`;tiles[i].querySelector('.nf').textContent=t('sim.noFocus')}
+ $('keys').innerHTML=escH(t('sim.keys')).replace(/\{(\w+)\}/g,(m,k)=>({k1:kbd('1'),k5:kbd('5'),shift:kbd('Shift'),space:kbd(t('sim.k.space')),enter:kbd('Enter'),g:kbd('G'),f:kbd('F')})[k]||m);
+ $('go').textContent=t(run?'sim.stop':'sim.start');if(cueKey)$('cue').textContent=t(cueKey);
+ if(grade)$('rTxt').textContent=t(grade);
+ $('log').innerHTML='';for(const e of LOG)$('log').prepend(logLi(e));
+ const off=$('lang').querySelector('option[value="off"]');if(off)off.textContent=t('sim.voice.off')}
+voiceOptions();langSelect($('uiLang'));texts();
+addEventListener('onair:lang',()=>{if($('lang').value!=='off'){$('lang').value=uiLang();if(run)preload()}texts();if(rpOpen())openReport(true)});
 }
 </script>
 </body>

@@ -39,6 +39,11 @@ simulador-corte/        simulador de corte (o diretor dá os comandos) para inte
 - Preços são diárias fictícias de referência na moeda neutra do jogo (`$`). Pessoas (operador, cinegrafista, técnico de áudio) também têm custo.
 - Cada briefing tem `budget` (verba) e `stars.efficiency`. Estrelas: 1 = no ar, 2 = dentro da verba, 3 = custo até referência × efficiency e nenhum erro de conexão (tipo errado ou saída com saída). Carreira (XP, nível, dinheiro) em `applyResult`, salva em `onair-carreira-v1`.
 
+### Idiomas (i18n)
+- Jogo em pt (padrão), en e es; lista única `LANGS` em `src/i18n/i18n.js`. Contrato: `docs/contratos/i18n.md`; vocabulário: `docs/contratos/i18n-vocabulario.md`.
+- **Nenhum texto visível direto no código.** Interface: chave em `src/i18n/strings.js` (`{ pt, en, es }`) e `t('chave', vars)`. Dados: campo `{ pt, en, es }` lido com `tx()`. pt e en obrigatórios; fallback idioma → en → pt.
+- `tests/i18n.test.mjs` audita o código e falha se achar texto fora do i18n.
+
 ## Orquestração com agentes
 A sessão principal é a **orquestradora**: quebra cada pedido em tarefas, delega ao agente dono da área e integra o resultado. Ordem padrão de uma feature:
 

@@ -67,17 +67,32 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 #bReport{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}#bReport .ic{display:inline-flex;color:var(--amb)}
 @media(max-width:1100px){#bReport .lbl{display:none}#bReport{min-width:44px;padding:0 10px;justify-content:center}}
 @media(max-width:640px){#bReport{padding:0 8px}#bCareer{gap:3px}}
+/* idioma: select nativo transparente por cima do selo (globo + código); abre o seletor do sistema no toque */
+.langsel{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;padding:0 10px;font:600 16px/1 "Barlow Condensed",sans-serif;cursor:pointer;white-space:nowrap}
+.langsel .ic{display:inline-flex;color:var(--amb)}
+.langsel select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;border:0;-webkit-appearance:none;appearance:none}
+.langsel:focus-within{outline:3px solid var(--amb);outline-offset:2px}
+.langsel:hover{border-color:var(--amb)}
+.langsel.inmodal{flex:none;height:40px;min-height:40px}
+.mtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px}.mtop .cl{margin:0}
+#bBrief{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}#bBrief .ic{display:none;color:var(--amb)}
+@media(max-width:1100px){.top .langsel .ic{display:none}}
+@media(max-width:640px){.top .langsel{padding:0 7px;gap:3px}.top h1{flex:none}}
+@media(max-width:399px){.top{gap:3px!important}}
+@media(max-width:370px){.top .langsel{min-width:34px!important;padding:0 4px!important}.top{padding:0 3px!important;gap:2px!important}.top h1 .logo{height:28px!important;width:28px!important}}
+@media(max-width:399px){#bBrief{min-width:44px;padding:0 8px}#bBrief .lbl{display:none}#bBrief .ic{display:inline-flex}.top .langsel .ic{display:none}.top .langsel{min-width:40px;padding:0 6px}}
 @media(max-width:399px){.top{gap:4px;padding:0 6px}.top .btn{padding:0 7px}#bFases .ic{display:none}#bReport{min-width:44px}#bCareer .cdc{display:none}#bReport{padding:0 6px}.top h1 .logo{height:32px;width:32px}}
 </style>
 <header class="top">
-  <h1><picture><source media="(max-width:640px)" srcset="assets/brand/logo-mark.svg"><img class="logo" src="assets/brand/logo.svg" alt="OnAirSimulator"></picture><small id="phase">Fase 1</small></h1>
+  <h1><picture><source media="(max-width:640px)" srcset="assets/brand/logo-mark.svg"><img class="logo" src="assets/brand/logo.svg" alt="OnAirSimulator"></picture><small id="phase"></small></h1>
   <span class="sp"></span>
-  <button class="btn" id="bFases" aria-haspopup="dialog"><span class="ic"></span><span class="lbl">Fases</span><span class="fn" id="phaseNo" aria-hidden="true"></span></button>
-  <button class="btn" id="bBrief">Briefing</button>
-  <button class="btn" id="bCareer" aria-haspopup="dialog">Nv <b>1</b><span class="cm"></span></button>
-  <button class="btn" id="bReport" aria-haspopup="dialog" title="Reportar um problema ou sugestão"><span class="ic"></span><span class="lbl">Reportar</span></button>
-  <button class="btn" id="bReset"><span class="full">Recomeçar</span><span class="short">Zerar</span></button>
-  <button class="btn go" id="bTest"><span class="full">Testar transmissão</span><span class="short">Testar</span></button>
+  <label class="btn langsel" id="langBox"><span class="ic" aria-hidden="true"></span><span class="code" id="langCode" aria-hidden="true"></span><select id="lang" data-i18n-attr="aria-label:lang.aria"></select></label>
+  <button class="btn" id="bFases" aria-haspopup="dialog"><span class="ic"></span><span class="lbl" data-i18n="app.phases"></span><span class="fn" id="phaseNo" aria-hidden="true"></span></button>
+  <button class="btn" id="bBrief" data-i18n-attr="aria-label:app.brief"><span class="ic" aria-hidden="true"></span><span class="lbl" data-i18n="app.brief"></span></button>
+  <button class="btn" id="bCareer" aria-haspopup="dialog"></button>
+  <button class="btn" id="bReport" aria-haspopup="dialog" data-i18n-attr="title:app.report.title"><span class="ic"></span><span class="lbl" data-i18n="app.report"></span></button>
+  <button class="btn" id="bReset" data-i18n-attr="aria-label:app.reset.aria"><span class="full" data-i18n="app.reset"></span><span class="short" data-i18n="app.reset.short"></span></button>
+  <button class="btn go" id="bTest" data-i18n-attr="aria-label:app.test.aria"><span class="full" data-i18n="app.test"></span><span class="short" data-i18n="app.test.short"></span></button>
 </header>
 
 <style>
@@ -193,17 +208,17 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 }
 </style>
 <div class="wrap">
-  <aside class="pane pane-l" id="paneCat" aria-label="Catálogo de equipamentos">
-    <div class="phd"><h2>Catálogo</h2><button class="ptog" id="tCat" aria-controls="catBody" aria-expanded="true"><span class="ic"></span><span class="lbl"></span></button></div>
+  <aside class="pane pane-l" id="paneCat" data-i18n-attr="aria-label:cat.aria">
+    <div class="phd"><h2 data-i18n="cat.title"></h2><button class="ptog" id="tCat" aria-controls="catBody" aria-expanded="true"><span class="ic"></span><span class="lbl"></span></button></div>
     <div class="pbody catbody" id="catBody">
       <div class="ctools">
-        <div class="csearch" role="search"><span class="ic" id="catQIc"></span><input id="catQ" type="search" placeholder="Buscar equipamento" aria-label="Buscar no catálogo por nome, função ou cabo" aria-describedby="catCount" autocomplete="off" spellcheck="false" enterkeyhint="search"><button class="qx" id="catQx" type="button" aria-label="Limpar busca" hidden>×</button></div>
-        <div class="ctabs" id="catTabs" role="tablist" aria-label="Equipamentos ou equipe"><button type="button" role="tab" id="tabEquip" data-catview="equip" aria-controls="cat" aria-selected="true">Equipamentos</button><button type="button" role="tab" id="tabTeam" data-catview="team" aria-controls="cat" aria-selected="false" tabindex="-1">Equipe</button></div>
+        <div class="csearch" role="search"><span class="ic" id="catQIc"></span><input id="catQ" type="search" data-i18n-attr="aria-label:cat.search.aria" aria-describedby="catCount" autocomplete="off" spellcheck="false" enterkeyhint="search"><button class="qx" id="catQx" type="button" data-i18n-attr="aria-label:cat.search.clear" hidden>×</button></div>
+        <div class="ctabs" id="catTabs" role="tablist" data-i18n-attr="aria-label:cat.tabs.aria"><button type="button" role="tab" id="tabEquip" data-catview="equip" aria-controls="cat" aria-selected="true" data-i18n="cat.tab.equip"></button><button type="button" role="tab" id="tabTeam" data-catview="team" aria-controls="cat" aria-selected="false" tabindex="-1" data-i18n="cat.tab.team"></button></div>
         <div class="cmeta"><span id="catCount" aria-live="polite"></span><button type="button" class="lnk" id="catAll" hidden></button></div>
       </div>
       <div class="cat" id="cat" role="tabpanel" aria-labelledby="tabEquip"></div>
     </div>
-    <div class="rail" id="railCat" aria-hidden="true"><span class="vt">Catálogo</span></div>
+    <div class="rail" id="railCat" aria-hidden="true"><span class="vt" data-i18n="cat.title"></span></div>
   </aside>
 
 <style>
@@ -244,7 +259,7 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 .port.hint span{color:#fff;font-weight:600}
 @keyframes portBlink{50%{box-shadow:0 0 0 2px var(--red)}}
 </style>
-  <section id="stage" aria-label="Bancada de montagem">
+  <section id="stage" data-i18n-attr="aria-label:bench.aria">
     <div id="board"><svg id="wires"></svg><svg id="temp"></svg></div>
   </section>
 
@@ -294,22 +309,22 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 .legend span{display:flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:50%;background:var(--c)}
 .help{font-size:13px;color:var(--mute);margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
 </style>
-  <aside class="pane pane-r" id="paneSide" aria-label="Checklist do evento">
-   <div class="phd"><button class="ptog" id="tSide" aria-controls="sideBody" aria-expanded="true"><span class="ic"></span><span class="lbl"></span><span class="sum" id="tSideSum"></span></button><h2>Checklist do evento</h2></div>
+  <aside class="pane pane-r" id="paneSide" data-i18n-attr="aria-label:side.aria">
+   <div class="phd"><button class="ptog" id="tSide" aria-controls="sideBody" aria-expanded="true"><span class="ic"></span><span class="lbl"></span><span class="sum" id="tSideSum"></span></button><h2 data-i18n="side.title"></h2></div>
    <div class="rail" id="railSide" aria-hidden="true"></div>
    <div class="pbody side" id="sideBody">
-    <p class="lead">Atualiza enquanto você monta. Teste a transmissão quando achar que está pronto.</p>
+    <p class="lead" data-i18n="side.lead"></p>
     <button class="dbtn" id="bDiff" aria-haspopup="dialog"></button>
-    <div class="prog"><div class="bar" id="reqBar" role="progressbar" aria-label="Checklist cumprido" aria-valuemin="0"><i></i></div><b id="reqCount">0/0</b></div>
+    <div class="prog"><div class="bar" id="reqBar" role="progressbar" data-i18n-attr="aria-label:side.progress" aria-valuemin="0"><i></i></div><b id="reqCount">0/0</b></div>
     <ul class="reqs" id="reqs"></ul>
-    <div class="hcard"><button class="btn cardbtn" id="bCard" aria-describedby="cardNote"><span class="ic"></span><span id="bCardLbl">Usar carta de ajuda</span></button><p id="cardNote"></p></div>
-    <div class="money" id="money"><div class="cond" style="color:var(--mute);font-weight:600">Custo do setup (diária)</div><div class="tot" id="tot">$ 0</div><div class="bar" id="costBar" role="progressbar" aria-label="Custo contra a verba" aria-valuemin="0"><i></i></div><p class="profit" id="profit"></p><p id="totNote"></p></div>
-    <div class="mist"><button class="mbtn" id="mist" aria-expanded="false" aria-controls="mistLog">Erros de conexão: 0</button><div id="mistLog" hidden></div></div>
-    <h3>Cabos para levar</h3>
+    <div class="hcard"><button class="btn cardbtn" id="bCard" aria-describedby="cardNote"><span class="ic"></span><span id="bCardLbl"></span></button><p id="cardNote"></p></div>
+    <div class="money" id="money"><div class="cond" style="color:var(--mute);font-weight:600" data-i18n="money.title"></div><div class="tot" id="tot"></div><div class="bar" id="costBar" role="progressbar" data-i18n-attr="aria-label:money.bar" aria-valuemin="0"><i></i></div><p class="profit" id="profit"></p><p id="totNote"></p></div>
+    <div class="mist"><button class="mbtn" id="mist" aria-expanded="false" aria-controls="mistLog"></button><div id="mistLog" hidden></div></div>
+    <h3 data-i18n="side.cables"></h3>
     <ul class="cables" id="cables"></ul>
-    <h3>Cores dos cabos</h3>
+    <h3 data-i18n="side.colors"></h3>
     <div class="legend" id="legend"></div>
-    <p class="help">Procure no catálogo pela busca ou abra um departamento; pessoas ficam na aba Equipe. Toque num item do catálogo para pôr na bancada, ou arraste até o ponto onde quer (no celular, segure o item antes de arrastar). Arraste de uma porta até outra para ligar o cabo, ou toque numa porta e depois na outra. Toque num cabo para tirar. Arraste o equipamento pelo título. Valores fictícios de referência.</p>
+    <p class="help" data-i18n="side.help"></p>
    </div>
   </aside>
 </div>

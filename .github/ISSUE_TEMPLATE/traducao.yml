@@ -1,0 +1,33 @@
+name: Tradução / Translation / Traducción
+description: "Corrigir uma tradução ou pedir um idioma novo · Fix a translation or request a new language · Corregir una traducción o pedir un idioma nuevo"
+title: "[Tradução] "
+labels: ["tradução"]
+body:
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: O que você quer? · What do you need? · ¿Qué necesitas?
+      options:
+        - Corrigir uma tradução · Fix a translation · Corregir una traducción
+        - Pedir um idioma novo · Request a new language · Pedir un idioma nuevo
+    validations:
+      required: true
+  - type: input
+    id: idioma
+    attributes:
+      label: Idioma · Language · Idioma
+      placeholder: "ex. en, es, it, ja"
+    validations:
+      required: true
+  - type: textarea
+    id: texto
+    attributes:
+      label: Onde aparece e como deveria ficar · Where it shows and what it should say · Dónde aparece y cómo debería quedar
+      description: "Um print ajuda muito. Termos técnicos de produção ao vivo: diga como a área chama no seu país. · A screenshot helps. For live-production terms, tell us what crews call it in your country."
+    validations:
+      required: true
+  - type: textarea
+    id: quem
+    attributes:
+      label: Você trabalha com produção ao vivo nesse idioma? · Do you work in live production in this language? · ¿Trabajas en producción en vivo en este idioma?
+      description: "Opcional. Ajuda a revisar os termos técnicos. · Optional. Helps us review technical terms."
