@@ -179,8 +179,13 @@ with sync_playwright() as pw:
     check('[1440] Reportar abre painel com 2 opções (copiar + GitHub)', opts == 2 and p.locator('#rpIssue').count() and p.locator('#rpCopyText').count(), str(opts))
     focus_in = p.evaluate("document.getElementById('report').contains(document.activeElement)")
     check('[1440] foco vai para o painel', focus_in)
-    check('[1440] meta vazia: sem opção de e-mail (sem mailto)', p.locator('#rpMailto').count() == 0 and p.locator('#report a[href^="mailto:"]').count() == 0)
-    check('[1440] meta vazia: sem campo de endereço/Copiar endereço', p.locator('#rpAddr').count() == 0)
+    mail = p.evaluate("document.querySelector('meta[name=onair-report-mail]')?.content || ''")
+    if mail:
+        check('[1440] meta preenchida: mailto com o endereço', p.locator(f'#report a[href^="mailto:{mail}"]').count() >= 1)
+        check('[1440] meta preenchida: campo de endereço visível', p.locator('#rpAddr').count() >= 1)
+    else:
+        check('[1440] meta vazia: sem opção de e-mail (sem mailto)', p.locator('#rpMailto').count() == 0 and p.locator('#report a[href^="mailto:"]').count() == 0)
+        check('[1440] meta vazia: sem campo de endereço/Copiar endereço', p.locator('#rpAddr').count() == 0)
     rtxt = p.locator('#rpText').input_value()
     check('[1440] relatório traz fase, erros e cartas', 'f1-forum' in rtxt and 'Erros de conexão: 2' in rtxt and 'Cartas de ajuda: 2' in rtxt, rtxt[:300])
     check('[1440] issue abre em nova aba', p.get_attribute('#rpIssue', 'target') == '_blank')
@@ -342,7 +347,8 @@ with sync_playwright() as pw:
         pvw0, pgm0, dsk0, ftb0 = state()
         p.locator('#bReport').click(); p.wait_for_selector('#rp.show'); p.wait_for_timeout(150)
         check(f'[{w}] corte: Reportar abre com 2 opções (copiar + GitHub)', p.locator('#rp .rp-opt').count() == 2 and p.locator('#rpCT').count() == 1)
-        check(f'[{w}] corte: meta vazia, sem opção de e-mail', p.locator('#rp a[href^="mailto:"]').count() == 0)
+        cmail = p.evaluate("document.querySelector('meta[name=onair-report-mail]')?.content || ''")
+        check(f'[{w}] corte: opção de e-mail coerente com a meta', (p.locator('#rp a[href^="mailto:"]').count() > 0) == bool(cmail))
         for k in ['Digit3', 'Space', 'Enter', 'g', 'f', 'Shift+Digit4']:
             p.keyboard.press(k); p.wait_for_timeout(60)
         st = state()

@@ -34,7 +34,7 @@ body:
   - type: input
     id: diaria
     attributes:
-      label: Diária aproximada de locação (R$)
+      label: Diária aproximada de locação ($, moeda do jogo)
   - type: textarea
     id: ensina
     attributes:
