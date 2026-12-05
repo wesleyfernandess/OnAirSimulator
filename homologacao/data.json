@@ -1,23 +1,25 @@
 {
   "project": "OnAirSimulator",
   "portal": "Homologacao",
-  "generatedAt": "2026-12-05T14:02:37.381Z",
+  "generatedAt": "2026-12-05T14:14:00.929Z",
   "branch": "eddy/homologacao-expansao",
-  "commit": "785610d",
-  "commitDate": "2026-12-05T11:02:20-03:00",
+  "commit": "0c0d12b",
+  "commitDate": "2026-12-05T11:05:16-03:00",
   "baseline": "a1bfbaa",
   "checkpoint": {
     "version": 1,
     "project": "OnAirSimulator",
     "branch": "eddy/homologacao-expansao",
     "baseline": "a1bfbaa",
-    "status": "PAUSED",
+    "pr": 30,
+    "prUrl": "https://github.com/wesleyfernandess/OnAirSimulator/pull/30",
+    "status": "READY_FOR_REVIEW",
     "done": false,
     "session": 14,
-    "currentTask": "ONLINE-003",
-    "nextTask": "P5-002",
-    "lastCommit": "18dc049",
-    "lastStableCommit": "18dc049",
+    "currentTask": "P5-002",
+    "nextTask": "ONLINE-005",
+    "lastCommit": "0c0d12b",
+    "lastStableCommit": "9ffc33c",
     "tests": {
       "node": "195/195",
       "browser": "224/224 (36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 jogo; 21 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online)"
@@ -26,8 +28,8 @@
       "Claude Code CLI sem autenticação válida neste ambiente (Invalid API key). Executor real: OpenCode.",
       "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
     ],
-    "notes": "Sessão 14 consolidou carreira A1-A8, B1-B2, taxonomia de 12 departamentos, Equipe, catálogo contextual, C1-C6, Academia 20, SOS 20, 122 itens e a fundação online local (migrations/RLS/serviços/UI/fallback visitante). OTP público, SMTP, sync entre dois navegadores e ranking real continuam pendentes de projeto autorizado. Próximo passo: PR único consolidado e revisão do Eddy.",
-    "updatedAt": "2026-12-05T19:00:00.000Z",
+    "notes": "Entrega consolidada pronta para revisão no PR #30: carreira A1-A8, B1-B2, taxonomia de 12 departamentos, Equipe, catálogo contextual, 36 fases, Academia 20, SOS 20, 122 itens e fundação online local. OTP público, SMTP, sync entre dois navegadores, ranking real, ~60 fases, ~400 itens, inspector/planta e operação integrada permanecem no backlog e/ou dependem de projeto Supabase autorizado.",
+    "updatedAt": "2026-12-05T20:00:00.000Z",
     "autonomy": {
       "supervisorTest": "PASS mock (2 sessões) + PASS real OpenCode (2 sessões)",
       "executor": "OpenCode real; Claude Code com auth inválida",
@@ -12618,7 +12620,7 @@
     "pass": 195,
     "fail": 0,
     "command": "npm test",
-    "logTail": "  type: 'test'\n  ...\n1..195\n# tests 195\n# suites 0\n# pass 195\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 261.6711\n"
+    "logTail": "  type: 'test'\n  ...\n1..195\n# tests 195\n# suites 0\n# pass 195\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 276.0298\n"
   },
   "browser": {
     "pass": 224,
