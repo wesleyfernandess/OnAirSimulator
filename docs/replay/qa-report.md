@@ -1,6 +1,6 @@
 # Relatório de QA — frente de replay
 
-Data: 2026-12-05. Branch `eddy/simulacao-replay`, base `6051510`, commit de entrega `3befe73`. Nenhuma alteração na `main`, nenhum merge e nenhum PR concorrente.
+Data: 2026-12-05. Branch `eddy/simulacao-replay`, base `6051510`, commits de entrega `3befe73` (replay) e `42de9fb` (produção integrada). Nenhuma alteração na `main`, nenhum merge e nenhum PR concorrente.
 
 ## Testes automatizados
 
