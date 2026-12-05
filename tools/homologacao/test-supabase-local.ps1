@@ -13,8 +13,11 @@ Write-Host "Banco local: $db"
 Get-Content 'supabase/tests/rls.sql' -Raw -Encoding UTF8 | docker exec -i $db psql -U postgres -d postgres -v ON_ERROR_STOP=1
 if ($LASTEXITCODE -ne 0) { throw 'RLS falhou.' }
 
+Get-Content 'supabase/tests/rewards.sql' -Raw -Encoding UTF8 | docker exec -i $db psql -U postgres -d postgres -v ON_ERROR_STOP=1
+if ($LASTEXITCODE -ne 0) { throw 'Recompensas falharam.' }
+
 Write-Host ''
-Write-Host 'RLS local OK.'
+Write-Host 'RLS local OK. Recompensas idempotentes OK.'
 Write-Host 'Para testar OTP/Edge Functions:'
 Write-Host '  1. npx supabase start'
 Write-Host '  2. npx supabase functions serve --env-file .env.local'

@@ -355,18 +355,28 @@ Em uma bancada inválida, grava `status = 'rejected'` com o `reason` e o `result
 detalhado. Submissões antigas com `status = 'submitted'` continuam idempotentes e
 respondem `legacy_submission_not_verified`.
 
-Como ainda não existe uma rotina transacional e idempotente para XP, dinheiro,
-cartas, `phase_progress`, `career_progress` e `leaderboard_entries`, essa escrita
-**não é feita**. A resposta devolve `rewards_pending: true` e o resultado verificado
-fica registrado em `game_runs` para um job futuro.
+Com a migration `0004_rewards.sql`, a Edge Function chama a RPC
+`apply_verified_run(run_id)` depois de gravar `status = 'verified'`. A RPC, executada
+com `service_role`, aplica em uma transação:
+
+- XP (`(stars - best_stars) * 100`, nunca negativo);
+- dinheiro (`profit - best_profit`, somente quando `on_air`);
+- cartas (1 na primeira vez com 3 estrelas, máximo 3);
+- `phase_progress` (melhores estrelas/lucro e número de partidas);
+- `leaderboard_entries` (`score = best_stars * 1.000.000 + best_profit`).
+
+A função é idempotente por `run_id`: a segunda chamada devolve
+`applied: false, reason: already_applied` e não soma recompensa de novo. A resposta
+do `submit-run` traz `rewards_pending` e `rewards`; se a RPC falhar, a partida
+continua verificada e a rotina pode ser repetida sem duplicar.
 
 ### Limitações que continuam dependendo de Supabase/Deno
 
 - Rodar a Edge Function de verdade (`supabase functions serve` / deploy) e validar
   Auth, RLS, `service_role` e escrita em `game_runs`.
 - Testar a chamada HTTP de ponta a ponta com um projeto local/hospedado.
-- Implementar a progressão transacional (XP/dinheiro/cartas/progresso/ranking) com
-  idempotência por `run_id`; até lá `rewards_pending` permanece `true`.
+- Rodar o fluxo de recompensas com dois usuários e um projeto hospedado; a RPC foi
+  aplicada e testada no Supabase local (`supabase/tests/rewards.sql`).
 - Alinhar `game_versions.catalog_hash`/`phases_hash` com os hashes do manifest, se o
   projeto hospedado passar a exigir essa checagem de versão do conteúdo.
 - Partidas antigas `submitted` exigem um job de reprocessamento para serem verificadas.

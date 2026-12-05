@@ -36,3 +36,8 @@ Data: 2026-12-05
 - XP/dinheiro/cartas/phase_progress/career_progress/leaderboard ainda não são gravados.
 - Sem projeto hospedado, SMTP público ou deploy de produção.
 - Sem teste de dois navegadores; RLS e motor foram testados localmente.
+
+[9] Recompensas idempotentes (0004_rewards.sql)
+- RPC apply_verified_run aplicou XP 300, money 931, carta 1, fase 3 estrelas, score 3000931.
+- Segunda chamada devolveu applied=false e nao duplicou XP/dinheiro.
+- Teste SQL: supabase/tests/rewards.sql (REWARDS_OK).

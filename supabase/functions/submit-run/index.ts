@@ -15,9 +15,10 @@
 // das regras aqui: o import vem do bundle gerado e conferido por `manifest.json`.
 //
 // O que esta função grava: `game_runs.status` (`verified` ou `rejected`), `result`,
-// `submitted_at`, `verified_at`, `submit_key` e o `payload` da partida. XP, dinheiro,
-// cartas, progresso de fase e leaderboard NÃO são escritos porque ainda não existe uma
-// rotina transacional/idempotente para isso; a resposta devolve `rewards_pending: true`.
+// `submitted_at`, `verified_at`, `submit_key` e o `payload` da partida. Quando verificada,
+// chama a RPC `apply_verified_run` (migration 0004) que aplica XP, dinheiro, cartas,
+// progresso de fase e leaderboard uma única vez por `run_id`; a resposta traz
+// `rewards_pending` e `rewards`.
 //
 // Histórico: antes da verificação embarcada esta função devolvia
 // `{ verified: false, reason: 'engine_bundle_not_embedded' }` para toda submissão.
@@ -50,6 +51,21 @@ const json = (body: unknown, status = 200) =>
     status,
     headers: { ...CORS, 'Content-Type': 'application/json' },
   });
+
+// Aplica XP/dinheiro/cartas/fase/leaderboard de forma idempotente pela RPC 0004.
+// Se a RPC falhar, a partida continua verificada e a resposta marca rewards_pending.
+async function applyRewards(admin: ReturnType<typeof createClient>, runId: string) {
+  try {
+    const { data, error } = await admin.rpc('apply_verified_run', { p_run_id: runId });
+    if (error) return { pending: true, reason: 'rewards_rpc_error', rewards: null };
+    if (!data || typeof data !== 'object') return { pending: true, reason: 'rewards_empty', rewards: null };
+    const result = data as { ok?: boolean; applied?: boolean; reason?: string; rewards?: unknown };
+    if (result.ok !== true) return { pending: true, reason: result.reason || 'rewards_not_applied', rewards: null };
+    return { pending: false, applied: result.applied === true, rewards: result.rewards ?? null };
+  } catch {
+    return { pending: true, reason: 'rewards_exception', rewards: null };
+  }
+}
 
 const RUN_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const VERSION_ID = /^v?[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?$/;
@@ -246,15 +262,20 @@ Deno.serve(async (req) => {
     return json({ error: 'game_version_mismatch' }, 409);
   }
 
-  // 5. Idempotência: repetição devolve o estado já registrado.
+  // 5. Idempotência: repetição devolve o estado já registrado sem duplicar recompensa.
   if (run.status === 'verified' || run.status === 'rejected') {
+    const reward = run.status === 'verified'
+      ? await applyRewards(admin, run.id)
+      : { pending: true, rewards: null, reason: 'rejected' };
     return json(
       {
         run_id: run.id,
         status: run.status,
         verified: run.status === 'verified',
         result: run.result,
-        rewards_pending: true,
+        rewards_pending: reward.pending,
+        rewards: reward.rewards ?? null,
+        rewards_reason: reward.reason ?? null,
         engine_bundle: engineBundle,
         idempotent: true,
       },
@@ -351,13 +372,18 @@ Deno.serve(async (req) => {
       .eq('user_id', user.id)
       .maybeSingle();
     if (current?.status === 'verified' || current?.status === 'rejected') {
+      const reward = current.status === 'verified'
+        ? await applyRewards(admin, current.id)
+        : { pending: true, rewards: null, reason: 'rejected' };
       return json(
         {
           run_id: current.id,
           status: current.status,
           verified: current.status === 'verified',
           result: current.result,
-          rewards_pending: true,
+          rewards_pending: reward.pending,
+          rewards: reward.rewards ?? null,
+          rewards_reason: reward.reason ?? null,
           engine_bundle: engineBundle,
           idempotent: true,
         },
@@ -381,6 +407,10 @@ Deno.serve(async (req) => {
     return json({ error: 'run_not_submittable' }, 409);
   }
 
+  const reward = verified
+    ? await applyRewards(admin, updated.id)
+    : { pending: true, rewards: null, reason: 'rejected' };
+
   return json(
     {
       run_id: updated.id,
@@ -389,10 +419,14 @@ Deno.serve(async (req) => {
       verified,
       reason: verdict.reason ?? null,
       result,
-      rewards_pending: true,
+      rewards_pending: reward.pending,
+      rewards: reward.rewards ?? null,
+      rewards_reason: reward.reason ?? null,
       engine_bundle: engineBundle,
       note: verified
-        ? 'Bancada verificada pelo motor oficial. XP, dinheiro e leaderboard ainda não são gravados nesta versão.'
+        ? reward.pending
+          ? 'Bancada verificada pelo motor oficial. As recompensas ficaram pendentes; a rotina idempotente pode ser repetida sem duplicar.'
+          : 'Bancada verificada e recompensas aplicadas uma única vez no servidor.'
         : 'Bancada rejeitada pelo motor oficial. Nenhuma progressão foi gravada.',
       idempotent: false,
     },

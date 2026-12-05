@@ -80,7 +80,7 @@ Isso comprova que o servidor:
 
 ## 5. Limitações ainda reais
 
-- `rewards_pending: true`: XP, dinheiro, cartas, `phase_progress`, `career_progress` e ranking **não** são gravados ainda.
+- Recompensas: a migration `0004_rewards.sql` aplica XP, dinheiro, cartas, `phase_progress`, `career_progress` e leaderboard uma única vez por `run_id`; testada em `supabase/tests/rewards.sql` (`REWARDS_OK`).
 - A Edge Function foi validada no runtime local do Supabase; deploy hospedado não foi feito.
 - OTP público com SMTP externo, domínio verificado e limites de produção não foram testados.
 - A validação de venue ainda permite equipamentos fixos extras; anti-cheat pode ser endurecido.
