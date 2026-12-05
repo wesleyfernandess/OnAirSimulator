@@ -233,6 +233,7 @@ export const BRIEFINGS = [
       { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Separe a energia da house mix da energia do palco. Cada lado tem um número limitado de tomadas.' },
       { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Adicione tripés, pedestais ou monopés do catálogo.' },
       { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa operar o corte durante o show.' },
+      { id: 'coord', label: 'Coordenador técnico no show', check: { type: 'count', role: 'coordinator', min: 1 }, hint: 'Com palco, house mix e energia separada, alguém precisa coordenar a equipe e falar com o cliente.' },
       { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'A mesa do PA e o microfone ambiente são mais baratos que microfonear a banda inteira.' }
     ]
   },
@@ -271,6 +272,7 @@ export const BRIEFINGS = [
       { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Conte as tomadas da house mix e da lateral da quadra separadamente.' },
       { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Adicione tripés ou pedestais para as 3 câmeras.' },
       { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa cortar o jogo no dia.' },
+      { id: 'replay-op', label: 'Operador de replay contratado', check: { type: 'count', role: 'operator-replay', min: 1 }, hint: 'O servidor de replay precisa de alguém escolhendo e executando o lance.' },
       { id: 'crew', label: '2 cinegrafistas para as câmeras', check: { type: 'count', role: 'camera-operator', min: 2 }, hint: 'Com 3 câmeras e uma casa cheia, duas pessoas acompanhando a ação fazem diferença.' },
       { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'Replay e equipe pesam no orçamento. Corte os equipamentos que não entram no checklist.' }
     ]
@@ -332,6 +334,7 @@ export const BRIEFINGS = [
     ],
     requirements: [
       { id: 'cams', label: '2 câmeras chegando no ar', check: { type: 'reach', role: 'camera', min: 2 }, hint: 'Uma câmera aberta no plenário e outra na mesa. As duas precisam entrar no corte.' },
+      { id: 'ptz', label: 'Câmera PTZ cobrindo o plenário', check: { type: 'reach', role: 'camera-ptz', min: 1 }, hint: 'Uma PTZ permite reposicionar o enquadramento sem trocar a câmera de lugar.' },
       { id: 'mics', label: '4 microfones no ar', check: { type: 'reach', role: 'mic', min: 4 }, hint: 'Três microfones de mesa e um de púlpito, cada um num canal da mesa de som.' },
       { id: 'podium', label: 'Microfone de púlpito no ar', check: { type: 'reach', role: 'mic-podium', min: 1 }, hint: 'O presidente fala no púlpito. Use um microfone de púlpito, não um lapela.' },
       { id: 'audio', label: 'Mesa de som da Câmara no ar', check: { type: 'reach', role: 'audio-mixer', min: 1 }, hint: 'A mesa junta os 4 microfones e manda a mixagem para o computador de corte por USB.' },
@@ -380,6 +383,8 @@ export const BRIEFINGS = [
       { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'São 11 equipamentos na tomada. Use as 3 tomadas da parede e duas réguas, sem ligar régua em régua.' },
       { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Adicione tripés para as 3 câmeras.' },
       { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa cortar o telejornal no dia.' },
+      { id: 'gc-op', label: 'Operador de GC contratado', check: { type: 'count', role: 'operator-gc', min: 1 }, hint: 'O GC precisa de alguém digitando nomes e cargos durante o programa.' },
+      { id: 'video-tech', label: 'Técnico de vídeo na régie', check: { type: 'count', role: 'video-tech', min: 1 }, hint: 'Com 3 câmeras, playback, GC e encoder, alguém precisa cuidar de cabos e monitoração.' },
       { id: 'crew', label: '2 cinegrafistas no estúdio', check: { type: 'count', role: 'camera-operator', min: 2 }, hint: 'Com 3 câmeras e convidado entrando ao vivo, duas pessoas operando evitam câmera parada.' },
       { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'A mesa analógica de 8 canais resolve o áudio; o dinheiro extra vai para o encoder e o playback.' }
     ]
@@ -421,6 +426,7 @@ export const BRIEFINGS = [
       { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Conte os equipamentos da régie: PC, 3 câmeras, mesa, amplificador, GC, distribuidor, TV, monitor e encoder. Duas réguas nas 3 tomadas.' },
       { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Adicione tripés para as 3 câmeras.' },
       { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa cortar o debate no dia.' },
+      { id: 'gc-op', label: 'Operador de GC contratado', check: { type: 'count', role: 'operator-gc', min: 1 }, hint: 'Nome e partido de cada candidato precisam ser digitados ao vivo no GC.' },
       { id: 'audio', label: 'Técnico de áudio contratado', check: { type: 'count', role: 'audio-tech', min: 1 }, hint: 'Quatro microfones e quatro retornos ao vivo pedem alguém dedicado ao áudio.' },
       { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'A mesa analógica de 8 canais cobre os 4 microfones. O dinheiro extra vai para o encoder e a equipe.' }
     ]

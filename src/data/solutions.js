@@ -185,7 +185,7 @@ export function referenceF5() {
   const dist = add('dist-hdmi'); power(dist); link(pc, 'out-hdmi-2', dist, 'in-hdmi-1', 'hdmi');
   for (let i = 1; i <= 2; i++) { const tv = add('tv-retorno'); powerStage(tv); link(dist, `out-hdmi-${i}`, tv, 'in-hdmi-1', 'hdmi'); }
   link(pc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
-  add('operador');
+  add('operador'); add('coordenador');
   return { devices, cables };
 }
 
@@ -218,7 +218,7 @@ export function referenceF6() {
 
   const mon = add('monitor'); power(mon); link(pc, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
   link(pc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
-  add('operador'); add('cinegrafista'); add('cinegrafista');
+  add('operador'); add('operador-replay'); add('cinegrafista'); add('cinegrafista');
   return { devices, cables };
 }
 
@@ -250,7 +250,7 @@ export function referenceF8() {
 
   const pc = add('pc'); power(pc);
   const cap = add('cap-sdi'); link(cap, 'out-pcie-1', pc, 'in-pcie-1', 'pcie');
-  for (let i = 1; i <= 2; i++) { const c = add('cam-fixa'); power(c); link(c, 'out-sdi-1', cap, `in-sdi-${i}`, 'sdi'); add('tripe'); }
+  for (let i = 1; i <= 2; i++) { const c = add(i === 1 ? 'cam-fixa' : 'cam-ptz'); power(c); link(c, 'out-sdi-1', cap, `in-sdi-${i}`, 'sdi'); add('tripe'); }
 
   const mesa = add('mesa-som'); power(mesa);
   for (let i = 1; i <= 3; i++) { const m = add('mic-fio'); link(m, 'out-xlr-1', mesa, `in-xlr-${i}`, 'xlr'); }
@@ -296,7 +296,7 @@ export function referenceF9() {
   link(dist, 'out-hdmi-1', tp, 'in-hdmi-1', 'hdmi');
   link(dist, 'out-hdmi-2', enc, 'in-hdmi-1', 'hdmi');
   link(enc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
-  add('operador'); add('cinegrafista'); add('cinegrafista');
+  add('operador'); add('operador-gc'); add('tecnico-video'); add('cinegrafista'); add('cinegrafista');
   return { devices, cables };
 }
 
@@ -330,7 +330,7 @@ export function referenceF10() {
   link(dist, 'out-hdmi-1', tv, 'in-hdmi-1', 'hdmi');
   const enc = add('encoder-hdmi'); power(enc); link(dist, 'out-hdmi-2', enc, 'in-hdmi-1', 'hdmi');
   link(enc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
-  add('operador'); add('tecnico-audio'); add('cinegrafista'); add('cinegrafista');
+  add('operador'); add('operador-gc'); add('tecnico-audio'); add('cinegrafista'); add('cinegrafista');
   return { devices, cables };
 }
 

@@ -26,7 +26,7 @@ O commit seguinte deve conter este contrato e o checkpoint.
 ## Validado
 
 - `npm test`: **91/91**.
-- `tests/e2e/qa_lote1.py`: **13/13** no Chromium, 1440×900 e 390×844.
+- `tests/e2e/qa_lote1.py`: **14/14** no Chromium, 1440×900 e 390×844.
 - F5–F10: referência passa em todos os requisitos, custo dentro da verba, 3 estrelas e `findProblem` nulo.
 - F9/F10: monitor ligado direto na saída do PC; distribuidor alimenta encoder/TV/teleprompter.
 - Catálogo: IDs únicos, portas válidas, roles documentados, ícones existentes no índice e no disco.

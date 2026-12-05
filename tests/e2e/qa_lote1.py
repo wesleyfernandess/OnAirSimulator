@@ -40,6 +40,9 @@ with sync_playwright() as p:
     page.wait_for_timeout(200)
     check('busca ptz devolve resultado', page.locator('#cat .item').count() >= 1)
     check('busca ptz mostra a câmera certa', 'Câmera PTZ' in page.inner_text('#cat'))
+    page.click('#cat .item')
+    page.wait_for_timeout(300)
+    check('adicionar equipamento depois da busca', page.locator('#board .dev').count() >= 3)
     page.screenshot(path=os.path.join(OUT, 'catalogo-busca-ptz.png'))
 
     page.fill('#catQ', 'mesa digital')
