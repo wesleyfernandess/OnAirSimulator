@@ -7,21 +7,21 @@
   "prUrl": "https://github.com/wesleyfernandess/OnAirSimulator/pull/30",
   "status": "READY_FOR_REVIEW",
   "done": false,
-  "session": 21,
-  "currentTask": "P8-002",
-  "nextTask": "P8-002",
+  "session": 22,
+  "currentTask": "P8-004",
+  "nextTask": "P8-004",
   "lastCommit": "58fb986",
   "lastStableCommit": "9ffc33c",
   "tests": {
-    "node": "546/546",
-    "browser": "622/622 (27 QAs: formação, estações, gestão, bancada, operação, dia/loja, ensaio)"
+    "node": "651/651",
+    "browser": "751/751 (32 QAs: planejamento, editor, integrações, replay e desempenho incluídos)"
   },
   "blockers": [
     "Claude Code CLI sem autenticação válida neste ambiente (Invalid API key). Executor real: OpenCode.",
     "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
   ],
-  "notes": "Entrega final ampliada no PR #30: 61 fases, 420 itens, 26 portas, 21 exercícios, 10 certificações, slides/quizzes/briefing guiado, Modo Livre sem pontuação, estações de operação por níveis, produtora com contratos/agenda/equipe/logística, motor com roteamento interno, Supabase local seguro com recompensas serializadas e configuração externa preparada. 12 issues validadas na homologação; nada integrado à main nem mesclado.",
-  "updatedAt": "2026-12-05T17:58:57.021Z",
+  "notes": "Entrega total do escopo local autorizado no PR #30: 61 fases, 420 itens, 26 portas, 21 exercícios, 10 certificações, formação com slides/quiz/coach, Modo Livre sem pontuação, operação por níveis, produtora completa, planta 2D/visita/docs/presets/comparador, editor declarativo, integrações preparadas, replay host, Supabase local seguro, 651 testes e 751 verificações. Dependências externas (projeto Supabase hospedado, SMTP, software real vMix/OBS e aprovação/merge) seguem bloqueadas e documentadas.",
+  "updatedAt": "2026-12-05T18:49:03.094Z",
   "autonomy": {
     "supervisorTest": "PASS real OpenCode em 2026-12-05 12:21 (P2-006; limite de passos, trabalho concluído manualmente)",
     "executor": "OpenCode real; Claude Code com auth inválida",

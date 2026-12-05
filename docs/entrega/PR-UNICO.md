@@ -54,6 +54,11 @@ Este PR consolida a homologação da branch `eddy/homologacao-expansao` em uma �
 - Formação: slides HTML/SVG por equipamento, 52 perguntas de quiz, briefing guiado que avança só após a ação correta e cronômetro pausado em briefing/carreira/fases — `qa_formacao.py` 49/49.
 - Operação: `operacao/` lê a bancada, mostra somente fontes montadas, CUT/preview/program, áudio, GC, replay, tally e PTZ — `qa_operacao.py` 47/47. Estações progressivas por nível (Iniciação→Direção) com GC, áudio efetivo opcional, streaming simulado, PTZ e diretor — `qa_estacoes.py` 49/49.
 - Produtora: contratos reproduzíveis, agenda com conflitos, patrimônio físico, equipe treinável, veículos/carregamento, manutenção e eventos simultâneos — `qa_gestao.py` 41/41. Modo Livre sem XP/dinheiro/estrelas/cartas.
+- Planejamento: planta 2D, visita técnica, documentação automática, presets e comparador — `qa_planejamento.py` 42/42.
+- Editor/treinamento: cenários declarativos, JSON validado, 7 templates e modelos de organização — `qa_editor.py` 31/31.
+- Integrações preparadas: sessão compartilhada, fontes de navegador, adaptadores mock vMix/OBS, controles e gateway contratual — `qa_integracoes.py` 30/30.
+- Replay: host e adaptador determinístico preservando a frente externa do PR #33 — `qa_replay_host.py` 19/19.
+- Desempenho: monitor adaptativo e medição real de 60 fps nas páginas principais — `qa_desempenho.py` 7/7.
 
 ### 6. Fundação online (Supabase)
 
@@ -77,14 +82,14 @@ Este PR consolida a homologação da branch `eddy/homologacao-expansao` em uma �
 | Academia | 20 |
 | SOS | 20 |
 | Certificações | 10 |
-| Testes Node | 546/546 |
-| QA navegador | 622/622 |
+| Testes Node | 651/651 |
+| QA navegador | 751/751 |
 
 As metas de 61 fases e 420 itens foram atingidas e cobertas por testes de integridade, referências, alternativas e QA de navegador.
 
 ## Testes
 
-- `npm test`: 546/546.
+- `npm test`: 651/651.
 - QAs de navegador: carreira 36/36, operador 18/18, catálogo 22/22, campanha2 19/19, campanha3 18/18, jogo 18/18, portal 27/27, enciclopédia 28/28, academia 14/14, sandbox 12/12, SOS 14/14, esportes 8/8, certificações 7/7, inspector 20/20, recordes 24/24, monitoração 3/3, corte 6/6, bancada 40/40, operação 47/47, cronômetro/idioma 12/12, dia/loja 49/49, financeiro 8/8, online visitante 14/14.
 - Supabase local: RLS_OK com dois usuários/anon; OTP por código no Mailpit; `submit-run` validou a referência (3 estrelas) e rejeitou a bancada adulterada.
 - QA estático da documentação online: 100/100 (não substitui teste com Supabase real).
@@ -92,10 +97,10 @@ As metas de 61 fases e 420 itens foram atingidas e cobertas por testes de integr
 
 ## O que NÃO está incluído
 
-- Avaliações formais de capítulo e ciclo completo de produção com planta 2D.
-- Editor de fases, contratos dinâmicos, turmas e multiplayer.
-- Supabase hospedado, OTP público com SMTP, sync real entre dispositivos e ranking validado no servidor.
-- Crosspoint interno do stagebox (o motor preserva só a correspondência física observável) e vídeos/capas de fase.
+- Conexões reais com vMix/OBS, NDI/SRT/RTMP e gateway em execução: exigem software instalado, rede e autorização; apenas mocks/contratos estão homologados.
+- Supabase hospedado, OTP público com SMTP, sync real entre dispositivos e ranking com dados oficiais: dependem de projeto autorizado.
+- Futsal/outros esportes além da frente de futebol do PR #33, teste real de 30 minutos, playtest humano e certificação oficial.
+- Crosspoint interno do stagebox, turmas autenticadas e vídeos/capas de fase.
 
 ## Como revisar
 

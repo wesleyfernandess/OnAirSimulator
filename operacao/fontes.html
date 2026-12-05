@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OnAirSimulator · Fonte de saída</title>
+<meta name="description" content="Página de saída individual (cam1–cam4, replayA/B, program, preview e GC) que apenas lê o estado da sessão compartilhada, sem iniciar partida.">
+<meta name="theme-color" content="#0b0d10">
+<link rel="icon" href="../assets/brand/logo-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fontes.css">
+</head>
+<body>
+<main class="frame" id="frame">
+  <div class="head">
+    <span class="brand">OnAir <b id="sourceChip">PROGRAM</b></span>
+    <span class="clock" id="clock">00:00</span>
+  </div>
+  <div class="body">
+    <span class="tally" id="tally" hidden>NO AR</span>
+    <b class="label" id="sourceLabel">AGUARDANDO SESSÃO</b>
+    <small class="meta" id="sourceMeta">—</small>
+    <p class="message" id="stateMessage">Aguardando estado da sessão compartilhada.</p>
+  </div>
+  <div class="foot">
+    <span id="sessionMeta">Sessão —</span>
+    <span id="modeMeta">Canal —</span>
+  </div>
+</main>
+
+<div class="gc-overlay" id="gcOverlay" hidden aria-live="polite"><b id="gcText"></b></div>
+<aside class="diagnostics" id="diagnostics">
+  Página de saída: não cria sessão, não inicia partida e não toca a bancada.
+  <span id="contractMeta">—</span>
+</aside>
+<nav class="source-nav" id="sourceNav" aria-label="Alternar saída"></nav>
+
+<script type="module" src="fontes.js"></script>
+</body>
+</html>

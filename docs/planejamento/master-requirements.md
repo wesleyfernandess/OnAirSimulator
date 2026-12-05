@@ -256,3 +256,11 @@ Estados exatos: `PLANNED` · `PENDING` · `RUNNING` · `IMPLEMENTED` · `VALIDAT
 ## Leitura honesta
 
 A matriz consolida backlog, issues oficiais, matriz de entrega, prompts do orquestrador e a frente atual de backend/qualidade. Ela não transforma fundação em produção: os requisitos `ONL-07`, `ONL-05`, `ONL-08` e vários itens de motor/planta permanecem em `BLOCKED`/`PARTIAL`/`PENDING` até evidência real.
+
+## Requisitos finais adicionados na consolidação
+
+- **PLANTA-01** — Planta física 2D, visita técnica e documentação automática: **VALIDATED**. Evidência: homologacao/evidencias/planejamento-desktop.png. Limitação: Planta esquemática; sem arraste na planta nesta entrega.
+- **EDITOR-01** — Editor declarativo de fases e treinamento: **VALIDATED**. Evidência: homologacao/evidencias/editor-desktop.png. Limitação: Sem código arbitrário; organizações são modelos locais.
+- **INTEG-01** — Integrações preparadas (sessão, fontes, adaptadores e controles): **VALIDATED**. Evidência: homologacao/evidencias/fontes-sincronizada.png. Limitação: Mocks e contratos; conexão real exige autorização.
+- **REPLAY-01** — Host e adaptador da frente de replay externa: **VALIDATED**. Evidência: homologacao/evidencias/replay-audit.md. Limitação: Não integra a partida real da branch externa; PR #33 preservado.
+- **PERF-01** — Monitor de desempenho e escala adaptativa: **VALIDATED**. Evidência: homologacao/evidencias/desempenho.json. Limitação: Sem teste real de 30 min nem CPU/GPU.

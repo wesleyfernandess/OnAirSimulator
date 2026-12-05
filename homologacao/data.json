@@ -1,10 +1,10 @@
 {
   "project": "OnAirSimulator",
   "portal": "Homologacao",
-  "generatedAt": "2026-12-05T17:58:32.931Z",
+  "generatedAt": "2026-12-05T18:50:28.363Z",
   "branch": "eddy/homologacao-expansao",
-  "commit": "6d403d6",
-  "commitDate": "2026-12-05T14:21:25-03:00",
+  "commit": "75d5958",
+  "commitDate": "2026-12-05T15:33:06-03:00",
   "baseline": "a1bfbaa",
   "checkpoint": {
     "version": 1,
@@ -15,21 +15,21 @@
     "prUrl": "https://github.com/wesleyfernandess/OnAirSimulator/pull/30",
     "status": "READY_FOR_REVIEW",
     "done": false,
-    "session": 21,
-    "currentTask": "P8-002",
-    "nextTask": "P8-002",
-    "lastCommit": "f6bd51c",
+    "session": 22,
+    "currentTask": "P8-004",
+    "nextTask": "P8-004",
+    "lastCommit": "58fb986",
     "lastStableCommit": "9ffc33c",
     "tests": {
-      "node": "546/546",
-      "browser": "622/622 (27 QAs: formação, estações, gestão, bancada, operação, dia/loja, ensaio)"
+      "node": "651/651",
+      "browser": "751/751 (32 QAs: planejamento, editor, integrações, replay e desempenho incluídos)"
     },
     "blockers": [
       "Claude Code CLI sem autenticação válida neste ambiente (Invalid API key). Executor real: OpenCode.",
       "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
     ],
-    "notes": "Entrega final ampliada no PR #30: 61 fases, 420 itens, 26 portas, 21 exercícios, 10 certificações, slides/quizzes/briefing guiado, Modo Livre sem pontuação, estações de operação por níveis, produtora com contratos/agenda/equipe/logística, motor com roteamento interno, Supabase local seguro com recompensas serializadas e configuração externa preparada. 12 issues validadas na homologação; nada integrado à main nem mesclado.",
-    "updatedAt": "2026-12-05T17:56:50.842Z",
+    "notes": "Entrega total do escopo local autorizado no PR #30: 61 fases, 420 itens, 26 portas, 21 exercícios, 10 certificações, formação com slides/quiz/coach, Modo Livre sem pontuação, operação por níveis, produtora completa, planta 2D/visita/docs/presets/comparador, editor declarativo, integrações preparadas, replay host, Supabase local seguro, 651 testes e 751 verificações. Dependências externas (projeto Supabase hospedado, SMTP, software real vMix/OBS e aprovação/merge) seguem bloqueadas e documentadas.",
+    "updatedAt": "2026-12-05T18:49:03.094Z",
     "autonomy": {
       "supervisorTest": "PASS real OpenCode em 2026-12-05 12:21 (P2-006; limite de passos, trabalho concluído manualmente)",
       "executor": "OpenCode real; Claude Code com auth inválida",
@@ -38232,15 +38232,15 @@
   ],
   "tests": {
     "ok": true,
-    "pass": 546,
+    "pass": 651,
     "fail": 0,
     "command": "npm test",
-    "logTail": "  type: 'test'\n  ...\n1..546\n# tests 546\n# suites 0\n# pass 546\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 897.5941\n"
+    "logTail": "  type: 'test'\n  ...\n1..651\n# tests 651\n# suites 0\n# pass 651\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 1010.7762\n"
   },
   "browser": {
-    "pass": 622,
+    "pass": 751,
     "fail": 0,
-    "note": "27 QAs: 36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 27 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte; 52 bancada; 47 operação; 12 cronômetro/idioma; 9 financeiro; 49 dia/loja; 6 ensaio; 49 formação; 49 estações; 41 gestão.",
+    "note": "32 QAs: 36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 27 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte; 52 bancada; 47 operação; 12 cronômetro/idioma; 9 financeiro; 49 dia/loja; 6 ensaio; 49 formação; 49 estações; 41 gestão; 42 planejamento; 31 editor; 30 integrações; 19 replay host; 7 desempenho.",
     "portal": {
       "pass": 27,
       "fail": 0
@@ -38337,7 +38337,7 @@
       "pass": 6,
       "fail": 0
     },
-    "date": "2026-12-06T06:00:00.000Z",
+    "date": "2026-12-06T10:00:00.000Z",
     "formacao": {
       "pass": 49,
       "fail": 0
@@ -38348,6 +38348,26 @@
     },
     "gestao": {
       "pass": 41,
+      "fail": 0
+    },
+    "planejamento": {
+      "pass": 42,
+      "fail": 0
+    },
+    "editor": {
+      "pass": 31,
+      "fail": 0
+    },
+    "integracoes": {
+      "pass": 30,
+      "fail": 0
+    },
+    "replayHost": {
+      "pass": 19,
+      "fail": 0
+    },
+    "desempenho": {
+      "pass": 7,
       "fail": 0
     }
   }

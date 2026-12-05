@@ -1,0 +1,97 @@
+/* Host honesto da frente de replay: tokens canônicos do OnAirSimulator.
+   Não esconde a ausência da frente nem finge que há integração ativa. */
+.replay-host {
+  --rh-ink: var(--ink, #e9ecf1);
+  --rh-mute: var(--mute, #8d96a3);
+  --rh-line: var(--line, #2b3139);
+  --rh-card: var(--card, #1e2229);
+  --rh-amb: var(--amb, #ffb21e);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 620px;
+  box-sizing: border-box;
+  padding: 18px 20px;
+  border: 1px solid var(--rh-line);
+  border-radius: 12px;
+  background: var(--rh-card);
+  color: var(--rh-ink);
+  font-family: var(--font-ui, system-ui, sans-serif);
+}
+
+.replay-host__badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border: 1px solid var(--rh-line);
+  border-radius: 999px;
+  color: var(--rh-mute);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.replay-host--available .replay-host__badge {
+  border-color: var(--rh-amb);
+  color: var(--rh-amb);
+}
+
+.replay-host__title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.replay-host__message,
+.replay-host__note {
+  margin: 0;
+  color: var(--rh-mute);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.replay-host__note {
+  font-size: 12px;
+}
+
+.replay-host__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 8px 14px;
+  border: 1px solid var(--rh-amb);
+  border-radius: 8px;
+  color: var(--rh-amb);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.replay-host__link:hover,
+.replay-host__link:focus-visible {
+  background: var(--rh-amb);
+  color: #101215;
+}
+
+.replay-host__link--front {
+  border-color: var(--rh-line);
+  color: var(--rh-ink);
+}
+
+.replay-host__link--front:hover,
+.replay-host__link--front:focus-visible {
+  background: var(--rh-line);
+  color: var(--rh-ink);
+}
+
+@media (max-width: 480px) {
+  .replay-host {
+    width: 100%;
+    padding: 14px;
+  }
+
+  .replay-host__title {
+    font-size: 16px;
+  }
+}

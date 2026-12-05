@@ -64,6 +64,10 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 - **Operação por níveis:** sete estações compartilhando sessão (corte, replay, GC, áudio, streaming, PTZ e diretor), de Iniciação a Direção.
 - **Produtora:** contratos com semente reproduzível, agenda com conflitos, patrimônio físico, equipe, logística, manutenção e eventos simultâneos.
 - **House mix:** terminologia padronizada em toda a interface e nos dados editados.
+- **Planejamento:** planta 2D, visita técnica com consequências, documentação automática (SVG/JSON/CSV/HTML), 8 presets e comparador de soluções.
+- **Editor:** cenários declarativos validados, import/export JSON e treinamentos personalizados sem código arbitrário.
+- **Integrações:** sessão compartilhada, saídas de browser, adaptadores vMix/OBS em mock, perfis de controle e contrato de gateway local.
+- **Replay:** host que preserva a frente externa (PR #33), adaptador determinístico e auditoria clara entre mocks e motor real.
 
 ### Fundação online (Supabase)
 
@@ -91,8 +95,8 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 | Chamados SOS | **20** |
 | Certificações internas | **10** |
 | Ícones | **191** |
-| Testes Node | **546/546** |
-| Verificações de navegador | **622/622** |
+| Testes Node | **651/651** |
+| Verificações de navegador | **751/751** |
 
 As metas de **61 fases** e **420 itens** foram atingidas com referências, alternativas, testes de integridade e QA de navegador. O backlog em `homologacao/backlog.json` mantém o que ainda falta em operação integrada, avaliações de capítulo, online hospedado e conteúdo avançado.
 
@@ -100,7 +104,7 @@ As metas de **61 fases** e **420 itens** foram atingidas com referências, alter
 
 | Teste | Resultado |
 |---|---|
-| `npm test` | **546/546** |
+| `npm test` | **651/651** |
 | QA carreira inicial (`qa_carreira_inicial.py`) | **36/36** |
 | QA operador (`qa_operador.py`) | **18/18** |
 | QA catálogo (`qa_catalogo.py`) | **22/22** |
@@ -144,10 +148,10 @@ Resoluções verificadas: 1440×900 e 390×844. Sem erros de console.
 ## 5. O que ainda NÃO foi entregue
 
 
-- Avaliações formais de capítulo e ciclo completo com planta 2D.
-- Editor de fases, contratos dinâmicos, turmas e multiplayer.
-- Supabase hospedado, OTP público com SMTP, sync real e ranking validado no servidor.
-- Crosspoint interno do stagebox e vídeos/capas de fase.
+- Conexões reais com vMix/OBS, NDI/SRT/RTMP e gateway em execução: exigem software instalado, acesso à rede e autorização explícita; apenas mocks/contratos foram homologados.
+- Supabase hospedado, OTP público com SMTP, sync real entre dispositivos e ranking com dados oficiais: dependem de projeto autorizado.
+- Futsal e demais esportes além da frente de futebol existente, teste real de 30 minutos, playtest humano e certificação oficial.
+- Crosspoint interno do stagebox, turmas com autenticação e vídeos/capas de fase.
 
 ## 6. Como abrir
 

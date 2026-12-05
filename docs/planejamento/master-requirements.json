@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-05T17:36:54.414Z",
+  "generated_at": "2026-12-06",
   "repository": "https://github.com/wesleyfernandess/OnAirSimulator",
   "branch": "eddy/homologacao-expansao",
   "baseline": "a1bfbaa",
@@ -4904,6 +4904,140 @@
       "limitations": "Implementado e validado na homologação; NÃO integrado na main. A matriz antiga dizia \"Integrado\" na main, o que o histórico Git desmente.",
       "acceptance": "Código, teste e QA na branch; aprovação do Wesley para integração.",
       "next_action": "Aprovação do Wesley e PR pequeno para a main; não fechar #26 antes do merge."
+    },
+    {
+      "origin": [
+        "docs/planejamento/master-requirements.md"
+      ],
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestrador",
+      "state": "VALIDATED",
+      "commits": [],
+      "next_action": "Revisão/aprovação do Wesley; sem merge nesta branch.",
+      "id": "PLANTA-01",
+      "feature": "Planta física 2D, visita técnica e documentação automática",
+      "priority": "P2",
+      "issue": null,
+      "files": [
+        "src/data/venues.js",
+        "src/ui/plan.js"
+      ],
+      "tests": [
+        "tests/planning.test.mjs",
+        "tests/e2e/qa_planejamento.py"
+      ],
+      "evidence": [
+        "homologacao/evidencias/planejamento-desktop.png"
+      ],
+      "limitations": "Planta esquemática; sem arraste na planta nesta entrega.",
+      "acceptance": "Zonas, distâncias, visita com consequências e exportações derivadas da bancada."
+    },
+    {
+      "origin": [
+        "docs/planejamento/master-requirements.md"
+      ],
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestrador",
+      "state": "VALIDATED",
+      "commits": [],
+      "next_action": "Revisão/aprovação do Wesley; sem merge nesta branch.",
+      "id": "EDITOR-01",
+      "feature": "Editor declarativo de fases e treinamento",
+      "priority": "P6",
+      "issue": null,
+      "files": [
+        "src/data/scenario-schema.js",
+        "src/ui/editor.js"
+      ],
+      "tests": [
+        "tests/editor.test.mjs",
+        "tests/e2e/qa_editor.py"
+      ],
+      "evidence": [
+        "homologacao/evidencias/editor-desktop.png"
+      ],
+      "limitations": "Sem código arbitrário; organizações são modelos locais.",
+      "acceptance": "Schema validado, import/export seguro e prévia pelo motor."
+    },
+    {
+      "origin": [
+        "docs/planejamento/master-requirements.md"
+      ],
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestrador",
+      "state": "VALIDATED",
+      "commits": [],
+      "next_action": "Revisão/aprovação do Wesley; sem merge nesta branch.",
+      "id": "INTEG-01",
+      "feature": "Integrações preparadas (sessão, fontes, adaptadores e controles)",
+      "priority": "P4",
+      "issue": null,
+      "files": [
+        "src/integrations/",
+        "operacao/fontes.html"
+      ],
+      "tests": [
+        "tests/integrations.test.mjs",
+        "tests/e2e/qa_integracoes.py"
+      ],
+      "evidence": [
+        "homologacao/evidencias/fontes-sincronizada.png"
+      ],
+      "limitations": "Mocks e contratos; conexão real exige autorização.",
+      "acceptance": "Fontes na mesma origem sincronizam; adaptadores desconectados por padrão."
+    },
+    {
+      "origin": [
+        "docs/planejamento/master-requirements.md"
+      ],
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestrador",
+      "state": "VALIDATED",
+      "commits": [],
+      "next_action": "Revisão/aprovação do Wesley; sem merge nesta branch.",
+      "id": "REPLAY-01",
+      "feature": "Host e adaptador da frente de replay externa",
+      "priority": "P3",
+      "issue": null,
+      "files": [
+        "src/data/sports-adapter.js",
+        "src/ui/replay-host.js"
+      ],
+      "tests": [
+        "tests/replay-host.test.mjs",
+        "tests/e2e/qa_replay_host.py"
+      ],
+      "evidence": [
+        "homologacao/evidencias/replay-audit.md"
+      ],
+      "limitations": "Não integra a partida real da branch externa; PR #33 preservado.",
+      "acceptance": "Determinismo e ausência tratada sem fingir integração."
+    },
+    {
+      "origin": [
+        "docs/planejamento/master-requirements.md"
+      ],
+      "branch": "eddy/homologacao-expansao",
+      "agent": "orquestrador",
+      "state": "VALIDATED",
+      "commits": [],
+      "next_action": "Revisão/aprovação do Wesley; sem merge nesta branch.",
+      "id": "PERF-01",
+      "feature": "Monitor de desempenho e escala adaptativa",
+      "priority": "P8",
+      "issue": null,
+      "files": [
+        "src/ui/perf.js"
+      ],
+      "tests": [
+        "tests/perf.test.mjs",
+        "tests/e2e/qa_desempenho.py"
+      ],
+      "evidence": [
+        "homologacao/evidencias/desempenho.json"
+      ],
+      "limitations": "Sem teste real de 30 min nem CPU/GPU.",
+      "acceptance": "FPS medido em páginas-chave sem erro de console."
     }
   ]
 }

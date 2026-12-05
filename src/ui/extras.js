@@ -4,6 +4,10 @@ import { mountDayPanel } from './day-panel.js';
 import { mountShop } from './shop.js';
 import { mountProduction } from './production.js';
 import { mountRehearsalPanel } from './rehearsal-panel.js';
+import { mountPlan } from './plan.js';
+import { mountComparator } from './comparator.js';
+import { mountEditor } from './editor.js';
+import { mountReplayHost } from './replay-host.js';
 
 function phaseId() {
   try { return localStorage.getItem('onair-fase-atual') || 'f1-forum'; } catch { return 'f1-forum'; }
@@ -11,6 +15,65 @@ function phaseId() {
 
 let dayApi = null;
 let productionApi = null;
+let moduleApi = null;
+
+function currentBench() {
+  try { return JSON.parse(localStorage.getItem(`onair-bancada-${phaseId()}`) || 'null')?.state || { devices: [], cables: [] }; }
+  catch { return { devices: [], cables: [] }; }
+}
+
+function addLink(id, label, title, href) {
+  const host = document.querySelector('.catlinks');
+  if (!host || document.getElementById(id)) return null;
+  const el = document.createElement('a');
+  el.className = 'catency';
+  el.id = id;
+  el.href = href;
+  el.title = title;
+  el.style.textDecoration = 'none';
+  el.innerHTML = `<span class="ic" aria-hidden="true">▸</span><span>${label}</span>`;
+  host.appendChild(el);
+  return el;
+}
+
+function addButton(id, label, title, onClick) {
+  const host = document.querySelector('.catlinks');
+  if (!host || document.getElementById(id)) return null;
+  const el = document.createElement('button');
+  el.className = 'catency';
+  el.id = id;
+  el.type = 'button';
+  el.title = title;
+  el.innerHTML = `<span class="ic" aria-hidden="true">▸</span><span>${label}</span>`;
+  el.onclick = onClick;
+  host.appendChild(el);
+  return el;
+}
+
+function openModule(name, build) {
+  moduleApi?.destroy?.();
+  moduleApi = null;
+  let host = document.getElementById('onair-extra-module');
+  if (!host) {
+    host = document.createElement('section');
+    host.id = 'onair-extra-module';
+    host.style.cssText = 'position:fixed;inset:60px 0 0 0;z-index:70;overflow:auto;background:#0d0f12f5;padding:14px';
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = '× Fechar';
+    close.setAttribute('aria-label', 'Fechar módulo');
+    close.style.cssText = 'min-height:40px;padding:0 12px;border-radius:8px;border:1px solid #47505c;background:#15181d;color:#fff;margin-bottom:8px';
+    close.onclick = () => { moduleApi?.destroy?.(); moduleApi = null; host.remove(); };
+    host.appendChild(close);
+    document.body.appendChild(host);
+  }
+  host.querySelectorAll(':scope > :not(:first-child)').forEach((n) => n.remove());
+  const body = document.createElement('div');
+  body.id = 'onair-extra-body';
+  host.appendChild(body);
+  moduleApi = build(body);
+}
+
 function mountDay(id = phaseId()) {
   try {
     dayApi?.destroy?.();
@@ -38,6 +101,13 @@ function boot() {
   try { productionApi?.destroy?.(); productionApi = mountProduction(); } catch (err) { console.warn('Produtora indisponível', err); }
   try { mountRehearsalPanel(); } catch (err) { console.warn('Ensaio indisponível', err); }
   try { mountStationsLauncher(); } catch (err) { console.warn('Estações indisponíveis', err); }
+  try { addLink('bFontes', 'Fontes', 'Saídas de browser para OBS/vMix (sessão local)', 'operacao/fontes.html'); } catch {}
+  try {
+    addButton('bPlanta', 'Planta', 'Planta 2D, visita técnica, documentação e presets', () => openModule('planta', (host) => mountPlan({ host, phase: phaseId(), getBench: currentBench })));
+    addButton('bComparador', 'Comparar', 'Comparar duas soluções de montagem', () => openModule('comparador', (host) => mountComparator({ host, getBench: currentBench, getSolutions: () => [] })));
+    addButton('bEditor', 'Editor', 'Editor declarativo de cenários e treinamento', () => openModule('editor', (host) => mountEditor({ host })));
+    addButton('bReplayHost', 'Replay', 'Ponte com a frente externa de replay/simulação esportiva', () => openModule('replay', async (host) => mountReplayHost({ mount: host })));
+  } catch (err) { console.warn('Módulos avançados indisponíveis', err); }
   document.addEventListener('onair:phase', (e) => mountDay(e.detail?.id || phaseId()));
 }
 
