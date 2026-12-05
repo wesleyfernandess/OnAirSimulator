@@ -18,6 +18,7 @@ de quem já está jogando. Fonte: branch `eddy/homologacao-expansao`. Cada commi
 | 8 | Academia | fases → interface → QA | |
 | 9 | SOS | fases → interface → QA | |
 | 10 | Sandbox | interface → QA | |
+| 11 | Simulador de replay esportivo (PR #33 do Eddy): partida, 4 câmeras, replay, produção | módulo próprio (`simulador-replay/`) → QA | depois do 10; sem zip, vídeos e evidências no repo |
 | — | Online (Supabase: login, sincronização, ranking) | fica na branch do Eddy | **conversa à parte: segurança e LGPD** |
 
 ## Regras para cada PR
