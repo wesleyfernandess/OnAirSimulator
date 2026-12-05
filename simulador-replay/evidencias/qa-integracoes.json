@@ -1,0 +1,148 @@
+{
+  "console_errors": [],
+  "page_errors": [],
+  "antes_da_conexao": "vmix-mock · GetInputs → {\"ok\":false,\"error\":\"adaptador desconectado\"}",
+  "estado": {
+    "vmix": {
+      "id": "vmix-mock",
+      "label": "vMix Replay API (MOCK)",
+      "connected": true,
+      "destination": "vmix://mock-local",
+      "commands": [
+        "GetInputs",
+        "PreviewInput",
+        "ActiveInput",
+        "StartReplay",
+        "StopReplay",
+        "ReplayMarkIn",
+        "ReplayMarkOut",
+        "SetReplaySpeed",
+        "GetReplayEvents"
+      ],
+      "authorized": [],
+      "log": [
+        {
+          "kind": "connect",
+          "destination": "vmix://mock-local"
+        },
+        {
+          "kind": "command",
+          "command": "PreviewInput",
+          "args": {
+            "input": "cam-3"
+          },
+          "ok": true
+        },
+        {
+          "kind": "command",
+          "command": "ActiveInput",
+          "args": {
+            "input": "cam-3"
+          },
+          "ok": true
+        },
+        {
+          "kind": "command",
+          "command": "GetReplayEvents",
+          "args": {},
+          "ok": true
+        }
+      ]
+    },
+    "obs": {
+      "id": "obs-mock",
+      "label": "OBS WebSocket (MOCK)",
+      "connected": true,
+      "destination": "obs://mock-local",
+      "commands": [
+        "GetSceneList",
+        "SetCurrentScene",
+        "StartRecording",
+        "StopRecording",
+        "StartStreaming",
+        "StopStreaming",
+        "GetReplayBufferStatus"
+      ],
+      "authorized": [],
+      "log": [
+        {
+          "kind": "connect",
+          "destination": "obs://mock-local"
+        },
+        {
+          "kind": "command",
+          "command": "GetSceneList",
+          "args": {},
+          "ok": true
+        },
+        {
+          "kind": "command",
+          "command": "StartStreaming",
+          "args": {},
+          "ok": true
+        }
+      ]
+    },
+    "switcher": {
+      "preview": "cam-3",
+      "program": "cam-3",
+      "transition": "CUT",
+      "mixProgress": 1,
+      "dsk": false,
+      "ftb": false,
+      "actions": {
+        "cuts": 1,
+        "mixes": 0,
+        "dskToggles": 0,
+        "ftbToggles": 0,
+        "sourceSelections": 2
+      },
+      "sourcesUsed": [
+        "cam-1",
+        "cam-3"
+      ],
+      "log": [
+        {
+          "kind": "CUT",
+          "to": "cam-3"
+        }
+      ]
+    },
+    "streaming": {
+      "config": {
+        "source": "program",
+        "resolution": "1920x1080",
+        "fps": 30,
+        "bitrate": 6000,
+        "destination": "destino-simulado"
+      },
+      "state": "live",
+      "faults": {
+        "frame-drop": false,
+        "encoder": false,
+        "internet": false,
+        "source": false
+      },
+      "isDelivering": true,
+      "lastError": null,
+      "stats": {
+        "framesSent": 16,
+        "droppedFrames": 0,
+        "secondsLive": 0.4165999999999999
+      },
+      "actions": {
+        "starts": 1,
+        "stops": 0,
+        "faultsInjected": 0,
+        "faultsRecovered": 0
+      },
+      "history": [
+        {
+          "kind": "start",
+          "at": 0
+        }
+      ]
+    }
+  },
+  "acao": "{\"action\":\"GraphicsShow\",\"ok\":true,\"detail\":\"\"}"
+}

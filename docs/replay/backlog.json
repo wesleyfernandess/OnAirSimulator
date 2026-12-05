@@ -98,11 +98,11 @@
       "id": "R-P4-01",
       "title": "Adaptadores vMix/OBS, Stream Deck/MIDI e fontes externas",
       "deps": ["R-P3-01"],
-      "status": "pending",
-      "files": ["simulador-replay/src/integrations"],
-      "acceptance": "Conexão explícita, mocks separados de homologação real",
-      "tests": "a criar",
-      "evidence": "—",
+      "status": "partial",
+      "files": ["simulador-replay/src/integrations", "simulador-replay/integracoes.html", "simulador-replay/src/ui/integracoes-app.js"],
+      "acceptance": "15 ações comuns e mocks vMix/OBS testados com conexão explícita; adaptadores reais, hardware MIDI/Stream Deck e fontes externas pendentes",
+      "tests": "node --test tests/replay-integrations.test.mjs + capture-integrations.py",
+      "evidence": "evidencias/14 a 16, qa-integracoes.json",
       "commit": null
     },
     {

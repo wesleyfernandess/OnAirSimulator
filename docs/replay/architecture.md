@@ -52,6 +52,8 @@ simulador-replay/
   src/cameras/               quatro câmeras e renderizador 2.5D
   src/training/              níveis e avaliação
   src/production/            switcher, GC, áudio e streaming simulados
+  src/integrations/          camada comum de ações e adaptadores MOCK (vMix/OBS)
+  integracoes.html           página de homologação dos adaptadores, sem conexão real
   src/ui/app.js              interface e loop principal
   src/ui/producao-app.js     página de produção integrada
   producao.html / producao.css  multiview, corte, GC, áudio e destino simulado

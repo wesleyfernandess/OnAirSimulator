@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OnAir · Adaptadores MOCK — Sports Engine</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="integracoes.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">ONAIR <span>INTEGRAÇÕES · MOCK</span></div>
+    <div class="score">MODO <b>EXTERNO SIMULADO</b></div>
+    <div class="clock" id="clock">00:00:00:00</div>
+    <div class="rec"><i style="background:#ff8b3d;box-shadow:none"></i> NENHUMA CONEXÃO REAL</div>
+    <div class="top-actions">
+      <a class="ghost" href="producao.html">← Produção</a>
+      <a class="ghost" href="index.html">Replay ISO</a>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="session">
+      <div class="panel-title">SESSÃO COMPARTILHADA <span id="sessionInfo">—</span></div>
+      <div class="session-grid" id="sessionGrid"></div>
+      <div class="panel-title">AÇÕES COMUNS (teclado / Stream Deck / MIDI)</div>
+      <div class="common-actions" id="commonActions"></div>
+      <pre id="actionResult">Nenhuma ação enviada.</pre>
+    </section>
+
+    <aside class="adapters">
+      <div class="panel adapter" id="vmixPanel">
+        <div class="panel-title">VMIX REPLAY API <span id="vmixState">DESCONECTADO</span></div>
+        <div class="row"><input id="vmixDest" value="vmix://mock-local"><button id="vmixConnect">Conectar</button><button id="vmixDisconnect">Desconectar</button></div>
+        <div class="commands" id="vmixCommands"></div>
+        <pre id="vmixLog">—</pre>
+      </div>
+      <div class="panel adapter" id="obsPanel">
+        <div class="panel-title">OBS WEBSOCKET <span id="obsState">DESCONECTADO</span></div>
+        <div class="row"><input id="obsDest" value="obs://mock-local"><button id="obsConnect">Conectar</button><button id="obsDisconnect">Desconectar</button></div>
+        <div class="commands" id="obsCommands"></div>
+        <pre id="obsLog">—</pre>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="statusbar">
+    <span id="statusText">Adaptadores desativados por padrão: conexão explícita obrigatória.</span>
+    <span class="keys">Mocks separados de homologação real. Nenhum comando inicia transmissão pública.</span>
+  </footer>
+  <script type="module" src="src/ui/integracoes-app.js"></script>
+</body>
+</html>

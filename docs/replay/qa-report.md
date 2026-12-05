@@ -6,7 +6,7 @@ Data: 2026-12-05. Branch `eddy/simulacao-replay`, base `6051510`, commits de ent
 
 Comando: `node --test tests/replay-*.test.mjs`
 
-Resultado: **24/24 testes aprovados**, 0 falhas.
+Resultado: **29/29 testes aprovados**, 0 falhas.
 
 Cobertura:
 - determinismo com mesma semente e divergência com sementes diferentes;
@@ -23,11 +23,12 @@ Cobertura:
 - avaliação do nível 1 com ações reais;
 - switcher (9 fontes, CUT/MIX/DSK/FTB), GC manual vs automático, áudio com mute e clipping simulado, streaming com falha e recuperação;
 - nível 6 com ações reais de produção e replay;
-- 30 minutos **simulados** (54.000 ticks): buffer estável em 1800 quadros/1034 KB, heap +2,9 MB, evento fixado sobrevive após expiração.
+- 30 minutos **simulados** (54.000 ticks): buffer estável em 1800 quadros/1034 KB, heap +2,9 MB, evento fixado sobrevive após expiração;
+- adaptadores mock: conexão explícita, comandos permitidos, autorização, redaction de segredos e 15 ações comuns.
 
 ### Suíte completa do repositório
 
-`npm test` na árvore isolada: **247 testes, 246 aprovados, 1 falha preexistente**. A falha é `edge-engine.test.mjs` — `manifest.json desatualizado: rode node tools/homologacao/build-edge-engine.mjs` — presente no commit base `6051510` e fora da área desta frente (nenhum arquivo de `tools/homologacao` foi alterado aqui). Registrada para o agente principal; os 24 testes desta frente passam.
+`npm test` na árvore isolada: **252 testes, 251 aprovados, 1 falha preexistente**. A falha é `edge-engine.test.mjs` — `manifest.json desatualizado: rode node tools/homologacao/build-edge-engine.mjs` — presente no commit base `6051510` e fora da área desta frente (nenhum arquivo de `tools/homologacao` foi alterado aqui). Registrada para o agente principal; os 29 testes desta frente passam.
 
 ## QA de navegador
 
@@ -59,6 +60,10 @@ Resultado:
 13. `12-producao-recuperada-e-avaliada.png` — recuperação e nível 6 aprovado.
 14. `13-producao-1366x768.png` — produção em resolução menor.
 15. `qa-producao.json` — estados da produção e avaliação.
+16. `14-integracoes-desconectado.png` — comando rejeitado antes da conexão explícita.
+17. `15-integracoes-mock-conectado.png` — vMix/OBS mock conectados e comandos executados.
+18. `16-integracoes-1366x768.png` — integrações em resolução menor.
+19. `qa-integracoes.json` — estados dos adaptadores e da sessão.
 
 Não há mockups: todas as imagens são capturas do HTML executado.
 
@@ -71,6 +76,15 @@ Comando: `python simulador-replay/tools/capture-production.py`, página `produca
 - replay A preparado, colocado no ar pelo switcher (CUT) com DSK e GC visíveis na composição;
 - falha de internet injetada: destino simulado passou a `SEM SINAL · INTERNET` e nenhum frame foi entregue; recuperação restabeleceu a entrega;
 - avaliação do nível 6 pela interface real: **100/100 APROVADO**.
+
+## QA das integrações MOCK
+
+Comando: `python simulador-replay/tools/capture-integrations.py`, página `integracoes.html`.
+
+- **0 erros de console e 0 exceções de página**;
+- antes da conexão, `GetInputs` foi rejeitado: `{"ok":false,"error":"adaptador desconectado"}`;
+- após conexão explícita, `PreviewInput` e `ActiveInput` levaram o switcher a `cam-3`; `GetReplayEvents` e `GetSceneList` retornaram dados da sessão; `StartStreaming` iniciou o destino simulado;
+- nenhum socket foi aberto e nenhuma credencial foi utilizada.
 
 ## Vídeos reais
 
@@ -85,7 +99,7 @@ Comando: `python simulador-replay/tools/capture-video.py` (Playwright grava WebM
 
 - Exportação de vídeo **dentro do jogo** não implementada; os vídeos acima são evidência de QA gerada por Playwright/ffmpeg.
 - Teste prolongado de **30 minutos em tempo real** não executado; o equivalente simulado (54.000 ticks) passou com heap estável.
-- Supabase, adaptadores vMix/OBS/NDI/SRT/RTMP e fontes externas não implementados nesta frente.
+- Apenas os **mocks** de vMix/OBS foram homologados; adaptadores reais, NDI/SRT/RTMP, fontes externas e Supabase permanecem pendentes.
 - Desbloqueio/certificação persistente dos níveis 6/7 pendente de integração com a carreira oficial.
 - Restauração por snapshot tem diferença Float32 da ordem de 1e-6, documentada no contrato do mundo.
 - `FreeLLMAPI` em `localhost:3001` estava indisponível durante a sessão; nenhum roteamento externo foi necessário.
