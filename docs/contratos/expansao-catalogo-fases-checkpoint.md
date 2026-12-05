@@ -9,8 +9,9 @@ Atualizado em 2026-12-05. Este arquivo existe para uma nova sessão retomar o tr
 - Branch: `feat/expansao-catalogo-fases`
 - Base: `a0fd8cf` (`main` no início do lote)
 - Issue: `#26`, atribuída a `eddysangalli`
-- Pull request: ainda não aberto no momento deste checkpoint
+- Pull request: **#27** — https://github.com/wesleyfernandess/OnAirSimulator/pull/27
 - Merge: **não realizado** (e não deve ser feito pelo colaborador)
+- Último commit do lote: `b069ccf`
 
 ## Commits do lote
 
