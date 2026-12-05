@@ -2,6 +2,7 @@
 // Nada é copiado: nome, descrição, preço, portas e papéis vêm de equipment.js,
 // ports.js e roles.js. O módulo não toca no DOM ao carregar, então também roda em Node (testes).
 import { EQUIPMENT, CATEGORIES } from '../data/equipment.js';
+import { departmentById, categoryById } from '../data/taxonomy.js';
 import { PORTS } from '../data/ports.js';
 import { ROLES } from '../data/roles.js';
 import { icon } from './icons.js';
@@ -54,10 +55,19 @@ export function partnersOf(id, type, dir) {
 export function entryFor(e) {
   const roles = (e.roles || []).map((id) => ({ id, desc: ROLES[id] || '' }));
   const ports = groupPorts(e);
+  const dep = departmentById(e.department), cat = categoryById(e.department, e.category);
   return {
     id: e.id,
     name: e.name,
     cat: e.cat,
+    department: e.department,
+    departmentName: dep?.name || e.department || '',
+    category: e.category,
+    categoryName: cat?.name || e.category || '',
+    subcategory: e.subcategory,
+    kind: e.kind,
+    tier: e.tier,
+    capacity: e.capacity,
     desc: e.desc,
     price: e.price,
     fixed: !!e.fixed,
@@ -66,7 +76,7 @@ export function entryFor(e) {
     roles,
     ports,
     search: norm([
-      e.name, e.desc, e.cat, e.id,
+      e.name, e.desc, e.cat, e.id, e.department, e.category, e.subcategory, e.tier,
       (e.roles || []).join(' '),
       roles.map((r) => r.desc).join(' '),
       (e.ports || []).map((p) => `${p.label} ${PORTS[p.type]?.label || ''} ${PORTS[p.type]?.cable || ''}`).join(' '),
@@ -160,10 +170,10 @@ function cardHtml(e) {
   if (e.ports.some((g) => g.dir === 'out' && g.type !== 'ac')) notes.push('Equipamento ativo repassa o sinal das entradas para as saídas: o cabo continua a partir daqui.');
   return `<div class="ec-top">
       <div class="ec-thbig">${art(e, 64)}</div>
-      <div><span class="tag">${esc(e.cat)}</span>${e.fixed ? ' <span class="tag warn">fixo do local</span>' : ''}
+      <div><span class="tag">${esc(e.departmentName)}</span> <span class="tag">${esc(e.categoryName)}</span> <span class="tag">${esc(e.subcategory)}</span>${e.fixed ? ' <span class="tag warn">fixo do local</span>' : ''}
         <h3>${esc(e.name)}</h3>
         <p class="ec-desc">${esc(e.desc)}</p>
-        <p class="ec-price">${e.fixed ? 'Sem diária: vem do local' : `Diária de referência: ${money(e.price)}`}</p>
+        <p class="ec-price">${esc(e.tier)}${e.capacity ? ` · ${esc(e.capacity)}` : ''}${e.fixed ? ' · sem diária: vem do local' : ` · diária de referência: ${money(e.price)}`}</p>
       </div>
     </div>
     <section class="ec-sec"><h4>Papéis no jogo</h4>${roles}</section>

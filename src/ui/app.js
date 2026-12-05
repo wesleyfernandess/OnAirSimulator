@@ -1,9 +1,10 @@
 // Interface: catálogo, bancada (cards + cabos SVG), checklist, briefing e teste.
 import { PORTS } from '../data/ports.js';
-import { EQUIPMENT, CATALOG, CATEGORIES } from '../data/equipment.js';
-import { BRIEFINGS, UPCOMING, DIFFICULTIES, DEFAULT_DIFFICULTY, CHAPTERS, TUTORIAL, ALL_PHASES } from '../data/briefings.js';
-import { roleFor } from '../data/career.js';
-import { REFERENCES } from '../data/solutions.js';
+import { EQUIPMENT, CATALOG } from '../data/equipment.js';
+import { DEPARTMENTS } from '../data/taxonomy.js';
+import { BRIEFINGS, INTRO, OPERATOR, CAMPAIGN2, UPCOMING, DIFFICULTIES, DEFAULT_DIFFICULTY, CHAPTERS, ALL_PHASES, recommendedDifficulty } from '../data/briefings.js';
+import { roleFor, nextRoleHint, phaseUnlocked, missingRequirements } from '../data/career.js';
+import { REFERENCES, ALTERNATIVES } from '../data/solutions.js';
 import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
 import { exerciseById, exerciseIndex, nextExercise, freshAcademyState, evaluateAcademy } from '../data/academy.js';
 import { SANDBOX, freshSandboxState, evaluateSandbox } from '../data/sandbox.js';
@@ -41,17 +42,33 @@ try {
 const board = $('board'), stage = $('stage'), wiresSvg = $('wires'), tempSvg = $('temp');
 
 /* ---------- carreira (nível, XP, dinheiro da produtora) ---------- */
-const newCareer = () => ({ version: 1, xp: 0, money: 0, cards: 1, phases: {} });
+// version 2: promoção por competência (primeiro dia + fases de cargo). Saves version 1 mantêm a regra antiga.
+const newCareer = () => ({ version: 2, xp: 0, money: 0, cards: 1, phases: {} });
 let C = newCareer();
 try { const raw = JSON.parse(localStorage.getItem(CAREER_KEY)); if (raw && typeof raw === 'object' && raw.phases) C = { ...newCareer(), ...raw }; } catch {}
 // Carreira antiga sem `cards` (ou valor inválido) começa com 1 carta de ajuda.
 C.cards = cardsOf(C);
 const saveCareer = () => { try { localStorage.setItem(CAREER_KEY, JSON.stringify(C)); } catch {} };
 const level = () => levelFor(C.xp).level;
-const unlocked = (b) => level() >= (b.minLevel ?? 1);
+const unlocked = (b) => phaseUnlocked(C, b, level());
+// Próxima missão: primeira fase aberta ainda não jogada; senão, a primeira aberta.
+const recommendedPhase = () => ALL_PHASES.find((b) => unlocked(b) && !C.phases?.[b.id]) || ALL_PHASES.find(unlocked) || null;
+const phaseLabel = (b) => b.chapter === 'Assistente de montagem'
+  ? `A${INTRO.indexOf(b) + 1}`
+  : b.chapter === 'Operador de montagem' ? `B${OPERATOR.indexOf(b) + 1}`
+  : CAMPAIGN2.includes(b) ? `C${CAMPAIGN2.indexOf(b) + 1}`
+  : `F${BRIEFINGS.indexOf(b) + 1}`;
+const lockText = (b) => {
+  const falta = missingRequirements(C, b);
+  if (falta.length) {
+    const prev = ALL_PHASES.find((x) => x.id === falta[0]);
+    return `Conclua ${prev ? phaseLabel(prev) : falta[0]}`;
+  }
+  return `Libera no nível ${b.minLevel ?? 1}`;
+};
 
 /* ---------- fase atual e bancada da fase ---------- */
-let F = BRIEFINGS[0], REF = null, chosen = false;
+let F = ALL_PHASES[0], REF = null, chosen = false;
 try {
   const id = localStorage.getItem(PHASE_KEY), b = ALL_PHASES.find((x) => x.id === id);
   if (b && unlocked(b)) { F = b; chosen = true; }
@@ -63,6 +80,7 @@ REF = refBill(F);
 // P = briefing com a dificuldade aplicada; F continua sendo a fase do catálogo/carreira.
 let D = DEFAULT_DIFFICULTY;
 const diffDef = (id = D) => DIFFICULTIES.find((d) => d.id === id) || DIFFICULTIES.find((d) => d.id === DEFAULT_DIFFICULTY);
+const diffName = (id) => id === 'treinamento' ? 'Treinamento' : (DIFFICULTIES.find((d) => d.id === id)?.name || 'Normal');
 const phaseNow = () => applyDifficulty(F, diffDef());
 let P = phaseNow();
 
@@ -109,15 +127,18 @@ function loadBench() {
   try {
     const raw = JSON.parse(localStorage.getItem(benchKey(F.id)));
     if (raw?.state?.devices) { S = raw.state; seen = !!raw.seen; }
-    D = savedDifficulty(raw, DIFFICULTIES.map((d) => d.id));
+    D = savedDifficulty(raw, DIFFICULTIES.map((d) => d.id), recommendedDifficulty(F));
   } catch { D = DEFAULT_DIFFICULTY; }
+  if (F.intro) D = DEFAULT_DIFFICULTY;
+  else if (F.guided) D = recommendedDifficulty(F);
   if (!Number.isFinite(S.mistakes)) S.mistakes = 0;
   // Bancadas antigas não têm o histórico dos encaixes recusados.
   if (!Array.isArray(S.mistakeLog)) S.mistakeLog = [];
   P = phaseNow();
 }
 loadBench();
-if (F.tutorial) D = DEFAULT_DIFFICULTY;
+if (F.intro) D = DEFAULT_DIFFICULTY;
+else if (F.guided) D = recommendedDifficulty(F);
 P = phaseNow();
 // Bancada da campanha e bancada do exercício têm chaves separadas: praticar na Academia
 // nunca sobrescreve o save da fase, e a fase da carreira nunca vira treino.
@@ -269,6 +290,8 @@ const starRow = (n, size, cls = 'stars') => `<div class="${cls}" role="img" aria
 
 /* ---------- catálogo ---------- */
 function phaseHeader() {
+  // O catálogo contextual depende da fase/modo; atualiza depois que o cabeçalho troca o estado.
+  queueMicrotask(renderCat);
   if (SO) {
     $('phase').innerHTML = `${esc(SO.title)} <b class="dchip">SOS</b>`;
     $('phaseNo').textContent = `S${sosIndex(SO.id) + 1}`;
@@ -293,11 +316,14 @@ function phaseHeader() {
     $('bFases').title = 'Sair da Academia e escolher uma fase';
     return;
   }
-  if (F.tutorial) D = DEFAULT_DIFFICULTY;
-  if ($('bDiff')) { $('bDiff').disabled = !!F.tutorial; $('bDiff').value = D; }
-  const d = F.tutorial ? { name: 'Tutorial' } : diffDef();
+  if (F.intro) D = DEFAULT_DIFFICULTY;
+  else if (F.guided) D = recommendedDifficulty(F);
+  if ($('bDiff')) { $('bDiff').disabled = !!(F.intro || F.guided); $('bDiff').value = D; }
+  const soTeste = F.intro && !F.requirements.some((r) => ['reach', 'through'].includes(r.check.type));
+  $('bTest').querySelector('.full').textContent = F.local ? 'Conferir gravação' : soTeste ? 'Conferir etapa' : 'Testar transmissão';
+  const d = F.intro ? { name: 'Treinamento' } : F.guided ? { name: 'Guiado' } : diffDef();
   $('phase').innerHTML = `${esc(F.title)} <b class="dchip">${esc(d.name)}</b>`;
-  $('phaseNo').textContent = F.tutorial ? 'TUT' : `F${BRIEFINGS.indexOf(F) + 1}`;
+  $('phaseNo').textContent = phaseLabel(F);
   $('bFases').setAttribute('aria-label', `Fases (atual: ${F.title}, dificuldade ${d.name})`);
   $('bFases').title = `Escolher fase (dificuldade atual: ${d.name})`;
 }
@@ -317,29 +343,63 @@ $('bSos').querySelector('.ic').innerHTML = icon('sos', 18);
 $('bSos').onclick = () => openSos({ currentId: SO?.id || null, onStart: enterSos, onExit: SO ? exitSos : null });
 // Busca local do catálogo: filtra por nome, descrição e categoria, sem acento e sem caixa.
 // O catálogo cresceu para 77 itens; a lista completa continua igual, só ganhou um filtro.
-const catAll = EQUIPMENT.filter((e) => !e.fixed);
+const catAll = EQUIPMENT.filter((e) => !e.fixed && e.kind !== 'professional');
+const teamAll = EQUIPMENT.filter((e) => !e.fixed && e.kind === 'professional');
 const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-let catQ = '';
+let catQ = '', catView = 'equip';
+// O instrutor destaca no catálogo os equipamentos do próximo passo.
+let coachPick = null;
+
+// Catálogo contextual: no primeiro dia e nas fases guiadas, mostra apenas os equipamentos que
+// aparecem na referência ou na alternativa da fase. Isso evita 100 itens para quem só precisa de câmera e monitor.
+function phaseCatalogTypes() {
+  if (!F || A || SB || SO || (!F.intro && !F.guided)) return null;
+  const types = new Set();
+  for (const fn of [REFERENCES[F.id], ALTERNATIVES[F.id]]) {
+    try { for (const d of fn?.()?.devices || []) types.add(d.type); } catch {}
+  }
+  return types.size ? types : null;
+}
+
 function renderCat() {
   const q = norm(catQ.trim());
-  const list = catAll.filter((e) => !q || norm(`${e.name} ${e.desc} ${e.cat}`).includes(q));
-  const html = CATEGORIES.map((c) => {
-    const items = list.filter((e) => e.cat === c);
-    return items.length ? `<h3>${c}</h3>` + items.map((e) =>
-      `<button class="item" data-add="${e.id}">${art(e, 56)}<b>${esc(e.name)} <em>${money(e.price)}</em></b><span>${esc(e.desc)}</span></button>`).join('') : '';
+  const phaseTypes = phaseCatalogTypes();
+  const base = (catView === 'team' ? teamAll : catAll).filter((e) => !phaseTypes || phaseTypes.has(e.id));
+  const list = base.filter((e) => !q || norm(`${e.name} ${e.desc} ${e.cat} ${e.department} ${e.category} ${e.subcategory} ${(e.roles || []).join(' ')}`).includes(q));
+  const html = DEPARTMENTS.map((dept) => {
+    const items = list.filter((e) => e.department === dept.id);
+    if (!items.length) return '';
+    const cats = dept.categories.map((cat) => {
+      const its = items.filter((e) => e.category === cat.id);
+      return its.length ? `<h3>${esc(cat.name)}</h3>` + its.map((e) =>
+        `<button class="item${coachPick && (e.roles || []).includes(coachPick) ? ' coach-pick' : ''}" data-add="${e.id}">${art(e, 56)}<b>${esc(e.name)} <em>${money(e.price)}</em></b><span>${esc(e.desc)}</span><small class="tier">${esc(e.tier)} · ${esc(e.capacity || e.subcategory)}</small></button>`).join('') : '';
+    }).join('');
+    return `<details class="dept" open><summary>${esc(dept.name)} <b>${items.length}</b></summary>${cats}</details>`;
   }).join('');
-  $('cat').innerHTML = html || '<p class="catEmpty">Nenhum equipamento encontrado.</p>';
-  $('catCount').textContent = q ? `${list.length} de ${catAll.length} equipamentos` : `${catAll.length} equipamentos`;
+  $('cat').innerHTML = html || `<p class="catEmpty">${catView === 'team' ? 'Nenhum profissional disponível nesta etapa.' : 'Nenhum equipamento encontrado.'}</p>`;
+  const rotulo = catView === 'team' ? 'profissionais' : 'equipamentos';
+  $('catCount').textContent = `${q ? `${list.length} de ${base.length}` : base.length} ${rotulo}${phaseTypes ? ' · etapa' : ''}`;
+}
+function setCatView(view, render = true) {
+  catView = view;
+  document.querySelectorAll('#catTabs button').forEach((b) => {
+    const on = b.dataset.catview === view;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', String(on));
+  });
+  $('catQ').placeholder = view === 'team' ? 'Buscar profissional…' : 'Buscar equipamento…';
+  if (render) renderCat();
 }
 renderCat();
 $('catQ').addEventListener('input', (e) => { catQ = e.target.value; renderCat(); });
+document.querySelectorAll('#catTabs button').forEach((b) => b.addEventListener('click', () => setCatView(b.dataset.catview)));
 $('cat').addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (b && !eatClick) addDevice(b.dataset.add); });
 $('legend').innerHTML = Object.entries(PORTS).map(([k, p]) => `<span style="--c:${p.color}"><i></i>${p.label}</span>`).join('');
 // Seletor de dificuldade: muda verba, tolerância de erro e dicas sem trocar a fase.
 $('bDiff').innerHTML = DIFFICULTIES.map((d) => `<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('');
 $('bDiff').value = D;
 $('bDiff').addEventListener('change', (e) => {
-  if (A || SB || F.tutorial) return;
+  if (A || SB || F.intro || F.guided) return;
   D = e.target.value;
   P = phaseNow();
   save();
@@ -472,6 +532,56 @@ function drawWires(dragUid) {
     return `<path d="${pts ? roundedPath(pts) : curve(a, b)}" stroke="${col}" style="color:${col}" class="${c.type === 'rf' ? 'rf' : ''}${flowing.has(c.id) ? ' flow' : ''}" data-cable="${esc(c.id)}"><title>${esc(PORTS[c.type].cable)} · toque para tirar</title></path>`;
   }).join('');
 }
+// Próximo passo do instrutor: usa o primeiro requisito que ainda falha.
+// Quando a tela de destino já está na bancada, destaca a fonte que falta (ex.: câmera no monitor).
+function coachRoleOf(req) {
+  const c = req.check;
+  if (!c || c.type === 'budget' || c.type === 'allActive') return null;
+  if (c.type === 'monitor') return c.role ?? 'monitor';
+  if (c.type === 'fed') {
+    const temMic = S.devices.some((d) => (CATALOG[d.type].roles || []).includes('mic'));
+    return temMic ? c.role : 'mic';
+  }
+  if (c.type === 'shows') {
+    const temTela = S.devices.some((d) => (CATALOG[d.type].roles || []).includes(c.role));
+    return temTela ? c.source : c.role;
+  }
+  return c.role || c.per || null;
+}
+let coachLast = null;
+function coachUI(ev) {
+  const box = $('coach');
+  if (!box) return;
+  if ((!F.intro && !F.guided) || A || SB || SO) {
+    box.hidden = true;
+    if (coachPick !== null) { coachPick = null; coachLast = null; renderCat(); }
+    return;
+  }
+  box.hidden = false;
+  const feitos = ev.reqs.filter((r) => r.ok).length;
+  const falta = ev.reqs.find((r) => !r.ok);
+  if (!falta) {
+    box.classList.add('ok');
+    $('coachTitle').textContent = 'Instrutor técnico · bancada pronta';
+    $('coachMsg').textContent = 'Todos os passos estão verdes. Clique em Testar transmissão para concluir a etapa.';
+    $('coachProg').textContent = `${feitos}/${ev.reqs.length} passos`;
+    coachPick = null;
+    if (coachLast !== 'ok') { coachLast = 'ok'; renderCat(); }
+    return;
+  }
+  box.classList.remove('ok');
+  $('coachTitle').textContent = `Instrutor técnico · passo ${feitos + 1} de ${ev.reqs.length}`;
+  $('coachMsg').textContent = `${falta.label}: ${falta.hint}`;
+  $('coachProg').textContent = `${feitos}/${ev.reqs.length} passos concluídos`;
+  const pick = coachRoleOf(falta);
+  if (pick !== coachLast || pick !== coachPick) {
+    coachLast = pick; coachPick = pick;
+    const ehProfissional = pick && teamAll.some((e) => (e.roles || []).includes(pick));
+    const quer = ehProfissional ? 'team' : 'equip';
+    if (catView !== quer) setCatView(quer, false);
+    renderCat();
+  }
+}
 function panel(ev) {
   const done = ev.reqs.filter((r) => r.ok).length, total = ev.reqs.length;
   $('reqCount').textContent = `${done}/${total}`;
@@ -497,6 +607,7 @@ function panel(ev) {
   const rows = Object.entries(b.cables);
   $('cables').innerHTML = rows.length ? rows.map(([t, n]) => `<li><span>${esc(PORTS[t].cable)}</span><b>${n}×</b></li>`).join('') : '<li><span style="color:var(--mute)">Nenhum cabo ainda</span></li>';
   railSummary(done, total, b.total, over);
+  coachUI(ev);
 }
 // Resumo do checklist recolhido: trilho vertical (desktop) e texto no botão (celular).
 function railSummary(done, total, cost, over) {
@@ -856,7 +967,7 @@ function toast(msg, action, fn, isErr, ms) {
 /* ---------- briefing ---------- */
 function openBrief() {
   $('briefBody').innerHTML = `<p class="cl">${esc(F.client)}</p><h2 id="bT">${esc(F.title)}</h2>
-  <p class="small">${F.tutorial ? 'Tutorial guiado · primeiro dia como assistente' : `Dificuldade: <b>${esc(diffDef().name)}</b> — ${esc(diffDef().summary)}`}</p>
+  <p class="small">${F.intro ? 'Treinamento guiado · primeiro dia como assistente' : F.guided ? `Fase guiada · dificuldade <b>${esc(diffName(recommendedDifficulty(F)))}</b>` : `Dificuldade: <b>${esc(diffDef().name)}</b> — ${esc(diffDef().summary)}<br>Recomendada para esta fase: <b>${esc(diffName(recommendedDifficulty(F)))}</b>`}</p>
   ${P.budget != null ? `<div class="verba"><b>Verba disponível: ${esc(money(P.budget))}</b><span>O que sobrar é o lucro da sua produtora</span></div>` : ''}
   <p>${esc(F.summary)}</p>
   ${F.coach ? `<div class="note"><b>Passo a passo do primeiro dia</b><ol>${F.coach.map((c) => `<li>${esc(c)}</li>`).join('')}</ol></div>` : ''}
@@ -994,18 +1105,22 @@ function showResult(ev) {
   const st = stars(CATALOG, S, P, { refCost: REF?.total, mistakes: n });
   if (st.stars > 0) {
     const before = levelFor(C.xp).level, prevBest = C.phases?.[F.id]?.bestStars || 0;
-    const roleBefore = roleFor(C, before);
+    const prevCareer = C, roleBefore = roleFor(C, before);
     // Carreira usa a verba Normal: trocar de dificuldade muda o desafio, não o caixa.
     const careerProfit = st.onAir && F.budget != null ? F.budget - st.cost : st.profit;
     const { career, gained } = applyResult(C, F.id, { stars: st.stars, onAir: st.onAir, profit: careerProfit });
     C = career; saveCareer(); careerBtn(); cardUI();
     const after = levelFor(C.xp).level;
     const roleAfter = roleFor(C, after);
-    const promotion = roleAfter !== roleBefore ? `<div class="lvlup">Promovido a ${esc(roleAfter)}!</div>` : '';
+    const promotion = roleAfter !== roleBefore
+      ? `<div class="lvlup">Promovido a ${esc(roleAfter)}!</div>${F.id === 'f0-08-avaliacao'
+        ? `<div class="promo"><b>Competências do primeiro dia:</b><ul>${INTRO.map((p) => `<li>${esc(p.skill)}</li>`).join('')}</ul><span>Novas responsabilidades: montar a bancada sozinho, conferir energia e sinal e preparar a próxima produção.</span></div>` : ''}`
+      : '';
     const factor = P.stars?.efficiency ?? 1.05;
     const effWhy = [];
     if (REF && b.total > REF.total * factor) effWhy.push(`Setup ${money(b.total - REF.total)} acima da referência`);
-    const freed = BRIEFINGS.filter((x) => (x.minLevel ?? 1) > before && (x.minLevel ?? 1) <= after);
+    const beforeOpen = new Set(ALL_PHASES.filter((x) => phaseUnlocked(prevCareer, x, before)).map((x) => x.id));
+    const freed = ALL_PHASES.filter((x) => !beforeOpen.has(x.id) && phaseUnlocked(C, x, after));
     const overMist = n > tol;
     if (overMist) effWhy.push(`${n} ${n > 1 ? 'erros' : 'erro'} de conexão (a fase tolera ${tol})`);
     const tolText = tol === 0 ? 'nenhum encaixe recusado' : `até ${tol} ${tol === 1 ? 'encaixe recusado' : 'encaixes recusados'}`;
@@ -1020,7 +1135,12 @@ function showResult(ev) {
     const parts = [gained.xp > 0 ? `+${gained.xp} XP` : '', gained.money > 0 ? `+${money(gained.money)}` : ''].filter(Boolean);
     const cardWon = gained.cards > 0 ? `<div class="gcard">${icon('helpCard', 26)}+1 carta de ajuda</div>`
       : st.stars === 3 && prevBest < 3 ? `<p class="gcard max">Você já tem ${MAX_CARDS} cartas de ajuda (o máximo).</p>` : '';
-    $('resBody').innerHTML = `<p class="cl">Teste de transmissão</p><h2 id="rT" class="big">No ar!</h2>
+    const tituloOk = F.local ? 'Gravação concluída!' : F.intro ? 'Etapa concluída!' : 'No ar!';
+    const linhaOk = F.local ? [true, 'Programa gravado', 'Vídeo e áudio chegaram aos gravadores.']
+      : F.intro ? [true, 'Checklist concluído', 'Todos os passos do instrutor foram cumpridos.']
+      : [true, 'No ar', 'O sinal de todas as fontes chegou na internet.'];
+    rows[0] = linhaOk;
+    $('resBody').innerHTML = `<p class="cl">${F.local ? 'Conferência da gravação' : F.intro ? 'Conferência da etapa' : 'Teste de transmissão'}</p><h2 id="rT" class="big">${tituloOk}</h2>
     ${D !== 'normal' ? `<p class="small muted">Carreira usa a verba Normal; a dificuldade muda o desafio, não o caixa.</p>` : ''}
     ${starRow(st.stars, 56)}
     <ul class="why">${rows.map(([ok, t, d]) => `<li class="${ok ? 'ok' : ''}">${ok ? icon('check', 22) : starIcon(false, 22)}<div><b>${esc(t)}</b><span>${esc(d)}</span></div></li>`).join('')}</ul>
@@ -1032,7 +1152,7 @@ function showResult(ev) {
     ${cardWon}
     <div class="cmp"><div><span>Seu setup</span><b>${money(b.total)}</b><span>${b.items} itens</span></div>${REF ? `<div><span>Setup de referência</span><b>${money(REF.total)}</b><span>${REF.items} itens</span></div>` : ''}</div>
     <div class="acts"><button class="btn" id="rClose">Continuar ajustando</button>${freed.length
-      ? '<button class="btn" id="rFases">Ver fases</button>' : '<button class="btn" id="rCareer">Ver carreira</button>'}<a class="btn go" href="${SIM_URL}" target="_blank" rel="noopener">Ir ao ar e cortar</a>${reportBtn}</div>`;
+      ? '<button class="btn" id="rFases">Ver fases</button>' : '<button class="btn" id="rCareer">Ver carreira</button>'}${F.intro || F.local ? '' : `<a class="btn go" href="${SIM_URL}" target="_blank" rel="noopener">Ir ao ar e cortar</a>`}${reportBtn}</div>`;
     if ($('rCareer')) $('rCareer').onclick = () => { $('result').classList.remove('show'); openCareer(); };
     if ($('rFases')) $('rFases').onclick = () => { $('result').classList.remove('show'); openFases(); };
   } else {
@@ -1053,9 +1173,20 @@ function showResult(ev) {
 /* ---------- carreira: partes comuns (modal e tela de fases) ---------- */
 function careerTop(hid, kicker) {
   const { level, xpInLevel, xpForNext } = levelFor(C.xp);
-  return `<div class="cr-top"><p class="cl">${esc(roleFor(C, level))}</p><h2 id="${hid}">${kicker}Nível ${level}</h2><div class="cash"><span>Caixa da produtora</span><b>${esc(money(C.money))}</b></div>
+  const role = roleFor(C, level), hint = nextRoleHint(C, level);
+  const introN = INTRO.filter((p) => C.phases?.[p.id]).length;
+  const missing = hint ? hint.missing.map((id) => {
+    const p = ALL_PHASES.find((x) => x.id === id);
+    return p ? `${phaseLabel(p)} ${p.title.split(' · ')[1] || p.title}` : id;
+  }) : [];
+  const hintTxt = role === 'Assistente de montagem'
+    ? `Primeiro dia: ${introN}/${INTRO.length} etapas. Conclua A8 · Avaliação do assistente para ser promovido a Operador de montagem.`
+    : !hint ? 'Você está no cargo máximo da campanha.'
+    : `Próximo cargo: ${hint.role}.${missing.length ? ` Faltam: ${missing.join(', ')}.` : ''}${hint.levels > 0 ? ` Suba ${hint.levels} ${hint.levels === 1 ? 'nível' : 'níveis'}.` : ''}`;
+  return `<div class="cr-top"><p class="cl">${esc(role)}</p><h2 id="${hid}">${kicker}Nível ${level}</h2><div class="cash"><span>Caixa da produtora</span><b>${esc(money(C.money))}</b></div>
       <div class="bar" role="progressbar" aria-label="XP no nível" aria-valuemin="0" aria-valuemax="${xpForNext}" aria-valuenow="${xpInLevel}"><i style="width:${(xpInLevel / xpForNext) * 100}%"></i></div>
       <div class="xp">${xpInLevel} / ${xpForNext} XP para o nível ${level + 1}</div>
+      <p class="cr-next">${esc(hintTxt)}</p>
       <div class="cr-cards"><span class="ci" role="img" aria-label="${esc(cardLabel(cardsOf(C)))} de ${MAX_CARDS}">${Array.from({ length: MAX_CARDS }, (_, i) => `<span class="${i < cardsOf(C) ? '' : 'off'}">${icon('helpCard', 22)}</span>`).join('')}</span>
       <b>${cardsOf(C)} de ${MAX_CARDS} cartas de ajuda</b><span>Ganhe 1 ao fechar uma fase com 3 estrelas pela primeira vez. A carta mostra o primeiro problema da montagem.</span></div></div>`;
 }
@@ -1087,8 +1218,8 @@ function openCareer() {
     const p = C.phases?.[b.id], open = unlocked(b);
     return open
       ? `<li><b>${esc(b.title)}</b>${starRow(p?.bestStars || 0, 20, 'mini')}
-      <span>${p ? `Melhor lucro ${esc(money(p.bestProfit))} · ${plays(p)}` : 'Ainda não testada. Monte e teste a transmissão.'}</span></li>`
-      : `<li class="locked"><b>${esc(b.title)}</b><span class="tag">${icon('lock', 18)}Nível ${esc(b.minLevel)}</span><span>Libera no nível ${esc(b.minLevel)}</span></li>`;
+      <span>${p ? `Melhor lucro ${esc(money(p.bestProfit))} · ${plays(p)}` : 'Ainda não testada. Monte e confira o checklist.'}</span></li>`
+      : `<li class="locked"><b>${esc(b.title)}</b><span class="tag">${icon('lock', 18)}${esc(lockText(b))}</span><span>${esc(lockText(b))}</span></li>`;
   }).join('') + UPCOMING.map((u) => {
       const open = lv >= u.minLevel;
       return `<li class="${open ? '' : 'locked'}"><b>${esc(u.title)}</b>${open
@@ -1115,14 +1246,15 @@ careerBtn();
 /* ---------- tela de fases ---------- */
 function phaseCard(b) {
   const p = C.phases?.[b.id], open = unlocked(b), cur = chosen && b.id === F.id;
+  const next = recommendedPhase(), rec = open && !p && next?.id === b.id;
   const [k, name] = b.title.includes(' · ') ? b.title.split(' · ') : ['', b.title];
-  return `<li class="fcard${open ? '' : ' locked'}${cur ? ' cur' : ''}">
-    <div class="k"><span>${esc(k)}</span>${cur ? '<em>Na bancada</em>' : ''}</div>
+  return `<li class="fcard${open ? '' : ' locked'}${cur ? ' cur' : ''}${rec ? ' next' : ''}">
+    <div class="k"><span>${esc(k)}</span>${cur ? '<em>Na bancada</em>' : rec ? '<em class="rec">Próxima missão</em>' : ''}</div>
     <h3>${esc(name)}</h3><span class="who">${esc(b.client)}</span>
     ${b.budget != null ? `<span class="vb">Verba ${esc(money(b.budget))}</span>` : ''}
-    <div class="meta">${starRow(p?.bestStars || 0, 20, 'mini')}<span>${p ? esc(plays(p)) : 'Nunca jogada'}</span></div>
+    <div class="meta">${starRow(p?.bestStars || 0, 20, 'mini')}<span>${p ? esc(plays(p)) : 'Nunca jogada'} · Rec. ${esc(diffName(recommendedDifficulty(b)))}</span></div>
     ${open ? `<button class="btn go" data-play="${esc(b.id)}" aria-label="Jogar ${esc(b.title)}">${cur ? 'Continuar' : 'Jogar'}</button>`
-      : `<div class="lk">${icon('lock', 20)}Libera no nível ${esc(b.minLevel)}</div>`}</li>`;
+      : `<div class="lk">${icon('lock', 20)}${esc(lockText(b))}</div>`}</li>`;
 }
 function soonCard(u) {
   const open = level() >= u.minLevel;
@@ -1134,12 +1266,13 @@ function soonCard(u) {
 function openFases() {
   ['brief', 'result', 'career'].forEach((m) => $(m).classList.remove('show'));
   const chapters = CHAPTERS.map((ch) => {
-    const list = BRIEFINGS.filter((b) => b.chapter === ch);
+    const list = ALL_PHASES.filter((b) => b.chapter === ch)
+      .sort((a, b) => (a.minLevel ?? 1) - (b.minLevel ?? 1) || ALL_PHASES.indexOf(a) - ALL_PHASES.indexOf(b));
     return list.length ? `<li class="fchapter">${esc(ch)}</li>` + list.map(phaseCard).join('') : '';
   }).join('');
   $('fasesBody').innerHTML = `<p class="cl">Carreira da produtora</p>${careerTop('fT', '')}
     <h2 style="font-size:28px;margin:0 0 10px">Escolha a fase</h2>
-    <ul class="fgrid"><li class="fchapter">Comece por aqui</li>${phaseCard(TUTORIAL)}${chapters}${UPCOMING.length ? '<li class="fchapter">Próximas fases</li>' : ''}${UPCOMING.map(soonCard).join('')}</ul>
+    <ul class="fgrid">${chapters}${UPCOMING.length ? '<li class="fchapter">Próximas fases</li>' : ''}${UPCOMING.map(soonCard).join('')}</ul>
     <div class="fsim"><div><b>Simulador de corte</b><span>Treine o corte com o diretor dando os comandos.</span></div><a class="btn" href="${SIM_URL}" target="_blank" rel="noopener">Abrir simulador</a></div>
     ${wipeFoot(chosen ? '<button class="btn" id="fClose">Voltar para a bancada</button>' : '')}`;
   const wasOpen = $('fases').classList.contains('show');
@@ -1175,7 +1308,8 @@ function loadPhase(id, { brief = true } = {}) {
   pending = null; drag = null; wire = null; tempSvg.innerHTML = '';
   $('toast').classList.remove('show');
   loadBench();
-  if (F.tutorial) D = DEFAULT_DIFFICULTY;
+  if (F.intro) D = DEFAULT_DIFFICULTY;
+  else if (F.guided) D = recommendedDifficulty(F);
   P = phaseNow();
   flowing = new Set();
   phaseHeader(); render(); stage.scrollTo(0, 0);

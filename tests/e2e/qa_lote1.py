@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 DATA_PATH = os.path.join(ROOT, 'homologacao', 'data.json')
 DATA = json.load(open(DATA_PATH, encoding='utf-8')) if os.path.exists(DATA_PATH) else {}
-SELECTABLE = DATA.get('counts', {}).get('selectable', 82)
+SELECTABLE = DATA.get('counts', {}).get('catalog', DATA.get('counts', {}).get('selectable', 82))
 
 PORT = os.environ.get('QA_PORT', '8791')
 BASE = f'http://localhost:{PORT}/'
@@ -19,6 +19,20 @@ RESULTS, CONSOLE = [], []
 def check(name, cond, info=''):
     RESULTS.append((bool(cond), name, info))
     print(('OK    ' if cond else 'FALHA ') + name + (f'  [{info}]' if info else ''))
+
+
+INTRO = ['f0-tutorial', 'f0-02-energia', 'f0-03-imagem', 'f0-04-audio',
+         'f0-05-conversor', 'f0-06-captura', 'f0-07-transmissao', 'f0-08-avaliacao',
+         'b1-gravacao', 'b2-reuniao']
+INTRO_CAREER = {
+    'version': 2, 'xp': 3000, 'money': 0, 'cards': 1,
+    'phases': {pid: {'bestStars': 3, 'bestProfit': 0, 'plays': 1} for pid in INTRO},
+}
+
+
+def seed_intro(pg):
+    """O QA do lote 1 não é o QA do iniciante: começa com o primeiro dia concluído."""
+    pg.add_init_script("localStorage.setItem('onair-carreira-v1', %s);" % json.dumps(json.dumps(INTRO_CAREER)))
 
 
 def enter_bench(pg):
@@ -34,6 +48,7 @@ def enter_bench(pg):
 with sync_playwright() as p:
     browser = p.chromium.launch()
     page = browser.new_page(viewport={'width': 1440, 'height': 900})
+    seed_intro(page)
     page.on('console', lambda m: CONSOLE.append(m.text) if m.type == 'error' else None)
     page.on('pageerror', lambda e: CONSOLE.append(str(e)))
     page.goto(BASE)
@@ -63,7 +78,7 @@ with sync_playwright() as p:
 
     page.fill('#catQ', 'mesa digital')
     page.wait_for_timeout(200)
-    check('busca mesa digital devolve 2 itens', page.locator('#cat .item').count() == 2)
+    check('busca mesa digital devolve as variantes', page.locator('#cat .item').count() >= 3)
 
     page.fill('#catQ', 'zzz')
     page.wait_for_timeout(200)
@@ -93,6 +108,7 @@ with sync_playwright() as p:
     page.screenshot(path=os.path.join(OUT, 'fase5-briefing.png'))
 
     mobile = browser.new_page(viewport={'width': 390, 'height': 844})
+    seed_intro(mobile)
     mobile.on('console', lambda m: CONSOLE.append(m.text) if m.type == 'error' else None)
     mobile.on('pageerror', lambda e: CONSOLE.append(str(e)))
     mobile.goto(BASE)

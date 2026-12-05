@@ -6,6 +6,7 @@ As capturas usadas como evidência são gravadas em homologacao/evidencias/.
 """
 import os, json, tempfile
 from playwright.sync_api import sync_playwright
+from _seed import seed_intro
 
 PORT = os.environ.get('QA_PORT', '8791')
 BASE = f'http://localhost:{PORT}/'
@@ -45,6 +46,7 @@ def open_encyclopedia(pg):
 with sync_playwright() as p:
     browser = p.chromium.launch()
     page = browser.new_page(viewport={'width': 1440, 'height': 900})
+    seed_intro(page)
     page.on('console', lambda m: CONSOLE.append(m.text) if m.type == 'error' else None)
     page.on('pageerror', lambda e: CONSOLE.append(str(e)))
     page.goto(BASE)
@@ -119,6 +121,7 @@ with sync_playwright() as p:
     check('reabrir mantém a última ficha escolhida', 'Câmera PTZ' in page.inner_text('#eCard'))
 
     mobile = browser.new_page(viewport={'width': 390, 'height': 844})
+    seed_intro(mobile)
     mobile.on('console', lambda m: CONSOLE.append(m.text) if m.type == 'error' else None)
     mobile.on('pageerror', lambda e: CONSOLE.append(str(e)))
     mobile.goto(BASE)
