@@ -9,6 +9,7 @@ import { renderCamera, formatTimecode } from '../cameras/renderer.js';
 import { ReplayEngine, SPEEDS } from '../replay/replay-engine.js';
 import { LEVELS, getLevel, evaluateLevel } from '../training/levels.js';
 import { loadProgress, recordResult, savePlaylist } from '../training/progress.js';
+import { AudioSynth } from '../audio/synth.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -32,12 +33,15 @@ let fps = 0;
 let fpsAt = performance.now();
 let statusMessage = 'Motor iniciado';
 let draggingTimeline = false;
+let cameraCount = 4;
+const synth = new AudioSynth();
 
 function bootstrap() {
   match = new Match({ seed, scenario, matchId: `match-${seed}` });
   buffer = new SnapshotRingBuffer({ stride: SNAPSHOT_STRIDE, seconds: bufferSeconds, tickRate: TICK_RATE });
   buffer.push(match.tick, match.snapshot());
   engine = new ReplayEngine({ match, buffer, bus: match.bus });
+  match.bus.on('*', (event) => synth.onEvent(event));
   playlist = [];
   playlistIndex = -1;
   playlistRunning = false;
@@ -50,7 +54,7 @@ function bootstrap() {
 function buildCameraTiles() {
   const grid = $('isoGrid');
   grid.innerHTML = '';
-  for (const camera of CAMERAS) {
+  for (const camera of CAMERAS.slice(0, cameraCount)) {
     const tile = document.createElement('div');
     tile.className = 'cam';
     tile.dataset.cam = camera.id;
@@ -64,9 +68,9 @@ function buildCameraTiles() {
   }
 }
 
-function fit(canvas) {
-  const w = Math.max(1, canvas.clientWidth | 0);
-  const h = Math.max(1, canvas.clientHeight | 0);
+function fit(canvas, scale = 1) {
+  const w = Math.max(1, Math.round(canvas.clientWidth * scale));
+  const h = Math.max(1, Math.round(canvas.clientHeight * scale));
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   return canvas.getContext('2d');
 }
@@ -85,9 +89,12 @@ function renderAll() {
   const previewSnapshot = engine.snapshotFor(activePlayer.id);
   const previewCamera = getCamera(activePlayer.cameraId);
 
-  for (const tile of $('isoGrid').children) {
+  const tiles = [...$('isoGrid').children];
+  for (let index = 0; index < tiles.length; index += 1) {
+    const tile = tiles[index];
     const camera = getCamera(tile.dataset.cam);
-    const ctx = fit(tile.querySelector('canvas'));
+    // Câmeras 5-8 são thumbnails: resolução adaptativa preserva 60 fps.
+    const ctx = fit(tile.querySelector('canvas'), index < 4 ? 1 : 0.55);
     renderCamera(ctx, camera, output.snapshot, {
       recording: true,
       selected: camera.id === engine.outputCamera,
@@ -125,8 +132,8 @@ function drawTimeline() {
   const right = width - 8;
   const span = newest - oldest;
   const xOf = (tick) => left + ((tick - oldest) / span) * (right - left);
-  const laneHeight = (height - 8) / 4;
-  for (let i = 0; i < 4; i += 1) {
+  const laneHeight = (height - 8) / cameraCount;
+  for (let i = 0; i < cameraCount; i += 1) {
     const y = 4 + i * laneHeight;
     ctx.fillStyle = i % 2 ? 'rgba(255,255,255,0.025)' : 'rgba(255,255,255,0.05)';
     ctx.fillRect(left, y, right - left, laneHeight - 2);
@@ -210,14 +217,33 @@ function updatePlaylist() {
   const box = $('playlist');
   box.innerHTML = '';
   playlist.forEach((event, index) => {
-    const button = document.createElement('button');
-    button.textContent = `${index + 1}. ${eventName(event).slice(0, 16)}`;
-    button.title = 'Clique para preparar no player A';
-    button.addEventListener('click', () => engine.prepare('A', event));
-    box.appendChild(button);
+    const row = document.createElement('span');
+    row.className = 'playlist-row';
+    row.dataset.index = String(index);
+    row.innerHTML = `<button data-act="prepare" title="Preparar no player A">${index + 1}. ${eventName(event).slice(0, 13)}</button>`
+      + '<button data-act="up" title="Subir">↑</button><button data-act="down" title="Descer">↓</button>'
+      + '<button data-act="rename" title="Renomear">✎</button><button data-act="remove" title="Remover">×</button>';
+    box.appendChild(row);
   });
   if (!playlist.length) box.textContent = 'Vazia — salve eventos marcados.';
 }
+
+$('playlist').addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-act]');
+  if (!button) return;
+  const index = Number(button.closest('.playlist-row').dataset.index);
+  const act = button.dataset.act;
+  if (act === 'prepare') engine.prepare('A', playlist[index]);
+  if (act === 'remove') playlist.splice(index, 1);
+  if (act === 'up' && index > 0) [playlist[index - 1], playlist[index]] = [playlist[index], playlist[index - 1]];
+  if (act === 'down' && index < playlist.length - 1) [playlist[index + 1], playlist[index]] = [playlist[index], playlist[index + 1]];
+  if (act === 'rename') {
+    const name = window.prompt('Novo nome do evento:', eventName(playlist[index]));
+    if (name) playlist[index] = { ...playlist[index], name };
+  }
+  updatePlaylist();
+  statusMessage = `Playlist atualizada (${playlist.length} evento(s)).`;
+});
 
 function updateHud() {
   const meta = readMeta(buffer.get(match.tick) || match.snapshot());
@@ -289,6 +315,8 @@ function frame(now) {
     }
   }
   engine.step(dt);
+  const latestGoal = match.bus.latest('GOAL', 1)[0];
+  synth.setCrowd(latestGoal && match.tick - latestGoal.tick < 90 ? 0.9 : 0.15);
   runPlaylist(now);
   renderAll();
   if (now - lastHudAt > 120) { updateHud(); lastHudAt = now; }
@@ -346,6 +374,24 @@ function markRange(seconds) {
 }
 
 function wireControls() {
+  $('btnCameraCount').addEventListener('click', () => {
+    cameraCount = cameraCount === 4 ? 8 : 4;
+    $('btnCameraCount').textContent = `${cameraCount} câmeras`;
+    buildCameraTiles();
+    statusMessage = `Multiview com ${cameraCount} fontes.`;
+  });
+  $('btnAudio').addEventListener('click', () => {
+    if (synth.enabled) {
+      synth.disable();
+      $('btnAudio').textContent = '🔇 Áudio';
+      statusMessage = 'Áudio sintético desligado.';
+    } else if (synth.enable()) {
+      $('btnAudio').textContent = '🔊 Áudio';
+      statusMessage = 'Áudio sintético ligado (sem arquivos externos).';
+    } else {
+      statusMessage = 'Web Audio indisponível neste navegador.';
+    }
+  });
   $('btnRestart').addEventListener('click', () => { bootstrap(); statusMessage = 'Partida reiniciada com a mesma semente.'; });
   $('btnPauseLive').addEventListener('click', () => {
     pausedLive = !pausedLive;
@@ -456,7 +502,7 @@ function wireControls() {
     if (key === 'o') engine.markOut(engine.selected, engine.tickFor());
     if (key === 'l') { engine.goLive(engine.selected); engine.onAir('live'); }
     if (key === 'a' || key === 'b') engine.select(key.toUpperCase());
-    if (['1', '2', '3', '4'].includes(key)) engine.setCamera(engine.selected, `cam-${key}`);
+    if (['1', '2', '3', '4', '5', '6', '7', '8'].includes(key)) engine.setCamera(engine.selected, `cam-${key}`);
     if (key === 'arrowleft') { e.preventDefault(); engine.frameStep(engine.selected, -1); }
     if (key === 'arrowright') { e.preventDefault(); engine.frameStep(engine.selected, 1); }
   });
@@ -478,6 +524,7 @@ window.OnAirReplay = {
   get engine() { return engine; },
   get levels() { return LEVELS; },
   SPEEDS,
+  synth,
   restart: bootstrap,
   setScenario(value) { scenario = value; bootstrap(); }
 };

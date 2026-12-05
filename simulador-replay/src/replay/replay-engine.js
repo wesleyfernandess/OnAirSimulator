@@ -236,7 +236,7 @@ export class ReplayEngine {
       this.setCamera(this.selected, CAMERA_IDS[(index + 1) % CAMERA_IDS.length]);
       return result(`Ângulo alterado para ${this.get().cameraId}.`);
     }
-    const cam = raw.match(/c[âa]mera\s*([1-4])/);
+    const cam = raw.match(/c[âa]mera\s*([1-8])/);
     if (cam) {
       this.setCamera(this.selected, `cam-${cam[1]}`);
       return result(`Câmera ${cam[1]} no player ${this.selected}.`);
@@ -285,4 +285,6 @@ export class ReplayEngine {
   }
 }
 
-export const CAMERA_IDS = Object.freeze(['cam-1', 'cam-2', 'cam-3', 'cam-4']);
+export const CAMERA_IDS = Object.freeze([
+  'cam-1', 'cam-2', 'cam-3', 'cam-4', 'cam-5', 'cam-6', 'cam-7', 'cam-8'
+]);

@@ -7,7 +7,13 @@ Quatro câmeras observam o **mesmo snapshot**. Nenhuma é recorte de outra image
 | `cam-1` | Principal | `(0, -80, 48)` | centro, leve seguimento da bola | 34° | Plano geral ISO |
 | `cam-2` | Gol direito | `(80, 2, 9.5)` | `(28, 0, 1)` | 54° | Atrás do gol direito |
 | `cam-3` | Gol esquerdo | `(-80, -2, 9.5)` | `(-28, 0, 1)` | 54° | Atrás do gol esquerdo |
-| `cam-4` | Lateral móvel | `(x=bola, -42, 14)` | bola | 58° | Acompanhamento automático |
+| `cam-4` | Lateral móvel | `(x=bola, -52, 17)` | bola | 54° | Acompanhamento automático |
+| `cam-5` | Tática | `(0, -22, 72)` | centro | 30° | Leitura da formação |
+| `cam-6` | Corner direito | `(56, -38, 9)` | `(42, -8, 1)` | 48° | Diagonal sobre a área direita |
+| `cam-7` | Corner esquerdo | `(-56, 38, 9)` | `(-42, 8, 1)` | 48° | Diagonal sobre a área esquerda |
+| `cam-8` | Aérea | `(0, 0.1, 96)` | centro | 42° | Análise de posicionamento |
+
+As quatro primeiras são obrigatórias; as demais ampliam a sessão para seis ou oito fontes. O botão **4/8 câmeras** alterna o multiview sem criar novas partidas.
 
 Cada câmera possui: `id`, `label`, `name`, `kind`, `description`, `fov`, `zoom`, `pos`, `target`, `follow`.
 

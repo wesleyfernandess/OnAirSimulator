@@ -208,6 +208,8 @@ a.ghost:hover { color: var(--amb); border-color: var(--amb); }
 .playlist-title { font: 700 11px "Barlow Condensed", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); margin: 5px 0 3px; }
 .playlist { display: flex; flex-wrap: wrap; gap: 3px; max-height: 40px; overflow: auto; }
 .playlist button { min-height: 24px; padding: 1px 6px; font-size: 12px; }
+.playlist-row { display: inline-flex; gap: 2px; align-items: center; }
+.playlist-row button { min-height: 22px; padding: 0 4px; font-size: 11px; }
 
 .statusbar {
   display: flex; align-items: center; gap: 14px; padding: 0 16px;

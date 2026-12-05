@@ -77,6 +77,23 @@ test('event bus publica o mesmo evento para todos os assinantes uma única vez',
   assert.equal(emitted.matchId, 'match-test');
 });
 
+test('oito fontes virtuais projetam o mesmo tick com perspectivas distintas', () => {
+  const match = new Match({ seed: 'cam8-qa', scenario: 'auto' });
+  for (let i = 0; i < 90; i += 1) match.step();
+  const snapshot = match.snapshot();
+  const seen = new Set();
+  for (const camera of CAMERAS) {
+    const state = cameraState(camera, snapshot, 640, 360);
+    const ball = readBall(snapshot);
+    const point = project(state, { x: ball.x, y: ball.y, z: ball.z });
+    assert.equal(readMeta(snapshot).tick, 90);
+    assert.ok(point.depth > 0);
+    seen.add(`${Math.round(point.x)},${Math.round(point.y)}`);
+  }
+  assert.equal(CAMERAS.length, 8);
+  assert.equal(seen.size, 8);
+});
+
 test('quatro câmeras observam o MESMO tick, mas ângulos de projeção distintos', () => {
   const match = new Match({ seed: 'cam-qa', scenario: 'auto' });
   run(match, 90);
@@ -84,7 +101,7 @@ test('quatro câmeras observam o MESMO tick, mas ângulos de projeção distinto
   const meta = readMeta(snapshot);
   const ball = readBall(snapshot);
   const positions = [];
-  for (const camera of CAMERAS) {
+  for (const camera of CAMERAS.slice(0, 4)) {
     const state = cameraState(camera, snapshot, 640, 360);
     const projected = project(state, { x: ball.x, y: ball.y, z: ball.z });
     assert.equal(readMeta(snapshot).tick, meta.tick);

@@ -90,6 +90,16 @@ def main():
             "() => JSON.parse(localStorage.getItem('onair-replay-progress-v1')).playlists.length"
         )
 
+        # Oito fontes e áudio sintético.
+        page.locator("#btnCameraCount").click()
+        page.wait_for_timeout(250)
+        shot(page, "17-oito-cameras.png")
+        report["camera_tiles"] = page.locator(".cam").count()
+        page.locator("#btnAudio").click()
+        report["audio_enabled"] = page.evaluate("() => window.OnAirReplay.synth.enabled")
+        page.locator("#btnAudio").click()
+        page.locator("#btnCameraCount").click()
+
         # Compatibilidade 1366x768.
         page.set_viewport_size({"width": 1366, "height": 768})
         page.wait_for_timeout(400)

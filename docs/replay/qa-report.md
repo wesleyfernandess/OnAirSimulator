@@ -6,7 +6,7 @@ Data: 2026-12-05. Branch `eddy/simulacao-replay`, base `6051510`, commits de ent
 
 Comando: `node --test tests/replay-*.test.mjs`
 
-Resultado: **32/32 testes aprovados**, 0 falhas. `npm test` completo no repositório: **255/255 aprovados, 0 falhas** (o manifesto base desatualizado foi regenerado nesta árvore isolada; `tools/homologacao` não foi alterado na árvore principal).
+Resultado: **33/33 testes aprovados**, 0 falhas. `npm test` completo no repositório: **256/256 aprovados, 0 falhas** (o manifesto base desatualizado foi regenerado nesta árvore isolada; `tools/homologacao` não foi alterado na árvore principal).
 
 Cobertura:
 - determinismo com mesma semente e divergência com sementes diferentes;
@@ -26,7 +26,9 @@ Cobertura:
 - 30 minutos **simulados** (54.000 ticks): buffer estável em 1800 quadros/1034 KB, heap +2,9 MB, evento fixado sobrevive após expiração;
 - adaptadores mock: conexão explícita, comandos permitidos, autorização, redaction de segredos e 15 ações comuns;
 - progresso local (desbloqueio por nível, recorde e playlists com metadados compactos);
-- exportação de vídeo pelo próprio navegador via `MediaRecorder` (1,2 s, 51 KB, validado por `ffprobe`).
+- exportação de vídeo pelo próprio navegador via `MediaRecorder` (1,2 s, 51 KB, validado por `ffprobe`);
+- oito câmeras virtuais com o mesmo tick, áudio sintético sem arquivos e playlist com reordenar/renomear/remover.
+- **Desempenho honesto:** 4 câmeras a 60 fps; modo de 8 câmeras com thumbnails mediu ~30 fps no Chromium headless — ainda abaixo da meta de 60 fps.
 
 ### Suíte completa do repositório
 
@@ -69,6 +71,7 @@ Resultado:
 18. `16-integracoes-1366x768.png` — integrações em resolução menor.
 19. `qa-integracoes.json` — estados dos adaptadores e da sessão.
 20. `video-exportado-pelo-jogo.webm` — arquivo gerado pelo botão **Gravar** da própria interface.
+21. `17-oito-cameras.png` — multiview ampliado para oito fontes.
 
 Não há mockups: todas as imagens são capturas do HTML executado.
 

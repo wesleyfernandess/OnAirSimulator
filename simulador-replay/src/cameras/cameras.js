@@ -28,6 +28,30 @@ export const CAMERAS = Object.freeze([
     description: 'Beira do campo, acompanha a bola',
     fov: 54, zoom: 1, pos: { x: 0, y: -52, z: 17 }, target: { x: 0, y: 0, z: 1 }, follow: true,
     rightAxis: { x: 1, y: 0, z: 0 }
+  },
+  {
+    id: 'cam-5', label: 'CAM 5', name: 'Tática', kind: 'ISO',
+    description: 'Plano tático elevado, leitura da formação',
+    fov: 30, zoom: 1, pos: { x: 0, y: -22, z: 72 }, target: { x: 0, y: 0, z: 0 }, follow: false,
+    rightAxis: { x: 1, y: 0, z: 0 }
+  },
+  {
+    id: 'cam-6', label: 'CAM 6', name: 'Corner direito', kind: 'ISO',
+    description: 'Cantoniera direita, diagonal sobre a área',
+    fov: 48, zoom: 1, pos: { x: 56, y: -38, z: 9 }, target: { x: 42, y: -8, z: 1 }, follow: false,
+    rightAxis: { x: 1, y: 0, z: 0 }
+  },
+  {
+    id: 'cam-7', label: 'CAM 7', name: 'Corner esquerdo', kind: 'ISO',
+    description: 'Cantoniera esquerda, diagonal sobre a área',
+    fov: 48, zoom: 1, pos: { x: -56, y: 38, z: 9 }, target: { x: -42, y: 8, z: 1 }, follow: false,
+    rightAxis: { x: 1, y: 0, z: 0 }
+  },
+  {
+    id: 'cam-8', label: 'CAM 8', name: 'Aérea', kind: 'ISO',
+    description: 'Vista aérea central para análise de posicionamento',
+    fov: 42, zoom: 1, pos: { x: 0, y: 0.1, z: 96 }, target: { x: 0, y: 0, z: 0 }, follow: false,
+    rightAxis: { x: 1, y: 0, z: 0 }
   }
 ]);
 
