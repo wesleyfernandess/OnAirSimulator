@@ -12,17 +12,18 @@
     "lastStableCommit":  "a1bfbaa",
     "tests":  {
                   "node":  "95/95",
-                  "browser":  "14/14"
+                  "browser":  "14/14 jogo; 17/17 portal"
               },
     "blockers":  [
                      "Claude Code CLI sem autenticacao valida neste ambiente (Invalid API key). Usar perfil OpenCode."
                  ],
-    "notes":  "Supervisor, teste de continuidade, portal e launcher validados. Proxima frente: conteudo (P1-001), sem tocar no PR #27.",
-    "updatedAt":  "2026-12-05T00:58:12.9546409-03:00",
+    "notes":  "Supervisor, continuidade mock e real, portal e launcher validados. Proxima frente: conteudo (P1-001), sem tocar no PR #27.",
+    "updatedAt":  "2026-12-05T01:02:41.5260558-03:00",
     "autonomy":  {
-                     "supervisorTest":  "PASS (2 sessoes, agente mock)",
-                     "executor":  "OpenCode OK; Claude Code com auth invalida",
+                     "supervisorTest":  "PASS mock (2 sessoes) + PASS real OpenCode (2 sessoes)",
+                     "executor":  "OpenCode real; Claude Code com auth invalida",
                      "supervisorActive":  false,
-                     "portal":  "http://127.0.0.1:61951/homologacao/index.html"
+                     "portal":  "http://127.0.0.1:61951/homologacao/index.html",
+                     "evidence":  "homologacao/evidencias/autonomy-test.json"
                  }
 }

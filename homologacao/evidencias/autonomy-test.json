@@ -1,0 +1,18 @@
+{
+  "test": "supervisor-real-continuity",
+  "result": "PASS",
+  "agent": "opencode",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "sessions": 2,
+  "checkpointSteps": [1, 2],
+  "done": true,
+  "startedAt": "2026-12-05T01:00:46-03:00",
+  "finishedAt": "2026-12-05T01:01:30-03:00",
+  "scope": "tools/autonomy/.test/real (gitignored)",
+  "filesTouchedByAgent": [
+    "tools/autonomy/.test/real/checkpoint.json",
+    "tools/autonomy/.test/real/agent.log"
+  ],
+  "notes": "Duas sessoes reais do OpenCode iniciadas pelo supervisor. A segunda leu o checkpoint da primeira, incrementou mockStep para 2 e marcou done. Nenhum arquivo do jogo foi alterado.",
+  "claudeCli": "Instalado (2.1.296), mas autenticacao falhou com Invalid API key no gateway api.riega.live."
+}

@@ -74,4 +74,19 @@ Neste ambiente o segundo comando falhou por chave inválida; o primeiro retornou
 
 ## O que o teste mock prova
 
-O `test-supervisor.ps1` cria um checkpoint com `mockStep=0`, inicia o supervisor, o mock incrementa para `1`, o supervisor inicia **outra** sessão, o mock incrementa para `2` e marca `done`. O teste só passa se as duas sessões ocorrerem. Isso prova o mecanismo de continuidade do supervisor; não prova a qualidade de uma sessão de modelo real.
+O `test-supervisor.ps1` cria um checkpoint com `mockStep=0`, inicia o supervisor, o mock incrementa para `1`, o supervisor inicia **outra** sessão, o mock incrementa para `2` e marca `done`. O teste só passa se as duas sessões ocorrerem. Isso prova o mecanismo de continuidade do supervisor.
+
+## Teste real (OpenCode)
+
+Em 2026-12-05, o supervisor iniciou **duas sessões reais** do OpenCode em um diretório de teste isolado:
+
+- sessão 1: `mockStep` 0 → 1;
+- sessão 2: `mockStep` 1 → 2, `done=true`;
+- a segunda sessão leu o checkpoint da primeira;
+- nenhum arquivo do jogo foi alterado.
+
+Evidência: `homologacao/evidencias/autonomy-test.json`.
+
+O teste também expôs e corrigiu um bug do PowerShell 5.1: `ConvertFrom-Json` de um array virava um único argumento. O wrapper agora expande o array corretamente.
+
+O Claude Code continua sem autenticação válida neste ambiente; o perfil OpenCode é o executor real validado.

@@ -13,3 +13,4 @@ tools/autonomy/.run-agent.ps1
 homologacao/.test/
 homologacao/server.pid
 homologacao/server.port
+release-homologacao/

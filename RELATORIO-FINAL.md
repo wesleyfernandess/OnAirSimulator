@@ -1,0 +1,111 @@
+# RELATÓRIO FINAL — Homologação OnAirSimulator
+
+Data: 2026-12-05  
+Branch: `eddy/homologacao-expansao`  
+Baseline: `a1bfbaa` (branch do PR #27)  
+Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
+
+## 1. O que foi entregue
+
+### Autonomia real
+
+- Supervisor externo em `tools/autonomy/` com:
+  - lock contra execução dupla;
+  - janela configurável (8h no exemplo);
+  - limite de sessões, falhas consecutivas e ausência de progresso;
+  - timeout por sessão;
+  - `STOP`, `status`, logs, `state.json` e checkpoint JSON;
+  - processo filho isolado para permitir timeout e kill de árvore.
+- Dois perfis de executor: Claude Code (`claude -p`) e OpenCode (`opencode run`).
+- **Teste mock:** duas sessões, checkpoint 0→2, `done=true`, PASS.
+- **Teste real:** duas sessões OpenCode, checkpoint 0→1→2, `done=true`, PASS.
+- **Claude Code indisponível neste ambiente:** autenticação inválida (`Invalid API key`, gateway `api.riega.live`). O executor real usado foi OpenCode.
+- Nenhum push, merge ou Pull Request foi feito por esta branch.
+
+### Homologação visual
+
+- Portal navegável em `homologacao/index.html`, gerado de `homologacao/data.json`.
+- `data.json` é produzido por `tools/homologacao/build-data.mjs` a partir do código real:
+  - 82 equipamentos, 77 selecionáveis, 6 categorias;
+  - 10 fases, custos de referência e 3 estrelas;
+  - 191 ícones, roles e portas;
+  - resultado real de `npm test`;
+  - backlog e checkpoint.
+- Abas: Visão geral, Equipamentos (busca/filtro), Fases, Testes, Desenvolvimento e Revisão do Eddy.
+- Modos não implementados aparecem como **Planejado**, sem botão falso.
+- Launcher local: `ABRIR-ONAIR-HOMOLOGACAO.bat` / `INICIAR-ONAIR-HOMOLOGACAO.ps1`.
+- Parada: `PARAR-ONAIR-HOMOLOGACAO.bat`.
+- Servidor em `127.0.0.1`, porta livre, sem tocar no site oficial.
+
+### Evidências
+
+- `homologacao/evidencias/portal-desktop.png`
+- `homologacao/evidencias/portal-equipamentos.png`
+- `homologacao/evidencias/portal-fases.png`
+- `homologacao/evidencias/portal-mobile.png`
+- `homologacao/evidencias/autonomy-test.json`
+- Capturas do jogo em `docs/qa/lote1/`.
+
+## 2. Testes executados
+
+| Teste | Resultado |
+|---|---|
+| `npm test` | **95/95** |
+| QA do jogo (`tests/e2e/qa_lote1.py`) | **14/14** |
+| QA do portal (`tests/e2e/qa_portal.py`) | **17/17** |
+| Continuidade mock | **PASS** (2 sessões) |
+| Continuidade real OpenCode | **PASS** (2 sessões) |
+| Launcher start/stop | **PASS** |
+
+Resoluções verificadas: 1440×900 e 390×844. Sem erros de console.
+
+## 3. O que ainda NÃO foi entregue
+
+A meta de 150–200 equipamentos, 40–50 fases, Academia, Sandbox, SOS, dificuldades, enciclopédia completa, capas, vídeos, integração montagem×operação e pacote ZIP **não foi concluída**. O portal mostra o estado real (82 equipamentos / 10 fases), não a meta.
+
+O backlog em `homologacao/backlog.json` organiza o restante:
+
+- P1-001: catálogo funcional sem duplicação.
+- P1-002: fases novas com referência e teste.
+- P2-001: dificuldades.
+- P2-002: enciclopédia completa.
+- P3-001/002/003: Academia, Sandbox, SOS.
+- P4-001: integração montagem×operação (bloqueada por contrato de motor).
+- P5-001: pacote final/ZIP.
+
+## 4. Limitações conhecidas
+
+- Claude Code CLI não autentica neste ambiente; o supervisor está pronto para ele, mas o executor validado é OpenCode.
+- O motor ainda não modela P10, alto-falante, Dante, NDI, PoE, phantom, distância de cabo ou redundância automática.
+- GC, replay, PTZ, matriz e in-ear usam abstrações documentadas.
+- O portal é uma visão de homologação; não é a versão oficial.
+- Não há vídeos nem ZIP nesta entrega.
+- O PR #27 continua aberto, intacto e sem merge.
+
+## 5. Como abrir
+
+```powershell
+cd D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator
+.\ABRIR-ONAIR-HOMOLOGACAO.bat
+```
+
+Ou:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\INICIAR-ONAIR-HOMOLOGACAO.ps1
+```
+
+Para parar:
+
+```powershell
+.\PARAR-ONAIR-HOMOLOGACAO.bat
+```
+
+## 6. Próximo passo
+
+1. Revisar o portal e o jogo localmente.
+2. Decidir se as extensões de motor (P10, alto-falante, controle) entram no escopo.
+3. Atribuir P1-001 no backlog e iniciar o supervisor com `config.json` (OpenCode) por uma janela curta.
+4. Só depois de aprovação visual do Eddy, discutir a publicação e a divisão em PRs menores para o Wesley.
+
+**Nenhum merge foi realizado. A `main` e o site oficial permanecem intactos.**

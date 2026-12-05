@@ -86,7 +86,8 @@ $wrapperPath = Join-Path $scriptRoot '.run-agent.ps1'
 $wrapper = @'
 $ErrorActionPreference = 'Stop'
 $agent = $env:ONAIR_AGENT_COMMAND
-$argv = @($env:ONAIR_AGENT_ARGS_JSON | ConvertFrom-Json)
+$parsed = $env:ONAIR_AGENT_ARGS_JSON | ConvertFrom-Json
+if ($parsed -is [System.Array]) { $argv = [string[]]$parsed } else { $argv = [string[]]@([string]$parsed) }
 & $agent @argv
 $code = $LASTEXITCODE
 if ($null -eq $code) { $code = 0 }

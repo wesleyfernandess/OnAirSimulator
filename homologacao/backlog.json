@@ -1,6 +1,6 @@
 {
     "version":  1,
-    "updatedAt":  "2026-12-05T00:58:13.0256158-03:00",
+    "updatedAt":  "2026-12-05T01:02:41.5902654-03:00",
     "tasks":  [
                   {
                       "id":  "AUTO-001",
@@ -54,7 +54,8 @@
                                 ],
                       "acceptance":  "Executor responde a um prompt nao interativo; perfil documentado; falha do Claude registrada.",
                       "evidence":  [
-
+                                       "homologacao/evidencias/autonomy-test.json",
+                                       "tools/autonomy/README.md"
                                    ]
                   },
                   {
@@ -128,7 +129,10 @@
                                 ],
                       "acceptance":  "Capturas reais de desktop e mobile, sem imagens geradas fingindo funcionalidade.",
                       "evidence":  [
-
+                                       "homologacao/evidencias/portal-desktop.png",
+                                       "homologacao/evidencias/portal-mobile.png",
+                                       "homologacao/evidencias/portal-equipamentos.png",
+                                       "homologacao/evidencias/portal-fases.png"
                                    ]
                   },
                   {
