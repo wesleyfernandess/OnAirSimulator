@@ -33,14 +33,14 @@
       "eventId": "event-003",
       "name": "Gol",
       "inTick": 35,
-      "outTick": 81,
-      "playhead": 45.0004999999999,
+      "outTick": 83,
+      "playhead": 48.49999999999991,
       "cameraId": "cam-1",
       "speed": 0.5,
       "playing": true,
       "loop": false,
-      "preparedAt": 81,
-      "playedMs": 666.6999999999998
+      "preparedAt": 83,
+      "playedMs": 900
     }
   },
   "falha": {
@@ -61,9 +61,9 @@
     "isDelivering": false,
     "lastError": "internet",
     "stats": {
-      "framesSent": 14,
+      "framesSent": 17,
       "droppedFrames": 0,
-      "secondsLive": 0.3333999999999997
+      "secondsLive": 0.4166999999999999
     },
     "actions": {
       "starts": 1,
@@ -79,11 +79,11 @@
       {
         "kind": "fault",
         "type": "internet",
-        "at": 0.3333999999999997
+        "at": 0.4166999999999999
       }
     ]
   },
   "recuperado": true,
   "avaliacao": "Nota 100/100 · APROVADO\n✓ Gol identificado na simulação\n✓ IN marcado\n✓ OUT marcado\n✓ Reprodução executada\n✓ Velocidade realmente alterada\n✓ Retorno ao vivo\n✓ IN/OUT cobrem o lance\n✓ Troca sincronizada de câmera\n✓ Jog/shuttle quadro a quadro\n✓ Players A e B preparados\n✓ Comando do diretor atendido\n✓ Eventos salvos para playlist\n✓ Cortes executados no switcher\n✓ Grafismo atualizado\n✓ Falha de transmissão recuperada",
-  "perf": "60 fps · 5 eventos · GC 1:0"
+  "perf": "60 fps · 7 eventos · GC 1:0"
 }

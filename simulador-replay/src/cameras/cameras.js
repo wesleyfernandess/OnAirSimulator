@@ -8,22 +8,26 @@ export const CAMERAS = Object.freeze([
   {
     id: 'cam-1', label: 'CAM 1', name: 'Principal', kind: 'ISO',
     description: 'Plano geral elevado, acompanha a jogada',
-    fov: 34, zoom: 1, pos: { x: 0, y: -80, z: 48 }, target: { x: 0, y: 0, z: 0 }, follow: false
+    fov: 34, zoom: 1, pos: { x: 0, y: -80, z: 48 }, target: { x: 0, y: 0, z: 0 }, follow: false,
+    rightAxis: { x: 1, y: 0, z: 0 }
   },
   {
     id: 'cam-2', label: 'CAM 2', name: 'Gol direito', kind: 'ISO',
     description: 'Atrás do gol direito, enquadra finalizações',
-    fov: 54, zoom: 1, pos: { x: 80, y: 2, z: 9.5 }, target: { x: 28, y: 0, z: 1 }, follow: false
+    fov: 54, zoom: 1, pos: { x: 80, y: 2, z: 9.5 }, target: { x: 28, y: 0, z: 1 }, follow: false,
+    rightAxis: { x: 0, y: 1, z: 0 }
   },
   {
     id: 'cam-3', label: 'CAM 3', name: 'Gol esquerdo', kind: 'ISO',
     description: 'Atrás do gol esquerdo, enquadra defesas',
-    fov: 54, zoom: 1, pos: { x: -80, y: -2, z: 9.5 }, target: { x: -28, y: 0, z: 1 }, follow: false
+    fov: 54, zoom: 1, pos: { x: -80, y: -2, z: 9.5 }, target: { x: -28, y: 0, z: 1 }, follow: false,
+    rightAxis: { x: 0, y: 1, z: 0 }
   },
   {
     id: 'cam-4', label: 'CAM 4', name: 'Lateral móvel', kind: 'ISO',
     description: 'Beira do campo, acompanha a bola',
-    fov: 58, zoom: 1, pos: { x: 0, y: -42, z: 14 }, target: { x: 0, y: 0, z: 1 }, follow: true
+    fov: 54, zoom: 1, pos: { x: 0, y: -52, z: 17 }, target: { x: 0, y: 0, z: 1 }, follow: true,
+    rightAxis: { x: 1, y: 0, z: 0 }
   }
 ]);
 
@@ -56,12 +60,21 @@ export function cameraState(camera, snapshot, width, height) {
     target.y = ball.y;
     target.z = 0.8;
   } else if (camera.id === 'cam-1') {
-    // Plano geral com leve acompanhamento da bola, sem perder o campo todo.
-    target.x = Math.max(-18, Math.min(18, ball.x * 0.3));
-    target.y = Math.max(-12, Math.min(12, ball.y * 0.25));
+    // Plano geral de broadcast: campo simétrico, acompanhamento mínimo para
+    // não inclinar a perspectiva nem perder as duas áreas.
+    target.x = Math.max(-4, Math.min(4, ball.x * 0.06));
+    target.y = 0;
   }
   const forward = normalize(sub(target, pos));
-  const right = normalize(cross(forward, { x: 0, y: 0, z: 1 }));
+  // Eixo de referência por câmera evita "roll": o horizonte fica nivelado
+  // mesmo quando a câmera acompanha a bola lateralmente.
+  const axis = camera.rightAxis || { x: 1, y: 0, z: 0 };
+  const projection = dot(axis, forward);
+  const right = normalize({
+    x: axis.x - forward.x * projection,
+    y: axis.y - forward.y * projection,
+    z: axis.z - forward.z * projection
+  });
   const up = normalize(cross(right, forward));
   const fov = (camera.fov * Math.PI) / 180 / (camera.zoom || 1);
   const focal = (height / 2) / Math.tan(fov / 2);

@@ -35,6 +35,8 @@ Cobertura:
 Servidor: `python -m http.server 8199` na árvore isolada.
 Comando: `python simulador-replay/tools/capture-evidence.py` (Playwright + Chromium real).
 
+Renderização de broadcast: estádio com arquibancadas e multidão determinística, mural publicitário, torres de iluminação, gramado com faixas e luz radial, redes nos gols, jogadores com sombra/volume/rastro e bola com rastro. Câmeras com eixo de referência próprio (sem *roll*), plano geral simétrico e câmera lateral que acompanha a bola. Após otimização (multidão e letreiros reduzidos, corpo sem gradiente por quadro), a página de produção voltou a **60 fps**.
+
 Identidade visual: as três páginas reutilizam os tokens canônicos do OnAirSimulator (`--bg #101215`, `--panel #171a1f`, `--card #1e2229`, `--line #2b3139`, `--ink #e9ecf1`, `--mute #8d96a3`, `--amb #ffb21e`, `--red #ec3b32`, `--grn #2fcf63`), Barlow/Barlow Condensed **hospedados localmente** e o logotipo oficial em `assets/brand/`. Não há requisição externa de fonte.
 
 Resultado:
@@ -95,8 +97,8 @@ Comando: `python simulador-replay/tools/capture-video.py` (Playwright grava WebM
 
 | Arquivo | Duração | Conteúdo |
 | --- | --- | --- |
-| `video-gol-quatro-angulos.webm` / `.mp4` | 11,20 s | Gol ao vivo, replay a 50%, troca sincronizada por cam-2/3/4, retorno ao vivo sem interromper a partida |
-| `video-producao-integrada.webm` / `.mp4` | 7,84 s | Replay no ar pelo switcher, DSK/GC, falha de internet, recuperação e retorno ao vivo |
+| `video-gol-quatro-angulos.webm` / `.mp4` | 11,24 s | Gol ao vivo, replay a 50%, troca sincronizada por cam-2/3/4, retorno ao vivo sem interromper a partida |
+| `video-producao-integrada.webm` / `.mp4` | 8,04 s | Replay no ar pelo switcher, DSK/GC, falha de internet, recuperação e retorno ao vivo |
 | `video-exportado-pelo-jogo.webm` | 1,20 s | Exportação feita pelo botão **Gravar** da interface, sem Playwright |
 
 ## Pendências honestas

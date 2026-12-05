@@ -126,9 +126,9 @@
       "isDelivering": true,
       "lastError": null,
       "stats": {
-        "framesSent": 13,
+        "framesSent": 24,
         "droppedFrames": 0,
-        "secondsLive": 0.3998999999999999
+        "secondsLive": 0.6333
       },
       "actions": {
         "starts": 1,
