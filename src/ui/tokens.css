@@ -1,0 +1,61 @@
+/* Design system canônico do OnAirSimulator (auditoria C11).
+   Camada de aliases semânticos sobre a paleta original do Wesley.
+   Nenhum valor é substituído à força: os componentes antigos continuam
+   funcionando e passam a ter uma fonte única para novos componentes. */
+:root {
+  --surface: var(--panel);
+  --surface-2: #15181d;
+  --surface-3: #1a2028;
+  --border: var(--line);
+  --border-strong: #47505c;
+  --text: var(--ink);
+  --text-muted: var(--mute);
+  --text-contrast: #9aa4b2;
+  --accent: var(--amb);
+  --focus: #ffd166;
+  --success: var(--grn);
+  --danger: #ff8f88;
+  --warning: var(--amb);
+  --program: #ec3b32;
+  --preview: #2fcf63;
+  --video-signal: #8ab4f8;
+  --audio-signal: #c58af9;
+  --network-signal: #80cbc4;
+  --power-signal: #ffb74d;
+  --control-signal: #b0bec5;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --control-h: 44px;
+  --font-ui: Barlow, system-ui, sans-serif;
+  --font-cond: "Barlow Condensed", Barlow, sans-serif;
+}
+
+/* Alvos de toque (C08) — mantêm a densidade visual, ampliam a área clicável. */
+.catency, .cattabs button, #catTabs button, #catQ,
+.info, .dev .x, .btool, .langsel select, .diffsel select {
+  min-height: var(--control-h);
+}
+.port { min-width: 36px; min-height: 36px; }
+/* Mesma especificidade das regras antigas para não ser sobrescrito. */
+#bLang, #bDiff select, #boardBar .btool, #boardBar .cablefilter button {
+  min-height: var(--control-h) !important;
+}
+
+/* Estado não cromático (C05/C10): símbolo e texto acompanham a cor. */
+.reqs li.ok .s::after { content: "✓"; color: var(--success); font-weight: 700; }
+.reqs li:not(.ok) .s::after { content: "○"; color: var(--text-contrast); }
+#cat .item[aria-disabled="true"] { opacity: .48; filter: saturate(.55); }
+#cat .item[aria-disabled="true"]:hover { opacity: .72; }
+.fin-total.ok b::before { content: "+ "; }
+.fin-total.bad b::before { content: "− "; }
+.profit.neg::before { content: "− "; }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -58,7 +58,11 @@ export function accessTierFor(item) {
 }
 
 export function accessForCareer(career, level = 1) {
-  return ROLE_ACCESS[roleForCompetence(career, level)] || 'iniciante';
+  const byRole = ROLE_ACCESS[roleForCompetence(career, level)] || 'iniciante';
+  // Nível alto com save sem cargo explícito (carreira herdada) não pode ficar
+  // preso ao acesso de iniciante: XP é uma evidência legítima de progressão.
+  const byLevel = level >= 12 ? 'diretor' : level >= 6 ? 'tecnico' : level >= 3 ? 'operador' : 'iniciante';
+  return ACCESS_LEVELS[Math.max(ACCESS_LEVELS.indexOf(byRole), ACCESS_LEVELS.indexOf(byLevel))];
 }
 
 // item pode ser id, objeto do catálogo ou { id } de um mapa. Nunca muta o item.

@@ -43,6 +43,11 @@ with sync_playwright() as p:
     page.on('console', lambda m: CONSOLE.append(m.text) if m.type == 'error' else None)
     page.on('pageerror', lambda e: CONSOLE.append(str(e)))
     page.goto(f'{BASE}/index.html')
+    # QA de catálogo: cargo avançado para exercitar busca/variantes; o bloqueio
+    # por cargo é verificado separadamente em qa_integracao.py.
+    page.evaluate("localStorage.setItem('onair-carreira-v1', JSON.stringify({version:3,xp:100000,money:0,cards:3,phases:{},role:'Diretor técnico'}))")
+    page.reload()
+    page.wait_for_timeout(300)
     start_f1(page)
 
     check('catálogo tem abas Equipamentos e Equipe', page.is_visible('#catTabs'))

@@ -35,7 +35,7 @@ import { routeCables, roundedPath } from './route.js';
 import { organizeLayout, layoutStats, snapPosition, filterCables, cableBendPoints, addBend, moveBend, clearBend } from './board.js';
 import { applySupabaseBoot } from '../config/supabase-boot.js';
 import { migrateSave, SAVE_VERSION } from '../data/saves.js';
-import { equipmentUnlockedFor, unlockReport } from '../data/unlocks.js';
+import { equipmentUnlockedFor, unlockReport, accessTierFor } from '../data/unlocks.js';
 
 // Config pública do Supabase (se existir) antes de criar o engine de sync.
 applySupabaseBoot();
@@ -540,16 +540,20 @@ function renderCat() {
   // CAT-08/CAR-12: o cargo do jogador filtra o catálogo. Itens de treino e fixos
   // permanecem liberados para que nenhuma fase guiada fique insolucionável.
   const level = levelFor(C.xp).level;
-  const base = (catView === 'team' ? teamAll : catAll).filter((e) =>
-    (!phaseTypes || phaseTypes.has(e.id)) && equipmentUnlockedFor(C, e, level));
+  // Itens bloqueados continuam VISÍVEIS para fins de descoberta, mas não podem
+  // ser adicionados: o catálogo mantém a contagem real e o jogador entende o
+  // requisito de cargo. Nenhuma fase guiada perde equipamento necessário.
+  const base = (catView === 'team' ? teamAll : catAll).filter((e) => !phaseTypes || phaseTypes.has(e.id));
   const list = base.filter((e) => !q || norm(`${e.name} ${e.desc} ${e.cat} ${e.department} ${e.category} ${e.subcategory} ${(e.roles || []).join(' ')}`).includes(q));
   const html = DEPARTMENTS.map((dept) => {
     const items = list.filter((e) => e.department === dept.id);
     if (!items.length) return '';
     const cats = dept.categories.map((cat) => {
       const its = items.filter((e) => e.category === cat.id);
-      return its.length ? `<h3>${esc(cat.name)}</h3>` + its.map((e) =>
-        `<button class="item${coachPick && (e.roles || []).includes(coachPick) ? ' coach-pick' : ''}" data-add="${e.id}">${art(e, 56)}<b>${esc(e.name)} <em>${money(e.price)}</em></b><span>${esc(e.desc)}</span><small class="tier">${esc(e.tier)} · ${esc(e.capacity || e.subcategory)}</small></button>`).join('') : '';
+      return its.length ? `<h3>${esc(cat.name)}</h3>` + its.map((e) => {
+        const locked = !equipmentUnlockedFor(C, e, level);
+        return `<button class="item${locked ? ' locked' : ''}${coachPick && (e.roles || []).includes(coachPick) ? ' coach-pick' : ''}" data-add="${e.id}"${locked ? ` aria-disabled="true" title="Requer cargo: ${esc(accessTierFor(e))}"` : ''}>${art(e, 56)}<b>${esc(e.name)} <em>${money(e.price)}</em></b><span>${esc(e.desc)}</span><small class="tier">${locked ? '🔒 ' : ''}${esc(e.tier)} · ${esc(e.capacity || e.subcategory)}</small></button>`;
+      }).join('') : '';
     }).join('');
     return `<details class="dept" open><summary>${esc(dept.name)} <b>${items.length}</b></summary>${cats}</details>`;
   }).join('');
@@ -571,7 +575,12 @@ function setCatView(view, render = true) {
 renderCat();
 $('catQ').addEventListener('input', (e) => { catQ = e.target.value; renderCat(); });
 document.querySelectorAll('#catTabs button').forEach((b) => b.addEventListener('click', () => setCatView(b.dataset.catview)));
-$('cat').addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (b && !eatClick) addDevice(b.dataset.add); });
+$('cat').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-add]');
+  if (!b || eatClick) return;
+  if (b.getAttribute('aria-disabled') === 'true') { showToast('Equipamento bloqueado: evolua de cargo para usá-lo.'); return; }
+  addDevice(b.dataset.add);
+});
 $('legend').innerHTML = Object.entries(PORTS).map(([k, p]) => `<span style="--c:${p.color}"><i></i>${p.label}</span>`).join('');
 // Seletor de dificuldade: muda verba, tolerância de erro e dicas sem trocar a fase.
 $('bDiff').innerHTML = DIFFICULTIES.map((d) => `<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('');
@@ -1504,7 +1513,39 @@ let tTimer = 0, tPending = false;
 // Fecha o aviso "porta selecionada" quando a seleção termina (ligou, cancelou ou trocou de aviso).
 // Abre um modal/painel e some com o aviso da tela (no celular ele cobriria os botões do rodapé).
 function hideToast() { clearTimeout(tTimer); $('toast').classList.remove('show'); tPending = false; }
-function showModal(id) { hideToast(); $(id).classList.add('show'); }
+// WCAG 2.2: foco preso no diálogo aberto (C01). O listener se remove quando o
+// diálogo deixa de estar visível, para não acumular entre aberturas.
+function showModal(id) {
+  hideToast();
+  const el = $(id);
+  if (!el) return;
+  el.classList.add('show');
+  const focusables = () => [...el.querySelectorAll(
+    'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
+  )].filter((node) => node.offsetParent !== null || node === document.activeElement);
+  focusables()[0]?.focus({ preventScroll: true });
+  if (el._trapKey) el.removeEventListener('keydown', el._trapKey);
+  el._trapKey = (event) => {
+    if (!el.classList.contains('show')) {
+      el.removeEventListener('keydown', el._trapKey);
+      el._trapKey = null;
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const list = focusables();
+    if (!list.length) return;
+    const first = list[0], last = list[list.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  };
+  el.addEventListener('keydown', el._trapKey);
+}
+function closeBrief() {
+  if (!$('brief').classList.contains('show')) return;
+  $('brief').classList.remove('show');
+  resumeTimerAfterModal();
+  $('bFases').focus({ preventScroll: true });
+}
 function hidePendingToast() { if (tPending) { clearTimeout(tTimer); $('toast').classList.remove('show'); tPending = false; } }
 function toast(msg, action, fn, isErr, ms) {
   tPending = false;
@@ -2016,8 +2057,8 @@ addEventListener('keydown', (e) => {
   if ($('report').classList.contains('show')) { closeReport(); return; }
   if ($('fases').classList.contains('show')) { closeFases(); return; }
   if ($('career').classList.contains('show')) closeCareer();
-  $('result').classList.remove('show');
-  if (seen && $('brief').classList.contains('show')) { $('brief').classList.remove('show'); resumeTimerAfterModal(); }
+  if ($('result').classList.contains('show')) { $('result').classList.remove('show'); $('bTest').focus({ preventScroll: true }); return; }
+  if ($('brief').classList.contains('show')) closeBrief();
 });
 addEventListener('resize', redrawSoon);
 

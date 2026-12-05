@@ -51,6 +51,14 @@ def mount_cycle(page, phase='f1-forum', seed=7, chapter=None, clear=False):
         window.__cycle = mod.mountEventCycle({
             phaseId: phase, storage: localStorage, seed,
             chapter: chapter || undefined,
+            getEvidence: (id) => ({
+              visita: { ok: true, score: 100, correct: ['energia'], constraints: {} },
+              montagem: { devices: [], cables: [], onAir: true, problems: [] },
+              ensaio: { ok: true, stable: true, score: 100, failures: [], injected: [] },
+              operacao: { ok: true, program: 'cam1', preview: 'cam2', onAir: true, commands: 4 },
+              'fechamento-financeiro': { revenue: 100, profit: 20, margin: 0.2, totalExpenses: 80, lines: [] },
+              avaliacao: { score: 90, passed: true, runId: 'qa-1', feedback: 'ok' },
+            }[id] || null),
         });
     }""", [phase, seed, chapter])
     page.wait_for_timeout(200)
