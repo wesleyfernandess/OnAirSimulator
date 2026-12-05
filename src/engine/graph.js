@@ -194,6 +194,32 @@ export function bill(cat, state) {
   return { cables, gear, cableCost, total: gear + cableCost, items };
 }
 
+// Dificuldade reutilizável: devolve uma cópia do briefing com verba e critério de estrelas ajustados.
+// Recebe um item de DIFFICULTIES (src/data/briefings.js). Nunca muta o briefing original: o catálogo e os
+// testes continuam jogando a fase na dificuldade normal, e a UI aplica o modificador da fase escolhida.
+export function applyDifficulty(briefing, difficulty) {
+  if (!difficulty) return briefing;
+  const budget = briefing.budget == null ? null
+    : Math.max(0, Math.round((briefing.budget * (difficulty.budgetFactor ?? 1)) / 10) * 10);
+  const stars0 = briefing.stars || {};
+  const efficiency = Math.max(0.5, Math.round(((stars0.efficiency ?? 1.05) + (difficulty.efficiencyDelta ?? 0)) * 1000) / 1000);
+  const mistakes = difficulty.zeroMistakes ? 0 : Math.max(0, (stars0.mistakes ?? 0) + (difficulty.mistakesDelta ?? 0));
+  return {
+    ...briefing,
+    budget,
+    stars: { ...stars0, efficiency, mistakes },
+    difficulty: { id: difficulty.id, name: difficulty.name, summary: difficulty.summary, hints: difficulty.hints !== false },
+  };
+}
+
+// Bancada salva antes das dificuldades ({ state, seen }) não tem `difficulty`: continua na Normal.
+// Um valor desconhecido também cai na Normal (save de versão futura não quebra a fase).
+// O id padrão mora em src/data/briefings.js (DEFAULT_DIFFICULTY); aqui é só o formato do save.
+export function savedDifficulty(raw, ids = [], fallback = 'normal') {
+  const id = raw && typeof raw === 'object' ? raw.difficulty : undefined;
+  return ids.includes(id) ? id : fallback;
+}
+
 // Nota da montagem (0 a 3 estrelas). Devolve { stars, onAir, withinBudget, efficient, cost, budget, profit }.
 // onAir: todos os requisitos menos o de verba passam. 1 estrela: no ar. 2: no ar e dentro da verba.
 // 3: também eficiente (custo <= refCost * briefing.stars.efficiency e erros de conexão <= briefing.stars.mistakes,

@@ -52,6 +52,12 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 .top .sp{flex:1}
 .btn{min-height:44px;height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:18px;font-weight:600}
 .btn.go{background:var(--amb);border-color:var(--amb);color:#231700;font-weight:700}
+.diffsel{display:inline-flex;align-items:center;gap:6px;padding:0 8px 0 10px}
+.diffsel .lbl{font-size:12px;color:var(--mute);font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.diffsel select{height:34px;border:0;background:transparent;color:var(--amb);font:700 16px Barlow,sans-serif;cursor:pointer}
+.diffsel select:focus{outline:2px solid var(--amb);outline-offset:1px;border-radius:6px}
+@media(max-width:900px){.diffsel .lbl{display:none}}
+.dchip{display:inline-block;margin-left:7px;padding:2px 8px;border-radius:999px;border:1px solid #ffb21e55;background:#ffb21e14;color:var(--amb);font:700 12px Barlow,sans-serif;letter-spacing:.04em;vertical-align:middle;text-transform:uppercase}
 @media(max-width:640px){.top h1{font-size:19px;white-space:nowrap}.top h1 .logo{height:36px;width:36px;margin:0}.top h1 small{display:none}.top{gap:8px;padding:0 10px}.btn{padding:0 10px;font-size:16px}#bCareer .cm{display:none}#bReset .full{display:none}#bReset .short{display:inline}}
 #bTest{white-space:nowrap}.btn .short{display:none}
 @media(max-width:399px){#bTest .full{display:none}#bTest .short{display:inline}}
@@ -73,6 +79,7 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
   <h1><picture><source media="(max-width:640px)" srcset="assets/brand/logo-mark.svg"><img class="logo" src="assets/brand/logo.svg" alt="OnAirSimulator"></picture><small id="phase">Fase 1</small></h1>
   <span class="sp"></span>
   <button class="btn" id="bFases" aria-haspopup="dialog"><span class="ic"></span><span class="lbl">Fases</span><span class="fn" id="phaseNo" aria-hidden="true"></span></button>
+<label class="btn diffsel" title="Dificuldade da fase"><span class="lbl">Dificuldade</span><select id="bDiff" aria-label="Dificuldade da fase"></select></label>
   <button class="btn" id="bBrief">Briefing</button>
   <button class="btn" id="bCareer" aria-haspopup="dialog">Nv <b>1</b><span class="cm"></span></button>
   <button class="btn" id="bReport" aria-haspopup="dialog" title="Reportar um problema ou sugestão"><span class="ic"></span><span class="lbl">Reportar</span></button>

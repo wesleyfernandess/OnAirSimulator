@@ -34,6 +34,17 @@ with sync_playwright() as p:
     page.goto(BASE)
     enter_bench(page)
 
+    check('seletor de dificuldade visível', page.is_visible('#bDiff'))
+    page.select_option('#bDiff', 'facil')
+    page.wait_for_timeout(250)
+    check('dificuldade fácil aplica verba', '4.200' in page.inner_text('#tot'))
+    page.select_option('#bDiff', 'profissional')
+    page.wait_for_timeout(250)
+    check('dificuldade profissional aplica verba', '3.880' in page.inner_text('#tot'))
+    page.select_option('#bDiff', 'normal')
+    page.wait_for_timeout(250)
+    check('dificuldade normal restaura verba', '4.000' in page.inner_text('#tot'))
+
     check('catálogo mostra 82 equipamentos', '82 equipamentos' in page.inner_text('#catCount'))
     check('busca visível', page.is_visible('#catQ'))
     page.fill('#catQ', 'ptz')

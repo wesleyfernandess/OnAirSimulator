@@ -1,9 +1,9 @@
 // Interface: catálogo, bancada (cards + cabos SVG), checklist, briefing e teste.
 import { PORTS } from '../data/ports.js';
 import { EQUIPMENT, CATALOG, CATEGORIES } from '../data/equipment.js';
-import { BRIEFINGS, UPCOMING } from '../data/briefings.js';
+import { BRIEFINGS, UPCOMING, DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/briefings.js';
 import { REFERENCES } from '../data/solutions.js';
-import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem } from '../engine/graph.js';
+import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
 import { icon, starIcon } from './icons.js';
 import { routeCables, roundedPath } from './route.js';
 
@@ -51,6 +51,13 @@ try {
 const refBill = (b) => REFERENCES[b.id] ? bill(CATALOG, REFERENCES[b.id]()) : null;
 REF = refBill(F);
 
+// Dificuldade da fase: modificadores reutilizáveis do motor (verba, 3ª estrela, erros e dicas).
+// P = briefing com a dificuldade aplicada; F continua sendo a fase do catálogo/carreira.
+let D = DEFAULT_DIFFICULTY;
+const diffDef = (id = D) => DIFFICULTIES.find((d) => d.id === id) || DIFFICULTIES.find((d) => d.id === DEFAULT_DIFFICULTY);
+const phaseNow = () => applyDifficulty(F, diffDef());
+let P = phaseNow();
+
 // Bancada nova: equipamentos fixos do local (briefing.venue) em grade a partir do canto superior esquerdo,
 // para caberem na área visível da bancada mesmo com 4 fixos: 2 colunas quando a bancada visível comporta
 // (24 + 230 + 210 + margem), senão 1 coluna (celular). A altura da linha considera o número de portas do card.
@@ -74,13 +81,19 @@ const fresh = () => {
 let S = fresh(), seen = false;
 function loadBench() {
   S = fresh(); seen = false;
-  try { const raw = JSON.parse(localStorage.getItem(benchKey(F.id))); if (raw?.state?.devices) { S = raw.state; seen = !!raw.seen; } } catch {}
+  try {
+    const raw = JSON.parse(localStorage.getItem(benchKey(F.id)));
+    if (raw?.state?.devices) { S = raw.state; seen = !!raw.seen; }
+    D = savedDifficulty(raw, DIFFICULTIES.map((d) => d.id));
+  } catch { D = DEFAULT_DIFFICULTY; }
   if (!Number.isFinite(S.mistakes)) S.mistakes = 0;
   // Bancadas antigas não têm o histórico dos encaixes recusados.
   if (!Array.isArray(S.mistakeLog)) S.mistakeLog = [];
+  P = phaseNow();
 }
 loadBench();
-const save = () => { try { localStorage.setItem(benchKey(F.id), JSON.stringify({ state: S, seen })); } catch {} };
+P = phaseNow();
+const save = () => { try { localStorage.setItem(benchKey(F.id), JSON.stringify({ state: S, seen, difficulty: D })); } catch {} };
 function careerBtn() {
   const lv = levelFor(C.xp).level;
   const n = cardsOf(C);
@@ -92,10 +105,12 @@ const starRow = (n, size, cls = 'stars') => `<div class="${cls}" role="img" aria
 
 /* ---------- catálogo ---------- */
 function phaseHeader() {
-  $('phase').textContent = F.title;
+  const d = diffDef();
+  $('phase').innerHTML = `${esc(F.title)} <b class="dchip">${esc(d.name)}</b>`;
+  if ($('bDiff')) $('bDiff').value = D;
   $('phaseNo').textContent = `F${BRIEFINGS.indexOf(F) + 1}`;
-  $('bFases').setAttribute('aria-label', `Fases (atual: ${F.title})`);
-  $('bFases').title = 'Escolher fase';
+  $('bFases').setAttribute('aria-label', `Fases (atual: ${F.title}, dificuldade ${d.name})`);
+  $('bFases').title = `Escolher fase (dificuldade atual: ${d.name})`;
 }
 $('bFases').querySelector('.ic').innerHTML = icon('phases', 22);
 phaseHeader();
@@ -119,6 +134,17 @@ renderCat();
 $('catQ').addEventListener('input', (e) => { catQ = e.target.value; renderCat(); });
 $('cat').addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (b && !eatClick) addDevice(b.dataset.add); });
 $('legend').innerHTML = Object.entries(PORTS).map(([k, p]) => `<span style="--c:${p.color}"><i></i>${p.label}</span>`).join('');
+// Seletor de dificuldade: muda verba, tolerância de erro e dicas sem trocar a fase.
+$('bDiff').innerHTML = DIFFICULTIES.map((d) => `<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('');
+$('bDiff').value = D;
+$('bDiff').addEventListener('change', (e) => {
+  D = e.target.value;
+  P = phaseNow();
+  save();
+  phaseHeader();
+  render();
+  toast(`Dificuldade: ${diffDef().name}`);
+});
 
 // Item novo: procura o primeiro espaço livre numa grade (passo 24 px) que não encoste em nenhum card,
 // inclusive os fixos do local. Varre a faixa visível na horizontal e desce linha a linha a partir do topo
@@ -192,7 +218,7 @@ function portHtml(d, p, conn) {
   return `<div class="port ${p.dir}${conn.has(p.id) ? ' on' : ''}" tabindex="0" data-uid="${esc(d.uid)}" data-port="${p.id}" data-type="${p.type}" data-dir="${p.dir}" style="--c:${t.color}" title="${esc(t.cable + ': ' + t.desc)}"><i></i><span>${esc(p.label)}${p.req ? '' : ''}</span></div>`;
 }
 function render() {
-  const ev = evaluate(CATALOG, S, F); lastEval = ev;
+  const ev = evaluate(CATALOG, S, P); lastEval = ev;
   board.querySelectorAll('.dev').forEach((el) => el.remove());
   const frag = document.createDocumentFragment();
   for (const d of S.devices) {
@@ -251,16 +277,16 @@ function panel(ev) {
   $('reqBar').setAttribute('aria-valuemax', total); $('reqBar').setAttribute('aria-valuenow', done);
   $('reqs').innerHTML = ev.reqs.map((r, i) => `<li data-i="${i}" class="${r.ok ? 'ok' : ''}"><span class="s"></span><span>${esc(r.label)}</span><span class="d">${esc(r.detail || '')}</span></li>`).join('');
   const b = bill(CATALOG, S);
-  const over = F.budget != null && b.total > F.budget;
-  $('tot').innerHTML = esc(money(b.total)) + (F.budget != null ? ` <small>de ${esc(money(F.budget))}</small>` : '');
+  const over = P.budget != null && b.total > P.budget;
+  $('tot').innerHTML = esc(money(b.total)) + (P.budget != null ? ` <small>de ${esc(money(P.budget))}</small>` : '');
   $('tot').classList.toggle('over', over);
   const cb = $('costBar');
-  cb.hidden = F.budget == null;
-  if (F.budget != null) {
-    cb.firstElementChild.style.width = Math.min(100, (b.total / F.budget) * 100) + '%';
+  cb.hidden = P.budget == null;
+  if (P.budget != null) {
+    cb.firstElementChild.style.width = Math.min(100, (b.total / P.budget) * 100) + '%';
     cb.classList.toggle('over', over);
-    cb.setAttribute('aria-valuemax', F.budget); cb.setAttribute('aria-valuenow', Math.min(b.total, F.budget));
-    const pr = F.budget - b.total;
+    cb.setAttribute('aria-valuemax', P.budget); cb.setAttribute('aria-valuenow', Math.min(b.total, P.budget));
+    const pr = P.budget - b.total;
     $('profit').textContent = !b.items ? 'Monte o setup para ver o lucro previsto' : pr >= 0 ? `Lucro previsto: ${money(pr)}` : `Prejuízo: ${money(-pr)} (estourou a verba)`;
     $('profit').classList.toggle('neg', pr < 0);
   } else $('profit').textContent = '';
@@ -273,19 +299,19 @@ function panel(ev) {
 // Resumo do checklist recolhido: trilho vertical (desktop) e texto no botão (celular).
 function railSummary(done, total, cost, over) {
   const num = (n) => Math.abs(n).toLocaleString('pt-BR');
-  const pct = total ? (done / total) * 100 : 0, hasBudget = F.budget != null;
+  const pct = total ? (done / total) * 100 : 0, hasBudget = P.budget != null;
   $('railSide').innerHTML = `<div class="rs${total && done === total ? ' done' : ''}"><b>${esc(`${done}/${total}`)}</b><small>itens</small></div>`
     + `<span class="vbar"><i style="height:${pct}%"></i></span>`
-    + `<div class="rs${over ? ' over' : ''}"><small>$</small><b>${esc(num(cost))}</b>${hasBudget ? `<small>de ${esc(num(F.budget))}</small>` : ''}</div>`
-    + (hasBudget ? `<span class="vbar${over ? ' over' : ''}"><i style="height:${Math.min(100, (cost / F.budget) * 100)}%"></i></span>` : '')
+    + `<div class="rs${over ? ' over' : ''}"><small>$</small><b>${esc(num(cost))}</b>${hasBudget ? `<small>de ${esc(num(P.budget))}</small>` : ''}</div>`
+    + (hasBudget ? `<span class="vbar${over ? ' over' : ''}"><i style="height:${Math.min(100, (cost / P.budget) * 100)}%"></i></span>` : '')
     + '<span class="vt">Checklist</span>';
   $('tSideSum').innerHTML = `${esc(`${done}/${total}`)} · <span class="${over ? 'over' : ''}">${esc(money(cost))}</span>`;
-  sideSum = `${done} de ${total} itens, custo ${money(cost)}${hasBudget ? ` de ${money(F.budget)}` : ''}${over ? ', verba estourada' : ''}`;
+  sideSum = `${done} de ${total} itens, custo ${money(cost)}${hasBudget ? ` de ${money(P.budget)}` : ''}${over ? ', verba estourada' : ''}`;
   labelPane('side');
 }
 
 /* ---------- erros de conexão: contador e histórico dos encaixes recusados ---------- */
-const tolerance = () => F.stars?.mistakes ?? 0;
+const tolerance = () => P.stars?.mistakes ?? 0;
 const mistCount = (n, t) => `Erros de conexão: ${n} de ${t} ${t === 1 ? 'tolerado' : 'tolerados'}`;
 const MIST_WHY = 'Encaixe recusado não fica na bancada: sua montagem não tem esse cabo. Conta só para a 3ª estrela.';
 // Lista do histórico (mais recente primeiro). Bancadas antigas podem ter erros contados sem detalhe.
@@ -352,7 +378,7 @@ const openPane = (k) => { if (!L[k]) togglePane(k); };
 // Gasta 1 carta (se houver problema) e aponta o primeiro problema: equipamento na bancada, requisito/catálogo ou custo.
 function useHelpCard() {
   if (cardsOf(C) <= 0) { toast(NO_CARDS); return; }
-  const p = findProblem(CATALOG, S, F);
+  const p = findProblem(CATALOG, S, P);
   $('result').classList.remove('show');
   if (!p) { toast('Tudo certo: teste a transmissão.'); return; }
   const r = useCard(C);
@@ -365,10 +391,10 @@ function useHelpCard() {
   // 'budget': valores formatados na moeda do jogo (o motor manda números crus).
   const cost = bill(CATALOG, S).total;
   const msg = dot(p.kind === 'inactive' && pd ? `${CATALOG[pd.type].name}: ${p.msg}`
-    : p.kind === 'budget' && F.budget != null && cost > F.budget ? `Custo ${money(cost)} acima da verba de ${money(F.budget)}. Procure um caminho mais barato`
+    : p.kind === 'budget' && P.budget != null && cost > P.budget ? `Custo ${money(cost)} acima da verba de ${money(P.budget)}. Procure um caminho mais barato`
     : p.msg);
   const behavior = reduceMotion() ? 'auto' : 'smooth';
-  const ev = evaluate(CATALOG, S, F);
+  const ev = evaluate(CATALOG, S, P);
   const reqIdx = ev.reqs.findIndex((q) => !q.ok && p.msg?.startsWith(`${q.label ?? q.id}:`));
   if (p.kind === 'inactive' || p.kind === 'signal') {
     setHint({ uid: p.uid, port: p.port, req: reqIdx >= 0 ? reqIdx : null }); applyHint();
@@ -628,7 +654,8 @@ function toast(msg, action, fn, isErr, ms) {
 /* ---------- briefing ---------- */
 function openBrief() {
   $('briefBody').innerHTML = `<p class="cl">${esc(F.client)}</p><h2 id="bT">${esc(F.title)}</h2>
-  ${F.budget != null ? `<div class="verba"><b>Verba disponível: ${esc(money(F.budget))}</b><span>O que sobrar é o lucro da sua produtora</span></div>` : ''}
+  <p class="small">Dificuldade: <b>${esc(diffDef().name)}</b> — ${esc(diffDef().summary)}</p>
+  ${P.budget != null ? `<div class="verba"><b>Verba disponível: ${esc(money(P.budget))}</b><span>O que sobrar é o lucro da sua produtora</span></div>` : ''}
   <p>${esc(F.summary)}</p>
   <ul class="run">${F.rundown.map(([t, a, b]) => `<li><time>${t}</time><div><b>${esc(a)}</b><span>${esc(b)}</span></div></li>`).join('')}</ul>
   <ul class="notes">${F.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
@@ -645,7 +672,7 @@ $('bReset').onclick = () => {
 /* ---------- teste de transmissão ---------- */
 function clearTest() { if (flowing.size) { flowing = new Set(); } board.querySelectorAll('.dev.air').forEach((el) => el.classList.remove('air')); }
 $('bTest').onclick = () => {
-  const ev = evaluate(CATALOG, S, F);
+  const ev = evaluate(CATALOG, S, P);
   flowing = new Set(liveCables(S, ev.air).map((c) => c.id));
   render();
   board.querySelectorAll('.dev').forEach((el) => el.classList.toggle('air', ev.air.has(el.dataset.uid)));
@@ -670,13 +697,15 @@ const reportBtn = `<button class="btn ghost" id="rReport" aria-haspopup="dialog"
 function showResult(ev) {
   const b = bill(CATALOG, S);
   const n = S.mistakes || 0, tol = tolerance();
-  const st = stars(CATALOG, S, F, { refCost: REF?.total, mistakes: n });
+  const st = stars(CATALOG, S, P, { refCost: REF?.total, mistakes: n });
   if (st.stars > 0) {
     const before = levelFor(C.xp).level, prevBest = C.phases?.[F.id]?.bestStars || 0;
-    const { career, gained } = applyResult(C, F.id, { stars: st.stars, onAir: st.onAir, profit: st.profit });
+    // Carreira usa a verba Normal: trocar de dificuldade muda o desafio, não o caixa.
+    const careerProfit = st.onAir && F.budget != null ? F.budget - st.cost : st.profit;
+    const { career, gained } = applyResult(C, F.id, { stars: st.stars, onAir: st.onAir, profit: careerProfit });
     C = career; saveCareer(); careerBtn(); cardUI();
     const after = levelFor(C.xp).level;
-    const factor = F.stars?.efficiency ?? 1.05;
+    const factor = P.stars?.efficiency ?? 1.05;
     const effWhy = [];
     if (REF && b.total > REF.total * factor) effWhy.push(`Setup ${money(b.total - REF.total)} acima da referência`);
     const freed = BRIEFINGS.filter((x) => (x.minLevel ?? 1) > before && (x.minLevel ?? 1) <= after);
@@ -695,6 +724,7 @@ function showResult(ev) {
     const cardWon = gained.cards > 0 ? `<div class="gcard">${icon('helpCard', 26)}+1 carta de ajuda</div>`
       : st.stars === 3 && prevBest < 3 ? `<p class="gcard max">Você já tem ${MAX_CARDS} cartas de ajuda (o máximo).</p>` : '';
     $('resBody').innerHTML = `<p class="cl">Teste de transmissão</p><h2 id="rT" class="big">No ar!</h2>
+    ${D !== 'normal' ? `<p class="small muted">Carreira usa a verba Normal; a dificuldade muda o desafio, não o caixa.</p>` : ''}
     ${starRow(st.stars, 56)}
     <ul class="why">${rows.map(([ok, t, d]) => `<li class="${ok ? 'ok' : ''}">${ok ? icon('check', 22) : starIcon(false, 22)}<div><b>${esc(t)}</b><span>${esc(d)}</span></div></li>`).join('')}</ul>
     ${mistBlock(overMist)}
@@ -711,7 +741,7 @@ function showResult(ev) {
     const fails = ev.reqs.filter((r) => !r.ok);
     $('resBody').innerHTML = `<p class="cl">Teste de transmissão</p><h2 id="rT" class="big no">Ainda não dá para ir ao ar</h2>
     <p>${fails.length} ${fails.length > 1 ? 'itens do checklist ainda falham' : 'item do checklist ainda falha'}. Os cabos com sinal chegando na internet estão piscando na bancada.</p>
-    <ul class="fails">${fails.map((r) => `<li><b>${esc(r.label)}</b>${r.detail ? ` (${esc(r.detail)})` : ''}<span>${esc(r.hint)}</span></li>`).join('')}</ul>
+    <ul class="fails">${fails.map((r) => `<li><b>${esc(r.label)}</b>${r.detail ? ` (${esc(r.detail)})` : ''}${P.difficulty?.hints === false ? '' : `<span>${esc(r.hint)}</span>`}</li>`).join('')}</ul>
     ${cardBlock()}
     ${mistBlock(false)}
     <div class="acts"><button class="btn go" id="rClose">Voltar para a bancada</button>${reportBtn}</div>`;
@@ -848,7 +878,7 @@ const REPORT_MAIL = document.querySelector('meta[name="onair-report-mail"]')?.co
 const ISSUE_URL = document.querySelector('meta[name="onair-report-issue"]')?.content.trim() || '';
 // Relatório técnico, sem nada pessoal: fase, nível, bancada, requisitos falhando, erros, navegador, tela, data.
 function reportText() {
-  const ev = evaluate(CATALOG, S, F), fails = ev.reqs.filter((r) => !r.ok).map((r) => r.label ?? r.id);
+  const ev = evaluate(CATALOG, S, P), fails = ev.reqs.filter((r) => !r.ok).map((r) => r.label ?? r.id);
   return ['O que aconteceu:', '', '', '', '---', 'Dados técnicos (sem dados pessoais)',
     `Fase: ${F.title} (${F.id})`,
     `Nível: ${level()}`,

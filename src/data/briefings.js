@@ -35,6 +35,45 @@
 //
 // Roles novos da Fase 4: encoder (PC encoder), projection (PC de projeção), return-tv (TV de retorno do palco),
 // mic-wired (microfone com fio), mic-stand (pedestal de microfone).
+//
+// Dificuldades reutilizáveis (v0.6+): a mesma fase jogada com modificadores no motor, sem duplicar briefings.
+// A escolha fica salva junto com a bancada da fase (`onair-bancada-<id>`); save antigo sem o campo continua Normal.
+//  budgetFactor   -> multiplica a verba da fase (arredondada a $ 10)
+//  efficiencyDelta-> soma ao stars.efficiency da fase (3ª estrela: custo <= referência × fator)
+//  mistakesDelta  -> soma à tolerância de encaixes recusados da fase
+//  zeroMistakes   -> ignora a tolerância da fase: nenhum erro de conexão tolerado
+//  hints          -> mostra as dicas dos itens que falham no teste de transmissão
+export const DEFAULT_DIFFICULTY = 'normal';
+export const DIFFICULTIES = [
+  {
+    id: 'facil',
+    name: 'Fácil',
+    summary: 'Verba 5% maior, 3ª estrela mais tolerante e 2 encaixes recusados extras.',
+    budgetFactor: 1.05,
+    efficiencyDelta: 0.10,
+    mistakesDelta: 2,
+    hints: true
+  },
+  {
+    id: 'normal',
+    name: 'Normal',
+    summary: 'As regras originais da fase.',
+    budgetFactor: 1,
+    efficiencyDelta: 0,
+    mistakesDelta: 0,
+    hints: true
+  },
+  {
+    id: 'profissional',
+    name: 'Profissional',
+    summary: 'Verba 3% menor, 3ª estrela só no custo da referência, nenhum erro tolerado e dicas desligadas.',
+    budgetFactor: 0.97,
+    efficiencyDelta: -0.05,
+    zeroMistakes: true,
+    hints: false
+  }
+];
+
 export const BRIEFINGS = [
   {
     id: 'f1-forum',
