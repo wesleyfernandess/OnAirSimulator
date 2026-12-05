@@ -60,7 +60,7 @@ Comandos não reconhecidos retornam `ok:false` e não alteram estado. Cada coman
 
 ## Limitações
 
-- Não há playlist sequencial robusta com persistência: o botão "Rodar playlist" executa a lista em sequência na memória da sessão.
+- O botão "Rodar playlist" executa a lista em sequência na memória da sessão; "Salvar playlist" persiste apenas metadados dos eventos em `localStorage` (frames não são salvos).
 - Não há saída para arquivo de vídeo, NDI, SRT ou RTMP.
 - A partida ao vivo continua Avançando durante replay, mas não há áudio simulado nem GC nesta frente.
 - Eventos fixados são mantidos em memória; recarregar a página descarta a sessão.

@@ -73,8 +73,22 @@ def main():
         page.locator("#btnEvaluate").click()
         shot(page, "07-avaliacao-nivel1.png")
         report["avaliacao"] = page.locator("#trainingResult").inner_text()
+        report["progresso"] = page.evaluate("() => JSON.parse(localStorage.getItem('onair-replay-progress-v1') || 'null')")
         report["status_final"] = page.evaluate("() => window.OnAirReplay.engine.status()")
         report["fps"] = page.locator("#perfText").inner_text()
+
+        # Exportação de vídeo pelo próprio jogo (MediaRecorder) e playlist local.
+        page.locator("#btnSavePlaylist").click()
+        with page.expect_download(timeout=15000) as download_info:
+            page.locator("#btnRecord").click()
+            page.wait_for_timeout(1200)
+            page.locator("#btnRecord").click()
+        download = download_info.value
+        download.save_as(str(OUT / "video-exportado-pelo-jogo.webm"))
+        report["download"] = download.suggested_filename
+        report["playlists_salvas"] = page.evaluate(
+            "() => JSON.parse(localStorage.getItem('onair-replay-progress-v1')).playlists.length"
+        )
 
         # Compatibilidade 1366x768.
         page.set_viewport_size({"width": 1366, "height": 768})

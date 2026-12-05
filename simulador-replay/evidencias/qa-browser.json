@@ -5,13 +5,13 @@
       "selected": "A",
       "outputSource": "live",
       "outputCamera": "cam-1",
-      "liveTick": 83,
+      "liveTick": 82,
       "buffer": {
         "capacity": 1800,
-        "count": 84,
+        "count": 83,
         "oldestTick": 0,
-        "newestTick": 83,
-        "seconds": 2.8,
+        "newestTick": 82,
+        "seconds": 2.7666666666666666,
         "pinnedEvents": 0,
         "bytes": 1058400
       },
@@ -59,13 +59,13 @@
       "selected": "A",
       "outputSource": "A",
       "outputCamera": "cam-1",
-      "liveTick": 110,
+      "liveTick": 109,
       "buffer": {
         "capacity": 1800,
-        "count": 111,
+        "count": 110,
         "oldestTick": 0,
-        "newestTick": 110,
-        "seconds": 3.7,
+        "newestTick": 109,
+        "seconds": 3.6666666666666665,
         "pinnedEvents": 1,
         "bytes": 1058400
       },
@@ -111,16 +111,31 @@
     },
     {
       "antes": {
-        "tick": 47,
-        "playhead": 47.49949999999988
+        "tick": 48,
+        "playhead": 47.50099999999989
       },
       "depois": {
-        "tick": 47,
-        "playhead": 47.49949999999988
+        "tick": 48,
+        "playhead": 47.50099999999989
       }
     }
   ],
   "avaliacao": "Nota 100/100 · APROVADO\n✓ Gol identificado na simulação\n✓ IN marcado\n✓ OUT marcado\n✓ Reprodução executada\n✓ Velocidade realmente alterada\n✓ Retorno ao vivo",
+  "progresso": {
+    "levels": {
+      "1": {
+        "score": 100,
+        "passed": true,
+        "at": "2026-12-05T16:31:07.186Z"
+      }
+    },
+    "unlocked": [
+      1,
+      2
+    ],
+    "playlists": [],
+    "updatedAt": "2026-12-05T16:31:07.187Z"
+  },
   "status_final": {
     "selected": "B",
     "outputSource": "live",
@@ -175,5 +190,7 @@
       "eventsCreated": 1
     }
   },
-  "fps": "60 fps · 1034 KB buffer · 5 eventos"
+  "fps": "60 fps · 1034 KB buffer · 5 eventos",
+  "download": "onair-replay-1796488268619.webm",
+  "playlists_salvas": 1
 }

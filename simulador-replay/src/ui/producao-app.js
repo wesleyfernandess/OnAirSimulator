@@ -8,6 +8,7 @@ import { getCamera } from '../cameras/cameras.js';
 import { renderCamera, formatTimecode } from '../cameras/renderer.js';
 import { ReplayEngine } from '../replay/replay-engine.js';
 import { evaluateLevel } from '../training/levels.js';
+import { recordResult } from '../training/progress.js';
 import { Switcher, buildSources } from '../production/switcher.js';
 import { GraphicsEngine } from '../production/graphics.js';
 import { AudioMixer, CHANNELS } from '../production/audio.js';
@@ -336,10 +337,11 @@ function wire() {
         streaming: streaming.actions
       }
     });
+    const progress = recordResult(result.levelId, result);
     $('evalResult').textContent = `Nota ${result.score}/100 · ${result.passed ? 'APROVADO' : 'EM TREINO'}\n`
       + result.checks.map((c) => `${c.ok ? '✓' : '✗'} ${c.label}`).join('\n')
       + (result.tips.length ? `\nDicas: ${result.tips.join(' ')}` : '');
-    statusMessage = `Avaliação: ${result.score}/100`;
+    statusMessage = `Avaliação: ${result.score}/100 · liberados: ${progress.unlocked.join(', ')}`;
   });
 }
 

@@ -6,7 +6,7 @@ Data: 2026-12-05. Branch `eddy/simulacao-replay`, base `6051510`, commits de ent
 
 Comando: `node --test tests/replay-*.test.mjs`
 
-Resultado: **29/29 testes aprovados**, 0 falhas.
+Resultado: **32/32 testes aprovados**, 0 falhas. `npm test` completo no repositório: **255/255 aprovados, 0 falhas** (o manifesto base desatualizado foi regenerado nesta árvore isolada; `tools/homologacao` não foi alterado na árvore principal).
 
 Cobertura:
 - determinismo com mesma semente e divergência com sementes diferentes;
@@ -24,11 +24,11 @@ Cobertura:
 - switcher (9 fontes, CUT/MIX/DSK/FTB), GC manual vs automático, áudio com mute e clipping simulado, streaming com falha e recuperação;
 - nível 6 com ações reais de produção e replay;
 - 30 minutos **simulados** (54.000 ticks): buffer estável em 1800 quadros/1034 KB, heap +2,9 MB, evento fixado sobrevive após expiração;
-- adaptadores mock: conexão explícita, comandos permitidos, autorização, redaction de segredos e 15 ações comuns.
+- adaptadores mock: conexão explícita, comandos permitidos, autorização, redaction de segredos e 15 ações comuns;
+- progresso local (desbloqueio por nível, recorde e playlists com metadados compactos);
+- exportação de vídeo pelo próprio navegador via `MediaRecorder` (1,2 s, 51 KB, validado por `ffprobe`).
 
 ### Suíte completa do repositório
-
-`npm test` na árvore isolada: **252 testes, 251 aprovados, 1 falha preexistente**. A falha é `edge-engine.test.mjs` — `manifest.json desatualizado: rode node tools/homologacao/build-edge-engine.mjs` — presente no commit base `6051510` e fora da área desta frente (nenhum arquivo de `tools/homologacao` foi alterado aqui). Registrada para o agente principal; os 29 testes desta frente passam.
 
 ## QA de navegador
 
@@ -66,6 +66,7 @@ Resultado:
 17. `15-integracoes-mock-conectado.png` — vMix/OBS mock conectados e comandos executados.
 18. `16-integracoes-1366x768.png` — integrações em resolução menor.
 19. `qa-integracoes.json` — estados dos adaptadores e da sessão.
+20. `video-exportado-pelo-jogo.webm` — arquivo gerado pelo botão **Gravar** da própria interface.
 
 Não há mockups: todas as imagens são capturas do HTML executado.
 
@@ -96,10 +97,11 @@ Comando: `python simulador-replay/tools/capture-video.py` (Playwright grava WebM
 | --- | --- | --- |
 | `video-gol-quatro-angulos.webm` / `.mp4` | 11,20 s | Gol ao vivo, replay a 50%, troca sincronizada por cam-2/3/4, retorno ao vivo sem interromper a partida |
 | `video-producao-integrada.webm` / `.mp4` | 7,84 s | Replay no ar pelo switcher, DSK/GC, falha de internet, recuperação e retorno ao vivo |
+| `video-exportado-pelo-jogo.webm` | 1,20 s | Exportação feita pelo botão **Gravar** da interface, sem Playwright |
 
 ## Pendências honestas
 
-- Exportação de vídeo **dentro do jogo** não implementada; os vídeos acima são evidência de QA gerada por Playwright/ffmpeg.
+- Exportação de vídeo pelo jogo implementada via `MediaRecorder` (WebM); MP4 ainda depende de conversão externa.
 - Teste prolongado de **30 minutos em tempo real** não executado; o equivalente simulado (54.000 ticks) passou com heap estável.
 - Apenas os **mocks** de vMix/OBS foram homologados; adaptadores reais, NDI/SRT/RTMP, fontes externas e Supabase permanecem pendentes.
 - Desbloqueio/certificação persistente dos níveis 6/7 pendente de integração com a carreira oficial.

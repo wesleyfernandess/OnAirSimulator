@@ -14,7 +14,7 @@ A prioridade do Wesley é preservada: montagem e operação básica primeiro; de
 | 6 — Broadcast | Multiview, 9 fontes, playlist, falhas | Cortes, GC, falha recuperada, ≥2 eventos | **Implementado e aprovado (100/100)** na página de produção; oito fontes externas seguem pendentes |
 | 7 — Avaliação | Sessão completa integrada | Agregado dos critérios + transmissão + áudio | **Avaliável na página de produção**; sem unlock/certificação persistida |
 
-Os níveis são selecionáveis livremente para treino; não há XP bloqueante. Desbloqueio por competência e integração com carreira ficam para a integração com o agente principal.
+Os níveis são selecionáveis livremente para treino; não há XP bloqueante. O desbloqueio por competência, recorde e playlists agora persiste localmente em `onair-replay-progress-v1` (sem conta e sem Supabase). A integração com a carreira oficial do jogo fica para o agente principal.
 
 ## Métricas implementadas
 

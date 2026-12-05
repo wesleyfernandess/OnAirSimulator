@@ -8,6 +8,7 @@ import { CAMERAS, getCamera } from '../cameras/cameras.js';
 import { renderCamera, formatTimecode } from '../cameras/renderer.js';
 import { ReplayEngine, SPEEDS } from '../replay/replay-engine.js';
 import { LEVELS, getLevel, evaluateLevel } from '../training/levels.js';
+import { loadProgress, recordResult, savePlaylist } from '../training/progress.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -291,6 +292,42 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+let mediaRecorder = null;
+let recordedChunks = [];
+function toggleRecording() {
+  const button = $('btnRecord');
+  if (mediaRecorder && mediaRecorder.state === 'recording') {
+    mediaRecorder.stop();
+    button.textContent = '● Gravar';
+    return;
+  }
+  const canvas = $('programCanvas');
+  if (typeof MediaRecorder === 'undefined' || typeof canvas.captureStream !== 'function') {
+    statusMessage = 'Gravação indisponível neste navegador.';
+    return;
+  }
+  const stream = canvas.captureStream(30);
+  const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8')
+    ? 'video/webm;codecs=vp8'
+    : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : undefined);
+  recordedChunks = [];
+  mediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+  mediaRecorder.ondataavailable = (event) => { if (event.data.size) recordedChunks.push(event.data); };
+  mediaRecorder.onstop = () => {
+    const blob = new Blob(recordedChunks, { type: 'video/webm' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `onair-replay-${Date.now()}.webm`;
+    link.click();
+    URL.revokeObjectURL(url);
+    statusMessage = `Vídeo exportado: ${(blob.size / 1024).toFixed(0)} KB.`;
+  };
+  mediaRecorder.start();
+  button.textContent = '■ Parar';
+  statusMessage = 'Gravando o PROGRAM em WebM…';
+}
+
 function markRange(seconds) {
   const live = match.tick;
   engine.markIn('A', Math.max(buffer.oldestTick ?? 0, live - seconds * TICK_RATE));
@@ -348,6 +385,7 @@ function wireControls() {
   $('btnJogFwd').addEventListener('click', () => engine.frameStep(engine.selected, 15));
   $('btnGoIn').addEventListener('click', () => engine.goToIn(engine.selected));
   $('btnGoOut').addEventListener('click', () => engine.goToOut(engine.selected));
+  $('btnRecord').addEventListener('click', toggleRecording);
   $('btnLast5').addEventListener('click', () => markRange(5));
   $('btnLast10').addEventListener('click', () => markRange(10));
   $('btnPlaylist').addEventListener('click', () => {
@@ -355,6 +393,11 @@ function wireControls() {
     playlistRunning = true;
     playlistIndex = -1;
     playlistAdvanceAt = performance.now() + 300;
+  });
+  $('btnSavePlaylist').addEventListener('click', () => {
+    if (!playlist.length) { statusMessage = 'Playlist vazia: marque e salve eventos primeiro.'; return; }
+    const saved = savePlaylist(`Playlist ${new Date().toLocaleTimeString('pt-BR')}`, playlist);
+    statusMessage = `${saved.name} salva localmente com ${saved.events.length} evento(s).`;
   });
 
   const sendDirector = () => {
@@ -394,6 +437,8 @@ function wireControls() {
   });
   $('btnEvaluate').addEventListener('click', () => {
     const result = evaluateLevel(Number($('levelSelect').value), { actions: engine.actions, bus: match.bus, engine });
+    const progress = recordResult(result.levelId, result);
+    $('progressInfo').textContent = `Níveis liberados: ${progress.unlocked.join(', ')}`;
     $('trainingResult').textContent = `Nota ${result.score}/100 · ${result.passed ? 'APROVADO' : 'EM TREINO'}\n`
       + result.checks.map((c) => `${c.ok ? '✓' : '✗'} ${c.label}`).join('\n')
       + (result.tips.length ? `\nDicas: ${result.tips.join(' ')}` : '');
@@ -418,6 +463,7 @@ buildCameraTiles();
 bootstrap();
 wireControls();
 $('levelSelect').dispatchEvent(new Event('change'));
+$('progressInfo').textContent = `Níveis liberados: ${loadProgress().unlocked.join(', ')}`;
 updatePlaylist();
 updateHud();
 requestAnimationFrame(frame);

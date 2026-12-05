@@ -76,9 +76,9 @@
       "id": "R-P2-02",
       "title": "Níveis 6 e 7: critérios, contingência e certificação",
       "deps": ["R-P2-01"],
-      "status": "partial",
-      "files": ["simulador-replay/src/training/levels.js", "simulador-replay/src/production", "simulador-replay/producao.html"],
-      "acceptance": "Nível 6 aprovado 100/100 na interface; nível 7 avaliável. Desbloqueio/certificação persistentes pendentes",
+      "status": "done",
+      "files": ["simulador-replay/src/training/levels.js", "simulador-replay/src/training/progress.js", "simulador-replay/src/production", "simulador-replay/producao.html"],
+      "acceptance": "Nível 6 aprovado 100/100; nível 7 avaliável; desbloqueio e recorde persistidos localmente. Certificação oficial depende do agente principal",
       "tests": "node --test tests/replay-production.test.mjs + capture-production.py",
       "evidence": "evidencias/12-producao-recuperada-e-avaliada.png",
       "commit": null

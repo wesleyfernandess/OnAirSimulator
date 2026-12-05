@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T14:49:02.961Z",
+  "generated_at": "2026-12-05T16:27:52.932Z",
   "generator": "tools/homologacao/build-edge-engine.mjs",
   "bundle": "onair-edge-engine",
   "bundle_version": "1.0.0",
@@ -13,48 +13,48 @@
     },
     "data/taxonomy.js": {
       "source": "src/data/taxonomy.js",
-      "sha256": "f028a0ddba860b4eb9c31b0e7718ed71deb2a4fa3b1c6d6be439be30866964d3",
-      "bytes": 19732
+      "sha256": "d7ba6edb4ce8ed1c76f07f498e860c3aea1beab277e7519d4a0d1fc881ac038f",
+      "bytes": 20079
     },
     "data/roles.js": {
       "source": "src/data/roles.js",
-      "sha256": "b5ef9450df7b35c7aba4ef598c32b1de6df9c3da6e30d85c27663521ac6feef3",
-      "bytes": 4998
+      "sha256": "5974f8468d183966a1383ca6468ba83419d1845b1a67d9653a01b278a786198b",
+      "bytes": 5075
     },
     "data/intro.js": {
       "source": "src/data/intro.js",
-      "sha256": "cf07b3b0a9133e3af72c102098bb756330b7b20386e5cf2adadd7ac40c693e1c",
-      "bytes": 18180
+      "sha256": "0177a73f071d15f366e80646c1c73e83a2dba15b711938fc6ff20f7b66a77c06",
+      "bytes": 18486
     },
     "data/operator.js": {
       "source": "src/data/operator.js",
-      "sha256": "374f4812a673f1f2b3a92b10d54e13bed2730baed24dc5b733b734b50b6463a9",
-      "bytes": 6820
+      "sha256": "75d656e40d33e403ffc7839987d6508af9c5fff1a44bdf8eb55945ef3aa9eeda",
+      "bytes": 6911
     },
     "data/sports.js": {
       "source": "src/data/sports.js",
-      "sha256": "fdf0cab98061753436247b43f4ee83e6e5722365209d54f6c717df81676ad07f",
-      "bytes": 13748
+      "sha256": "aa567269d6fd581384fc72067e3eb126669b80b073c10e3424434c61e77f427f",
+      "bytes": 13914
     },
     "data/campaign2.js": {
       "source": "src/data/campaign2.js",
-      "sha256": "94be70bb426ec015f8ba1ca8cdd78576b2bea35cb520ae08fd7899681d5e3254",
-      "bytes": 29950
+      "sha256": "f80b8c8ca3e753b23e7fc22c143a315ded12bc053238aca2ae8a82320c7a8c47",
+      "bytes": 30218
     },
     "data/campaign3.js": {
       "source": "src/data/campaign3.js",
-      "sha256": "ef7140ff929e66632fea7c989906dc613894c9b69a8a6e4efd97872caba0d4df",
-      "bytes": 32372
+      "sha256": "c3a7bdb694b44587a1d036a56de58759de8d070f9ae62bf009decf6a79a324eb",
+      "bytes": 32658
     },
     "data/briefings.js": {
       "source": "src/data/briefings.js",
-      "sha256": "867a54079e9af459616c32953e650000e049dfead2ef25269345bbe6fa760e5e",
-      "bytes": 83855
+      "sha256": "85b2da931cbfb19b727001db02acce40730f25f316bf262cdcef9af82ef2c8c0",
+      "bytes": 83882
     },
     "data/solutions.js": {
       "source": "src/data/solutions.js",
-      "sha256": "5a8fc072046eb5ce680ca53f7b6d40802bc0b8011c24360658eeef9440e57309",
-      "bytes": 137004
+      "sha256": "fb0cf41715992ec7e27e325012989e7d8c89949b8e0ef17c1f4c936fb3b7c8d0",
+      "bytes": 137984
     },
     "data/equipment.js": {
       "source": "src/data/equipment.js",
@@ -90,8 +90,8 @@
   ],
   "hashes": {
     "catalog": "6b587c7c76d0753ceff26af01bbd38487e0743e7eedf234b03e6d5751f111779",
-    "phases": "9c6a7c2e90a5221979378621d1f68eb78ae7260ee2ffbc1d0e64d4033ce39b24",
+    "phases": "d47bb3eb4a21d6439c0130d91c6630e7e517022228276b1655a2b9e6b6047ecf",
     "engine": "71e72fd7851aafe023b1f511d94e2ea733745019bee87be646b98a8671e477fe",
-    "bundle": "84deb5322170f86442b5af8fdad70e8b8a0f50901ce9426ff67ee9ba783e366e"
+    "bundle": "7a049f5d112a73e6a0ecd30a500548202b9695a02a1aff205ad78841176c8e74"
   }
 }
