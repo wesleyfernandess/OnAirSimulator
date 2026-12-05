@@ -8,7 +8,8 @@ Atualizado em 2026-12-05. Este arquivo existe para uma nova sessão retomar o tr
 - Diretório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 - Branch: `feat/expansao-catalogo-fases`
 - Base: `a0fd8cf` (`main` no início do lote)
-- Issue: `#26`, atribuída a `eddysangalli`
+- Issue do lote 1: `#26`, atribuída a `eddysangalli`
+- Issue do lote 2: `#28` (especificação; não iniciar antes do merge do #27)
 - Pull request: **#27** — https://github.com/wesleyfernandess/OnAirSimulator/pull/27
 - Merge: **não realizado** (e não deve ser feito pelo colaborador)
 - Último commit de código do lote: `9ed78c9` (auditoria incorporada; histórico completo em `git log`)
@@ -48,12 +49,10 @@ O commit seguinte deve conter este contrato e o checkpoint.
 
 ## Próxima ação concreta
 
-1. Atualizar `CLAUDE.md` com o dicionário de roles e as abstrações do motor.
-2. Rodar `npm test` e o QA de navegador novamente.
-3. Commitar docs e atualizar este checkpoint com o hash final.
-4. Fazer push.
-5. Abrir Pull Request para o Wesley com resumo, métricas, evidências, limitações e `Closes #26` somente se o lote inteiro resolver a issue.
-6. **Não fazer merge.**
+1. Aguardar a revisão do Wesley no PR #27; responder comentários e corrigir somente o que for do lote 1.
+2. Se o PR for aprovado e mesclado: atualizar a `main`, atribuir a issue #28 a `eddysangalli`, criar branch nova e iniciar o lote 2.
+3. Antes de implementar o lote 2, obter decisão do Wesley sobre P10, porta de alto-falante, intercom/tally e stagebox digital.
+4. **Não fazer merge e não abrir PR concorrente enquanto o #27 estiver aberto.**
 
 ## Backlog dos próximos lotes (não iniciar antes da revisão do PR)
 
