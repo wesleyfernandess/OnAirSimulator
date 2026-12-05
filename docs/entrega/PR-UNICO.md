@@ -53,7 +53,7 @@ Este PR consolida a homologação da branch `eddy/homologacao-expansao` em uma �
 - **Validadas:** #5 Operação completa, #12 cronômetro, #17 dia do evento, #20 erros/dicas e #26 auditoria do lote 1.
 - **Parciais com código real:** #2/#23 bancada/seleção, #4 ensaio/contingência, #10 60 fases EN/ES, #16 loja/inventário, #22 PTZ+academia e #28 áudio profissional.
 - **Limitações mantidas:** dobras/chicotes, próprio x locado por item, tradução dos 420 equipamentos/requisitos, fase dedicada à PTZ e canal de stagebox.
-- Operação: `operacao/` lê a bancada, mostra somente fontes montadas, CUT/preview/program e comandos do rundown; 19/19 no QA.
+- Operação: `operacao/` lê a bancada, mostra somente fontes montadas, CUT/preview/program, áudio, GC, replay, tally e PTZ; 47/47 no QA.
 
 ### 6. Fundação online (Supabase)
 
@@ -82,7 +82,7 @@ As metas de 60 fases e 420 itens foram atingidas e cobertas por testes de integr
 ## Testes
 
 - `npm test`: 418/418.
-- QAs de navegador: carreira 36/36, operador 18/18, catálogo 22/22, campanha2 19/19, campanha3 18/18, jogo 18/18, portal 27/27, enciclopédia 28/28, academia 14/14, sandbox 12/12, SOS 14/14, esportes 8/8, certificações 7/7, inspector 20/20, recordes 24/24, monitoração 3/3, corte 6/6, bancada 40/40, operação 47/47, cronômetro/idioma 12/12, dia/loja 49/49 , financeiro 8/8, online visitante 14/14.
+- QAs de navegador: carreira 36/36, operador 18/18, catálogo 22/22, campanha2 19/19, campanha3 18/18, jogo 18/18, portal 27/27, enciclopédia 28/28, academia 14/14, sandbox 12/12, SOS 14/14, esportes 8/8, certificações 7/7, inspector 20/20, recordes 24/24, monitoração 3/3, corte 6/6, bancada 40/40, operação 47/47, cronômetro/idioma 12/12, dia/loja 49/49, financeiro 8/8, online visitante 14/14.
 - Supabase local: RLS_OK com dois usuários/anon; OTP por código no Mailpit; `submit-run` validou a referência (3 estrelas) e rejeitou a bancada adulterada.
 - QA estático da documentação online: 100/100 (não substitui teste com Supabase real).
 - Resoluções 1440×900 e 390×844; sem erros de console.
