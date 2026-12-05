@@ -7,21 +7,21 @@
   "prUrl": "https://github.com/wesleyfernandess/OnAirSimulator/pull/30",
   "status": "READY_FOR_REVIEW",
   "done": false,
-  "session": 17,
-  "currentTask": "P2-006",
-  "nextTask": "P2-007",
-  "lastCommit": "e21daaa",
+  "session": 18,
+  "currentTask": "ISS-020",
+  "nextTask": "ISS-004",
+  "lastCommit": "ae4006c",
   "lastStableCommit": "9ffc33c",
   "tests": {
-    "node": "252/252",
-    "browser": "304/304 (36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 23 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte)"
+    "node": "348/348",
+    "browser": "371/371 (21 QAs: inclui bancada 34, operação 19, cronômetro/idioma 10)"
   },
   "blockers": [
     "Claude Code CLI sem autenticação válida neste ambiente (Invalid API key). Executor real: OpenCode.",
     "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
   ],
-  "notes": "Entrega grande no PR #30: carreira A1-A8 (A1 mais simples que A2), B1-B2, taxonomia de 12 departamentos, Equipe, catálogo contextual, 60 fases, 420 itens, 24 tipos de porta com programa/controle separados, Academia 20, SOS 20, inspector, recordes, 10 certificações, teste prático de corte e fundação online local validada. OTP público, SMTP, sync real, ranking server-side, planta e operação integrada permanecem no backlog e/ou dependem de projeto Supabase autorizado.",
-  "updatedAt": "2026-12-05T15:25:08.527Z",
+  "notes": "Entrega grande no PR #30: 60 fases, 420 itens, 26 tipos de porta, carreira A1-A8, B1-B2, 10 certificações, teste prático de corte, Supabase local validado, operação derivada da bancada, cronômetro, fechamento financeiro, seletor PT/EN/ES e matriz das 12 issues. As issues #2 #4 #5 #10 #16 #17 #22 #23 #28 seguem parciais com módulos reais e limitações registradas; #20 #12 #26 estão validados na homologação. Nada foi mesclado.",
+  "updatedAt": "2026-12-05T15:56:45.118Z",
   "autonomy": {
     "supervisorTest": "PASS real OpenCode em 2026-12-05 12:21 (P2-006; limite de passos, trabalho concluído manualmente)",
     "executor": "OpenCode real; Claude Code com auth inválida",

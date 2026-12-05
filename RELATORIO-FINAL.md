@@ -43,9 +43,17 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 - Aba **Equipe** separada da bancada física.
 - Catálogo **contextual** em A1–A8 e B1–B2: só mostra o que a fase pode usar. Sandbox, Academia, SOS e fases de produção mantêm o catálogo completo.
 - **253 itens novos** em três módulos (`equipment-extra-a/b/c.js`): câmeras, lentes, switchers, gravadores, conversores, monitores, projetores e computadores; microfones, mesas, stageboxes, caixas, retornos, switches, modems, nobreaks e geradores; tripés, gimbais, racks, trusses, softboxes, PARs, moving heads, controladores DMX e telas.
-- **24 tipos de porta**, separando programa de controle: P10, Speakon, fibra, NDI, Dante, PoE, DMX, tally, intercom, genlock, timecode, Thunderbolt e USB-C.
+- **26 tipos de porta**, separando programa de controle: P10, Speakon, fibra, NDI, Dante, PoE, phantom, controle PTZ, DMX, tally, intercom, genlock, timecode, Thunderbolt e USB-C.
 - 10 funções profissionais novas na aba Equipe.
 - A enciclopédia exibe departamento, categoria, subcategoria, nível e capacidade.
+
+### Issues oficiais do GitHub
+
+- **12 issues auditadas** via `gh`, com matriz em `docs/planejamento/github-issues-matrix.md` e aba própria no portal.
+- **Validadas na homologação:** #12 (cronômetro), #20 (erros explicados/dicas) e #26 (auditoria do lote 1).
+- **Parciais com código real:** #2/#23 (zonas, Organizar, snap, filtros, erros), #5 (página de Operação com fontes da bancada), #10 (infra PT/EN/ES + seletor), #16 (fechamento financeiro), #17 (12 eventos), #22 (PTZ AC/PoE/NDI/controle) e #28 (P10, phantom, amplificação, IFB/intercom/tally).
+- **Limitações explícitas:** dobras de cabo, relógio visual do dia, loja/inventário visual, tradução integral do conteúdo, GC/replay/áudio na operação, roteamento por canal de stagebox e academia/fase dedicada à PTZ.
+- Nenhuma issue foi atribuída, encerrada ou mesclada por esta entrega.
 
 ### Modos
 
@@ -81,8 +89,8 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 | Chamados SOS | **20** |
 | Certificações internas | **10** |
 | Ícones | **191** |
-| Testes Node | **246/246** |
-| Verificações de navegador | **304/304** |
+| Testes Node | **348/348** |
+| Verificações de navegador | **371/371** |
 
 As metas de **60 fases** e **420 itens** foram atingidas com referências, alternativas, testes de integridade e QA de navegador. O backlog em `homologacao/backlog.json` mantém o que ainda falta em operação integrada, avaliações de capítulo, online hospedado e conteúdo avançado.
 
@@ -90,13 +98,16 @@ As metas de **60 fases** e **420 itens** foram atingidas com referências, alter
 
 | Teste | Resultado |
 |---|---|
-| `npm test` | **246/246** |
+| `npm test` | **348/348** |
 | QA carreira inicial (`qa_carreira_inicial.py`) | **36/36** |
 | QA operador (`qa_operador.py`) | **18/18** |
 | QA catálogo (`qa_catalogo.py`) | **22/22** |
 | QA campanha C1–C6 (`qa_campaign2.py`) | **19/19** |
 | QA jogo (`qa_lote1.py`) | **18/18** |
-| QA portal (`qa_portal.py`) | **23/23** |
+| QA portal (`qa_portal.py`) | **27/27** |
+| QA bancada/erros (`qa_board.py`) | **34/34** |
+| QA operação (`qa_operacao.py`) | **19/19** |
+| QA cronômetro/idioma (`qa_timer_lang.py`) | **10/10** |
 | QA enciclopédia (`qa_encyclopedia.py`) | **28/28** |
 | QA Academia (`qa_academy.py`) | **14/14** |
 | QA Sandbox (`qa_sandbox.py`) | **12/12** |
@@ -165,7 +176,7 @@ release-homologacao/OnAirSimulator-Homologacao.zip
 
 1. Revisar o jogo e o portal localmente.
 2. Validar a fundação online em um projeto Supabase autorizado (local ou hospedado), com SMTP de teste.
-3. Continuar o backlog: P2-004 (campanha ~60), P2-005 (biblioteca ~400), P2-006 (assets), P2-007 (motor), P2-009 (inspector/planta/operação) e ONLINE-005.
+3. Continuar as issues parciais: dobras/chicotes (#23), relógio visual e loja (#16/#17), tradução integral (#10), ensaio temporizado (#4), GC/replay/áudio na operação (#5), academia/fase PTZ (#22) e canal de stagebox (#28).
 4. Apresentar o PR único ao Wesley somente depois da revisão do Eddy.
 
 **Nenhum merge foi realizado. A `main` e o site oficial permanecem intactos.**

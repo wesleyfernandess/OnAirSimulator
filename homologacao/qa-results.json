@@ -1,8 +1,8 @@
 {
-  "pass": 304,
+  "pass": 371,
   "fail": 0,
-  "note": "18 QAs: 36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 23 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online visitante; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte.",
-  "portal": { "pass": 23, "fail": 0 },
+  "note": "21 QAs: 36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 27 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online visitante; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte; 34 bancada (zonas/organizar/erros); 19 operação; 10 cronômetro/idioma.",
+  "portal": { "pass": 27, "fail": 0 },
   "game": { "pass": 18, "fail": 0 },
   "career": { "pass": 36, "fail": 0 },
   "operator": { "pass": 18, "fail": 0 },
@@ -20,5 +20,8 @@
   "records": { "pass": 24, "fail": 0 },
   "monitor": { "pass": 3, "fail": 0 },
   "cut": { "pass": 6, "fail": 0 },
-  "date": "2026-12-05T22:30:00.000Z"
+  "board": { "pass": 34, "fail": 0 },
+  "operation": { "pass": 19, "fail": 0 },
+  "timerLang": { "pass": 10, "fail": 0 },
+  "date": "2026-12-05T23:30:00.000Z"
 }

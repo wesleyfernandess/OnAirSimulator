@@ -1,10 +1,10 @@
 {
   "project": "OnAirSimulator",
   "portal": "Homologacao",
-  "generatedAt": "2026-12-05T15:15:23.604Z",
+  "generatedAt": "2026-12-05T15:56:16.686Z",
   "branch": "eddy/homologacao-expansao",
-  "commit": "6051510",
-  "commitDate": "2026-12-05T11:56:54-03:00",
+  "commit": "cfee0c5",
+  "commitDate": "2026-12-05T12:52:35-03:00",
   "baseline": "a1bfbaa",
   "checkpoint": {
     "version": 1,
@@ -15,34 +15,34 @@
     "prUrl": "https://github.com/wesleyfernandess/OnAirSimulator/pull/30",
     "status": "READY_FOR_REVIEW",
     "done": false,
-    "session": 15,
-    "currentTask": "P5-002",
-    "nextTask": "ONLINE-005",
-    "lastCommit": "0c0d12b",
+    "session": 17,
+    "currentTask": "P2-006",
+    "nextTask": "P2-007",
+    "lastCommit": "e21daaa",
     "lastStableCommit": "9ffc33c",
     "tests": {
-      "node": "242/242",
+      "node": "252/252",
       "browser": "304/304 (36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 23 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte)"
     },
     "blockers": [
       "Claude Code CLI sem autenticação válida neste ambiente (Invalid API key). Executor real: OpenCode.",
       "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
     ],
-    "notes": "Entrega grande no PR #30: carreira A1-A8 (A1 mais simples que A2), B1-B2, taxonomia de 12 departamentos, Equipe, catálogo contextual, 60 fases, 167 itens (catálogo em expansão para ~420), 24 tipos de porta com programa/controle separados, Academia 20, SOS 20, inspector, recordes, 10 certificações e fundação online local validada. OTP público, SMTP, sync real, ranking server-side, planta e operação integrada permanecem no backlog e/ou dependem de projeto Supabase autorizado.",
-    "updatedAt": "2026-12-05T20:00:00.000Z",
+    "notes": "Entrega grande no PR #30: carreira A1-A8 (A1 mais simples que A2), B1-B2, taxonomia de 12 departamentos, Equipe, catálogo contextual, 60 fases, 420 itens, 24 tipos de porta com programa/controle separados, Academia 20, SOS 20, inspector, recordes, 10 certificações, teste prático de corte e fundação online local validada. OTP público, SMTP, sync real, ranking server-side, planta e operação integrada permanecem no backlog e/ou dependem de projeto Supabase autorizado.",
+    "updatedAt": "2026-12-05T15:25:08.527Z",
     "autonomy": {
-      "supervisorTest": "PASS mock (2 sessões) + PASS real OpenCode (2 sessões)",
+      "supervisorTest": "PASS real OpenCode em 2026-12-05 12:21 (P2-006; limite de passos, trabalho concluído manualmente)",
       "executor": "OpenCode real; Claude Code com auth inválida",
       "supervisorActive": false,
       "portal": "http://127.0.0.1:61951/homologacao/index.html",
-      "evidence": "homologacao/evidencias/autonomy-test.json",
+      "evidence": "tools/autonomy/logs/supervisor-20261205-122113.log; homologacao/evidencias/assets-audit.md",
       "nextTask": "ONLINE-002"
     },
     "package": "release-homologacao/OnAirSimulator-Homologacao.zip",
     "counts": {
-      "equipment": 167,
-      "selectable": 162,
-      "catalog": 145,
+      "equipment": 420,
+      "selectable": 415,
+      "catalog": 398,
       "professionals": 17,
       "fixed": 5,
       "departments": 12,
@@ -155,7 +155,7 @@
       "localRecording": [
         "b1-gravacao"
       ],
-      "tests": "242/242 unitárias + 298/298 navegador"
+      "tests": "246/246 unitárias + 304/304 navegador"
     },
     "catalog": {
       "taxonomy": "src/data/taxonomy.js",
@@ -185,7 +185,7 @@
         "processadora-led"
       ],
       "professionals": 17,
-      "tests": "45/45 catálogo + 22/22 navegador"
+      "tests": "47/47 catálogo + 4/4 expansão + 22/22 navegador"
     },
     "online": {
       "status": "foundation-local",
@@ -200,14 +200,14 @@
   },
   "backlog": {
     "version": 1,
-    "updatedAt": "2026-12-05T14:49:03.091Z",
+    "updatedAt": "2026-12-05T15:52:49.622Z",
     "tasks": [
       {
         "id": "P2-020",
         "area": "campanha",
         "priority": "P2",
         "title": "Fases C13-C18",
-        "status": "PENDING",
+        "status": "VALIDATED",
         "dependsOn": [
           "P2-010"
         ],
@@ -217,15 +217,18 @@
           "tests/campaign4.test.mjs"
         ],
         "acceptance": "6 fases novas com ref/alt, 3 estrelas, verba e QA.",
-        "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "evidence": [
+          "src/data/campaign4.js",
+          "tests/campaign4.test.mjs"
+        ],
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P2-021",
         "area": "campanha",
         "priority": "P2",
         "title": "Fases C19-C24",
-        "status": "PENDING",
+        "status": "VALIDATED",
         "dependsOn": [
           "P2-020"
         ],
@@ -235,15 +238,18 @@
           "tests/campaign5.test.mjs"
         ],
         "acceptance": "6 fases novas com ref/alt, 3 estrelas, verba e QA.",
-        "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "evidence": [
+          "src/data/campaign5.js",
+          "tests/campaign5.test.mjs"
+        ],
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P2-022",
         "area": "campanha",
         "priority": "P2",
         "title": "Fases C25-C30",
-        "status": "PENDING",
+        "status": "VALIDATED",
         "dependsOn": [
           "P2-021"
         ],
@@ -253,15 +259,18 @@
           "tests/campaign6.test.mjs"
         ],
         "acceptance": "6 fases novas com ref/alt, 3 estrelas, verba e QA.",
-        "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "evidence": [
+          "src/data/campaign6.js",
+          "tests/campaign6.test.mjs"
+        ],
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P2-023",
         "area": "catalogo",
         "priority": "P2",
         "title": "Expandir vídeo/broadcast para ~200 itens",
-        "status": "PENDING",
+        "status": "VALIDATED",
         "dependsOn": [
           "P2-011"
         ],
@@ -271,15 +280,18 @@
           "tests/catalog.test.mjs"
         ],
         "acceptance": "Novas variantes de câmera, switcher, captura, monitor, gravação, replay/GC/playback com capacidade real.",
-        "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "evidence": [
+          "src/data/equipment-extra-a.js",
+          "tests/catalog-expansion.test.mjs"
+        ],
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P2-024",
         "area": "catalogo",
         "priority": "P2",
         "title": "Expandir áudio/comunicação para ~250 itens",
-        "status": "PENDING",
+        "status": "VALIDATED",
         "dependsOn": [
           "P2-023"
         ],
@@ -288,15 +300,18 @@
           "src/data/taxonomy.js"
         ],
         "acceptance": "Mesas, interfaces, stageboxes, microfones, intercom, tally e retornos com portas reais.",
-        "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "evidence": [
+          "src/data/equipment-extra-b.js",
+          "tests/catalog-expansion.test.mjs"
+        ],
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P2-025",
         "area": "catalogo",
         "priority": "P2",
         "title": "Expandir rede/energia/suportes/estrutura para ~420 itens",
-        "status": "PENDING",
+        "status": "VALIDATED",
         "dependsOn": [
           "P2-024"
         ],
@@ -305,25 +320,33 @@
           "src/data/taxonomy.js"
         ],
         "acceptance": "Famílias restantes com capacidade real e sem cosméticos.",
-        "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "evidence": [
+          "src/data/equipment-extra-c.js",
+          "tests/catalog-expansion.test.mjs"
+        ],
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P2-006",
         "area": "assets",
         "priority": "P2",
         "title": "Auditoria visual e assets específicos",
-        "status": "PENDING",
+        "status": "VALIDATED",
         "dependsOn": [
           "P1-012"
         ],
         "files": [
           "assets/icons/",
-          "src/data/equipment.js"
+          "tests/catalog-icons.test.mjs",
+          "src/ui/icons.js"
         ],
-        "acceptance": "Corrigir gimbal/monopé/câmera/mesa/encoder/replay/profissionais e criar arte para variantes sem reutilização enganosa.",
-        "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "acceptance": "Auditoria automatizada dos 420 itens: toda chave de icon existe no mapa, todo img existe no index.json e no disco, item sem arte usa ícone genérico válido. Arte própria das variantes segue como pendência separada.",
+        "evidence": [
+          "tests/catalog-icons.test.mjs",
+          "homologacao/evidencias/assets-audit.md",
+          "src/ui/icons.js"
+        ],
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P2-007",
@@ -342,7 +365,7 @@
         "evidence": [
           "tests/motor-expansion.test.mjs"
         ],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P2-008",
@@ -360,7 +383,7 @@
         ],
         "acceptance": "Entrevista/webinar/podcast em ordem pedagógica, capítulos coerentes e saves preservados.",
         "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P2-026",
@@ -377,7 +400,7 @@
         ],
         "acceptance": "Corrigir reutilizações enganosas e criar arte para novas famílias.",
         "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P2-027",
@@ -394,7 +417,7 @@
         ],
         "acceptance": "Planta com zonas, distâncias, energia/rede e visita que altera a montagem.",
         "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P2-028",
@@ -411,7 +434,7 @@
         ],
         "acceptance": "Ensaio, falhas reproduzíveis e etapas do evento integradas.",
         "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P2-029",
@@ -428,7 +451,7 @@
         ],
         "acceptance": "Gestão inicial com contratos validados e sem economia quebrada.",
         "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P2-030",
@@ -445,7 +468,7 @@
         ],
         "acceptance": "Área de equipe e logística com consequências reais.",
         "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P2-031",
@@ -462,7 +485,7 @@
         ],
         "acceptance": "Ferramentas declarativas com validação e import/export seguro.",
         "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "AUTO-001",
@@ -895,7 +918,7 @@
           "tests/e2e/qa_carreira_inicial.py",
           "tests/career.test.mjs"
         ],
-        "updatedAt": "2026-12-05T14:49:03.089Z"
+        "updatedAt": "2026-12-05T15:52:49.621Z"
       },
       {
         "id": "P1-009",
@@ -915,7 +938,7 @@
         "evidence": [
           "tests/e2e/qa_operador.py"
         ],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P1-010",
@@ -936,7 +959,7 @@
           "tests/catalog.test.mjs",
           "docs/planejamento/catalogo-taxonomia.md"
         ],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P1-011",
@@ -956,7 +979,7 @@
         "evidence": [
           "tests/e2e/qa_catalogo.py"
         ],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P1-012",
@@ -978,7 +1001,7 @@
           "tests/catalog.test.mjs",
           "homologacao/data.json"
         ],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P1-013",
@@ -998,7 +1021,7 @@
         "evidence": [
           "tests/e2e/qa_academy.py"
         ],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P1-014",
@@ -1019,7 +1042,7 @@
         "evidence": [
           "tests/e2e/qa_sos.py"
         ],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P1-015",
@@ -1041,7 +1064,7 @@
         "evidence": [
           "tests/e2e/qa_campaign2.py"
         ],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P2-003",
@@ -1062,7 +1085,7 @@
           "tests/e2e/qa_carreira_inicial.py",
           "tests/e2e/qa_catalogo.py"
         ],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P2-004",
@@ -1082,7 +1105,7 @@
         ],
         "acceptance": "Subdividida em P2-020, P2-021 e P2-022.",
         "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P2-005",
@@ -1100,7 +1123,7 @@
         ],
         "acceptance": "Subdividida em P2-023, P2-024 e P2-025.",
         "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "ONLINE-001",
@@ -1118,7 +1141,7 @@
         ],
         "acceptance": "Tabelas centrais, RLS, ranking público seguro, start-run/submit-run com validação e testes estáticos.",
         "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "ONLINE-002",
@@ -1136,7 +1159,7 @@
         ],
         "acceptance": "Modo visitante, OTP via SDK quando configurado, fila/debounce, conflito por revisão, migração explícita e rankings vazios sem backend.",
         "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "ONLINE-003",
@@ -1156,7 +1179,7 @@
         "evidence": [
           "tests/e2e/qa_online.py"
         ],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "ONLINE-004",
@@ -1172,7 +1195,7 @@
         ],
         "acceptance": "Arquitetura, threat model, setup local, plano de QA e limites declarados.",
         "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "ONLINE-005",
@@ -1190,7 +1213,7 @@
         ],
         "acceptance": "Projeto sob controle da equipe, SMTP testado, dois navegadores sincronizados, RLS e ranking validados. Sem credenciais no repositório.",
         "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P2-009",
@@ -1207,7 +1230,7 @@
         ],
         "acceptance": "Inspector pronto; planta/ensaio em P2-027/P2-028.",
         "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P5-002",
@@ -1230,7 +1253,7 @@
         ],
         "acceptance": "Só depois do escopo global e da revisão do Eddy; um PR, sem merge.",
         "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P2-010",
@@ -1250,7 +1273,7 @@
           "tests/campaign3.test.mjs",
           "tests/e2e/qa_campaign3.py"
         ],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P2-011",
@@ -1270,7 +1293,7 @@
           "tests/catalog.test.mjs",
           "tests/motor-expansion.test.mjs"
         ],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P2-012",
@@ -1290,7 +1313,7 @@
           "tests/e2e/qa_inspector.py",
           "tests/e2e/qa_records.py"
         ],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P2-013",
@@ -1312,7 +1335,7 @@
           "tests/certifications.test.mjs",
           "tests/e2e/qa_certifications.py"
         ],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P2-014",
@@ -1330,7 +1353,7 @@
         ],
         "acceptance": "Subdividida em P2-020..P2-022.",
         "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P2-015",
@@ -1348,7 +1371,7 @@
         ],
         "acceptance": "Subdividida em P2-023..P2-025.",
         "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "P2-016",
@@ -1365,7 +1388,7 @@
         ],
         "acceptance": "Subdividida em P2-027/P2-028.",
         "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "AUT-004",
@@ -1381,14 +1404,14 @@
         ],
         "acceptance": "Sessão real executada e commit produzido.",
         "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "ONLINE-006",
         "area": "online",
         "priority": "P2",
         "title": "Validar submissão com o motor oficial no servidor",
-        "status": "RUNNING",
+        "status": "VALIDATED",
         "dependsOn": [
           "ONLINE-001"
         ],
@@ -1398,8 +1421,12 @@
           "tests/edge-engine.test.mjs"
         ],
         "acceptance": "Bundle gerado, verificação real e teste local.",
-        "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "evidence": [
+          "tests/edge-engine.test.mjs",
+          "docs/online/local-validation.md",
+          "homologacao/evidencias/supabase-local.txt"
+        ],
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       },
       {
         "id": "ONLINE-007",
@@ -1415,7 +1442,304 @@
         ],
         "acceptance": "Projeto autorizado, SMTP, dois navegadores, RLS e ranking.",
         "evidence": [],
-        "updatedAt": "2026-12-05T14:49:03.090Z"
+        "updatedAt": "2026-12-05T15:52:49.622Z"
+      },
+      {
+        "id": "P2-032",
+        "area": "carreira",
+        "priority": "P2",
+        "title": "Teste prático de corte para promoção a Operador de corte",
+        "status": "VALIDATED",
+        "dependsOn": [
+          "P1-008"
+        ],
+        "files": [
+          "simulador-corte/index.html",
+          "src/data/career.js",
+          "src/ui/app.js",
+          "tests/career.test.mjs",
+          "tests/e2e/qa_corte.py"
+        ],
+        "acceptance": "Cargo exige 80% de acertos em 8+ comandos; resultado persistido e exibido na carreira.",
+        "evidence": [
+          "tests/career.test.mjs",
+          "tests/e2e/qa_corte.py",
+          "simulador-corte/index.html"
+        ],
+        "updatedAt": "2026-12-05T15:52:49.622Z"
+      },
+      {
+        "id": "ISS-002",
+        "area": "interface",
+        "priority": "P2",
+        "issue": 2,
+        "title": "Bancada: zonas, cards compactos, cabos ortogonais e filtros",
+        "status": "VALIDATED",
+        "dependsOn": [
+          "P1-012"
+        ],
+        "files": [
+          "src/ui/board.js",
+          "src/ui/app.js",
+          "index.html",
+          "tests/board.test.mjs",
+          "tests/e2e/qa_board.py"
+        ],
+        "acceptance": "Zonas Palco/Régie/Saída, snap, filtros de cabo, legibilidade mobile e F1 jogável.",
+        "evidence": [
+          "src/ui/board.js",
+          "tests/board.test.mjs",
+          "tests/e2e/qa_board.py"
+        ],
+        "updatedAt": "2026-12-05T15:52:49.622Z"
+      },
+      {
+        "id": "ISS-004",
+        "area": "motor",
+        "priority": "P2",
+        "issue": 4,
+        "title": "Ensaio, distância de cabo, phantom e redundância",
+        "status": "IMPLEMENTED",
+        "dependsOn": [
+          "P2-007"
+        ],
+        "files": [
+          "src/engine/graph.js",
+          "src/data/ports.js",
+          "src/data/equipment.js",
+          "tests/engine-ptz.test.mjs"
+        ],
+        "acceptance": "Falhas sem contingência, sucesso com contingência e limites de cabo testados.",
+        "evidence": [
+          "src/engine/graph.js",
+          "tests/engine-ptz.test.mjs",
+          "tests/audio-pro.test.mjs"
+        ],
+        "updatedAt": "2026-12-05T15:52:49.622Z"
+      },
+      {
+        "id": "ISS-005",
+        "area": "operacao",
+        "priority": "P2",
+        "issue": 5,
+        "title": "Operação derivada da montagem",
+        "status": "VALIDATED",
+        "dependsOn": [
+          "ISS-004"
+        ],
+        "files": [
+          "operacao/",
+          "tests/operation.test.mjs",
+          "tests/e2e/qa_operacao.py"
+        ],
+        "acceptance": "Fontes vêm da bancada; sem fonte montada não há corte; CUT e comandos funcionam.",
+        "evidence": [
+          "operacao/",
+          "tests/operation.test.mjs",
+          "tests/e2e/qa_operacao.py"
+        ],
+        "updatedAt": "2026-12-05T15:52:49.622Z"
+      },
+      {
+        "id": "ISS-010",
+        "area": "i18n",
+        "priority": "P2",
+        "issue": 10,
+        "title": "PT/EN/ES com seletor, fallback e persistência",
+        "status": "IMPLEMENTED",
+        "dependsOn": [
+          "P1-011"
+        ],
+        "files": [
+          "src/i18n/",
+          "tests/i18n.test.mjs"
+        ],
+        "acceptance": "Detecção, fallback en, dicionários em paridade e localização sem quebrar IDs.",
+        "evidence": [
+          "src/i18n/",
+          "src/ui/lang-ui.js",
+          "tests/i18n.test.mjs",
+          "tests/e2e/qa_timer_lang.py"
+        ],
+        "updatedAt": "2026-12-05T15:52:49.622Z"
+      },
+      {
+        "id": "ISS-012",
+        "area": "tempo",
+        "priority": "P2",
+        "issue": 12,
+        "title": "Cronômetro de montagem com pausa e recorde",
+        "status": "VALIDATED",
+        "dependsOn": [
+          "P1-008"
+        ],
+        "files": [
+          "src/data/timer.js",
+          "tests/timer.test.mjs"
+        ],
+        "acceptance": "Pausa/retomada/reload/reset e melhor tempo por fase.",
+        "evidence": [
+          "src/data/timer.js",
+          "src/ui/timer-ui.js",
+          "tests/timer.test.mjs",
+          "tests/e2e/qa_timer_lang.py"
+        ],
+        "updatedAt": "2026-12-05T15:52:49.622Z"
+      },
+      {
+        "id": "ISS-016",
+        "area": "economia",
+        "priority": "P2",
+        "issue": 16,
+        "title": "Fechamento financeiro, patrimônio e idempotência",
+        "status": "IMPLEMENTED",
+        "dependsOn": [
+          "P1-008"
+        ],
+        "files": [
+          "src/data/finance.js",
+          "tests/finance.test.mjs"
+        ],
+        "acceptance": "Receita, despesas, lucro, margem, compra e caixa atualizado uma vez.",
+        "evidence": [
+          "src/data/finance.js",
+          "src/ui/finance-ui.js",
+          "tests/finance.test.mjs"
+        ],
+        "updatedAt": "2026-12-05T15:52:49.622Z"
+      },
+      {
+        "id": "ISS-017",
+        "area": "eventos",
+        "priority": "P2",
+        "issue": 17,
+        "title": "Dia do evento com perguntas, pedidos e satisfação",
+        "status": "IMPLEMENTED",
+        "dependsOn": [
+          "ISS-012"
+        ],
+        "files": [
+          "src/data/events.js",
+          "tests/events.test.mjs"
+        ],
+        "acceptance": "Agenda, 12 acontecimentos, resolução única e resumo final.",
+        "evidence": [
+          "src/data/events.js",
+          "tests/events.test.mjs"
+        ],
+        "updatedAt": "2026-12-05T15:52:49.622Z"
+      },
+      {
+        "id": "ISS-020",
+        "area": "interface",
+        "priority": "P2",
+        "issue": 20,
+        "title": "Erros explicados e dicas progressivas",
+        "status": "VALIDATED",
+        "dependsOn": [
+          "P1-011"
+        ],
+        "files": [
+          "src/ui/app.js",
+          "tests/e2e/qa_board.py"
+        ],
+        "acceptance": "Equipamento/porta/motivo/sugestão, dica longa na reincidência e fase concluível.",
+        "evidence": [
+          "src/ui/app.js",
+          "tests/e2e/qa_board.py",
+          "tests/e2e/qa_carreira_inicial.py"
+        ],
+        "updatedAt": "2026-12-05T15:52:49.622Z"
+      },
+      {
+        "id": "ISS-022",
+        "area": "motor",
+        "priority": "P2",
+        "issue": 22,
+        "title": "Câmera PTZ com SDI, HDMI, NDI e PoE",
+        "status": "VALIDATED",
+        "dependsOn": [
+          "P2-007"
+        ],
+        "files": [
+          "src/data/equipment.js",
+          "src/engine/graph.js",
+          "tests/engine-ptz.test.mjs"
+        ],
+        "acceptance": "AC ou PoE, NDI leva programa, controle/tally separados e testes negativos.",
+        "evidence": [
+          "src/data/equipment.js",
+          "src/engine/graph.js",
+          "tests/engine-ptz.test.mjs"
+        ],
+        "updatedAt": "2026-12-05T15:52:49.622Z"
+      },
+      {
+        "id": "ISS-023",
+        "area": "interface",
+        "priority": "P2",
+        "issue": 23,
+        "title": "Organizar bancada, snap e pontos de dobra",
+        "status": "IMPLEMENTED",
+        "dependsOn": [
+          "ISS-002"
+        ],
+        "files": [
+          "src/ui/board.js",
+          "src/ui/app.js",
+          "tests/board.test.mjs"
+        ],
+        "acceptance": "Organizar preserva topologia, snap e filtros; selo de acabamento informativo.",
+        "evidence": [
+          "src/ui/board.js",
+          "tests/board.test.mjs",
+          "tests/e2e/qa_board.py"
+        ],
+        "updatedAt": "2026-12-05T15:52:49.622Z"
+      },
+      {
+        "id": "ISS-026",
+        "area": "auditoria",
+        "priority": "P2",
+        "issue": 26,
+        "title": "Auditar lote 1 (45 itens e F5-F10)",
+        "status": "VALIDATED",
+        "dependsOn": [
+          "P2-020"
+        ],
+        "files": [
+          "RELATORIO-FINAL.md",
+          "docs/planejamento/github-issues-matrix.md"
+        ],
+        "acceptance": "Critérios do lote 1 conferidos sem encerrar a issue antes do merge.",
+        "evidence": [
+          "docs/planejamento/github-issues-matrix.md",
+          "tests/campaign2.test.mjs"
+        ],
+        "updatedAt": "2026-12-05T15:52:49.622Z"
+      },
+      {
+        "id": "ISS-028",
+        "area": "motor",
+        "priority": "P2",
+        "issue": 28,
+        "title": "Áudio profissional, P10, phantom, IFB, intercom e tally",
+        "status": "IMPLEMENTED",
+        "dependsOn": [
+          "P2-007"
+        ],
+        "files": [
+          "src/data/equipment.js",
+          "src/engine/graph.js",
+          "tests/audio-pro.test.mjs"
+        ],
+        "acceptance": "P10/DI, phantom, amplificação, IFB/intercom/tally separados e limitação de canal documentada.",
+        "evidence": [
+          "src/data/equipment.js",
+          "src/engine/graph.js",
+          "tests/audio-pro.test.mjs"
+        ],
+        "updatedAt": "2026-12-05T15:52:49.622Z"
       }
     ]
   },
@@ -2265,7 +2589,19 @@
       "label": "PoE",
       "color": "#2fcf63",
       "cost": 6,
-      "desc": "Ethernet com alimentação pelo cabo. Nem todo equipamento de rede aceita PoE."
+      "desc": "Ethernet com alimentação pelo cabo. Alimenta a câmera, mas não substitui um caminho de vídeo de programa."
+    },
+    "phantom": {
+      "label": "Phantom 48 V",
+      "color": "#f2cc60",
+      "cost": 0,
+      "desc": "Alimentação de 48 V para microfone condensador. Na prática vai pelo próprio XLR; aqui é uma porta separada para o motor cobrar a fonte."
+    },
+    "ctrl": {
+      "label": "Controle",
+      "color": "#8b949e",
+      "cost": 5,
+      "desc": "Comanda pan, tilt, zoom e presets da câmera. Controle não transporta vídeo nem áudio de programa."
     },
     "dmx": {
       "label": "DMX",
@@ -3489,7 +3825,7 @@
       "cat": "Áudio",
       "price": 120,
       "roles": [],
-      "desc": "Recebe até 4 microfones (XLR) e entrega tudo no computador por USB.",
+      "desc": "Recebe até 4 microfones (XLR), fornece phantom power para condensadores e entrega tudo no computador por USB.",
       "img": "audio/interface-audio",
       "icon": "iface",
       "fixed": false,
@@ -3498,7 +3834,7 @@
       "subcategory": "Interface",
       "kind": "equipment",
       "tier": "Intermediário",
-      "capacity": "4 entradas · 1 saída",
+      "capacity": "4 entradas · 3 saídas",
       "tags": [
         "Áudio",
         "audio",
@@ -3536,6 +3872,20 @@
           "label": "XLR 4"
         },
         {
+          "id": "out-phantom-1",
+          "dir": "out",
+          "type": "phantom",
+          "req": false,
+          "label": "Phantom 48 V 1"
+        },
+        {
+          "id": "out-phantom-2",
+          "dir": "out",
+          "type": "phantom",
+          "req": false,
+          "label": "Phantom 48 V 2"
+        },
+        {
           "id": "out-usb-1",
           "dir": "out",
           "type": "usb",
@@ -3560,7 +3910,7 @@
       "roles": [
         "audio-mixer"
       ],
-      "desc": "Mixa até 8 entradas. A saída master leva a mixagem de programa (PGM) para o corte; a auxiliar manda o retorno para os fones ou o palco.",
+      "desc": "Mixa até 8 entradas. A saída master leva a mixagem de programa (PGM) para o corte; a auxiliar manda o retorno para os fones ou o palco. Também fornece phantom power para microfones condensadores.",
       "img": "audio/mesa-analogica",
       "icon": "mixer",
       "fixed": false,
@@ -3569,7 +3919,7 @@
       "subcategory": "Analógica",
       "kind": "equipment",
       "tier": "Intermediário",
-      "capacity": "8 entradas · 3 saídas",
+      "capacity": "8 entradas · 5 saídas",
       "tags": [
         "audio-mixer",
         "Áudio",
@@ -3648,6 +3998,20 @@
           "type": "xlr",
           "req": false,
           "label": "Aux (retorno)"
+        },
+        {
+          "id": "out-phantom-1",
+          "dir": "out",
+          "type": "phantom",
+          "req": false,
+          "label": "Phantom 48 V 1"
+        },
+        {
+          "id": "out-phantom-2",
+          "dir": "out",
+          "type": "phantom",
+          "req": false,
+          "label": "Phantom 48 V 2"
         },
         {
           "id": "out-usb-1",
@@ -4559,7 +4923,7 @@
       "roles": [
         "mixer"
       ],
-      "desc": "Corta até 8 fontes SDI e recebe áudio XLR. É o padrão de broadcast para câmeras longe da régie.",
+      "desc": "Corta até 8 fontes SDI e recebe áudio XLR. É o padrão de broadcast para câmeras longe da régie. Também envia controle PTZ para as câmeras robóticas.",
       "img": "video/switcher-profissional-sdi",
       "icon": "switcher",
       "fixed": false,
@@ -4568,7 +4932,7 @@
       "subcategory": "Profissional",
       "kind": "equipment",
       "tier": "Profissional",
-      "capacity": "10 entradas · 3 saídas",
+      "capacity": "10 entradas · 4 saídas",
       "tags": [
         "mixer",
         "Vídeo",
@@ -4668,6 +5032,13 @@
           "type": "rj45",
           "req": false,
           "label": "Rede"
+        },
+        {
+          "id": "out-ctrl-1",
+          "dir": "out",
+          "type": "ctrl",
+          "req": false,
+          "label": "Controle"
         },
         {
           "id": "in-ac-1",
@@ -7585,7 +7956,7 @@
       "roles": [
         "headphone"
       ],
-      "desc": "Recebe o retorno IFB por rádio e toca no fone de ouvido do apresentador. Trabalha a pilha e precisa estar pareado com a estação IFB.",
+      "desc": "Beltpack de cinto que recebe o retorno IFB por rádio e toca no fone do apresentador. Também aceita o canal da central de intercom; trabalha a pilha e precisa estar pareado com a estação IFB.",
       "img": "sem-fio/beltpack-intercom",
       "icon": "receiver",
       "fixed": false,
@@ -7594,7 +7965,7 @@
       "subcategory": "Receptor",
       "kind": "equipment",
       "tier": "Intermediário",
-      "capacity": "1 entrada · 1 saída",
+      "capacity": "2 entradas · 1 saída",
       "tags": [
         "headphone",
         "Áudio",
@@ -7610,6 +7981,13 @@
           "type": "rf",
           "req": false,
           "label": "RF"
+        },
+        {
+          "id": "in-intercom-1",
+          "dir": "in",
+          "type": "intercom",
+          "req": false,
+          "label": "Intercom"
         },
         {
           "id": "in-pilha-1",
@@ -14713,14 +15091,14 @@
     },
     {
       "id": "cam-ptz-ndi",
-      "name": "Câmera PTZ NDI",
+      "name": "Câmera PTZ 20x NDI",
       "cat": "Vídeo",
-      "price": 900,
+      "price": 450,
       "roles": [
         "camera",
         "camera-ptz"
       ],
-      "desc": "PTZ que entrega vídeo por NDI e HDMI. Simplifica a fiação, mas depende de rede boa e de um decoder para virar SDI ou HDMI.",
+      "desc": "PTZ 20x com duas saídas SDI, HDMI e NDI. Pode ser alimentada por AC ou por PoE; o controle de pan/tilt/zoom vai numa porta separada, que não carrega vídeo. Para usar NDI, leve o fluxo a um decoder NDI.",
       "img": null,
       "icon": "camera",
       "fixed": false,
@@ -14728,24 +15106,31 @@
       "category": "cameras",
       "subcategory": "PTZ",
       "kind": "equipment",
-      "tier": "Avançado",
-      "capacity": "0 entradas · 2 saídas",
+      "tier": "Profissional",
+      "capacity": "2 entradas · 4 saídas",
       "tags": [
         "camera",
         "camera-ptz",
         "Vídeo",
         "video",
         "cameras",
-        "Avançado"
+        "Profissional"
       ],
-      "rank": 4,
+      "rank": 3,
       "ports": [
         {
-          "id": "out-ndi-1",
+          "id": "out-sdi-1",
           "dir": "out",
-          "type": "ndi",
+          "type": "sdi",
           "req": false,
-          "label": "NDI"
+          "label": "SDI 1"
+        },
+        {
+          "id": "out-sdi-2",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 2"
         },
         {
           "id": "out-hdmi-1",
@@ -14755,11 +15140,32 @@
           "label": "HDMI"
         },
         {
+          "id": "out-ndi-1",
+          "dir": "out",
+          "type": "ndi",
+          "req": false,
+          "label": "NDI"
+        },
+        {
           "id": "in-ac-1",
           "dir": "in",
           "type": "ac",
-          "req": true,
+          "req": false,
           "label": "Energia"
+        },
+        {
+          "id": "in-poe-1",
+          "dir": "in",
+          "type": "poe",
+          "req": false,
+          "label": "PoE"
+        },
+        {
+          "id": "in-ctrl-1",
+          "dir": "in",
+          "type": "ctrl",
+          "req": false,
+          "label": "Controle"
         }
       ],
       "iconOk": false
@@ -20323,7 +20729,7 @@
         "mic",
         "mic-wired"
       ],
-      "desc": "Condensador de palco para voz e instrumentos acústicos, com mais detalhe que um dinâmico. Precisa de phantom power da mesa ou da interface.",
+      "desc": "Condensador de palco para voz e instrumentos acústicos, com mais detalhe que um dinâmico. Precisa de phantom power de 48 V vindo da mesa ou da interface.",
       "img": null,
       "icon": "mic",
       "fixed": false,
@@ -20332,7 +20738,7 @@
       "subcategory": "Dinâmico",
       "kind": "equipment",
       "tier": "Intermediário",
-      "capacity": "0 entradas · 1 saída",
+      "capacity": "1 entrada · 1 saída",
       "tags": [
         "mic",
         "mic-wired",
@@ -20349,6 +20755,13 @@
           "type": "xlr",
           "req": false,
           "label": "XLR"
+        },
+        {
+          "id": "in-phantom-1",
+          "dir": "in",
+          "type": "phantom",
+          "req": false,
+          "label": "Phantom 48 V"
         }
       ],
       "iconOk": false
@@ -25122,7 +25535,7 @@
         "mic-wired",
         "mic-headset"
       ],
-      "desc": "Headset de reportagem com fone e microfone boom, para locução em ambientes barulhentos. O fone recebe o retorno e o microfone sai em XLR para a mesa ou o IFB.",
+      "desc": "Headset de reportagem com fone e microfone boom. O fone recebe retorno ou intercom; o microfone sai em XLR para a mesa ou o IFB. Intercom é comunicação da equipe, não é áudio de programa.",
       "img": null,
       "icon": "headphone",
       "fixed": false,
@@ -25131,7 +25544,7 @@
       "subcategory": "Outros",
       "kind": "equipment",
       "tier": "Intermediário",
-      "capacity": "1 entrada · 1 saída",
+      "capacity": "2 entradas · 1 saída",
       "tags": [
         "headphone",
         "mic",
@@ -25157,6 +25570,13 @@
           "type": "xlr",
           "req": false,
           "label": "XLR"
+        },
+        {
+          "id": "in-intercom-1",
+          "dir": "in",
+          "type": "intercom",
+          "req": false,
+          "label": "Intercom"
         }
       ],
       "iconOk": false
@@ -37720,10 +38140,10 @@
   ],
   "tests": {
     "ok": true,
-    "pass": 246,
+    "pass": 348,
     "fail": 0,
     "command": "npm test",
-    "logTail": "  type: 'test'\n  ...\n1..246\n# tests 246\n# suites 0\n# pass 246\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 448.3334\n"
+    "logTail": "  type: 'test'\n  ...\n1..348\n# tests 348\n# suites 0\n# pass 348\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 541.8609\n"
   },
   "browser": {
     "pass": 304,

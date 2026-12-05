@@ -36,8 +36,8 @@ Este PR consolida a homologação da branch `eddy/homologacao-expansao` em uma �
 - **420 itens**: 415 selecionáveis, 398 no catálogo de equipamentos, 17 profissionais e 5 fixos.
 - Aba **Equipe** separada dos equipamentos físicos.
 - Catálogo **contextual** em A1–A8/B1–B2; completo em produção, Sandbox, Academia e SOS.
-- 75 itens novos desde o catálogo original de 92 (45 nesta rodada) e 10 funções profissionais novas.
-- **24 tipos de porta**, com programa, controle, fibra, NDI, Dante, PoE, DMX, tally, intercom, genlock e timecode separados.
+- **253 itens novos** em três módulos, além das 17 funções profissionais.
+- **26 tipos de porta**, com programa, controle, fibra, NDI, Dante, PoE, phantom, controle PTZ, DMX, tally, intercom, genlock e timecode separados.
 - Enciclopédia com departamento, categoria, subcategoria, nível e capacidade.
 - Capacidades anunciadas são validadas por portas reais.
 
@@ -47,7 +47,15 @@ Este PR consolida a homologação da branch `eddy/homologacao-expansao` em uma �
 - SOS: **20 chamados** reproduzíveis.
 - Sandbox, Enciclopédia, dificuldades e portal preservados/atualizados.
 
-### 5. Fundação online (Supabase)
+### 5. Issues oficiais e operação
+
+- **12 issues auditadas** com matriz e aba no portal; nenhuma atribuída, encerrada ou mesclada.
+- **Validadas:** #12 cronômetro, #20 erros explicados/dicas e #26 auditoria do lote 1.
+- **Parciais com código real:** #2/#23 zonas/Organizar/snap/filtros, #5 Operação com fontes da bancada, #10 infraestrutura PT/EN/ES + seletor, #16 fechamento financeiro, #17 eventos, #22 PTZ AC/PoE/NDI/controle, #28 P10/phantom/amplificação/IFB/intercom/tally.
+- **Limitações mantidas:** dobras de cabo, relógio visual, loja visual, tradução integral, ensaio temporizado, GC/replay/áudio na operação, canal de stagebox e academia/fase PTZ.
+- Operação: `operacao/` lê a bancada, mostra somente fontes montadas, CUT/preview/program e comandos do rundown; 19/19 no QA.
+
+### 6. Fundação online (Supabase)
 
 - Migrations/RLS, bundle do motor e `submit-run` validados no Supabase local; serviços, fallback visitante, UI e documentação.
 - RLS testada com dois usuários/anon; OTP por código testado no Mailpit; `submit-run` aceita a referência e rejeita a bancada adulterada.
@@ -65,26 +73,25 @@ Este PR consolida a homologação da branch `eddy/homologacao-expansao` em uma �
 | Fases | 60 |
 | Academia | 20 |
 | SOS | 20 |
-| Certificações | 9 |
-| Testes Node | 246/246 |
-| QA navegador | 304/304 |
+| Certificações | 10 |
+| Testes Node | 348/348 |
+| QA navegador | 371/371 |
 
 As metas de 60 fases e 420 itens foram atingidas e cobertas por testes de integridade, referências, alternativas e QA de navegador.
 
 ## Testes
 
-- `npm test`: 246/246.
-- QAs de navegador: carreira 36/36, operador 18/18, catálogo 22/22, campanha2 19/19, campanha3 18/18, jogo 18/18, portal 23/23, enciclopédia 28/28, academia 14/14, sandbox 12/12, SOS 14/14, esportes 8/8, certificações 7/7, inspector 20/20, recordes 24/24, monitoração 3/3, corte 6/6, online visitante 14/14.
+- `npm test`: 348/348.
+- QAs de navegador: carreira 36/36, operador 18/18, catálogo 22/22, campanha2 19/19, campanha3 18/18, jogo 18/18, portal 27/27, enciclopédia 28/28, academia 14/14, sandbox 12/12, SOS 14/14, esportes 8/8, certificações 7/7, inspector 20/20, recordes 24/24, monitoração 3/3, corte 6/6, bancada 34/34, operação 19/19, cronômetro/idioma 10/10, online visitante 14/14.
 - Supabase local: RLS_OK com dois usuários/anon; OTP por código no Mailpit; `submit-run` validou a referência (3 estrelas) e rejeitou a bancada adulterada.
 - QA estático da documentação online: 100/100 (não substitui teste com Supabase real).
 - Resoluções 1440×900 e 390×844; sem erros de console.
 
 ## O que NÃO está incluído
 
-- Avaliações de capítulo e operação integrada (corte/GC/replay/áudio/PTZ na mesma sessão).
-- Operação integrada de corte/GC/replay/áudio/PTZ na mesma sessão e avaliações de capítulo.
-- Inspector frontal/traseiro, planta 2D, ensaio, imprevistos operacionais e ciclo completo.
-- Integração real montagem × operação (corte, GC, replay, áudio, PTZ).
+- Avaliações de capítulo, GC/replay/áudio/PTZ dentro da Operação e ensaio temporizado.
+- Inspector frontal/traseiro, planta 2D, imprevistos operacionais e ciclo completo.
+- Tradução integral de 420 itens/60 fases, loja visual, dobras de cabo e relógio visual do dia.
 - Editor de fases, contratos dinâmicos, patrimônio, turmas e multiplayer.
 - Supabase hospedado, OTP público, SMTP, sync real e ranking validado no servidor.
 - Vídeos e capas de fase.
