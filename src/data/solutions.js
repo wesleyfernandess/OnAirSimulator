@@ -172,7 +172,10 @@ export function referenceF5() {
 
   const pc = add('pc'); power(pc);
   const cap = add('cap-sdi'); link(cap, 'out-pcie-1', pc, 'in-pcie-1', 'pcie');
-  for (let i = 1; i <= 4; i++) { const c = add('cam-fixa'); powerStage(c); link(c, 'out-sdi-1', cap, `in-sdi-${i}`, 'sdi'); add('tripe'); }
+  for (let i = 1; i <= 4; i++) {
+    const c = add(i === 4 ? 'cam-cinema' : 'cam-fixa'); powerStage(c); link(c, 'out-sdi-1', cap, `in-sdi-${i}`, 'sdi'); add('tripe');
+    if (i === 4) { const l = add('lente'); link(l, 'out-lente-1', c, 'in-lente-1', 'lente'); }
+  }
 
   const mesa = add('mesa-som'); power(mesa);
   link(pa, 'out-xlr-1', mesa, 'in-xlr-1', 'xlr');
@@ -278,7 +281,7 @@ export function referenceF9() {
 
   const pc = add('pc'); power(pc);
   const cap = add('cap-sdi'); link(cap, 'out-pcie-1', pc, 'in-pcie-1', 'pcie');
-  for (let i = 1; i <= 3; i++) { const c = add('cam-fixa'); powerStage(c); link(c, 'out-sdi-1', cap, `in-sdi-${i}`, 'sdi'); add('tripe'); }
+  for (let i = 1; i <= 3; i++) { const c = add(i === 3 ? 'cam-broadcast' : 'cam-fixa'); powerStage(c); link(c, 'out-sdi-1', cap, `in-sdi-${i}`, 'sdi'); add('tripe'); }
 
   const mesa = add('mesa-som'); power(mesa);
   for (let i = 1; i <= 2; i++) { const m = add('mic-fio'); link(m, 'out-xlr-1', mesa, `in-xlr-${i}`, 'xlr'); }

@@ -175,6 +175,44 @@ test('negativo: conexão errada e saída com saída são recusadas', () => {
   assert.equal(dir.reason, 'dir');
 });
 
+test('negativo: replay sem câmera na entrada não cumpre o requisito', () => {
+  const b = BRIEFINGS.find((x) => x.id === 'f6-futsal');
+  const state = REFERENCES[b.id]();
+  const replay = state.devices.find((d) => d.type === 'servidor-replay');
+  state.cables = state.cables.filter((c) => c.to.uid !== replay.uid);
+  const req = evaluate(CATALOG, state, b).reqs.find((r) => r.id === 'replay-in');
+  assert.equal(req.ok, false);
+});
+
+test('negativo: gravador sem o programa na entrada não cumpre o requisito', () => {
+  const b = BRIEFINGS.find((x) => x.id === 'f8-camara');
+  const state = REFERENCES[b.id]();
+  const rec = state.devices.find((d) => d.type === 'gravador-sdi');
+  state.cables = state.cables.filter((c) => c.to.uid !== rec.uid);
+  const req = evaluate(CATALOG, state, b).reqs.find((r) => r.id === 'rec');
+  assert.equal(req.ok, false);
+});
+
+test('negativo: teleprompter sem o corte na entrada não cumpre o requisito', () => {
+  const b = BRIEFINGS.find((x) => x.id === 'f9-telejornal');
+  const state = REFERENCES[b.id]();
+  const tp = state.devices.find((d) => d.type === 'teleprompter');
+  state.cables = state.cables.filter((c) => c.to.uid !== tp.uid);
+  const req = evaluate(CATALOG, state, b).reqs.find((r) => r.id === 'prompter');
+  assert.equal(req.ok, false);
+});
+
+test('negativo: notebook direto na internet não passa pelo corte no webinar', () => {
+  const b = BRIEFINGS.find((x) => x.id === 'f7-webinar');
+  const state = REFERENCES[b.id]();
+  const nb = state.devices.find((d) => d.type === 'notebook');
+  const net = state.devices.find((d) => d.type === 'local-internet');
+  state.cables = state.cables.filter((c) => c.to.uid !== net.uid);
+  state.cables.push({ id: 'x', from: { uid: nb.uid, port: 'out-rj45-1' }, to: { uid: net.uid, port: 'in-rj45-1' }, type: 'rj45' });
+  const req = evaluate(CATALOG, state, b).reqs.find((r) => r.id === 'slides-corte');
+  assert.equal(req.ok, false);
+});
+
 test('negativo: sem caminho para a internet a fase não passa', () => {
   const b = BRIEFINGS.find((x) => x.id === 'f7-webinar');
   const state = REFERENCES[b.id]();
