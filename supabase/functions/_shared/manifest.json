@@ -1,0 +1,97 @@
+{
+  "generated_at": "2026-12-05T14:49:02.961Z",
+  "generator": "tools/homologacao/build-edge-engine.mjs",
+  "bundle": "onair-edge-engine",
+  "bundle_version": "1.0.0",
+  "entry": "index.js",
+  "verify": "verify.js",
+  "modules": {
+    "data/ports.js": {
+      "source": "src/data/ports.js",
+      "sha256": "a01275f68ff9fecca56c984a42b80cd75855831f56f3a55d421a95c4a3e50757",
+      "bytes": 5078
+    },
+    "data/taxonomy.js": {
+      "source": "src/data/taxonomy.js",
+      "sha256": "f028a0ddba860b4eb9c31b0e7718ed71deb2a4fa3b1c6d6be439be30866964d3",
+      "bytes": 19732
+    },
+    "data/roles.js": {
+      "source": "src/data/roles.js",
+      "sha256": "b5ef9450df7b35c7aba4ef598c32b1de6df9c3da6e30d85c27663521ac6feef3",
+      "bytes": 4998
+    },
+    "data/intro.js": {
+      "source": "src/data/intro.js",
+      "sha256": "cf07b3b0a9133e3af72c102098bb756330b7b20386e5cf2adadd7ac40c693e1c",
+      "bytes": 18180
+    },
+    "data/operator.js": {
+      "source": "src/data/operator.js",
+      "sha256": "374f4812a673f1f2b3a92b10d54e13bed2730baed24dc5b733b734b50b6463a9",
+      "bytes": 6820
+    },
+    "data/sports.js": {
+      "source": "src/data/sports.js",
+      "sha256": "fdf0cab98061753436247b43f4ee83e6e5722365209d54f6c717df81676ad07f",
+      "bytes": 13748
+    },
+    "data/campaign2.js": {
+      "source": "src/data/campaign2.js",
+      "sha256": "94be70bb426ec015f8ba1ca8cdd78576b2bea35cb520ae08fd7899681d5e3254",
+      "bytes": 29950
+    },
+    "data/campaign3.js": {
+      "source": "src/data/campaign3.js",
+      "sha256": "ef7140ff929e66632fea7c989906dc613894c9b69a8a6e4efd97872caba0d4df",
+      "bytes": 32372
+    },
+    "data/briefings.js": {
+      "source": "src/data/briefings.js",
+      "sha256": "867a54079e9af459616c32953e650000e049dfead2ef25269345bbe6fa760e5e",
+      "bytes": 83855
+    },
+    "data/solutions.js": {
+      "source": "src/data/solutions.js",
+      "sha256": "5a8fc072046eb5ce680ca53f7b6d40802bc0b8011c24360658eeef9440e57309",
+      "bytes": 137004
+    },
+    "data/equipment.js": {
+      "source": "src/data/equipment.js",
+      "sha256": "6b587c7c76d0753ceff26af01bbd38487e0743e7eedf234b03e6d5751f111779",
+      "bytes": 55983
+    },
+    "engine/graph.js": {
+      "source": "src/engine/graph.js",
+      "sha256": "71e72fd7851aafe023b1f511d94e2ea733745019bee87be646b98a8671e477fe",
+      "bytes": 24870
+    }
+  },
+  "exports": [
+    "CATALOG",
+    "PORTS",
+    "ALL_PHASES",
+    "BRIEFINGS",
+    "DIFFICULTIES",
+    "DEFAULT_DIFFICULTY",
+    "recommendedDifficulty",
+    "REFERENCES",
+    "ALTERNATIVES",
+    "evaluate",
+    "bill",
+    "stars",
+    "findProblem",
+    "canConnect",
+    "applyDifficulty",
+    "computeActive",
+    "onAir",
+    "levelFor",
+    "applyResult"
+  ],
+  "hashes": {
+    "catalog": "6b587c7c76d0753ceff26af01bbd38487e0743e7eedf234b03e6d5751f111779",
+    "phases": "9c6a7c2e90a5221979378621d1f68eb78ae7260ee2ffbc1d0e64d4033ce39b24",
+    "engine": "71e72fd7851aafe023b1f511d94e2ea733745019bee87be646b98a8671e477fe",
+    "bundle": "84deb5322170f86442b5af8fdad70e8b8a0f50901ce9426ff67ee9ba783e366e"
+  }
+}

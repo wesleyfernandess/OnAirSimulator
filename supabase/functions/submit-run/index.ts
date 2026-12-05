@@ -1,3 +1,5 @@
+// @ts-nocheck
+// (o motor embarcado em _shared é JavaScript puro, gerado a partir de src/)
 // Edge Function: submit-run
 // Recebe a bancada de uma partida já criada por start-run. O cliente NÃO envia XP,
 // dinheiro, estrelas, ranking nem resultado: esses campos são calculados/escritos
@@ -7,14 +9,35 @@
 // Deploy: supabase functions deploy submit-run
 // Segredos esperados: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY.
 //
-// LIMITAÇÃO ATUAL E EXPLÍCITA: o bundle do motor oficial ainda não está embarcado
-// nesta Edge Function. Por isso a submissão é aceita e marcada como "submitted",
-// mas NÃO é verificada e NÃO grava XP/dinheiro/leaderboard. A resposta retorna
-// verified:false com reason "engine_bundle_not_embedded". Quando o motor for
-// embarcado, a verificação deve substituir o bloco `verifySubmission` abaixo e
-// só então atualizar career_progress, phase_progress e leaderboard_entries.
+// VERIFICAÇÃO REAL: a bancada é validada com o MESMO motor do jogo, embarcado em
+// `supabase/functions/_shared/` por `tools/homologacao/build-edge-engine.mjs`
+// (catálogo, fases, soluções de referência e graph.js). Não existe segunda cópia manual
+// das regras aqui: o import vem do bundle gerado e conferido por `manifest.json`.
+//
+// O que esta função grava: `game_runs.status` (`verified` ou `rejected`), `result`,
+// `submitted_at`, `verified_at`, `submit_key` e o `payload` da partida. XP, dinheiro,
+// cartas, progresso de fase e leaderboard NÃO são escritos porque ainda não existe uma
+// rotina transacional/idempotente para isso; a resposta devolve `rewards_pending: true`.
+//
+// Histórico: antes da verificação embarcada esta função devolvia
+// `{ verified: false, reason: 'engine_bundle_not_embedded' }` para toda submissão.
+// Esse motivo não é mais retornado; partidas antigas com status `submitted` continuam
+// sendo respondidas de forma idempotente com `legacy_submission_not_verified`.
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
+import {
+  CATALOG,
+  ALL_PHASES,
+  REFERENCES,
+  evaluate,
+  bill,
+  stars,
+  findProblem,
+  canConnect,
+  BUNDLE_VERSION,
+  BUNDLE_SHA256,
+} from '../_shared/index.js';
+import { verifySubmission } from '../_shared/verify.js';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -108,11 +131,25 @@ function validateMetrics(value: unknown): string | null {
   return null;
 }
 
-// Ponto único de verificação futura. Hoje não há motor oficial embarcado.
-// Não escrever progressão aqui antes de uma verificação real da bancada.
-function verifySubmission(): { verified: false; reason: string } {
-  return { verified: false, reason: 'engine_bundle_not_embedded' };
+// Confere que o bundle gerado está íntegro e com os símbolos que a verificação usa.
+// Não recalcula regras: só garante que o motor oficial foi embarcado.
+function engineBundleReady(): boolean {
+  return Boolean(
+    CATALOG &&
+      typeof CATALOG === 'object' &&
+      Array.isArray(ALL_PHASES) &&
+      ALL_PHASES.length > 0 &&
+      REFERENCES &&
+      typeof REFERENCES === 'object' &&
+      typeof evaluate === 'function' &&
+      typeof bill === 'function' &&
+      typeof stars === 'function' &&
+      typeof findProblem === 'function' &&
+      typeof canConnect === 'function',
+  );
 }
+
+const engineBundle = { version: BUNDLE_VERSION, sha256: BUNDLE_SHA256 };
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -217,21 +254,27 @@ Deno.serve(async (req) => {
         status: run.status,
         verified: run.status === 'verified',
         result: run.result,
+        rewards_pending: true,
+        engine_bundle: engineBundle,
         idempotent: true,
       },
       200,
     );
   }
   if (run.status === 'submitted') {
+    // Submissões gravadas antes de a verificação existir. Não há como reavaliar com
+    // segurança sem o payload original e sem uma rotina de reprocessamento.
     if (run.submit_key && run.submit_key !== idempotencyKey) {
       return json({ error: 'already_submitted' }, 409);
     }
     return json(
       {
         run_id: run.id,
-        status: run.status,
+        status: 'submitted',
         verified: false,
-        reason: 'engine_bundle_not_embedded',
+        reason: 'legacy_submission_not_verified',
+        rewards_pending: true,
+        engine_bundle: engineBundle,
         idempotent: true,
       },
       202,
@@ -253,15 +296,30 @@ Deno.serve(async (req) => {
     return json({ error: 'run_not_submittable' }, 409);
   }
 
-  // 7. Verificação real fica pendente até o bundle do motor ser embarcado.
-  const verdict = verifySubmission();
+  // 7. Verificação real com o motor oficial embarcado.
+  if (!engineBundleReady()) {
+    return json({ error: 'engine_bundle_invalid' }, 500);
+  }
+
+  const verdict = verifySubmission(
+    { ...run, metrics: body.metrics ?? {} },
+    body.bench,
+    difficulty,
+  );
+  const verified = verdict.verified === true;
+  const result = {
+    ...verdict.result,
+    engine_bundle: engineBundle,
+  };
 
   const submittedAt = new Date().toISOString();
   const { data: updated, error: updateError } = await admin
     .from('game_runs')
     .update({
-      status: 'submitted',
+      status: verified ? 'verified' : 'rejected',
+      result,
       submitted_at: submittedAt,
+      verified_at: verified ? submittedAt : null,
       submit_key: idempotencyKey,
       payload: {
         phase_id: run.phase_id,
@@ -292,13 +350,29 @@ Deno.serve(async (req) => {
       .eq('id', run.id)
       .eq('user_id', user.id)
       .maybeSingle();
+    if (current?.status === 'verified' || current?.status === 'rejected') {
+      return json(
+        {
+          run_id: current.id,
+          status: current.status,
+          verified: current.status === 'verified',
+          result: current.result,
+          rewards_pending: true,
+          engine_bundle: engineBundle,
+          idempotent: true,
+        },
+        200,
+      );
+    }
     if (current?.status === 'submitted') {
       return json(
         {
           run_id: current.id,
           status: 'submitted',
           verified: false,
-          reason: 'engine_bundle_not_embedded',
+          reason: 'legacy_submission_not_verified',
+          rewards_pending: true,
+          engine_bundle: engineBundle,
           idempotent: true,
         },
         202,
@@ -312,10 +386,16 @@ Deno.serve(async (req) => {
       run_id: updated.id,
       status: updated.status,
       submitted_at: updated.submitted_at,
-      verified: verdict.verified,
-      reason: verdict.reason,
-      note: 'Submissão registrada. A verificação e a progressão oficial dependem do bundle do motor.',
+      verified,
+      reason: verdict.reason ?? null,
+      result,
+      rewards_pending: true,
+      engine_bundle: engineBundle,
+      note: verified
+        ? 'Bancada verificada pelo motor oficial. XP, dinheiro e leaderboard ainda não são gravados nesta versão.'
+        : 'Bancada rejeitada pelo motor oficial. Nenhuma progressão foi gravada.',
+      idempotent: false,
     },
-    202,
+    200,
   );
 });

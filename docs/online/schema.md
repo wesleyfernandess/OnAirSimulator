@@ -280,3 +280,94 @@ O teste `tests/supabase.test.mjs` é estático: verifica existência dos arquivo
 centrais, RLS, policies de isolamento, ausência de e-mail na view de ranking, validações
 das functions e ausência de segredos hardcoded. Ele não substitui `supabase db reset`
 nem um teste de integração real.
+
+## Verificação oficial embarcada (bundle do motor)
+
+> Esta seção complementa (e, quanto à verificação, substitui) o bloco
+> “O que falta para a verificação oficial” acima. O motivo legado
+> `engine_bundle_not_embedded` não é mais retornado para submissões novas.
+
+### Bundle gerado
+
+`tools/homologacao/build-edge-engine.mjs` copia os módulos puros do jogo para
+`supabase/functions/_shared/`, preservando os imports relativos:
+
+- `data/ports.js`, `data/taxonomy.js`, `data/roles.js`
+- `data/intro.js`, `data/operator.js`, `data/sports.js`, `data/campaign2.js`,
+  `data/campaign3.js`, `data/briefings.js`
+- `data/solutions.js` (`REFERENCES`)
+- `data/equipment.js` (`CATALOG`)
+- `engine/graph.js` (`evaluate`, `bill`, `stars`, `findProblem`, `canConnect`)
+
+O script grava também:
+
+- `index.js`: ponto único de entrada do motor embarcado. A Edge Function importa
+  `CATALOG`, `ALL_PHASES`, `REFERENCES`, `evaluate`, `bill`, `stars`, `findProblem` e
+  `canConnect` daqui; não existe segunda cópia manual das regras.
+- `verify.js`: `verifySubmission(run, bench, difficulty)`, compartilhado por Deno e Node.
+- `manifest.json`: SHA-256 e tamanho de cada arquivo de origem em `src/`, mais os hashes
+  agregados `catalog`, `phases`, `engine` e `bundle`.
+- `README.md`: aviso de pasta gerada.
+
+Comandos:
+
+```bash
+# (re)gera o bundle depois de mexer em src/data ou src/engine
+node tools/homologacao/build-edge-engine.mjs
+
+# só valida: falha se o bundle estiver velho/divergente (usado no teste)
+node tools/homologacao/build-edge-engine.mjs --check
+```
+
+O bundle é versionado junto com o repositório e conferido por
+`tests/edge-engine.test.mjs` em Node, sem Deno, sem rede e sem projeto Supabase.
+
+### `verifySubmission(run, bench, difficulty)`
+
+1. Encontra a fase oficial pelo `phase_id` em `ALL_PHASES` e aplica a dificuldade
+   (`facil`, `normal`, `profissional`) com `applyDifficulty` do motor.
+2. Valida a bancada:
+   - UIDs únicos e `type` existente em `CATALOG`;
+   - portas existentes no equipamento, saída → entrada;
+   - mesmo tipo nas duas pontas e no campo `type` do cabo;
+   - uma ligação por porta;
+   - veredito do próprio `canConnect` do jogo (sem reimplementar a regra).
+3. Roda `evaluate` e `findProblem` no estado real.
+4. Recalcula custo (`bill`), custo de referência (`REFERENCES[fase]`) e estrelas (`stars`).
+   `stars`, `xp`, `money` e `cost` enviados pelo cliente são ignorados. `metrics.mistakes`
+   é auto-relatado e só pode reduzir as estrelas.
+5. Devolve `{ verified, reason, result }`; `verified` só é `true` quando `allOk` e
+   `findProblem` é `null`.
+
+### Resposta do `submit-run`
+
+A Edge Function continua exigindo Bearer token, validando propriedade da partida,
+versão reservada, expiração, formato da bancada, tamanho do payload e idempotência.
+
+Em uma bancada válida, grava em `game_runs`:
+
+- `status = 'verified'`
+- `result` (estrelas, custo, lucro, requisitos, problema e hash/versão do bundle)
+- `submitted_at` e `verified_at`
+- `submit_key` e `payload`
+
+Em uma bancada inválida, grava `status = 'rejected'` com o `reason` e o `result`
+detalhado. Submissões antigas com `status = 'submitted'` continuam idempotentes e
+respondem `legacy_submission_not_verified`.
+
+Como ainda não existe uma rotina transacional e idempotente para XP, dinheiro,
+cartas, `phase_progress`, `career_progress` e `leaderboard_entries`, essa escrita
+**não é feita**. A resposta devolve `rewards_pending: true` e o resultado verificado
+fica registrado em `game_runs` para um job futuro.
+
+### Limitações que continuam dependendo de Supabase/Deno
+
+- Rodar a Edge Function de verdade (`supabase functions serve` / deploy) e validar
+  Auth, RLS, `service_role` e escrita em `game_runs`.
+- Testar a chamada HTTP de ponta a ponta com um projeto local/hospedado.
+- Implementar a progressão transacional (XP/dinheiro/cartas/progresso/ranking) com
+  idempotência por `run_id`; até lá `rewards_pending` permanece `true`.
+- Alinhar `game_versions.catalog_hash`/`phases_hash` com os hashes do manifest, se o
+  projeto hospedado passar a exigir essa checagem de versão do conteúdo.
+- Partidas antigas `submitted` exigem um job de reprocessamento para serem verificadas.
+
