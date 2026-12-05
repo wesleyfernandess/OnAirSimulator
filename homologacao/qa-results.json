@@ -1,0 +1,8 @@
+{
+  "pass": 17,
+  "fail": 0,
+  "note": "Portal 17/17 e jogo 14/14 em Chromium, 1440x900 e 390x844, sem erros de console.",
+  "portal": { "pass": 17, "fail": 0 },
+  "game": { "pass": 14, "fail": 0 },
+  "date": "2026-12-05T01:00:00-03:00"
+}

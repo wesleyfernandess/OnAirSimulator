@@ -1,0 +1,5144 @@
+{
+  "project": "OnAirSimulator",
+  "portal": "Homologacao",
+  "generatedAt": "2026-12-05T03:57:52.596Z",
+  "branch": "eddy/homologacao-expansao",
+  "commit": "a1bfbaa",
+  "commitDate": "2026-12-05T00:34:58-03:00",
+  "baseline": "a1bfbaa",
+  "checkpoint": {
+    "version": 1,
+    "project": "OnAirSimulator",
+    "branch": "eddy/homologacao-expansao",
+    "baseline": "a1bfbaa",
+    "status": "RUNNING",
+    "done": false,
+    "session": 0,
+    "currentTask": "AUTO-001",
+    "nextTask": "AUTO-002",
+    "lastCommit": "a1bfbaa",
+    "lastStableCommit": "a1bfbaa",
+    "tests": {
+      "node": "95/95",
+      "browser": "14/14"
+    },
+    "blockers": [
+      "Claude Code CLI sem autenticacao valida neste ambiente (Invalid API key). Usar perfil OpenCode."
+    ],
+    "notes": "Branch de homologacao criada a partir do PR #27. Supervisor em construcao; portal e launcher pendentes.",
+    "updatedAt": "2026-12-05T00:50:00-03:00"
+  },
+  "backlog": {
+    "version": 1,
+    "updatedAt": "2026-12-05T00:50:00-03:00",
+    "tasks": [
+      {
+        "id": "AUTO-001",
+        "area": "autonomia",
+        "priority": "P0",
+        "title": "Supervisor externo com lock, timeout, janela e checkpoint",
+        "status": "PENDING",
+        "dependsOn": [],
+        "files": [
+          "tools/autonomy/supervisor.ps1",
+          "tools/autonomy/start.ps1",
+          "tools/autonomy/stop.ps1",
+          "tools/autonomy/status.ps1"
+        ],
+        "acceptance": "Duas execucoes simultaneas sao recusadas; STOP encerra; estado e logs sao gravados.",
+        "evidence": []
+      },
+      {
+        "id": "AUTO-002",
+        "area": "autonomia",
+        "priority": "P0",
+        "title": "Prova de continuidade com agente mock",
+        "status": "PENDING",
+        "dependsOn": [
+          "AUTO-001"
+        ],
+        "files": [
+          "tools/autonomy/test-supervisor.ps1",
+          "tools/autonomy/agent-mock.ps1"
+        ],
+        "acceptance": "O supervisor inicia duas sessoes e a segunda le o checkpoint da primeira.",
+        "evidence": []
+      },
+      {
+        "id": "AUTO-003",
+        "area": "autonomia",
+        "priority": "P0",
+        "title": "Validar executor real disponivel (OpenCode/Claude)",
+        "status": "PENDING",
+        "dependsOn": [
+          "AUTO-001"
+        ],
+        "files": [
+          "tools/autonomy/README.md"
+        ],
+        "acceptance": "Executor responde a um prompt nao interativo; perfil documentado; falha do Claude registrada.",
+        "evidence": []
+      },
+      {
+        "id": "HOM-001",
+        "area": "homologacao",
+        "priority": "P0",
+        "title": "Branch, checkpoint e backlog persistentes",
+        "status": "PENDING",
+        "dependsOn": [],
+        "files": [
+          "homologacao/checkpoint.json",
+          "homologacao/backlog.json"
+        ],
+        "acceptance": "Branch eddy/homologacao-expansao existe e o estado e legivel por script.",
+        "evidence": []
+      },
+      {
+        "id": "HOM-002",
+        "area": "homologacao",
+        "priority": "P1",
+        "title": "Launcher local com porta livre e parada do servidor",
+        "status": "PENDING",
+        "dependsOn": [
+          "HOM-001"
+        ],
+        "files": [
+          "ABRIR-ONAIR-HOMOLOGACAO.bat",
+          "INICIAR-ONAIR-HOMOLOGACAO.ps1",
+          "PARAR-ONAIR-HOMOLOGACAO.ps1"
+        ],
+        "acceptance": "Script inicia servidor local, abre o portal e permite encerrar sem tocar no site oficial.",
+        "evidence": []
+      },
+      {
+        "id": "HOM-003",
+        "area": "homologacao",
+        "priority": "P1",
+        "title": "Portal HTML com dados reais do jogo",
+        "status": "PENDING",
+        "dependsOn": [
+          "HOM-001"
+        ],
+        "files": [
+          "homologacao/index.html",
+          "homologacao/style.css",
+          "tools/homologacao/build-data.mjs"
+        ],
+        "acceptance": "Portal le data.json gerado do codigo e mostra equipamentos, fases, testes e commits.",
+        "evidence": []
+      },
+      {
+        "id": "HOM-004",
+        "area": "homologacao",
+        "priority": "P5",
+        "title": "Screenshots reais e comparacoes antes/depois",
+        "status": "PENDING",
+        "dependsOn": [
+          "HOM-002",
+          "HOM-003"
+        ],
+        "files": [
+          "homologacao/evidencias/"
+        ],
+        "acceptance": "Capturas reais de desktop e mobile, sem imagens geradas fingindo funcionalidade.",
+        "evidence": []
+      },
+      {
+        "id": "P1-001",
+        "area": "catalogo",
+        "priority": "P1",
+        "title": "Expandir catalogo com equipamentos funcionais e sem duplicacao",
+        "status": "PENDING",
+        "dependsOn": [
+          "AUTO-002"
+        ],
+        "files": [
+          "src/data/equipment.js",
+          "src/data/roles.js",
+          "tests/catalog.test.mjs"
+        ],
+        "acceptance": "Cada item tem funcao distinta, portas validas, icone existente e teste.",
+        "evidence": []
+      },
+      {
+        "id": "P1-002",
+        "area": "campanha",
+        "priority": "P1",
+        "title": "Adicionar fases com referencia, alternativa e teste",
+        "status": "PENDING",
+        "dependsOn": [
+          "P1-001"
+        ],
+        "files": [
+          "src/data/briefings.js",
+          "src/data/solutions.js",
+          "tests/catalog.test.mjs"
+        ],
+        "acceptance": "Cada fase passa com 3 estrelas, verba e findProblem nulo.",
+        "evidence": []
+      },
+      {
+        "id": "P2-001",
+        "area": "experiencia",
+        "priority": "P2",
+        "title": "Dificuldades reutilizaveis sem duplicar fases",
+        "status": "PENDING",
+        "dependsOn": [
+          "P1-002"
+        ],
+        "files": [
+          "src/engine/graph.js",
+          "src/ui/app.js",
+          "src/data/briefings.js"
+        ],
+        "acceptance": "Tres dificuldades com modificadores, saves antigos preservados e testes.",
+        "evidence": []
+      },
+      {
+        "id": "P2-002",
+        "area": "experiencia",
+        "priority": "P2",
+        "title": "Enciclopedia de equipamentos integrada",
+        "status": "PENDING",
+        "dependsOn": [
+          "HOM-003"
+        ],
+        "files": [
+          "homologacao/index.html",
+          "src/data/equipment.js"
+        ],
+        "acceptance": "Consulta usa os mesmos dados do catalogo, sem base duplicada.",
+        "evidence": []
+      },
+      {
+        "id": "P3-001",
+        "area": "modos",
+        "priority": "P3",
+        "title": "Academia com exercicios curtos",
+        "status": "PENDING",
+        "dependsOn": [
+          "P1-002"
+        ],
+        "files": [
+          "src/ui/",
+          "index.html"
+        ],
+        "acceptance": "Exercicios com instrucao, sucesso, feedback e repeticao.",
+        "evidence": []
+      },
+      {
+        "id": "P3-002",
+        "area": "modos",
+        "priority": "P3",
+        "title": "Sandbox de montagem livre",
+        "status": "PENDING",
+        "dependsOn": [
+          "P1-002"
+        ],
+        "files": [
+          "src/ui/",
+          "index.html"
+        ],
+        "acceptance": "Sem briefing obrigatorio; nao gera XP/dinheiro de campanha.",
+        "evidence": []
+      },
+      {
+        "id": "P3-003",
+        "area": "modos",
+        "priority": "P3",
+        "title": "Modo SOS com falhas reproduziveis",
+        "status": "PENDING",
+        "dependsOn": [
+          "P1-002"
+        ],
+        "files": [
+          "src/ui/",
+          "src/data/solutions.js"
+        ],
+        "acceptance": "Dez desafios possiveis, deterministicos e testados.",
+        "evidence": []
+      },
+      {
+        "id": "P4-001",
+        "area": "integracao",
+        "priority": "P4",
+        "title": "Piloto de integracao montagem x operacao",
+        "status": "BLOCKED",
+        "dependsOn": [
+          "P1-002"
+        ],
+        "files": [
+          "simulador-corte/",
+          "src/"
+        ],
+        "acceptance": "As fontes do corte vem do setup montado, nao de uma pagina separada.",
+        "evidence": []
+      },
+      {
+        "id": "P5-001",
+        "area": "homologacao",
+        "priority": "P5",
+        "title": "Pacote final de homologacao e relatorio",
+        "status": "PENDING",
+        "dependsOn": [
+          "HOM-004"
+        ],
+        "files": [
+          "RELATORIO-FINAL.md",
+          "homologacao/"
+        ],
+        "acceptance": "Jogo, portal, evidencias, limitacoes e commit final em um pacote local.",
+        "evidence": []
+      }
+    ]
+  },
+  "counts": {
+    "equipment": 82,
+    "selectable": 77,
+    "fixed": 5,
+    "categories": 6,
+    "phases": 10,
+    "roles": 43,
+    "icons": 191,
+    "referencedIcons": 81,
+    "missingIcons": 0
+  },
+  "categories": [
+    "Vídeo",
+    "Computadores",
+    "Áudio",
+    "Rede",
+    "Energia",
+    "Suporte e equipe"
+  ],
+  "ports": {
+    "sdi": {
+      "label": "SDI",
+      "color": "#ffb21e",
+      "cost": 15,
+      "desc": "Vídeo profissional com conector BNC que trava. Aguenta cabos longos (100 m ou mais)."
+    },
+    "hdmi": {
+      "label": "HDMI",
+      "color": "#4aa3ff",
+      "cost": 10,
+      "desc": "Vídeo e áudio digital, comum em câmeras e notebooks. Não vai longe: acima de uns 10 m começa a dar problema."
+    },
+    "xlr": {
+      "label": "XLR",
+      "color": "#b07cff",
+      "cost": 8,
+      "desc": "Áudio balanceado de microfone e mesa de som. Três pinos, com trava."
+    },
+    "usb": {
+      "label": "USB",
+      "color": "#c9d1d9",
+      "cost": 5,
+      "desc": "Liga interface de áudio e captura externa ao computador."
+    },
+    "rj45": {
+      "label": "Rede",
+      "color": "#2fcf63",
+      "cost": 5,
+      "desc": "Internet e rede local. Para transmitir, cabo é sempre mais seguro que Wi-Fi."
+    },
+    "ac": {
+      "label": "Energia",
+      "color": "#ec3b32",
+      "cost": 0,
+      "desc": "Tomada. Sem energia o equipamento não liga e o sinal morre nele."
+    },
+    "pcie": {
+      "label": "PCIe",
+      "color": "#ff7a3d",
+      "cost": 0,
+      "desc": "Slot interno do computador onde a placa de captura é encaixada."
+    },
+    "pilha": {
+      "label": "Pilha",
+      "color": "#d9c38a",
+      "cost": 0,
+      "desc": "Microfone sem fio funciona a pilha. Leve sempre reserva."
+    },
+    "lente": {
+      "label": "Lente",
+      "color": "#9aa4b2",
+      "cost": 0,
+      "desc": "Câmera de lente cambiável não faz imagem nenhuma sem lente."
+    },
+    "rf": {
+      "label": "RF",
+      "color": "#ff5fa2",
+      "cost": 0,
+      "desc": "Rádio entre o microfone sem fio e o receptor. Precisam estar pareados."
+    },
+    "fone": {
+      "label": "Fone",
+      "color": "#5fd6c0",
+      "cost": 6,
+      "desc": "Leva o áudio de retorno até o fone de quem está falando."
+    }
+  },
+  "equipment": [
+    {
+      "id": "cam-fixa",
+      "name": "Câmera de lente fixa",
+      "cat": "Vídeo",
+      "price": 300,
+      "roles": [
+        "camera"
+      ],
+      "desc": "Camcorder com zoom embutido. Tem saída SDI e HDMI.",
+      "img": "video/camcorder",
+      "icon": "camera",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "out-sdi-1",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI"
+        },
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "cam-mirrorless",
+      "name": "Câmera mirrorless (corpo)",
+      "cat": "Vídeo",
+      "price": 220,
+      "roles": [
+        "camera"
+      ],
+      "desc": "Lente cambiável: precisa de uma lente. Só tem saída HDMI. Use fonte (dummy battery) para eventos longos.",
+      "img": "video/camera-mirrorless",
+      "icon": "camera",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-lente-1",
+          "dir": "in",
+          "type": "lente",
+          "req": true,
+          "label": "Lente"
+        },
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "lente",
+      "name": "Lente zoom 24-70",
+      "cat": "Vídeo",
+      "price": 120,
+      "roles": [],
+      "desc": "Lente para câmera mirrorless ou DSLR.",
+      "img": "video/lente-video",
+      "icon": "lens",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "out-lente-1",
+          "dir": "out",
+          "type": "lente",
+          "req": false,
+          "label": "Lente"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "conv-hdmi-sdi",
+      "name": "Conversor HDMI → SDI",
+      "cat": "Vídeo",
+      "price": 60,
+      "roles": [],
+      "desc": "Transforma HDMI em SDI para correr cabo longo até a house mix.",
+      "img": "hdmi/conversor-hdmi-sdi",
+      "icon": "conv",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-hdmi-1",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "out-sdi-1",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "conv-sdi-hdmi",
+      "name": "Conversor SDI → HDMI",
+      "cat": "Vídeo",
+      "price": 60,
+      "roles": [],
+      "desc": "Transforma SDI em HDMI, por exemplo para um monitor ou mesa HDMI.",
+      "img": "video/conversor-sdi-hdmi",
+      "icon": "conv",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-sdi-1",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI"
+        },
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "cap-sdi",
+      "name": "Placa de captura PCIe 4× SDI",
+      "cat": "Vídeo",
+      "price": 200,
+      "roles": [],
+      "desc": "Vai dentro do computador e recebe até 4 câmeras SDI.",
+      "img": "video/placa-captura-pcie",
+      "icon": "card",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-sdi-1",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 1"
+        },
+        {
+          "id": "in-sdi-2",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 2"
+        },
+        {
+          "id": "in-sdi-3",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 3"
+        },
+        {
+          "id": "in-sdi-4",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 4"
+        },
+        {
+          "id": "out-pcie-1",
+          "dir": "out",
+          "type": "pcie",
+          "req": false,
+          "label": "PCIe"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "cap-hdmi",
+      "name": "Placa de captura PCIe 4× HDMI",
+      "cat": "Vídeo",
+      "price": 180,
+      "roles": [],
+      "desc": "Vai dentro do computador e recebe até 4 fontes HDMI.",
+      "img": "video/placa-captura-pcie",
+      "icon": "card",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-hdmi-1",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 1"
+        },
+        {
+          "id": "in-hdmi-2",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 2"
+        },
+        {
+          "id": "in-hdmi-3",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 3"
+        },
+        {
+          "id": "in-hdmi-4",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 4"
+        },
+        {
+          "id": "out-pcie-1",
+          "dir": "out",
+          "type": "pcie",
+          "req": false,
+          "label": "PCIe"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "cap-usb",
+      "name": "Captura USB 1× HDMI",
+      "cat": "Vídeo",
+      "price": 40,
+      "roles": [],
+      "desc": "Captura externa simples: uma entrada HDMI, liga no USB do computador.",
+      "img": "hdmi/captura-hdmi-usb",
+      "icon": "conv",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-hdmi-1",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "out-usb-1",
+          "dir": "out",
+          "type": "usb",
+          "req": false,
+          "label": "USB"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "switcher",
+      "name": "Mesa de corte 4× HDMI",
+      "cat": "Vídeo",
+      "price": 250,
+      "roles": [
+        "mixer"
+      ],
+      "desc": "Switcher de hardware: corta 4 fontes HDMI, recebe áudio e transmite direto pela rede.",
+      "img": "video/switcher-video-hdmi",
+      "icon": "switcher",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-hdmi-1",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 1"
+        },
+        {
+          "id": "in-hdmi-2",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 2"
+        },
+        {
+          "id": "in-hdmi-3",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 3"
+        },
+        {
+          "id": "in-hdmi-4",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 4"
+        },
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "in-xlr-2",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "out-rj45-1",
+          "dir": "out",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede"
+        },
+        {
+          "id": "out-usb-1",
+          "dir": "out",
+          "type": "usb",
+          "req": false,
+          "label": "USB"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "monitor",
+      "name": "Monitor 24\"",
+      "cat": "Vídeo",
+      "price": 60,
+      "roles": [
+        "monitor"
+      ],
+      "desc": "Para o operador ver o multiview (todas as fontes + preview + program).",
+      "img": "video/monitor-profissional",
+      "icon": "monitor",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-hdmi-1",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "dist-hdmi",
+      "name": "Distribuidor HDMI 1 → 4",
+      "cat": "Vídeo",
+      "price": 40,
+      "roles": [],
+      "desc": "Copia uma fonte HDMI para até 4 destinos ao mesmo tempo, como telão, TV de retorno e corte. Uma saída de vídeo só liga num lugar; para mandar a mesma imagem para vários, distribua.",
+      "img": "hdmi/splitter-hdmi-1x4",
+      "icon": "conv",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-hdmi-1",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 1"
+        },
+        {
+          "id": "out-hdmi-2",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 2"
+        },
+        {
+          "id": "out-hdmi-3",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 3"
+        },
+        {
+          "id": "out-hdmi-4",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 4"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "tv-retorno",
+      "name": "TV de retorno (palco)",
+      "cat": "Vídeo",
+      "price": 50,
+      "roles": [
+        "return-tv"
+      ],
+      "desc": "Fica no chão do palco virada para quem está se apresentando. Uma com as letras da projeção ajuda banda e pastor; outra com o programa mostra o que está indo ao ar.",
+      "img": "tv/monitor-programa",
+      "icon": "monitor",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-hdmi-1",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "pc",
+      "name": "Computador de produção (vMix)",
+      "cat": "Computadores",
+      "price": 350,
+      "roles": [
+        "mixer",
+        "playback"
+      ],
+      "desc": "Faz o corte, roda vídeos, cartelas e GC, e transmite. Tem 2 slots PCIe para placas de captura.",
+      "img": "computadores/computador",
+      "icon": "pc",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-pcie-1",
+          "dir": "in",
+          "type": "pcie",
+          "req": false,
+          "label": "PCIe 1"
+        },
+        {
+          "id": "in-pcie-2",
+          "dir": "in",
+          "type": "pcie",
+          "req": false,
+          "label": "PCIe 2"
+        },
+        {
+          "id": "in-usb-1",
+          "dir": "in",
+          "type": "usb",
+          "req": false,
+          "label": "USB 1"
+        },
+        {
+          "id": "in-usb-2",
+          "dir": "in",
+          "type": "usb",
+          "req": false,
+          "label": "USB 2"
+        },
+        {
+          "id": "in-usb-3",
+          "dir": "in",
+          "type": "usb",
+          "req": false,
+          "label": "USB 3"
+        },
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 1"
+        },
+        {
+          "id": "out-hdmi-2",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 2"
+        },
+        {
+          "id": "out-rj45-1",
+          "dir": "out",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "notebook",
+      "name": "Notebook",
+      "cat": "Computadores",
+      "price": 150,
+      "roles": [
+        "slides",
+        "playback"
+      ],
+      "desc": "Passa slides ou roda vídeos. Mande a saída HDMI para o corte. Bateria não segura evento longo: ligue na tomada.",
+      "img": "computadores/notebook",
+      "icon": "laptop",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-usb-1",
+          "dir": "in",
+          "type": "usb",
+          "req": false,
+          "label": "USB 1"
+        },
+        {
+          "id": "in-usb-2",
+          "dir": "in",
+          "type": "usb",
+          "req": false,
+          "label": "USB 2"
+        },
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "out-rj45-1",
+          "dir": "out",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "pc-encoder",
+      "name": "Computador encoder (transmissão)",
+      "cat": "Computadores",
+      "price": 250,
+      "roles": [
+        "encoder"
+      ],
+      "desc": "Recebe o programa pronto do PC de corte por uma placa de captura e só cuida de transmitir. Separar corte e transmissão evita que um travamento no corte derrube a live.",
+      "img": "computadores/computador",
+      "icon": "pc",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-pcie-1",
+          "dir": "in",
+          "type": "pcie",
+          "req": false,
+          "label": "PCIe"
+        },
+        {
+          "id": "in-usb-1",
+          "dir": "in",
+          "type": "usb",
+          "req": false,
+          "label": "USB 1"
+        },
+        {
+          "id": "in-usb-2",
+          "dir": "in",
+          "type": "usb",
+          "req": false,
+          "label": "USB 2"
+        },
+        {
+          "id": "out-rj45-1",
+          "dir": "out",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "pc-projecao",
+      "name": "Computador de projeção (letras)",
+      "cat": "Computadores",
+      "price": 200,
+      "roles": [
+        "projection",
+        "slides"
+      ],
+      "desc": "Roda o software de letras e avisos. A imagem vai para o telão e também entra no corte como fonte, para a live mostrar a letra.",
+      "img": "computadores/computador",
+      "icon": "pc",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-usb-1",
+          "dir": "in",
+          "type": "usb",
+          "req": false,
+          "label": "USB 1"
+        },
+        {
+          "id": "in-usb-2",
+          "dir": "in",
+          "type": "usb",
+          "req": false,
+          "label": "USB 2"
+        },
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 1"
+        },
+        {
+          "id": "out-hdmi-2",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 2"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "mic-sf",
+      "name": "Microfone sem fio (bastão)",
+      "cat": "Áudio",
+      "price": 120,
+      "roles": [
+        "mic",
+        "mic-wireless"
+      ],
+      "desc": "Transmissor de mão. Precisa de pilhas e de um receptor pareado.",
+      "img": "sem-fio/microfones-sem-fio-mao",
+      "icon": "mic",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-pilha-1",
+          "dir": "in",
+          "type": "pilha",
+          "req": true,
+          "label": "Pilha"
+        },
+        {
+          "id": "out-rf-1",
+          "dir": "out",
+          "type": "rf",
+          "req": false,
+          "label": "RF"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "mic-rx",
+      "name": "Receptor do microfone sem fio",
+      "cat": "Áudio",
+      "price": 80,
+      "roles": [],
+      "desc": "Recebe o rádio do microfone e entrega áudio em XLR.",
+      "img": "sem-fio/receptor-sem-fio-2ch",
+      "icon": "receiver",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-rf-1",
+          "dir": "in",
+          "type": "rf",
+          "req": false,
+          "label": "RF"
+        },
+        {
+          "id": "out-xlr-1",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "mic-fio",
+      "name": "Microfone com fio (bastão)",
+      "cat": "Áudio",
+      "price": 40,
+      "roles": [
+        "mic",
+        "mic-wired"
+      ],
+      "desc": "Microfone dinâmico com saída XLR. Não precisa de pilha.",
+      "img": "audio/mic-dinamico",
+      "icon": "mic",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "out-xlr-1",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "mic-amb",
+      "name": "Microfone ambiente (condensador)",
+      "cat": "Áudio",
+      "price": 70,
+      "roles": [
+        "mic",
+        "mic-ambient"
+      ],
+      "desc": "Capta palmas, risadas e o clima da plateia. Precisa de phantom power da interface ou mesa.",
+      "img": "audio/mic-condensador",
+      "icon": "mic",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "out-xlr-1",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "pilhas",
+      "name": "Pilhas AA (par)",
+      "cat": "Áudio",
+      "price": 10,
+      "roles": [],
+      "desc": "Um par por microfone sem fio. Leve reserva.",
+      "img": "energia/pilhas-aa",
+      "icon": "battery",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "out-pilha-1",
+          "dir": "out",
+          "type": "pilha",
+          "req": false,
+          "label": "Pilha"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "interface",
+      "name": "Interface de áudio 4 canais",
+      "cat": "Áudio",
+      "price": 120,
+      "roles": [],
+      "desc": "Recebe até 4 microfones (XLR) e entrega tudo no computador por USB.",
+      "img": "audio/interface-audio",
+      "icon": "iface",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "in-xlr-2",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "in-xlr-3",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 3"
+        },
+        {
+          "id": "in-xlr-4",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 4"
+        },
+        {
+          "id": "out-usb-1",
+          "dir": "out",
+          "type": "usb",
+          "req": false,
+          "label": "USB"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "mesa-som",
+      "name": "Mesa de som 8 canais",
+      "cat": "Áudio",
+      "price": 200,
+      "roles": [
+        "audio-mixer"
+      ],
+      "desc": "Mixa até 8 entradas. A saída master leva a mixagem de programa (PGM) para o corte; a auxiliar manda o retorno para os fones ou o palco.",
+      "img": "audio/mesa-analogica",
+      "icon": "mixer",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "in-xlr-2",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "in-xlr-3",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 3"
+        },
+        {
+          "id": "in-xlr-4",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 4"
+        },
+        {
+          "id": "in-xlr-5",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 5"
+        },
+        {
+          "id": "in-xlr-6",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 6"
+        },
+        {
+          "id": "in-xlr-7",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 7"
+        },
+        {
+          "id": "in-xlr-8",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 8"
+        },
+        {
+          "id": "out-xlr-1",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "Master PGM"
+        },
+        {
+          "id": "out-xlr-2",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "Aux (retorno)"
+        },
+        {
+          "id": "out-usb-1",
+          "dir": "out",
+          "type": "usb",
+          "req": false,
+          "label": "USB"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "amp-fone",
+      "name": "Amplificador de fones (4 saídas)",
+      "cat": "Áudio",
+      "price": 60,
+      "roles": [],
+      "desc": "Recebe a saída da mesa de som (XLR) e distribui o retorno para até 4 fones, cada um com volume próprio.",
+      "img": "audio/distribuidor-audio",
+      "icon": "iface",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR"
+        },
+        {
+          "id": "out-fone-1",
+          "dir": "out",
+          "type": "fone",
+          "req": false,
+          "label": "Fone 1"
+        },
+        {
+          "id": "out-fone-2",
+          "dir": "out",
+          "type": "fone",
+          "req": false,
+          "label": "Fone 2"
+        },
+        {
+          "id": "out-fone-3",
+          "dir": "out",
+          "type": "fone",
+          "req": false,
+          "label": "Fone 3"
+        },
+        {
+          "id": "out-fone-4",
+          "dir": "out",
+          "type": "fone",
+          "req": false,
+          "label": "Fone 4"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "fone",
+      "name": "Fone de ouvido fechado",
+      "cat": "Áudio",
+      "price": 15,
+      "roles": [
+        "headphone"
+      ],
+      "desc": "Retorno do participante: ouve a si e aos outros. Fechado para o som não vazar no microfone.",
+      "img": "audio/fone-ouvido",
+      "icon": "mic",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-fone-1",
+          "dir": "in",
+          "type": "fone",
+          "req": false,
+          "label": "Fone"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "roteador",
+      "name": "Roteador",
+      "cat": "Rede",
+      "price": 60,
+      "roles": [],
+      "desc": "Distribui a internet do local para vários equipamentos. LAN entra, WAN sai para o ponto do local.",
+      "img": "rede/roteador",
+      "icon": "router",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-rj45-1",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 1"
+        },
+        {
+          "id": "in-rj45-2",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 2"
+        },
+        {
+          "id": "in-rj45-3",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 3"
+        },
+        {
+          "id": "in-rj45-4",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 4"
+        },
+        {
+          "id": "out-rj45-1",
+          "dir": "out",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "regua",
+      "name": "Régua de energia (4 tomadas)",
+      "cat": "Energia",
+      "price": 15,
+      "roles": [],
+      "desc": "Multiplica uma tomada em quatro.",
+      "img": "energia/regua-energia",
+      "icon": "strip",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        },
+        {
+          "id": "out-ac-1",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 1"
+        },
+        {
+          "id": "out-ac-2",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 2"
+        },
+        {
+          "id": "out-ac-3",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 3"
+        },
+        {
+          "id": "out-ac-4",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 4"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "tripe",
+      "name": "Tripé de vídeo",
+      "cat": "Suporte e equipe",
+      "price": 50,
+      "roles": [
+        "tripod"
+      ],
+      "desc": "Um por câmera. Câmera na mão sem cinegrafista não existe.",
+      "img": "video/tripe-profissional",
+      "icon": "tripod",
+      "fixed": false,
+      "ports": [],
+      "iconOk": true
+    },
+    {
+      "id": "tripe-mic",
+      "name": "Tripé de microfone (pedestal)",
+      "cat": "Suporte e equipe",
+      "price": 10,
+      "roles": [
+        "mic-stand"
+      ],
+      "desc": "Segura o microfone com fio na altura da boca e deixa as mãos livres para quem canta ou toca. Um por microfone com fio.",
+      "img": null,
+      "icon": "tripod",
+      "fixed": false,
+      "ports": [],
+      "iconOk": false
+    },
+    {
+      "id": "operador",
+      "name": "Operador de corte (diária)",
+      "cat": "Suporte e equipe",
+      "price": 600,
+      "roles": [
+        "operator"
+      ],
+      "desc": "Quem opera a mesa e o vMix no dia. Também entra no custo.",
+      "img": "equipe/operador",
+      "icon": "person",
+      "fixed": false,
+      "ports": [],
+      "iconOk": true
+    },
+    {
+      "id": "cinegrafista",
+      "name": "Cinegrafista (diária)",
+      "cat": "Suporte e equipe",
+      "price": 450,
+      "roles": [
+        "camera-operator"
+      ],
+      "desc": "Opera a câmera: segue a ação, reenquadra e ajusta foco e zoom. Sem cinegrafista, a câmera fica travada no tripé num plano só.",
+      "img": "equipe/operador",
+      "icon": "person",
+      "fixed": false,
+      "ports": [],
+      "iconOk": true
+    },
+    {
+      "id": "tecnico-audio",
+      "name": "Técnico de áudio (diária)",
+      "cat": "Suporte e equipe",
+      "price": 500,
+      "roles": [
+        "audio-tech"
+      ],
+      "desc": "Cuida da mesa ou interface de áudio, acerta o ganho de cada microfone e troca as pilhas dos sem fio durante o evento.",
+      "img": "equipe/operador",
+      "icon": "person",
+      "fixed": false,
+      "ports": [],
+      "iconOk": true
+    },
+    {
+      "id": "cam-mirrorless-pro",
+      "name": "Câmera mirrorless profissional",
+      "cat": "Vídeo",
+      "price": 380,
+      "roles": [
+        "camera",
+        "camera-mirrorless"
+      ],
+      "desc": "Corpo com lente cambiável e saídas HDMI e SDI. A SDI permite levar a imagem longe da house mix sem conversor.",
+      "img": "video/camera-cinema",
+      "icon": "camera",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-lente-1",
+          "dir": "in",
+          "type": "lente",
+          "req": true,
+          "label": "Lente"
+        },
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "out-sdi-1",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "cam-cinema",
+      "name": "Câmera cinematográfica",
+      "cat": "Vídeo",
+      "price": 550,
+      "roles": [
+        "camera",
+        "camera-cinema"
+      ],
+      "desc": "Câmera de cinema com lente intercambiável e duas saídas SDI, além de HDMI. Boa para show e entrevista com fundo desfocado.",
+      "img": "video/camera-cinema",
+      "icon": "camera",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-lente-1",
+          "dir": "in",
+          "type": "lente",
+          "req": true,
+          "label": "Lente"
+        },
+        {
+          "id": "out-sdi-1",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 1"
+        },
+        {
+          "id": "out-sdi-2",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 2"
+        },
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "cam-broadcast",
+      "name": "Câmera broadcast de ombro",
+      "cat": "Vídeo",
+      "price": 650,
+      "roles": [
+        "camera",
+        "camera-broadcast"
+      ],
+      "desc": "Câmera de ENG/broadcast com duas saídas SDI e uma HDMI. Feita para operar no ombro e aguentar evento longo.",
+      "img": "video/camera-broadcast",
+      "icon": "camera",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "out-sdi-1",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 1"
+        },
+        {
+          "id": "out-sdi-2",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 2"
+        },
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "cam-ptz",
+      "name": "Câmera PTZ",
+      "cat": "Vídeo",
+      "price": 450,
+      "roles": [
+        "camera",
+        "camera-ptz"
+      ],
+      "desc": "Câmera robótica com pan, tilt e zoom. Nesta versão ela sai por SDI/HDMI; NDI e PoE ainda não são simulados.",
+      "img": "video/camera-ptz",
+      "icon": "camera",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "out-sdi-1",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI"
+        },
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "cam-pov",
+      "name": "Câmera compacta POV",
+      "cat": "Vídeo",
+      "price": 120,
+      "roles": [
+        "camera",
+        "camera-pov"
+      ],
+      "desc": "Câmera pequena para ângulo inusitado, como o pé do palco ou o teclado do músico. Só tem saída HDMI.",
+      "img": "tv/camera-portatil",
+      "icon": "camera",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "monitor-sdi",
+      "name": "Monitor SDI",
+      "cat": "Vídeo",
+      "price": 90,
+      "roles": [
+        "monitor"
+      ],
+      "desc": "Monitor com entrada SDI. Útil quando o corte é uma mesa SDI e não sobra saída HDMI.",
+      "img": "video/monitor-profissional",
+      "icon": "monitor",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-sdi-1",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "monitor-multiview",
+      "name": "Monitor multiview 4× SDI",
+      "cat": "Vídeo",
+      "price": 220,
+      "roles": [
+        "monitor"
+      ],
+      "desc": "Mostra o programa e as fontes numa tela só. No jogo, ligue a saída do corte nela; as entradas SDI extras são didáticas.",
+      "img": "video/monitor-multiview",
+      "icon": "monitor",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-sdi-1",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 1"
+        },
+        {
+          "id": "in-sdi-2",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 2"
+        },
+        {
+          "id": "in-sdi-3",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 3"
+        },
+        {
+          "id": "in-sdi-4",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 4"
+        },
+        {
+          "id": "in-hdmi-1",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "gravador-sdi",
+      "name": "Gravador SDI/HDMI",
+      "cat": "Vídeo",
+      "price": 180,
+      "roles": [
+        "recorder"
+      ],
+      "desc": "Grava o programa em cartão ou SSD. Fica fora do caminho da live: se a transmissão cair, a gravação continua.",
+      "img": "video/gravador-video",
+      "icon": "card",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-sdi-1",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI"
+        },
+        {
+          "id": "in-hdmi-1",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "servidor-playback",
+      "name": "Servidor de playback",
+      "cat": "Vídeo",
+      "price": 400,
+      "roles": [
+        "playback"
+      ],
+      "desc": "Roda vinhetas, vídeos e cartelas sem travar no meio do programa. Tem duas saídas HDMI; a rede de controle não carrega programa.",
+      "img": "tv/servidor-playout",
+      "icon": "pc",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 1"
+        },
+        {
+          "id": "out-hdmi-2",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 2"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "switcher-sdi",
+      "name": "Mesa de corte 8× SDI",
+      "cat": "Vídeo",
+      "price": 700,
+      "roles": [
+        "mixer"
+      ],
+      "desc": "Corta até 8 fontes SDI e recebe áudio XLR. É o padrão de broadcast para câmeras longe da régie.",
+      "img": "video/switcher-profissional-sdi",
+      "icon": "switcher",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-sdi-1",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 1"
+        },
+        {
+          "id": "in-sdi-2",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 2"
+        },
+        {
+          "id": "in-sdi-3",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 3"
+        },
+        {
+          "id": "in-sdi-4",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 4"
+        },
+        {
+          "id": "in-sdi-5",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 5"
+        },
+        {
+          "id": "in-sdi-6",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 6"
+        },
+        {
+          "id": "in-sdi-7",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 7"
+        },
+        {
+          "id": "in-sdi-8",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 8"
+        },
+        {
+          "id": "out-sdi-1",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 1"
+        },
+        {
+          "id": "out-sdi-2",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 2"
+        },
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "in-xlr-2",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "out-rj45-1",
+          "dir": "out",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "switcher-hdmi-8",
+      "name": "Mesa de corte 8× HDMI",
+      "cat": "Vídeo",
+      "price": 480,
+      "roles": [
+        "mixer"
+      ],
+      "desc": "Corta até 8 fontes HDMI de perto. Para câmera longe, continue usando SDI ou conversor.",
+      "img": "tv/switcher-hdmi",
+      "icon": "switcher",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-hdmi-1",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 1"
+        },
+        {
+          "id": "in-hdmi-2",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 2"
+        },
+        {
+          "id": "in-hdmi-3",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 3"
+        },
+        {
+          "id": "in-hdmi-4",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 4"
+        },
+        {
+          "id": "in-hdmi-5",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 5"
+        },
+        {
+          "id": "in-hdmi-6",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 6"
+        },
+        {
+          "id": "in-hdmi-7",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 7"
+        },
+        {
+          "id": "in-hdmi-8",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 8"
+        },
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 1"
+        },
+        {
+          "id": "out-hdmi-2",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 2"
+        },
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "in-xlr-2",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "out-rj45-1",
+          "dir": "out",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "switcher-hibrido",
+      "name": "Mesa de corte híbrida",
+      "cat": "Vídeo",
+      "price": 900,
+      "roles": [
+        "mixer"
+      ],
+      "desc": "Aceita HDMI e SDI no mesmo equipamento. Resolve produções que misturam câmera de celular, PTZ e broadcast.",
+      "img": "video/switcher-profissional-sdi",
+      "icon": "switcher",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-hdmi-1",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 1"
+        },
+        {
+          "id": "in-hdmi-2",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 2"
+        },
+        {
+          "id": "in-hdmi-3",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 3"
+        },
+        {
+          "id": "in-hdmi-4",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 4"
+        },
+        {
+          "id": "in-sdi-1",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 1"
+        },
+        {
+          "id": "in-sdi-2",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 2"
+        },
+        {
+          "id": "in-sdi-3",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 3"
+        },
+        {
+          "id": "in-sdi-4",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 4"
+        },
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 1"
+        },
+        {
+          "id": "out-hdmi-2",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 2"
+        },
+        {
+          "id": "out-sdi-1",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 1"
+        },
+        {
+          "id": "out-sdi-2",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 2"
+        },
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "in-xlr-2",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "out-rj45-1",
+          "dir": "out",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "switcher-encoder",
+      "name": "Mesa de corte com encoder integrado",
+      "cat": "Vídeo",
+      "price": 380,
+      "roles": [
+        "mixer"
+      ],
+      "desc": "Corta 4 fontes HDMI, recebe áudio XLR e transmite no mesmo aparelho. Se ele reiniciar, a live cai junto: produção grande separa corte e encoder.",
+      "img": "video/switcher-video-hdmi",
+      "icon": "switcher",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-hdmi-1",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 1"
+        },
+        {
+          "id": "in-hdmi-2",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 2"
+        },
+        {
+          "id": "in-hdmi-3",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 3"
+        },
+        {
+          "id": "in-hdmi-4",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 4"
+        },
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "in-xlr-2",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "out-usb-1",
+          "dir": "out",
+          "type": "usb",
+          "req": false,
+          "label": "USB"
+        },
+        {
+          "id": "out-rj45-1",
+          "dir": "out",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "teleprompter",
+      "name": "Teleprompter",
+      "cat": "Vídeo",
+      "price": 120,
+      "roles": [
+        "prompter"
+      ],
+      "desc": "Mostra o texto para quem apresenta olhar para a lente. Recebe a imagem do computador por HDMI.",
+      "img": "video/teleprompter",
+      "icon": "monitor",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-hdmi-1",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "gerador-caracteres",
+      "name": "Gerador de caracteres (GC)",
+      "cat": "Vídeo",
+      "price": 280,
+      "roles": [
+        "graphics"
+      ],
+      "desc": "Gera tarjas com nome, cargo e placar. A saída HDMI entra no corte como mais uma fonte de vídeo.",
+      "img": "tv/gerador-caracteres",
+      "icon": "pc",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "servidor-replay",
+      "name": "Servidor de replay",
+      "cat": "Vídeo",
+      "price": 500,
+      "roles": [
+        "replay"
+      ],
+      "desc": "Grava as câmeras e reproduz o lance em slow motion. Recebe SDI e devolve o replay para o corte.",
+      "img": "tv/controlador-replay",
+      "icon": "pc",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-sdi-1",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 1"
+        },
+        {
+          "id": "in-sdi-2",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 2"
+        },
+        {
+          "id": "out-sdi-1",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI"
+        },
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "matriz-hdmi",
+      "name": "Matriz HDMI 4×4",
+      "cat": "Vídeo",
+      "price": 350,
+      "roles": [],
+      "desc": "Recebe 4 entradas HDMI e distribui para 4 saídas. No jogo o roteamento é simplificado: não há memória de crosspoint.",
+      "img": "hdmi/matriz-hdmi",
+      "icon": "switcher",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-hdmi-1",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 1"
+        },
+        {
+          "id": "in-hdmi-2",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 2"
+        },
+        {
+          "id": "in-hdmi-3",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 3"
+        },
+        {
+          "id": "in-hdmi-4",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 4"
+        },
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 1"
+        },
+        {
+          "id": "out-hdmi-2",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 2"
+        },
+        {
+          "id": "out-hdmi-3",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 3"
+        },
+        {
+          "id": "out-hdmi-4",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 4"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "switch-hdmi",
+      "name": "Seletor HDMI 4×1",
+      "cat": "Vídeo",
+      "price": 120,
+      "roles": [],
+      "desc": "Escolhe uma entre 4 fontes HDMI para uma saída. Não mixa nem corta com transição: só troca a fonte.",
+      "img": "hdmi/switch-hdmi-4x1",
+      "icon": "switch",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-hdmi-1",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 1"
+        },
+        {
+          "id": "in-hdmi-2",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 2"
+        },
+        {
+          "id": "in-hdmi-3",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 3"
+        },
+        {
+          "id": "in-hdmi-4",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 4"
+        },
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "mic-lapela",
+      "name": "Microfone de lapela com fio",
+      "cat": "Áudio",
+      "price": 55,
+      "roles": [
+        "mic",
+        "mic-wired",
+        "mic-lapel"
+      ],
+      "desc": "Prende na roupa e deixa as mãos livres. Bom para apresentador que anda no palco sem microfone na mão.",
+      "img": "audio/microfone-lapela",
+      "icon": "mic",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "out-xlr-1",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "mic-headset",
+      "name": "Microfone headset",
+      "cat": "Áudio",
+      "price": 65,
+      "roles": [
+        "mic",
+        "mic-wired",
+        "mic-headset"
+      ],
+      "desc": "Fica preso na cabeça, com a cápsula perto da boca. Indicado para aula, webinar e quem precisa digitar enquanto fala.",
+      "img": "audio/headset-mic",
+      "icon": "mic",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "out-xlr-1",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "mic-shotgun",
+      "name": "Microfone shotgun",
+      "cat": "Áudio",
+      "price": 85,
+      "roles": [
+        "mic",
+        "mic-wired",
+        "mic-shotgun"
+      ],
+      "desc": "Capta som num feixe estreito e rejeita o que está fora. Use para pegar uma fala específica sem o barulho da plateia.",
+      "img": "audio/mic-shotgun",
+      "icon": "mic",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "out-xlr-1",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "mic-pulpito",
+      "name": "Microfone de púlpito",
+      "cat": "Áudio",
+      "price": 60,
+      "roles": [
+        "mic",
+        "mic-wired",
+        "mic-podium"
+      ],
+      "desc": "Microfone fixo no púlpito, apontado para quem discursa. Não sai do lugar e não depende de pilha.",
+      "img": "audio/mic-condensador",
+      "icon": "mic",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "out-xlr-1",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "tx-bodypack",
+      "name": "Transmissor bodypack",
+      "cat": "Áudio",
+      "price": 95,
+      "roles": [
+        "mic",
+        "mic-wireless",
+        "mic-bodypack"
+      ],
+      "desc": "Recebe a lapela ou o headset por XLR e transmite por RF. Precisa de pilha e de um receptor pareado.",
+      "img": "sem-fio/transmissor-beltpack",
+      "icon": "mic",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-pilha-1",
+          "dir": "in",
+          "type": "pilha",
+          "req": true,
+          "label": "Pilha"
+        },
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR"
+        },
+        {
+          "id": "out-rf-1",
+          "dir": "out",
+          "type": "rf",
+          "req": false,
+          "label": "RF"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "rx-4ch",
+      "name": "Receptor sem fio 4 canais",
+      "cat": "Áudio",
+      "price": 220,
+      "roles": [],
+      "desc": "Recebe até quatro transmissores e entrega uma saída XLR por canal. Um receptor atende vários microfones; cada um precisa do seu transmissor.",
+      "img": "sem-fio/receptor-sem-fio-4ch",
+      "icon": "receiver",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-rf-1",
+          "dir": "in",
+          "type": "rf",
+          "req": false,
+          "label": "RF 1"
+        },
+        {
+          "id": "in-rf-2",
+          "dir": "in",
+          "type": "rf",
+          "req": false,
+          "label": "RF 2"
+        },
+        {
+          "id": "in-rf-3",
+          "dir": "in",
+          "type": "rf",
+          "req": false,
+          "label": "RF 3"
+        },
+        {
+          "id": "in-rf-4",
+          "dir": "in",
+          "type": "rf",
+          "req": false,
+          "label": "RF 4"
+        },
+        {
+          "id": "out-xlr-1",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "out-xlr-2",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "out-xlr-3",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 3"
+        },
+        {
+          "id": "out-xlr-4",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 4"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "mesa-digital-16",
+      "name": "Mesa digital 16 canais",
+      "cat": "Áudio",
+      "price": 480,
+      "roles": [
+        "audio-mixer"
+      ],
+      "desc": "Mixa 16 canais com memória de cena e saída USB multicanal. Para podcast, culto e eventos com muitos microfones.",
+      "img": "audio/mesa-digital-16ch",
+      "icon": "mixer",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "in-xlr-2",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "in-xlr-3",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 3"
+        },
+        {
+          "id": "in-xlr-4",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 4"
+        },
+        {
+          "id": "in-xlr-5",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 5"
+        },
+        {
+          "id": "in-xlr-6",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 6"
+        },
+        {
+          "id": "in-xlr-7",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 7"
+        },
+        {
+          "id": "in-xlr-8",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 8"
+        },
+        {
+          "id": "in-xlr-9",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 9"
+        },
+        {
+          "id": "in-xlr-10",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 10"
+        },
+        {
+          "id": "in-xlr-11",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 11"
+        },
+        {
+          "id": "in-xlr-12",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 12"
+        },
+        {
+          "id": "in-xlr-13",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 13"
+        },
+        {
+          "id": "in-xlr-14",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 14"
+        },
+        {
+          "id": "in-xlr-15",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 15"
+        },
+        {
+          "id": "in-xlr-16",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 16"
+        },
+        {
+          "id": "out-xlr-1",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "out-xlr-2",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "out-xlr-3",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 3"
+        },
+        {
+          "id": "out-xlr-4",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 4"
+        },
+        {
+          "id": "out-usb-1",
+          "dir": "out",
+          "type": "usb",
+          "req": false,
+          "label": "USB"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "mesa-digital-32",
+      "name": "Mesa digital 32 canais",
+      "cat": "Áudio",
+      "price": 850,
+      "roles": [
+        "audio-mixer"
+      ],
+      "desc": "Mesa de porte profissional para banda, debate e produção com muitos canais. Cada entrada tem ganho e processamento próprios.",
+      "img": "audio/mesa-digital-48ch",
+      "icon": "mixer",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "in-xlr-2",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "in-xlr-3",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 3"
+        },
+        {
+          "id": "in-xlr-4",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 4"
+        },
+        {
+          "id": "in-xlr-5",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 5"
+        },
+        {
+          "id": "in-xlr-6",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 6"
+        },
+        {
+          "id": "in-xlr-7",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 7"
+        },
+        {
+          "id": "in-xlr-8",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 8"
+        },
+        {
+          "id": "in-xlr-9",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 9"
+        },
+        {
+          "id": "in-xlr-10",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 10"
+        },
+        {
+          "id": "in-xlr-11",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 11"
+        },
+        {
+          "id": "in-xlr-12",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 12"
+        },
+        {
+          "id": "in-xlr-13",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 13"
+        },
+        {
+          "id": "in-xlr-14",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 14"
+        },
+        {
+          "id": "in-xlr-15",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 15"
+        },
+        {
+          "id": "in-xlr-16",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 16"
+        },
+        {
+          "id": "in-xlr-17",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 17"
+        },
+        {
+          "id": "in-xlr-18",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 18"
+        },
+        {
+          "id": "in-xlr-19",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 19"
+        },
+        {
+          "id": "in-xlr-20",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 20"
+        },
+        {
+          "id": "in-xlr-21",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 21"
+        },
+        {
+          "id": "in-xlr-22",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 22"
+        },
+        {
+          "id": "in-xlr-23",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 23"
+        },
+        {
+          "id": "in-xlr-24",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 24"
+        },
+        {
+          "id": "in-xlr-25",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 25"
+        },
+        {
+          "id": "in-xlr-26",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 26"
+        },
+        {
+          "id": "in-xlr-27",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 27"
+        },
+        {
+          "id": "in-xlr-28",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 28"
+        },
+        {
+          "id": "in-xlr-29",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 29"
+        },
+        {
+          "id": "in-xlr-30",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 30"
+        },
+        {
+          "id": "in-xlr-31",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 31"
+        },
+        {
+          "id": "in-xlr-32",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 32"
+        },
+        {
+          "id": "out-xlr-1",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "out-xlr-2",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "out-xlr-3",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 3"
+        },
+        {
+          "id": "out-xlr-4",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 4"
+        },
+        {
+          "id": "out-xlr-5",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 5"
+        },
+        {
+          "id": "out-xlr-6",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 6"
+        },
+        {
+          "id": "out-usb-1",
+          "dir": "out",
+          "type": "usb",
+          "req": false,
+          "label": "USB"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "interface-8",
+      "name": "Interface de áudio 8 canais",
+      "cat": "Áudio",
+      "price": 280,
+      "roles": [],
+      "desc": "Digitaliza até 8 microfones e entrega tudo num cabo USB. Não mixa: quem ajusta o volume é o software.",
+      "img": "audio/interface-audio",
+      "icon": "iface",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "in-xlr-2",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "in-xlr-3",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 3"
+        },
+        {
+          "id": "in-xlr-4",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 4"
+        },
+        {
+          "id": "in-xlr-5",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 5"
+        },
+        {
+          "id": "in-xlr-6",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 6"
+        },
+        {
+          "id": "in-xlr-7",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 7"
+        },
+        {
+          "id": "in-xlr-8",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 8"
+        },
+        {
+          "id": "out-usb-1",
+          "dir": "out",
+          "type": "usb",
+          "req": false,
+          "label": "USB"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "caixa-ativa",
+      "name": "Caixa ativa",
+      "cat": "Áudio",
+      "price": 260,
+      "roles": [
+        "pa-speaker"
+      ],
+      "desc": "Caixa com amplificador embutido: recebe linha XLR e toca. Para o PA do evento e para a plateia ouvir.",
+      "img": "audio/caixa-ativa",
+      "icon": "speaker",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "subwoofer",
+      "name": "Subwoofer ativo",
+      "cat": "Áudio",
+      "price": 300,
+      "roles": [
+        "pa-speaker"
+      ],
+      "desc": "Reforça os graves da banda e da trilha. Sem ele, o som fica fino e sem impacto no PA.",
+      "img": "audio/subwoofer",
+      "icon": "speaker",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "monitor-palco",
+      "name": "Monitor de palco",
+      "cat": "Áudio",
+      "price": 130,
+      "roles": [
+        "stage-monitor"
+      ],
+      "desc": "Caixa virada para o artista, para ele ouvir a própria voz e a banda. Recebe uma saída auxiliar da mesa.",
+      "img": "audio/monitor-palco",
+      "icon": "speaker",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "sistema-in-ear",
+      "name": "Transmissor in-ear",
+      "cat": "Áudio",
+      "price": 350,
+      "roles": [
+        "iem-tx"
+      ],
+      "desc": "Manda o retorno sem fio para um receptor de ouvido por artista. Para vários artistas, use um transmissor por pessoa.",
+      "img": "audio/sistema-in-ear",
+      "icon": "iface",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR"
+        },
+        {
+          "id": "out-rf-1",
+          "dir": "out",
+          "type": "rf",
+          "req": false,
+          "label": "RF"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "receptor-iem",
+      "name": "Receptor in-ear",
+      "cat": "Áudio",
+      "price": 180,
+      "roles": [
+        "headphone"
+      ],
+      "desc": "Recebe o retorno do transmissor in-ear e toca no ouvido do artista. Precisa de pilha e de estar pareado.",
+      "img": "sem-fio/monitor-retorno-iem",
+      "icon": "mic",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-rf-1",
+          "dir": "in",
+          "type": "rf",
+          "req": false,
+          "label": "RF"
+        },
+        {
+          "id": "in-pilha-1",
+          "dir": "in",
+          "type": "pilha",
+          "req": true,
+          "label": "Pilha"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "workstation",
+      "name": "Workstation de produção",
+      "cat": "Computadores",
+      "price": 650,
+      "roles": [
+        "mixer",
+        "playback"
+      ],
+      "desc": "Computador parrudo para vMix/OBS com 3 slots PCIe e 4 USB. Aguenta várias capturas e gravação ao mesmo tempo.",
+      "img": "computadores/computador",
+      "icon": "pc",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-pcie-1",
+          "dir": "in",
+          "type": "pcie",
+          "req": false,
+          "label": "PCIe 1"
+        },
+        {
+          "id": "in-pcie-2",
+          "dir": "in",
+          "type": "pcie",
+          "req": false,
+          "label": "PCIe 2"
+        },
+        {
+          "id": "in-pcie-3",
+          "dir": "in",
+          "type": "pcie",
+          "req": false,
+          "label": "PCIe 3"
+        },
+        {
+          "id": "in-usb-1",
+          "dir": "in",
+          "type": "usb",
+          "req": false,
+          "label": "USB 1"
+        },
+        {
+          "id": "in-usb-2",
+          "dir": "in",
+          "type": "usb",
+          "req": false,
+          "label": "USB 2"
+        },
+        {
+          "id": "in-usb-3",
+          "dir": "in",
+          "type": "usb",
+          "req": false,
+          "label": "USB 3"
+        },
+        {
+          "id": "in-usb-4",
+          "dir": "in",
+          "type": "usb",
+          "req": false,
+          "label": "USB 4"
+        },
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 1"
+        },
+        {
+          "id": "out-hdmi-2",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 2"
+        },
+        {
+          "id": "out-rj45-1",
+          "dir": "out",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "notebook-producao",
+      "name": "Notebook de produção",
+      "cat": "Computadores",
+      "price": 420,
+      "roles": [
+        "mixer",
+        "playback"
+      ],
+      "desc": "Notebook com USB, HDMI e rede para produções menores. Cuidado com o calor e a bateria em evento longo.",
+      "img": "computadores/notebook",
+      "icon": "laptop",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-usb-1",
+          "dir": "in",
+          "type": "usb",
+          "req": false,
+          "label": "USB 1"
+        },
+        {
+          "id": "in-usb-2",
+          "dir": "in",
+          "type": "usb",
+          "req": false,
+          "label": "USB 2"
+        },
+        {
+          "id": "in-usb-3",
+          "dir": "in",
+          "type": "usb",
+          "req": false,
+          "label": "USB 3"
+        },
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "out-rj45-1",
+          "dir": "out",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "encoder-hdmi",
+      "name": "Encoder HDMI",
+      "cat": "Computadores",
+      "price": 300,
+      "roles": [
+        "encoder"
+      ],
+      "desc": "Recebe o programa em HDMI e transmite pela rede sem depender do computador de corte. Se o corte reiniciar, a live continua.",
+      "img": "hdmi/encoder-streaming",
+      "icon": "conv",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-hdmi-1",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "out-rj45-1",
+          "dir": "out",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "encoder-sdi",
+      "name": "Encoder SDI",
+      "cat": "Computadores",
+      "price": 350,
+      "roles": [
+        "encoder"
+      ],
+      "desc": "Versão SDI do encoder, para quem já trabalha com mesa de corte broadcast. Entra na rede e vai para a internet.",
+      "img": "hdmi/encoder-streaming",
+      "icon": "conv",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-sdi-1",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI"
+        },
+        {
+          "id": "out-rj45-1",
+          "dir": "out",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "modem-4g",
+      "name": "Modem 4G alternativo",
+      "cat": "Computadores",
+      "price": 180,
+      "roles": [
+        "internet"
+      ],
+      "desc": "Link de internet alternativo por 4G. O motor trata cada fonte de internet como caminho válido; redundância automática ainda não é simulada.",
+      "img": "rede/roteador",
+      "icon": "router",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-rj45-1",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "switch-rede",
+      "name": "Switch de rede 8 portas",
+      "cat": "Rede",
+      "price": 120,
+      "roles": [],
+      "desc": "Recebe até 4 equipamentos de rede e entrega um único uplink para o ponto do local. É assim que o motor representa um switch.",
+      "img": "rede/ponto-de-rede",
+      "icon": "router",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-rj45-1",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 1"
+        },
+        {
+          "id": "in-rj45-2",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 2"
+        },
+        {
+          "id": "in-rj45-3",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 3"
+        },
+        {
+          "id": "in-rj45-4",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 4"
+        },
+        {
+          "id": "out-rj45-1",
+          "dir": "out",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "pedestal",
+      "name": "Pedestal de estúdio",
+      "cat": "Suporte e equipe",
+      "price": 140,
+      "roles": [
+        "tripod"
+      ],
+      "desc": "Pedestal pesado para câmera de estúdio, com movimento suave de pan e tilt. Conta como tripé para uma câmera.",
+      "img": "tv/pedestal-estudio",
+      "icon": "tripod",
+      "fixed": false,
+      "ports": [],
+      "iconOk": true
+    },
+    {
+      "id": "monope",
+      "name": "Monopé",
+      "cat": "Suporte e equipe",
+      "price": 35,
+      "roles": [
+        "tripod"
+      ],
+      "desc": "Apoio de uma perna só: ocupa pouco espaço e é rápido de reposicionar, mas não fica sozinho em pé.",
+      "img": "video/tripe-profissional",
+      "icon": "tripod",
+      "fixed": false,
+      "ports": [],
+      "iconOk": true
+    },
+    {
+      "id": "gimbal",
+      "name": "Gimbal",
+      "cat": "Suporte e equipe",
+      "price": 90,
+      "roles": [
+        "tripod"
+      ],
+      "desc": "Estabiliza a câmera em movimento. Serve para cobertura andando, mas cansa o operador em evento longo.",
+      "img": "video/rig-camera",
+      "icon": "tripod",
+      "fixed": false,
+      "ports": [],
+      "iconOk": true
+    },
+    {
+      "id": "operador-replay",
+      "name": "Operador de replay (diária)",
+      "cat": "Suporte e equipe",
+      "price": 500,
+      "roles": [
+        "operator-replay"
+      ],
+      "desc": "Escolhe e executa os replays durante o jogo. Sem essa pessoa, o servidor de replay fica parado.",
+      "img": "equipe/operador",
+      "icon": "person",
+      "fixed": false,
+      "ports": [],
+      "iconOk": true
+    },
+    {
+      "id": "operador-gc",
+      "name": "Operador de GC (diária)",
+      "cat": "Suporte e equipe",
+      "price": 450,
+      "roles": [
+        "operator-gc"
+      ],
+      "desc": "Digita nomes, cargos e placares no gerador de caracteres. Um erro de digitação vai ao ar na hora.",
+      "img": "equipe/operador",
+      "icon": "person",
+      "fixed": false,
+      "ports": [],
+      "iconOk": true
+    },
+    {
+      "id": "tecnico-video",
+      "name": "Técnico de vídeo (diária)",
+      "cat": "Suporte e equipe",
+      "price": 450,
+      "roles": [
+        "video-tech"
+      ],
+      "desc": "Cuida de conversores, cabos, energia e monitoração. É quem resolve o problema antes de virar tela preta.",
+      "img": "equipe/operador",
+      "icon": "person",
+      "fixed": false,
+      "ports": [],
+      "iconOk": true
+    },
+    {
+      "id": "coordenador",
+      "name": "Coordenador técnico (diária)",
+      "cat": "Suporte e equipe",
+      "price": 700,
+      "roles": [
+        "coordinator"
+      ],
+      "desc": "Comanda a equipe e fala com o cliente. Em produção grande, alguém precisa tomar decisão sem parar o evento.",
+      "img": "equipe/operador",
+      "icon": "person",
+      "fixed": false,
+      "ports": [],
+      "iconOk": true
+    },
+    {
+      "id": "local-tomada",
+      "name": "Tomada do local",
+      "cat": "Local",
+      "price": 0,
+      "roles": [],
+      "desc": "O local libera só 3 tomadas perto da house mix.",
+      "img": "energia/tomada-parede",
+      "icon": "outlet",
+      "fixed": true,
+      "ports": [
+        {
+          "id": "out-ac-1",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 1"
+        },
+        {
+          "id": "out-ac-2",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 2"
+        },
+        {
+          "id": "out-ac-3",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 3"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "local-tomada-palco",
+      "name": "Tomadas do palco",
+      "cat": "Local",
+      "price": 0,
+      "roles": [],
+      "desc": "Tomadas na frente do palco. Equipamento longe da house mix pega energia aqui, sem puxar extensão de 25 m.",
+      "img": "energia/tomada-parede",
+      "icon": "outlet",
+      "fixed": true,
+      "ports": [
+        {
+          "id": "out-ac-1",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 1"
+        },
+        {
+          "id": "out-ac-2",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 2"
+        },
+        {
+          "id": "out-ac-3",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 3"
+        },
+        {
+          "id": "out-ac-4",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 4"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "local-internet",
+      "name": "Internet do local",
+      "cat": "Local",
+      "price": 0,
+      "roles": [
+        "internet"
+      ],
+      "desc": "Ponto de rede cabeada do local. A transmissão sai por aqui.",
+      "img": "rede/ponto-de-rede",
+      "icon": "globe",
+      "fixed": true,
+      "ports": [
+        {
+          "id": "in-rj45-1",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "local-mesa-pa",
+      "name": "Mesa de som do PA (técnico da igreja)",
+      "cat": "Local",
+      "price": 0,
+      "roles": [
+        "mic",
+        "pa-feed"
+      ],
+      "desc": "Operada pelo técnico de som da igreja, que já microfonou banda e pastor. Peça uma mixagem numa saída auxiliar (XLR) em vez de microfonar tudo de novo.",
+      "img": "audio/mesa-digital-16ch",
+      "icon": "mixer",
+      "fixed": true,
+      "ports": [
+        {
+          "id": "out-xlr-1",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "out-xlr-2",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "local-telao",
+      "name": "Telão da igreja",
+      "cat": "Local",
+      "price": 0,
+      "roles": [
+        "screen"
+      ],
+      "desc": "Projetor/TV do local, com entrada HDMI. Mostra o que chegar nela: o programa do corte ou as letras da projeção, conforme o briefing.",
+      "img": "hdmi/monitor-hdmi-4k",
+      "icon": "monitor",
+      "fixed": true,
+      "ports": [
+        {
+          "id": "in-hdmi-1",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        }
+      ],
+      "iconOk": true
+    }
+  ],
+  "phases": [
+    {
+      "id": "f1-forum",
+      "title": "Fase 1 · Fórum com palestra",
+      "client": "Associação Comercial da cidade",
+      "minLevel": 1,
+      "budget": 4000,
+      "summary": "Evento de 3 horas num auditório, transmitido ao vivo pela internet. Você monta toda a produção do zero.",
+      "reqCount": 12,
+      "referenceCost": 3069,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "cams",
+          "label": "3 câmeras chegando no ar",
+          "type": "reach",
+          "hint": "Câmera → (conversor) → captura ou mesa de corte → computador → internet."
+        },
+        {
+          "id": "mixer",
+          "label": "Corte num computador ou mesa de corte",
+          "type": "reach",
+          "hint": "Alguém precisa juntar as fontes e mandar para a internet."
+        },
+        {
+          "id": "slides",
+          "label": "Slides do palestrante no ar",
+          "type": "reach",
+          "hint": "Saída HDMI do notebook precisa entrar numa captura ou na mesa de corte."
+        },
+        {
+          "id": "playback",
+          "label": "Cartela e vídeos rodando",
+          "type": "reach",
+          "hint": "Um computador ou notebook no fluxo roda os vídeos."
+        },
+        {
+          "id": "mic-sf",
+          "label": "Microfone sem fio do apresentador no ar",
+          "type": "reach",
+          "hint": "Microfone sem fio precisa de pilhas, receptor e uma entrada XLR."
+        },
+        {
+          "id": "mics",
+          "label": "3 microfones no ar (2 vozes + ambiente)",
+          "type": "reach",
+          "hint": "Apresentador + palestrante + ambiente = 3 microfones chegando no ar."
+        },
+        {
+          "id": "amb",
+          "label": "Áudio ambiente no ar",
+          "type": "reach",
+          "hint": "Microfone condensador apontado para a plateia."
+        },
+        {
+          "id": "mv",
+          "label": "Multiview para o operador",
+          "type": "monitor",
+          "hint": "Ligue um monitor na saída do computador ou da mesa de corte."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "Confira energia, pilhas e lentes."
+        },
+        {
+          "id": "tripe",
+          "label": "Um tripé por câmera",
+          "type": "perRole",
+          "hint": "Adicione tripés do catálogo."
+        },
+        {
+          "id": "op",
+          "label": "Operador contratado",
+          "type": "count",
+          "hint": "Alguém precisa operar no dia."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "Some equipamentos, cabos e equipe e tire o que sobra."
+        }
+      ]
+    },
+    {
+      "id": "f2-podcast",
+      "title": "Fase 2 · Podcast com 2 câmeras",
+      "client": "Canal de entrevistas (podcast semanal)",
+      "minLevel": 2,
+      "budget": 2700,
+      "summary": "Gravação e live de 1h30 num estúdio pequeno. Dois apresentadores e um convidado conversam sentados à mesa, e o episódio vai ao vivo para a internet enquanto grava.",
+      "reqCount": 10,
+      "referenceCost": 2318,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "cams",
+          "label": "2 câmeras chegando no ar",
+          "type": "reach",
+          "hint": "Estúdio pequeno: câmera → cabo HDMI → mesa de corte ou captura → internet."
+        },
+        {
+          "id": "mixer",
+          "label": "Corte num computador ou mesa de corte",
+          "type": "reach",
+          "hint": "Alguém precisa juntar as câmeras e mandar o programa para a internet."
+        },
+        {
+          "id": "playback",
+          "label": "Vinheta e cartela rodando",
+          "type": "reach",
+          "hint": "A vinheta sai de um computador. Se o corte for numa mesa de hardware, ela não roda vídeo sozinha."
+        },
+        {
+          "id": "mics",
+          "label": "3 microfones no ar",
+          "type": "reach",
+          "hint": "Um microfone por pessoa. Eles entram numa mesa de som, e a mesa manda o áudio para o corte."
+        },
+        {
+          "id": "fones",
+          "label": "Retorno nos 3 fones",
+          "type": "fed",
+          "hint": "Fone não liga direto no microfone. A mesa de som tem uma saída que pode ir para um amplificador de fones."
+        },
+        {
+          "id": "mv",
+          "label": "Multiview para o operador",
+          "type": "monitor",
+          "hint": "Ligue um monitor na saída do computador ou da mesa de corte."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "Conte quantos equipamentos pedem energia. São só 3 tomadas na parede."
+        },
+        {
+          "id": "tripe",
+          "label": "Um tripé por câmera",
+          "type": "perRole",
+          "hint": "Adicione tripés do catálogo."
+        },
+        {
+          "id": "op",
+          "label": "Operador contratado",
+          "type": "count",
+          "hint": "Alguém precisa operar o corte no dia."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "A verba é menor que a do fórum. Escolha o caminho de corte mais barato que ainda cumpra tudo."
+        }
+      ]
+    },
+    {
+      "id": "f3-culto",
+      "title": "Fase 3 · Culto com banda",
+      "client": "Igreja Batista do bairro (equipe de mídia)",
+      "minLevel": 3,
+      "budget": 3000,
+      "summary": "Culto de domingo à noite, 2 horas, com banda ao vivo. A igreja quer transmitir pela internet e mostrar o mesmo programa no telão do templo.",
+      "reqCount": 12,
+      "referenceCost": 2556,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "cams",
+          "label": "3 câmeras chegando no ar",
+          "type": "reach",
+          "hint": "Palco e púlpito ficam longe da house mix. Que tipo de cabo aguenta essa distância?"
+        },
+        {
+          "id": "sdi",
+          "label": "Câmeras longe chegando por SDI",
+          "type": "via",
+          "hint": "HDMI não aguenta 25 m: a imagem falha bem antes disso. SDI aguenta. Use câmera com saída SDI ou um conversor HDMI → SDI ao lado da câmera, e leve o cabo SDI até a house mix."
+        },
+        {
+          "id": "mixer",
+          "label": "Corte num computador ou mesa de corte",
+          "type": "reach",
+          "hint": "Conte quantas saídas de vídeo o corte precisa: uma para o multiview e outra para o telão."
+        },
+        {
+          "id": "playback",
+          "label": "Letras e avisos rodando",
+          "type": "reach",
+          "hint": "Letras e avisos saem de um computador. Se o corte já é um computador, ele pode rodar isso também."
+        },
+        {
+          "id": "pa",
+          "label": "Áudio da mesa do PA no ar",
+          "type": "reach",
+          "hint": "A mesa do PA já está na bancada. A saída auxiliar dela é XLR: onde o corte recebe XLR?"
+        },
+        {
+          "id": "amb",
+          "label": "Congregação (ambiente) no ar",
+          "type": "reach",
+          "hint": "Microfone condensador apontado para a congregação. Ele entra junto com a mesa do PA no mesmo caminho de áudio."
+        },
+        {
+          "id": "telao",
+          "label": "Programa no telão",
+          "type": "monitor",
+          "hint": "O telão mostra o corte, não uma câmera solta. Ligue uma saída do corte na entrada HDMI dele."
+        },
+        {
+          "id": "mv",
+          "label": "Multiview para o operador",
+          "type": "monitor",
+          "hint": "Ligue um monitor numa saída do computador ou da mesa de corte."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "A mesa do PA e o telão são da igreja. Conte só o que você trouxe e precisa de tomada."
+        },
+        {
+          "id": "tripe",
+          "label": "Um tripé por câmera",
+          "type": "perRole",
+          "hint": "Adicione tripés do catálogo."
+        },
+        {
+          "id": "op",
+          "label": "Operador contratado",
+          "type": "count",
+          "hint": "Alguém precisa operar o corte no dia."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "Você não precisa pagar microfones para a banda: a mesa do PA já entrega tudo."
+        }
+      ]
+    },
+    {
+      "id": "f4-culto-completo",
+      "title": "Fase 4 · Culto com estrutura completa",
+      "client": "Igreja Batista do bairro (a própria equipe de mídia)",
+      "minLevel": 4,
+      "budget": 4750,
+      "summary": "A igreja montou a própria equipe de mídia e quer a estrutura completa: corte num computador, transmissão num computador separado, 4 câmeras, mesa de som própria, projeção de letras no telão e TVs de retorno no palco. Culto de domingo à noite, 2 horas.",
+      "reqCount": 17,
+      "referenceCost": 4137,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "cams",
+          "label": "4 câmeras chegando no ar",
+          "type": "reach",
+          "hint": "Quantas entradas de vídeo o computador de corte precisa só para as câmeras? Uma placa com 4 entradas resolve."
+        },
+        {
+          "id": "sdi",
+          "label": "Câmeras longe chegando por SDI",
+          "type": "via",
+          "hint": "Todas as câmeras estão a mais de 25 m da house mix. Leve cabo SDI até lá: câmera com saída SDI ou conversor HDMI → SDI ao lado dela."
+        },
+        {
+          "id": "encoder",
+          "label": "Programa indo para a internet pelo encoder",
+          "type": "through",
+          "hint": "O encoder não tem entrada HDMI: ele recebe vídeo por uma captura (placa ou USB). E o cabo de rede do corte não vai na internet, senão o encoder não serve para nada."
+        },
+        {
+          "id": "proj",
+          "label": "Letras da projeção na live",
+          "type": "reach",
+          "hint": "O computador de projeção é mais uma fonte de vídeo: a saída HDMI dele precisa entrar numa captura do computador de corte."
+        },
+        {
+          "id": "telao",
+          "label": "Letras no telão",
+          "type": "shows",
+          "hint": "Nesta igreja o telão mostra a projeção, não o programa. Ligue o telão numa saída que venha do computador de projeção."
+        },
+        {
+          "id": "tv-letras",
+          "label": "TV de retorno com as letras",
+          "type": "shows",
+          "hint": "Se a TV estiver no corte, ela mostra o programa, e o pastor vê câmera em vez da letra. A imagem da projeção vai para 3 lugares: telão, TV e corte. Cada saída liga num lugar só; quando faltam saídas, distribua."
+        },
+        {
+          "id": "tv-pgm",
+          "label": "TV de retorno com o programa",
+          "type": "shows",
+          "hint": "O programa do corte já tem destino: o encoder. Conte as saídas de vídeo do computador de corte e veja se sobra uma para a TV, ou se o mesmo truque da projeção resolve."
+        },
+        {
+          "id": "mv",
+          "label": "Multiview para o operador",
+          "type": "monitor",
+          "hint": "O monitor do operador liga direto numa saída do computador de corte, sem nada no meio."
+        },
+        {
+          "id": "mesa",
+          "label": "Mesa de som da igreja no ar",
+          "type": "reach",
+          "hint": "A mixagem da live é feita numa mesa de som: ela junta os microfones e ajusta o volume de cada um antes de o áudio chegar no corte. Uma interface de áudio só digitaliza os canais, não mistura."
+        },
+        {
+          "id": "mic-sf",
+          "label": "Microfone sem fio do pastor no ar",
+          "type": "reach",
+          "hint": "Sem fio = transmissor com pilhas + receptor na tomada. O receptor entrega XLR para a mesa de som."
+        },
+        {
+          "id": "mic-fio",
+          "label": "2 vozes com microfone com fio no ar",
+          "type": "reach",
+          "hint": "Microfones com fio entram em canais da mesa de som. Como a mixagem da mesa chega no computador de corte?"
+        },
+        {
+          "id": "amb",
+          "label": "Congregação (ambiente) no ar",
+          "type": "reach",
+          "hint": "Microfone condensador apontado para a congregação, em mais um canal da mesa."
+        },
+        {
+          "id": "pedestal",
+          "label": "Um pedestal por microfone com fio",
+          "type": "perRole",
+          "hint": "Quem canta e toca precisa das mãos livres: tripé de microfone para cada microfone com fio."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "Conte separado o que fica na house mix (computadores, monitor, distribuidores, mesa, receptor) e o que fica no palco (câmeras, TVs). Cada grupo usa as suas tomadas: quantas réguas cada lado pede?"
+        },
+        {
+          "id": "tripe",
+          "label": "Um tripé por câmera",
+          "type": "perRole",
+          "hint": "Adicione tripés de vídeo do catálogo."
+        },
+        {
+          "id": "op",
+          "label": "Operador contratado",
+          "type": "count",
+          "hint": "Alguém precisa operar o corte no dia."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "Captura não precisa ser placa cara: para uma fonte HDMI só, uma captura USB simples resolve."
+        }
+      ]
+    },
+    {
+      "id": "f5-show",
+      "title": "Fase 5 · Show com câmeras longe da house mix",
+      "client": "Produtora do festival (palco principal)",
+      "minLevel": 5,
+      "budget": 5000,
+      "summary": "Show de 3 horas num palco aberto, com 4 câmeras espalhadas e o áudio da banda vindo da mesa do PA. A house mix fica a 30 m do palco e o programa precisa ir para a internet e para duas TVs de retorno.",
+      "reqCount": 14,
+      "referenceCost": 4356,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "cams",
+          "label": "4 câmeras chegando no ar",
+          "type": "reach",
+          "hint": "Uma placa de captura com 4 entradas SDI resolve as 4 câmeras num computador de corte."
+        },
+        {
+          "id": "cine",
+          "label": "Câmera cinematográfica no show",
+          "type": "reach",
+          "hint": "Use a câmera de cinema para o plano de detalhe do palco; ela tem duas saídas SDI."
+        },
+        {
+          "id": "sdi",
+          "label": "3 câmeras longe chegando por SDI",
+          "type": "via",
+          "hint": "Câmera com saída SDI direto na captura, ou câmera HDMI + conversor HDMI → SDI ao lado dela."
+        },
+        {
+          "id": "mixer",
+          "label": "Corte no computador ou mesa",
+          "type": "reach",
+          "hint": "O corte junta as câmeras e manda o programa para a internet."
+        },
+        {
+          "id": "pa",
+          "label": "Áudio da mesa do PA no ar",
+          "type": "reach",
+          "hint": "A mesa do PA já está na bancada. Leve a saída auxiliar XLR dela para a sua mesa ou interface."
+        },
+        {
+          "id": "amb",
+          "label": "Público (ambiente) no ar",
+          "type": "reach",
+          "hint": "Microfone condensador apontado para a plateia, entrando na sua mesa de som."
+        },
+        {
+          "id": "retorno",
+          "label": "Retorno para 2 vocalistas",
+          "type": "fed",
+          "hint": "A saída auxiliar da mesa vai para um amplificador de fones ou transmissor in-ear. Fone não liga direto no microfone."
+        },
+        {
+          "id": "tv",
+          "label": "2 TVs de retorno mostrando o programa",
+          "type": "shows",
+          "hint": "O corte tem uma saída só para as duas TVs? Distribua o programa com um distribuidor HDMI."
+        },
+        {
+          "id": "mv",
+          "label": "Multiview para o operador",
+          "type": "monitor",
+          "hint": "Ligue um monitor numa saída do computador ou da mesa de corte."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "Separe a energia da house mix da energia do palco. Cada lado tem um número limitado de tomadas."
+        },
+        {
+          "id": "tripe",
+          "label": "Um tripé por câmera",
+          "type": "perRole",
+          "hint": "Adicione tripés, pedestais ou monopés do catálogo."
+        },
+        {
+          "id": "op",
+          "label": "Operador de corte contratado",
+          "type": "count",
+          "hint": "Alguém precisa operar o corte durante o show."
+        },
+        {
+          "id": "coord",
+          "label": "Coordenador técnico no show",
+          "type": "count",
+          "hint": "Com palco, house mix e energia separada, alguém precisa coordenar a equipe e falar com o cliente."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "A mesa do PA e o microfone ambiente são mais baratos que microfonear a banda inteira."
+        }
+      ]
+    },
+    {
+      "id": "f6-futsal",
+      "title": "Fase 6 · Final de futsal no ginásio",
+      "client": "Liga regional de futsal",
+      "minLevel": 6,
+      "budget": 6000,
+      "summary": "Final do campeonato regional de futsal, transmitida ao vivo para a internet. São 3 câmeras, narração, som da torcida e replay do lance. O ginásio tem internet cabeada perto da mesa de arbitragem e tomadas nas laterais.",
+      "reqCount": 14,
+      "referenceCost": 4751,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "cams",
+          "label": "3 câmeras chegando no ar",
+          "type": "reach",
+          "hint": "Plano geral, acompanhamento e câmera do gol: três fontes de vídeo no corte."
+        },
+        {
+          "id": "sdi",
+          "label": "2 câmeras longe chegando por SDI",
+          "type": "via",
+          "hint": "As câmeras do outro lado da quadra precisam de SDI. Câmera HDMI + conversor também resolve."
+        },
+        {
+          "id": "mixer",
+          "label": "Corte no computador ou mesa",
+          "type": "reach",
+          "hint": "O corte recebe as câmeras e o replay e manda o programa para a internet."
+        },
+        {
+          "id": "narra",
+          "label": "Narração no ar",
+          "type": "reach",
+          "hint": "Microfone sem fio + pilha + receptor + entrada XLR na mesa."
+        },
+        {
+          "id": "torcida",
+          "label": "Som da torcida no ar",
+          "type": "reach",
+          "hint": "Um microfone ambiente apontado para a arquibancada."
+        },
+        {
+          "id": "replay",
+          "label": "Replay chegando no ar",
+          "type": "reach",
+          "hint": "O servidor de replay precisa estar ligado e com a saída SDI/HDMI entrando no corte."
+        },
+        {
+          "id": "replay-in",
+          "label": "Replay recebendo sinal de câmera",
+          "type": "shows",
+          "hint": "Não basta ter replay na bancada: pelo menos uma câmera precisa entrar nele para gravar o lance."
+        },
+        {
+          "id": "mv",
+          "label": "Multiview para o operador",
+          "type": "monitor",
+          "hint": "Ligue um monitor numa saída do corte."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "Conte as tomadas da house mix e da lateral da quadra separadamente."
+        },
+        {
+          "id": "tripe",
+          "label": "Um tripé por câmera",
+          "type": "perRole",
+          "hint": "Adicione tripés ou pedestais para as 3 câmeras."
+        },
+        {
+          "id": "op",
+          "label": "Operador de corte contratado",
+          "type": "count",
+          "hint": "Alguém precisa cortar o jogo no dia."
+        },
+        {
+          "id": "replay-op",
+          "label": "Operador de replay contratado",
+          "type": "count",
+          "hint": "O servidor de replay precisa de alguém escolhendo e executando o lance."
+        },
+        {
+          "id": "crew",
+          "label": "2 cinegrafistas para as câmeras",
+          "type": "count",
+          "hint": "Com 3 câmeras e uma casa cheia, duas pessoas acompanhando a ação fazem diferença."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "Replay e equipe pesam no orçamento. Corte os equipamentos que não entram no checklist."
+        }
+      ]
+    },
+    {
+      "id": "f7-webinar",
+      "title": "Fase 7 · Webinar corporativo",
+      "client": "Empresa de tecnologia (área de RH)",
+      "minLevel": 7,
+      "budget": 2000,
+      "summary": "Webinar de 1 hora para 300 funcionários, transmitido pela internet. Uma apresentadora fala ao microfone, um notebook passa os slides e uma câmera mostra o estúdio. Produção pequena, verba apertada e nenhum espaço para equipamento sobrando.",
+      "reqCount": 10,
+      "referenceCost": 1533,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "cam",
+          "label": "Câmera chegando no ar",
+          "type": "reach",
+          "hint": "Uma câmera HDMI já basta para o estúdio."
+        },
+        {
+          "id": "slides",
+          "label": "Slides do notebook no ar",
+          "type": "reach",
+          "hint": "Ligue a saída HDMI do notebook numa entrada da mesa de corte."
+        },
+        {
+          "id": "slides-corte",
+          "label": "Slides passando pelo corte",
+          "type": "through",
+          "hint": "O notebook não pode ir direto na internet: os slides precisam passar pela mesa de corte."
+        },
+        {
+          "id": "mic",
+          "label": "Microfone da apresentadora no ar",
+          "type": "reach",
+          "hint": "O headset tem saída XLR: entra direto na mesa de corte."
+        },
+        {
+          "id": "mixer",
+          "label": "Corte e transmissão funcionando",
+          "type": "reach",
+          "hint": "A mesa de corte precisa estar ligada e com o cabo de rede indo para a internet."
+        },
+        {
+          "id": "mv",
+          "label": "Monitor para o operador",
+          "type": "monitor",
+          "hint": "Ligue um monitor na saída HDMI da mesa de corte."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "São 4 equipamentos na tomada e só 3 tomadas: uma régua resolve."
+        },
+        {
+          "id": "tripe",
+          "label": "Tripé para a câmera",
+          "type": "perRole",
+          "hint": "Câmera na mão por 1 hora cansa e treme. Use um tripé."
+        },
+        {
+          "id": "op",
+          "label": "Operador contratado",
+          "type": "count",
+          "hint": "Alguém precisa operar o corte e acompanhar o chat."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "Não precisa de computador de corte nem de placa de captura: a mesa HDMI resolve."
+        }
+      ]
+    },
+    {
+      "id": "f8-camara",
+      "title": "Fase 8 · Sessão da Câmara Municipal",
+      "client": "Câmara Municipal",
+      "minLevel": 8,
+      "budget": 3800,
+      "summary": "Sessão ordinária de 3 horas, transmitida ao vivo pelo site da Câmara. Duas câmeras cobrem a mesa e o plenário, quatro microfones captam os vereadores e o presidente, e a sessão precisa ficar gravada para a ata.",
+      "reqCount": 12,
+      "referenceCost": 2727,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "cams",
+          "label": "2 câmeras chegando no ar",
+          "type": "reach",
+          "hint": "Uma câmera aberta no plenário e outra na mesa. As duas precisam entrar no corte."
+        },
+        {
+          "id": "ptz",
+          "label": "Câmera PTZ cobrindo o plenário",
+          "type": "reach",
+          "hint": "Uma PTZ permite reposicionar o enquadramento sem trocar a câmera de lugar."
+        },
+        {
+          "id": "mics",
+          "label": "4 microfones no ar",
+          "type": "reach",
+          "hint": "Três microfones de mesa e um de púlpito, cada um num canal da mesa de som."
+        },
+        {
+          "id": "podium",
+          "label": "Microfone de púlpito no ar",
+          "type": "reach",
+          "hint": "O presidente fala no púlpito. Use um microfone de púlpito, não um lapela."
+        },
+        {
+          "id": "audio",
+          "label": "Mesa de som da Câmara no ar",
+          "type": "reach",
+          "hint": "A mesa junta os 4 microfones e manda a mixagem para o computador de corte por USB."
+        },
+        {
+          "id": "mixer",
+          "label": "Corte no computador ou mesa",
+          "type": "reach",
+          "hint": "O corte recebe as câmeras e o áudio e transmite pela internet."
+        },
+        {
+          "id": "rec",
+          "label": "Gravador recebendo o programa",
+          "type": "shows",
+          "hint": "Não basta ter gravador: ele precisa receber a saída do corte para gravar a sessão."
+        },
+        {
+          "id": "mv",
+          "label": "Monitor para o operador",
+          "type": "monitor",
+          "hint": "Ligue um monitor numa saída do corte."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "São 6 equipamentos na tomada e 3 tomadas na parede: uma régua resolve."
+        },
+        {
+          "id": "tripe",
+          "label": "Um tripé por câmera",
+          "type": "perRole",
+          "hint": "Adicione tripés para as 2 câmeras."
+        },
+        {
+          "id": "op",
+          "label": "Operador contratado",
+          "type": "count",
+          "hint": "Alguém precisa cortar e acompanhar a sessão."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "A mesa analógica de 8 canais já dá conta dos 4 microfones. Não precisa de mesa digital de 32."
+        }
+      ]
+    },
+    {
+      "id": "f9-telejornal",
+      "title": "Fase 9 · Telejornal ao vivo",
+      "client": "Emissora de TV local",
+      "minLevel": 9,
+      "budget": 6500,
+      "summary": "Telejornal diário de 1 hora, ao vivo. Três câmeras no estúdio, âncora e convidado com microfones, teleprompter, GC com o nome dos entrevistados e um servidor de playback para as matérias. O programa vai para a internet por um encoder separado do corte.",
+      "reqCount": 15,
+      "referenceCost": 6081,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "cams",
+          "label": "3 câmeras chegando no ar",
+          "type": "reach",
+          "hint": "Plano do âncora, close do convidado e plano de dois. Use uma captura com 3 entradas SDI."
+        },
+        {
+          "id": "broadcast",
+          "label": "Câmera broadcast no estúdio",
+          "type": "reach",
+          "hint": "A câmera de ombro tem duas saídas SDI e aguenta o estúdio; use uma delas no corte."
+        },
+        {
+          "id": "mics",
+          "label": "2 microfones no ar",
+          "type": "reach",
+          "hint": "Um microfone para o âncora e outro para o convidado, cada um num canal da mesa."
+        },
+        {
+          "id": "playback",
+          "label": "Servidor de playback no ar",
+          "type": "reach",
+          "hint": "A saída HDMI do servidor entra numa captura USB do computador de corte."
+        },
+        {
+          "id": "gc",
+          "label": "GC no ar",
+          "type": "reach",
+          "hint": "O gerador de caracteres é uma fonte de vídeo: HDMI dele para uma captura do corte."
+        },
+        {
+          "id": "encoder",
+          "label": "Programa indo pelo encoder separado",
+          "type": "through",
+          "hint": "O corte manda o programa para o encoder, e só o encoder vai para a internet. Nada de cabo de rede saindo do computador de corte."
+        },
+        {
+          "id": "prompter",
+          "label": "Teleprompter recebendo o corte",
+          "type": "shows",
+          "hint": "Não basta ter teleprompter: ele precisa receber uma saída do corte para mostrar o texto."
+        },
+        {
+          "id": "mv",
+          "label": "Monitor para o operador",
+          "type": "monitor",
+          "hint": "Ligue um monitor numa saída do corte."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "São 11 equipamentos na tomada. Use as 3 tomadas da parede e duas réguas, sem ligar régua em régua."
+        },
+        {
+          "id": "tripe",
+          "label": "Um tripé por câmera",
+          "type": "perRole",
+          "hint": "Adicione tripés para as 3 câmeras."
+        },
+        {
+          "id": "op",
+          "label": "Operador de corte contratado",
+          "type": "count",
+          "hint": "Alguém precisa cortar o telejornal no dia."
+        },
+        {
+          "id": "gc-op",
+          "label": "Operador de GC contratado",
+          "type": "count",
+          "hint": "O GC precisa de alguém digitando nomes e cargos durante o programa."
+        },
+        {
+          "id": "video-tech",
+          "label": "Técnico de vídeo na régie",
+          "type": "count",
+          "hint": "Com 3 câmeras, playback, GC e encoder, alguém precisa cuidar de cabos e monitoração."
+        },
+        {
+          "id": "crew",
+          "label": "2 cinegrafistas no estúdio",
+          "type": "count",
+          "hint": "Com 3 câmeras e convidado entrando ao vivo, duas pessoas operando evitam câmera parada."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "A mesa analógica de 8 canais resolve o áudio; o dinheiro extra vai para o encoder e o playback."
+        }
+      ]
+    },
+    {
+      "id": "f10-debate",
+      "title": "Fase 10 · Debate eleitoral",
+      "client": "Emissora de TV (coordenação de eleições)",
+      "minLevel": 10,
+      "budget": 7000,
+      "summary": "Debate eleitoral de 2 horas, ao vivo, com 4 candidatos no estúdio. Cada candidato tem microfone e retorno de fone, o programa vai para a internet por um encoder separado e uma TV de retorno mostra o que está no ar.",
+      "reqCount": 13,
+      "referenceCost": 5504,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "cams",
+          "label": "3 câmeras chegando no ar",
+          "type": "reach",
+          "hint": "Plano geral, câmera do mediador e câmera dos candidatos. Captura com 3 entradas SDI."
+        },
+        {
+          "id": "mics",
+          "label": "4 microfones no ar",
+          "type": "reach",
+          "hint": "Um microfone por candidato, cada um num canal da mesa de som."
+        },
+        {
+          "id": "retorno",
+          "label": "Retorno nos 4 fones",
+          "type": "fed",
+          "hint": "A saída auxiliar da mesa vai para um amplificador de fones. Um fone por candidato."
+        },
+        {
+          "id": "gc",
+          "label": "GC com nome e partido no ar",
+          "type": "reach",
+          "hint": "O gerador de caracteres é uma fonte HDMI que precisa entrar numa captura do corte."
+        },
+        {
+          "id": "tv",
+          "label": "TV de retorno mostrando o programa",
+          "type": "shows",
+          "hint": "Ligue a TV numa saída do corte ou num distribuidor que venha do corte."
+        },
+        {
+          "id": "encoder",
+          "label": "Programa indo pelo encoder separado",
+          "type": "through",
+          "hint": "O corte manda o programa para o encoder, e só o encoder vai para a internet. Sem caminho direto do corte para a rede."
+        },
+        {
+          "id": "mv",
+          "label": "Monitor para o operador",
+          "type": "monitor",
+          "hint": "Ligue um monitor numa saída do corte."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "Conte os equipamentos da régie: PC, 3 câmeras, mesa, amplificador, GC, distribuidor, TV, monitor e encoder. Duas réguas nas 3 tomadas."
+        },
+        {
+          "id": "tripe",
+          "label": "Um tripé por câmera",
+          "type": "perRole",
+          "hint": "Adicione tripés para as 3 câmeras."
+        },
+        {
+          "id": "op",
+          "label": "Operador de corte contratado",
+          "type": "count",
+          "hint": "Alguém precisa cortar o debate no dia."
+        },
+        {
+          "id": "gc-op",
+          "label": "Operador de GC contratado",
+          "type": "count",
+          "hint": "Nome e partido de cada candidato precisam ser digitados ao vivo no GC."
+        },
+        {
+          "id": "audio",
+          "label": "Técnico de áudio contratado",
+          "type": "count",
+          "hint": "Quatro microfones e quatro retornos ao vivo pedem alguém dedicado ao áudio."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "A mesa analógica de 8 canais cobre os 4 microfones. O dinheiro extra vai para o encoder e a equipe."
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "ok": true,
+    "pass": 95,
+    "fail": 0,
+    "command": "npm test",
+    "logTail": "  type: 'test'\n  ...\n1..95\n# tests 95\n# suites 0\n# pass 95\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 150.8303\n"
+  },
+  "browser": {
+    "pass": null,
+    "fail": null,
+    "note": "QA de navegador nao executado nesta geracao."
+  }
+}

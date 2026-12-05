@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OnAirSimulator · Homologação</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap head">
+    <div class="brand">ON AIR <span>SIMULATOR</span><small>HOMOLOGAÇÃO · DEVELOPMENT &amp; REVIEW CENTER</small></div>
+    <div class="meta" id="meta">Carregando estado do repositório…</div>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap tabs">
+    <button data-tab="overview" class="active">Visão geral</button>
+    <button data-tab="equipment">Equipamentos</button>
+    <button data-tab="phases">Fases</button>
+    <button data-tab="tests">Testes</button>
+    <button data-tab="dev">Desenvolvimento</button>
+    <button data-tab="review">Revisão do Eddy</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section id="tab-overview">
+    <h1>Uma evolução <em>jogável</em>, não uma promessa.</h1>
+    <p class="lead">Este portal é gerado a partir do código real da branch de homologação. Ele mostra o que já existe, o que foi testado e o que ainda é plano. Nada aqui é a versão oficial do OnAirSimulator.</p>
+
+    <div class="statusbar" id="statusbar"></div>
+
+    <div class="metrics" id="metrics"></div>
+
+    <div class="actions">
+      <a class="btn go" id="openGame" href="../index.html">Abrir o jogo</a>
+      <a class="btn" href="../simulador-corte/index.html">Simulador de corte</a>
+      <a class="btn" href="../docs/qa/lote1/catalogo-busca-ptz.png" target="_blank" rel="noopener">Ver catálogo (captura)</a>
+      <a class="btn" href="../docs/roadmap-expansao.md" target="_blank" rel="noopener">Roadmap</a>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <div class="panel">
+          <h2>O que está pronto</h2>
+          <div id="readyList"></div>
+        </div>
+        <div class="panel">
+          <h2>Modos planejados</h2>
+          <p class="small muted">Só aparecem aqui sem botão de abrir enquanto não existir implementação real. A enciclopédia já tem uma versão parcial na aba Equipamentos.</p>
+          <div id="modesList"></div>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <h2>Como revisar</h2>
+          <ol class="small" style="padding-left:18px;color:#c6ccd5">
+            <li>Abra o jogo e jogue a Fase 1 até o “No ar”.</li>
+            <li>Abra a aba Equipamentos e confira os 45 itens novos.</li>
+            <li>Abra a aba Fases e leia os briefings 5–10.</li>
+            <li>Teste em 390 px de largura.</li>
+            <li>Marque a checklist na aba Revisão do Eddy.</li>
+          </ol>
+          <div class="note"><b>Importante:</b> marcar a checklist local não é aprovar merge. O PR #27 continua separado e depende do Wesley.</div>
+        </div>
+        <div class="panel">
+          <h2>Limites desta homologação</h2>
+          <div id="limitsList" class="small"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-equipment" hidden>
+    <h2>Equipamentos</h2>
+    <p class="lead">Galeria gerada de <span class="mono">src/data/equipment.js</span>. Os ícones vêm de <span class="mono">assets/icons/</span>; itens sem imagem usam o ícone de traço do jogo.</p>
+    <div class="controls">
+      <input id="equipSearch" type="search" placeholder="Buscar por nome, descrição, role ou ID…" aria-label="Buscar equipamento">
+      <select id="equipCat" aria-label="Filtrar por categoria"><option value="all">Todas as categorias</option></select>
+      <span class="tag" id="equipCount">—</span>
+    </div>
+    <div class="eqgrid" id="equipGrid"></div>
+  </section>
+
+  <section id="tab-phases" hidden>
+    <h2>Fases</h2>
+    <p class="lead">Fases existentes com verba, custo da referência, requisitos e status da solução de referência. O número de estrelas é calculado pelo motor, não escrito à mão.</p>
+    <div class="phasegrid" id="phaseGrid"></div>
+  </section>
+
+  <section id="tab-tests" hidden>
+    <h2>Testes e evidências</h2>
+    <div class="grid2">
+      <div>
+        <div class="panel">
+          <h3>Resultado do motor</h3>
+          <div id="nodeTests"></div>
+        </div>
+        <div class="panel">
+          <h3>Navegador</h3>
+          <div id="browserTests"></div>
+        </div>
+        <div class="panel">
+          <h3>Últimas linhas do npm test</h3>
+          <pre class="mono" id="testLog"></pre>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <h3>Evidências visuais</h3>
+          <p class="small muted">Capturas reais da versão atual, não mockups.</p>
+          <div class="evidence" id="evidenceGrid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-dev" hidden>
+    <h2>Desenvolvimento</h2>
+    <div class="grid2">
+      <div>
+        <div class="panel">
+          <h3>Checkpoint</h3>
+          <div id="checkpointBox"></div>
+        </div>
+        <div class="panel">
+          <h3>Bloqueios</h3>
+          <div id="blockersBox"></div>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <h3>Backlog</h3>
+          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Tarefa</th><th>Status</th><th>Prioridade</th></tr></thead><tbody id="backlogBody"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-review" hidden>
+    <h2>Revisão do Eddy</h2>
+    <p class="lead">Checklist local para a revisão visual e funcional. O estado fica no seu navegador; não é enviado a lugar nenhum e não substitui a revisão do Wesley.</p>
+    <div class="panel">
+      <div class="checklist" id="reviewList"></div>
+      <div class="statusbar" id="reviewState"></div>
+    </div>
+    <div class="note">Depois da revisão, o próximo passo é decidir o que vira PR menor para o Wesley. Nada desta branch foi mesclado ou publicado em produção.</div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">OnAirSimulator · branch de homologação local · gerado em <span id="generatedAt">—</span>. Projeto original de Wesley Fernandes; todos os direitos reservados.</div>
+</footer>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = (n) => n == null ? '—' : '$ ' + Number(n).toLocaleString('pt-BR');
+const state = { data: null, q: '', cat: 'all' };
+const reviewItems = [
+  ['game', 'Abri o jogo e cheguei à bancada'],
+  ['f1', 'Joguei a Fase 1 até o “No ar”'],
+  ['catalog', 'Conferi o catálogo e os 45 equipamentos novos'],
+  ['phases', 'Li os briefings das fases 5–10'],
+  ['mobile', 'Testei em 390 px de largura'],
+  ['portal', 'Naveguei por este portal'],
+  ['honest', 'Conferi que nenhum modo planejado aparece como pronto'],
+];
+
+function showTab(id) {
+  document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === id));
+  document.querySelectorAll('main > section').forEach((s) => { s.hidden = s.id !== 'tab-' + id; });
+  if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+}
+
+function statusTag(status) {
+  const s = String(status || '').toUpperCase();
+  if (s === 'VALIDATED') return '<span class="tag ok">validated</span>';
+  if (s === 'IMPLEMENTED') return '<span class="tag warn">implemented</span>';
+  if (s === 'BLOCKED') return '<span class="tag bad">blocked</span>';
+  if (s === 'RUNNING') return '<span class="tag warn">running</span>';
+  return '<span class="tag">pending</span>';
+}
+
+function renderOverview(d) {
+  document.title = `OnAirSimulator · Homologação · ${d.commit}`;
+  $('#meta').innerHTML = `branch <b>${esc(d.branch)}</b> · commit <b>${esc(d.commit)}</b><br>baseline <b>${esc(d.baseline || '—')}</b> · ${esc(new Date(d.generatedAt).toLocaleString('pt-BR'))}`;
+  $('#generatedAt').textContent = new Date(d.generatedAt).toLocaleString('pt-BR');
+  $('#statusbar').innerHTML = `
+    <span class="tag ${d.checkpoint?.done ? 'ok' : 'warn'}">${d.checkpoint?.done ? 'checkpoint done' : 'homologação em andamento'}</span>
+    <span class="tag">${esc(d.counts.equipment)} equipamentos</span>
+    <span class="tag">${esc(d.counts.phases)} fases</span>
+    <span class="tag ${d.tests.fail === 0 ? 'ok' : 'bad'}">${esc(d.tests.pass)}/${esc(d.tests.pass + d.tests.fail)} testes</span>
+    <span class="tag">${d.browser.pass != null ? `${esc(d.browser.pass)}/${esc(d.browser.pass + d.browser.fail)} browser` : 'browser não executado'}</span>`;
+
+  $('#metrics').innerHTML = [
+    ['Equipamentos', d.counts.equipment, 'meta 150–200', Math.min(100, d.counts.equipment / 150 * 100)],
+    ['Selecionáveis', d.counts.selectable, 'catálogo da bancada', Math.min(100, d.counts.selectable / 150 * 100)],
+    ['Fases', d.counts.phases, 'meta 40–50', Math.min(100, d.counts.phases / 40 * 100)],
+    ['Ícones', d.counts.icons, `${d.counts.missingIcons} sem arquivo`, 100],
+    ['Testes Node', `${d.tests.pass}/${d.tests.pass + d.tests.fail}`, d.tests.fail === 0 ? 'verde' : 'falhando', d.tests.fail === 0 ? 100 : 30],
+    ['Navegador', d.browser.pass != null ? `${d.browser.pass}/${d.browser.pass + d.browser.fail}` : '—', 'desktop + 390 px', d.browser.pass != null ? 100 : 0],
+  ].map(([label, value, note, pct]) => `<div class="metric"><span>${esc(label)}</span><b>${esc(value)}</b><small>${esc(note)}</small><div class="bar"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div></div>`).join('');
+
+  $('#readyList').innerHTML = `
+    <ul class="small" style="padding-left:18px;color:#c6ccd5">
+      <li><b>${d.counts.equipment}</b> equipamentos cadastrados, <b>${d.counts.selectable}</b> selecionáveis.</li>
+      <li><b>${d.counts.phases}</b> fases com solução de referência validada pelo motor.</li>
+      <li>Busca no catálogo, 43 roles documentados e testes de integridade.</li>
+      <li>Supervisor de continuidade com lock, timeout e teste de duas sessões.</li>
+      <li>Este portal gerado de <span class="mono">homologacao/data.json</span>.</li>
+    </ul>`;
+
+  $('#modesList').innerHTML = [
+    ['Enciclopédia', 'Parcial', 'A aba Equipamentos já consulta os dados reais; falta a ficha didática completa por item.', 'warn'],
+    ['Academia', 'Planejado', 'Exercícios curtos de conectores, energia, áudio e vídeo.', 'plan'],
+    ['Sandbox', 'Planejado', 'Montagem livre sem briefing e sem recompensa de campanha.', 'plan'],
+    ['SOS', 'Planejado', 'Diagnóstico de falhas reproduzíveis sobre uma produção montada.', 'plan'],
+    ['Operação integrada', 'Planejado', 'As fontes do corte virem do setup montado.', 'plan'],
+  ].map(([name, status, desc, cls]) => `<div style="padding:9px 0;border-bottom:1px solid var(--line)"><b>${esc(name)}</b> <span class="tag ${cls}">${esc(status)}</span><div class="small muted">${esc(desc)}</div></div>`).join('');
+
+  $('#limitsList').innerHTML = `
+    <ul style="padding-left:18px;color:#c6ccd5">
+      <li>Não é a versão oficial nem substitui o PR #27.</li>
+      <li>GC, replay, PTZ, matriz, in-ear e intercom usam abstrações documentadas.</li>
+      <li>NDI, PoE, Dante, phantom, distância de cabo e redundância automática ainda não são simulados.</li>
+      <li>O portal mostra o estado real; modos sem implementação ficam marcados como planejados.</li>
+    </ul>`;
+}
+
+function renderEquipment() {
+  const d = state.data;
+  const q = state.q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const list = d.equipment.filter((e) => {
+    const hay = `${e.name} ${e.desc} ${e.cat} ${e.id} ${e.roles.join(' ')}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return (state.cat === 'all' || e.cat === state.cat) && (!q || hay.includes(q));
+  });
+  $('#equipCount').textContent = `${list.length} de ${d.counts.equipment}`;
+  $('#equipGrid').innerHTML = list.map((e) => {
+    const art = e.img && e.iconOk
+      ? `<img src="../assets/icons/${esc(e.img)}.webp" alt="" loading="lazy" decoding="async">`
+      : `<div class="ph">${e.img ? 'ícone ausente' : 'ícone de traço'}</div>`;
+    const ports = e.ports.length
+      ? e.ports.map((p) => `<span class="chip ${p.dir}">${p.dir === 'in' ? 'IN' : 'OUT'} ${esc(p.type.toUpperCase())}${p.req ? ' · req' : ''}</span>`).join('')
+      : '<span class="chip">sem portas</span>';
+    return `<article class="eq">${art}<div><h3>${esc(e.name)}</h3><div class="sub">${esc(e.cat)} · ${money(e.price)}${e.fixed ? ' · fixo do local' : ''}</div><p>${esc(e.desc)}</p><div class="chips">${ports}</div></div></article>`;
+  }).join('') || '<p class="muted">Nenhum equipamento encontrado.</p>';
+}
+
+function renderPhases() {
+  const d = state.data;
+  $('#phaseGrid').innerHTML = d.phases.map((p) => `
+    <article class="phase">
+      <div class="row"><span class="tag">Nível ${esc(p.minLevel)}</span><span class="tag ${p.referenceOk ? 'ok' : 'bad'}">${p.referenceOk ? 'referência ok' : 'referência falha'}</span><span class="tag ${p.stars === 3 ? 'ok' : 'warn'}">${esc(p.stars ?? '—')}★</span></div>
+      <h3>${esc(p.title)}</h3>
+      <span class="who">${esc(p.client)}</span>
+      <p class="small" style="color:#c6ccd5">${esc(p.summary)}</p>
+      <div class="row"><span>Verba <b>${money(p.budget)}</b></span><span>Referência <b>${money(p.referenceCost)}</b></span><span>${p.reqCount} requisitos</span></div>
+      <details><summary>Ver requisitos</summary><ul>${p.requirements.map((r) => `<li><b>${esc(r.label)}</b> <span class="muted">(${esc(r.type)})</span><br><span class="muted">${esc(r.hint)}</span></li>`).join('')}</ul></details>
+    </article>`).join('');
+}
+
+function renderTests() {
+  const d = state.data;
+  $('#nodeTests').innerHTML = `<div class="statusbar"><span class="tag ${d.tests.fail === 0 ? 'ok' : 'bad'}">${d.tests.fail === 0 ? 'verde' : 'falhando'}</span><span class="tag">${esc(d.tests.pass)} pass</span><span class="tag ${d.tests.fail ? 'bad' : 'ok'}">${esc(d.tests.fail)} fail</span></div><p class="small muted">Comando: <span class="mono">${esc(d.tests.command)}</span></p>`;
+  $('#browserTests').innerHTML = d.browser.pass != null
+    ? `<div class="statusbar"><span class="tag ${d.browser.fail === 0 ? 'ok' : 'bad'}">${d.browser.fail === 0 ? 'verde' : 'falhando'}</span><span class="tag">${esc(d.browser.pass)} pass</span><span class="tag ${d.browser.fail ? 'bad' : 'ok'}">${esc(d.browser.fail)} fail</span></div><p class="small muted">${esc(d.browser.note || 'QA real em Chromium.')}</p>`
+    : `<p class="small muted">${esc(d.browser.note || 'QA de navegador não executado nesta geração.')}</p>`;
+  $('#testLog').textContent = d.tests.logTail || '—';
+  const shots = [
+    ['../docs/qa/lote1/catalogo-busca-ptz.png', 'Catálogo com busca'],
+    ['../docs/qa/lote1/fases-1-10.png', 'Fases 1–10'],
+    ['../docs/qa/lote1/fase5-briefing.png', 'Briefing da Fase 5'],
+    ['../docs/qa/lote1/mobile-catalogo.png', 'Mobile 390 px'],
+  ];
+  $('#evidenceGrid').innerHTML = shots.map(([src, label]) => `<a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${esc(label)}" loading="lazy"><span>${esc(label)}</span></a>`).join('');
+}
+
+function renderDev() {
+  const d = state.data;
+  const cp = d.checkpoint || {};
+  $('#checkpointBox').innerHTML = `
+    <p class="small"><b>Branch:</b> <span class="mono">${esc(d.branch)}</span></p>
+    <p class="small"><b>Commit:</b> <span class="mono">${esc(d.commit)}</span> · <b>Baseline:</b> <span class="mono">${esc(d.baseline || '—')}</span></p>
+    <p class="small"><b>Tarefa atual:</b> ${esc(cp.currentTask || '—')} · <b>Próxima:</b> ${esc(cp.nextTask || '—')}</p>
+    <p class="small"><b>Status:</b> ${statusTag(cp.status)} <b>Sessão:</b> ${esc(cp.session ?? 0)} <b>Done:</b> ${esc(cp.done)}</p>
+    <p class="small muted">${esc(cp.notes || '')}</p>`;
+  const blockers = cp.blockers || [];
+  $('#blockersBox').innerHTML = blockers.length
+    ? `<ul class="small" style="padding-left:18px;color:#f0b3ae">${blockers.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>`
+    : '<p class="small muted">Nenhum bloqueio registrado.</p>';
+  const tasks = d.backlog?.tasks || [];
+  $('#backlogBody').innerHTML = tasks.map((t) => `<tr><td class="mono">${esc(t.id)}</td><td><b>${esc(t.title)}</b><div class="small muted">${esc(t.acceptance || '')}</div></td><td>${statusTag(t.status)}</td><td>${esc(t.priority)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Backlog vazio.</td></tr>';
+}
+
+function renderReview() {
+  const saved = JSON.parse(localStorage.getItem('onair-homologacao-review') || '{}');
+  $('#reviewList').innerHTML = reviewItems.map(([id, label]) => `<label><input type="checkbox" data-review="${id}" ${saved[id] ? 'checked' : ''}><span>${esc(label)}</span></label>`).join('');
+  const sync = () => {
+    const checks = [...document.querySelectorAll('[data-review]')];
+    const done = checks.filter((c) => c.checked).length;
+    $('#reviewState').innerHTML = `<span class="tag ${done === checks.length ? 'ok' : ''}">${done}/${checks.length} itens revisados</span><span class="tag">marcação local, não é merge</span>`;
+    localStorage.setItem('onair-homologacao-review', JSON.stringify(Object.fromEntries(checks.map((c) => [c.dataset.review, c.checked]))));
+  };
+  document.querySelectorAll('[data-review]').forEach((c) => c.addEventListener('change', sync));
+  sync();
+}
+
+fetch('data.json')
+  .then((r) => { if (!r.ok) throw new Error(`data.json: HTTP ${r.status}`); return r.json(); })
+  .then((d) => {
+    state.data = d;
+    const cats = ['all', ...d.categories];
+    $('#equipCat').innerHTML = cats.map((c) => `<option value="${esc(c)}">${c === 'all' ? 'Todas as categorias' : esc(c)}</option>`).join('');
+    renderOverview(d);
+    renderEquipment();
+    renderPhases();
+    renderTests();
+    renderDev();
+    renderReview();
+    const initial = (location.hash || '#overview').slice(1);
+    showTab(['overview', 'equipment', 'phases', 'tests', 'dev', 'review'].includes(initial) ? initial : 'overview');
+  })
+  .catch((err) => {
+    document.querySelector('main').innerHTML = `<div class="panel"><h2>Não foi possível carregar data.json</h2><p class="small">${esc(err.message)}</p><p class="small muted">Rode <span class="mono">node tools/homologacao/build-data.mjs</span> na raiz do repositório e recarregue.</p></div>`;
+  });
+
+document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+$('#equipSearch').addEventListener('input', (e) => { state.q = e.target.value; renderEquipment(); });
+$('#equipCat').addEventListener('change', (e) => { state.cat = e.target.value; renderEquipment(); });
+window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id) showTab(id); });
+</script>
+</body>
+</html>

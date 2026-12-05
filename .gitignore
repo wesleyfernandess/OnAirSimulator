@@ -1,2 +1,14 @@
 node_modules/
 .DS_Store
+
+# Autonomia local (nao versionar config, logs, lock, PID, estado)
+tools/autonomy/config.json
+tools/autonomy/logs/
+tools/autonomy/.test/
+tools/autonomy/supervisor.lock.json
+tools/autonomy/supervisor.pid
+tools/autonomy/state.json
+tools/autonomy/STOP
+tools/autonomy/.run-agent.ps1
+homologacao/.test/
+homologacao/server.pid

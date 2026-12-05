@@ -1,0 +1,300 @@
+{
+    "version":  1,
+    "updatedAt":  "2026-12-05T00:58:13.0256158-03:00",
+    "tasks":  [
+                  {
+                      "id":  "AUTO-001",
+                      "area":  "autonomia",
+                      "priority":  "P0",
+                      "title":  "Supervisor externo com lock, timeout, janela e checkpoint",
+                      "status":  "VALIDATED",
+                      "dependsOn":  [
+
+                                    ],
+                      "files":  [
+                                    "tools/autonomy/supervisor.ps1",
+                                    "tools/autonomy/start.ps1",
+                                    "tools/autonomy/stop.ps1",
+                                    "tools/autonomy/status.ps1"
+                                ],
+                      "acceptance":  "Duas execucoes simultaneas sao recusadas; STOP encerra; estado e logs sao gravados.",
+                      "evidence":  [
+
+                                   ]
+                  },
+                  {
+                      "id":  "AUTO-002",
+                      "area":  "autonomia",
+                      "priority":  "P0",
+                      "title":  "Prova de continuidade com agente mock",
+                      "status":  "VALIDATED",
+                      "dependsOn":  [
+                                        "AUTO-001"
+                                    ],
+                      "files":  [
+                                    "tools/autonomy/test-supervisor.ps1",
+                                    "tools/autonomy/agent-mock.ps1"
+                                ],
+                      "acceptance":  "O supervisor inicia duas sessoes e a segunda le o checkpoint da primeira.",
+                      "evidence":  [
+
+                                   ]
+                  },
+                  {
+                      "id":  "AUTO-003",
+                      "area":  "autonomia",
+                      "priority":  "P0",
+                      "title":  "Validar executor real disponivel (OpenCode/Claude)",
+                      "status":  "VALIDATED",
+                      "dependsOn":  [
+                                        "AUTO-001"
+                                    ],
+                      "files":  [
+                                    "tools/autonomy/README.md"
+                                ],
+                      "acceptance":  "Executor responde a um prompt nao interativo; perfil documentado; falha do Claude registrada.",
+                      "evidence":  [
+
+                                   ]
+                  },
+                  {
+                      "id":  "HOM-001",
+                      "area":  "homologacao",
+                      "priority":  "P0",
+                      "title":  "Branch, checkpoint e backlog persistentes",
+                      "status":  "VALIDATED",
+                      "dependsOn":  [
+
+                                    ],
+                      "files":  [
+                                    "homologacao/checkpoint.json",
+                                    "homologacao/backlog.json"
+                                ],
+                      "acceptance":  "Branch eddy/homologacao-expansao existe e o estado e legivel por script.",
+                      "evidence":  [
+
+                                   ]
+                  },
+                  {
+                      "id":  "HOM-002",
+                      "area":  "homologacao",
+                      "priority":  "P1",
+                      "title":  "Launcher local com porta livre e parada do servidor",
+                      "status":  "VALIDATED",
+                      "dependsOn":  [
+                                        "HOM-001"
+                                    ],
+                      "files":  [
+                                    "ABRIR-ONAIR-HOMOLOGACAO.bat",
+                                    "INICIAR-ONAIR-HOMOLOGACAO.ps1",
+                                    "PARAR-ONAIR-HOMOLOGACAO.ps1"
+                                ],
+                      "acceptance":  "Script inicia servidor local, abre o portal e permite encerrar sem tocar no site oficial.",
+                      "evidence":  [
+
+                                   ]
+                  },
+                  {
+                      "id":  "HOM-003",
+                      "area":  "homologacao",
+                      "priority":  "P1",
+                      "title":  "Portal HTML com dados reais do jogo",
+                      "status":  "VALIDATED",
+                      "dependsOn":  [
+                                        "HOM-001"
+                                    ],
+                      "files":  [
+                                    "homologacao/index.html",
+                                    "homologacao/style.css",
+                                    "tools/homologacao/build-data.mjs"
+                                ],
+                      "acceptance":  "Portal le data.json gerado do codigo e mostra equipamentos, fases, testes e commits.",
+                      "evidence":  [
+
+                                   ]
+                  },
+                  {
+                      "id":  "HOM-004",
+                      "area":  "homologacao",
+                      "priority":  "P5",
+                      "title":  "Screenshots reais e comparacoes antes/depois",
+                      "status":  "VALIDATED",
+                      "dependsOn":  [
+                                        "HOM-002",
+                                        "HOM-003"
+                                    ],
+                      "files":  [
+                                    "homologacao/evidencias/"
+                                ],
+                      "acceptance":  "Capturas reais de desktop e mobile, sem imagens geradas fingindo funcionalidade.",
+                      "evidence":  [
+
+                                   ]
+                  },
+                  {
+                      "id":  "P1-001",
+                      "area":  "catalogo",
+                      "priority":  "P1",
+                      "title":  "Expandir catalogo com equipamentos funcionais e sem duplicacao",
+                      "status":  "PENDING",
+                      "dependsOn":  [
+                                        "AUTO-002"
+                                    ],
+                      "files":  [
+                                    "src/data/equipment.js",
+                                    "src/data/roles.js",
+                                    "tests/catalog.test.mjs"
+                                ],
+                      "acceptance":  "Cada item tem funcao distinta, portas validas, icone existente e teste.",
+                      "evidence":  [
+
+                                   ]
+                  },
+                  {
+                      "id":  "P1-002",
+                      "area":  "campanha",
+                      "priority":  "P1",
+                      "title":  "Adicionar fases com referencia, alternativa e teste",
+                      "status":  "PENDING",
+                      "dependsOn":  [
+                                        "P1-001"
+                                    ],
+                      "files":  [
+                                    "src/data/briefings.js",
+                                    "src/data/solutions.js",
+                                    "tests/catalog.test.mjs"
+                                ],
+                      "acceptance":  "Cada fase passa com 3 estrelas, verba e findProblem nulo.",
+                      "evidence":  [
+
+                                   ]
+                  },
+                  {
+                      "id":  "P2-001",
+                      "area":  "experiencia",
+                      "priority":  "P2",
+                      "title":  "Dificuldades reutilizaveis sem duplicar fases",
+                      "status":  "PENDING",
+                      "dependsOn":  [
+                                        "P1-002"
+                                    ],
+                      "files":  [
+                                    "src/engine/graph.js",
+                                    "src/ui/app.js",
+                                    "src/data/briefings.js"
+                                ],
+                      "acceptance":  "Tres dificuldades com modificadores, saves antigos preservados e testes.",
+                      "evidence":  [
+
+                                   ]
+                  },
+                  {
+                      "id":  "P2-002",
+                      "area":  "experiencia",
+                      "priority":  "P2",
+                      "title":  "Enciclopedia de equipamentos integrada",
+                      "status":  "PENDING",
+                      "dependsOn":  [
+                                        "HOM-003"
+                                    ],
+                      "files":  [
+                                    "homologacao/index.html",
+                                    "src/data/equipment.js"
+                                ],
+                      "acceptance":  "Consulta usa os mesmos dados do catalogo, sem base duplicada.",
+                      "evidence":  [
+
+                                   ]
+                  },
+                  {
+                      "id":  "P3-001",
+                      "area":  "modos",
+                      "priority":  "P3",
+                      "title":  "Academia com exercicios curtos",
+                      "status":  "PENDING",
+                      "dependsOn":  [
+                                        "P1-002"
+                                    ],
+                      "files":  [
+                                    "src/ui/",
+                                    "index.html"
+                                ],
+                      "acceptance":  "Exercicios com instrucao, sucesso, feedback e repeticao.",
+                      "evidence":  [
+
+                                   ]
+                  },
+                  {
+                      "id":  "P3-002",
+                      "area":  "modos",
+                      "priority":  "P3",
+                      "title":  "Sandbox de montagem livre",
+                      "status":  "PENDING",
+                      "dependsOn":  [
+                                        "P1-002"
+                                    ],
+                      "files":  [
+                                    "src/ui/",
+                                    "index.html"
+                                ],
+                      "acceptance":  "Sem briefing obrigatorio; nao gera XP/dinheiro de campanha.",
+                      "evidence":  [
+
+                                   ]
+                  },
+                  {
+                      "id":  "P3-003",
+                      "area":  "modos",
+                      "priority":  "P3",
+                      "title":  "Modo SOS com falhas reproduziveis",
+                      "status":  "PENDING",
+                      "dependsOn":  [
+                                        "P1-002"
+                                    ],
+                      "files":  [
+                                    "src/ui/",
+                                    "src/data/solutions.js"
+                                ],
+                      "acceptance":  "Dez desafios possiveis, deterministicos e testados.",
+                      "evidence":  [
+
+                                   ]
+                  },
+                  {
+                      "id":  "P4-001",
+                      "area":  "integracao",
+                      "priority":  "P4",
+                      "title":  "Piloto de integracao montagem x operacao",
+                      "status":  "BLOCKED",
+                      "dependsOn":  [
+                                        "P1-002"
+                                    ],
+                      "files":  [
+                                    "simulador-corte/",
+                                    "src/"
+                                ],
+                      "acceptance":  "As fontes do corte vem do setup montado, nao de uma pagina separada.",
+                      "evidence":  [
+
+                                   ]
+                  },
+                  {
+                      "id":  "P5-001",
+                      "area":  "homologacao",
+                      "priority":  "P5",
+                      "title":  "Pacote final de homologacao e relatorio",
+                      "status":  "PENDING",
+                      "dependsOn":  [
+                                        "HOM-004"
+                                    ],
+                      "files":  [
+                                    "RELATORIO-FINAL.md",
+                                    "homologacao/"
+                                ],
+                      "acceptance":  "Jogo, portal, evidencias, limitacoes e commit final em um pacote local.",
+                      "evidence":  [
+
+                                   ]
+                  }
+              ]
+}

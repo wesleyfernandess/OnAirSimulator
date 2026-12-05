@@ -1,0 +1,24 @@
+{
+  "repo": "D:\\DRIVE\\IA\\antigravity\\OnAir\\OnAirSimulator",
+  "branch": "eddy/homologacao-expansao",
+  "checkpointFile": "homologacao/checkpoint.json",
+  "backlogFile": "homologacao/backlog.json",
+  "promptFile": "tools/autonomy/resume-prompt.md",
+  "windowHours": 8,
+  "maxSessions": 16,
+  "cooldownSeconds": 20,
+  "maxConsecutiveFailures": 3,
+  "maxNoProgress": 3,
+  "sessionTimeoutMinutes": 60,
+  "logDir": "logs",
+  "agent": {
+    "command": "opencode",
+    "appendPrompt": true,
+    "args": [
+      "run",
+      "--auto",
+      "--model", "opencode-go/deepseek-v4.1-flash",
+      "--format", "json"
+    ]
+  }
+}

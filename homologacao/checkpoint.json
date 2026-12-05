@@ -1,0 +1,28 @@
+{
+    "version":  1,
+    "project":  "OnAirSimulator",
+    "branch":  "eddy/homologacao-expansao",
+    "baseline":  "a1bfbaa",
+    "status":  "RUNNING",
+    "done":  false,
+    "session":  0,
+    "currentTask":  "HOM-004",
+    "nextTask":  "P1-001",
+    "lastCommit":  "a1bfbaa",
+    "lastStableCommit":  "a1bfbaa",
+    "tests":  {
+                  "node":  "95/95",
+                  "browser":  "14/14"
+              },
+    "blockers":  [
+                     "Claude Code CLI sem autenticacao valida neste ambiente (Invalid API key). Usar perfil OpenCode."
+                 ],
+    "notes":  "Supervisor, teste de continuidade, portal e launcher validados. Proxima frente: conteudo (P1-001), sem tocar no PR #27.",
+    "updatedAt":  "2026-12-05T00:58:12.9546409-03:00",
+    "autonomy":  {
+                     "supervisorTest":  "PASS (2 sessoes, agente mock)",
+                     "executor":  "OpenCode OK; Claude Code com auth invalida",
+                     "supervisorActive":  false,
+                     "portal":  "http://127.0.0.1:61951/homologacao/index.html"
+                 }
+}

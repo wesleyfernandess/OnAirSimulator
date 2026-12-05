@@ -1,0 +1,24 @@
+{
+  "repo": "D:\\DRIVE\\IA\\antigravity\\OnAir\\OnAirSimulator",
+  "branch": "eddy/homologacao-expansao",
+  "checkpointFile": "homologacao/checkpoint.json",
+  "backlogFile": "homologacao/backlog.json",
+  "promptFile": "tools/autonomy/resume-prompt.md",
+  "windowHours": 8,
+  "maxSessions": 16,
+  "cooldownSeconds": 20,
+  "maxConsecutiveFailures": 3,
+  "maxNoProgress": 3,
+  "sessionTimeoutMinutes": 90,
+  "logDir": "logs",
+  "agent": {
+    "command": "claude",
+    "appendPrompt": true,
+    "args": [
+      "-p",
+      "--output-format", "json",
+      "--permission-mode", "acceptEdits",
+      "--allowedTools", "Bash(npm test) Bash(git status) Bash(git diff *) Bash(git add *) Bash(git commit *) Bash(node *) Bash(python *) Edit Write Read Grep Glob"
+    ]
+  }
+}
