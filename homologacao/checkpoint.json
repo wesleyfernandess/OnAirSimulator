@@ -3,22 +3,22 @@
     "project":  "OnAirSimulator",
     "branch":  "eddy/homologacao-expansao",
     "baseline":  "a1bfbaa",
-    "status":  "RUNNING",
+    "status":  "PAUSED",
     "done":  false,
-    "session":  9,
-    "currentTask":  "P3-003",
-    "nextTask":  "P1-004",
-    "lastCommit":  "8e3fd10",
-    "lastStableCommit":  "8e3fd10",
+    "session":  10,
+    "currentTask":  "P1-005",
+    "nextTask":  null,
+    "lastCommit":  "bdda6e0",
+    "lastStableCommit":  "bdda6e0",
     "tests":  {
-                  "node":  "132/132",
+                  "node":  "141/141",
                   "browser":  "18/18 jogo; 28/28 enciclopedia; 12/12 academia; 12/12 sandbox; 13/13 SOS; 17/17 portal"
               },
     "blockers":  [
                      "Claude Code CLI sem autenticacao valida neste ambiente (Invalid API key). Usar perfil OpenCode."
                  ],
-    "notes":  "P3-003 concluida: Plantao SOS com 10 chamados reproduziveis, diagnostico, correcao, progresso e isolamento da carreira. 132/132 testes; QA 13/13 SOS. Proxima frente: P1-004 (mais equipamentos).",
-    "updatedAt":  "2026-12-05T02:36:48.6740048-03:00",
+    "notes":  "P1-004 (5 utilidades de audio) e P1-005 (F14-F16) concluidas. Estado: 92 equipamentos, 87 selecionaveis, 16 fases, 141/141 testes. Supervisores parados; meta 150-200/40-50 exige novo lote e decisao sobre extensoes de motor.",
+    "updatedAt":  "2026-12-05T02:58:38.4212610-03:00",
     "autonomy":  {
                      "supervisorTest":  "PASS mock (2 sessoes) + PASS real OpenCode (2 sessoes)",
                      "executor":  "OpenCode real; Claude Code com auth invalida",
@@ -28,9 +28,9 @@
                  },
     "package":  "release-homologacao/OnAirSimulator-Homologacao.zip",
     "counts":  {
-                   "equipment":  87,
-                   "selectable":  82,
-                   "phases":  13,
+                   "equipment":  92,
+                   "selectable":  87,
+                   "phases":  16,
                    "icons":  191
                },
     "difficulty":  {

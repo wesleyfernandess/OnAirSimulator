@@ -1,6 +1,6 @@
 {
     "version":  1,
-    "updatedAt":  "2026-12-05T02:36:48.7497928-03:00",
+    "updatedAt":  "2026-12-05T02:57:40.1750236-03:00",
     "tasks":  [
                   {
                       "id":  "AUTO-001",
@@ -312,7 +312,7 @@
                       "area":  "catalogo",
                       "priority":  "P1",
                       "title":  "Adicionar 5 equipamentos de audio diretos sem duplicacao",
-                      "status":  "PENDING",
+                      "status":  "VALIDATED",
                       "dependsOn":  [
                                         "P3-003"
                                     ],
@@ -321,9 +321,11 @@
                                     "src/data/roles.js",
                                     "tests/catalog.test.mjs"
                                 ],
-                      "acceptance":  "Splitter, distribuidor, stagebox analogico, IFB e amp de fones; portas atuais, icones existentes, sem duplicar; testes e commit.",
+                      "acceptance":  "Splitter, stagebox e IFB entregues; distribuidor (dist-audio) e amp de fones 4 saidas ja existiam e foram preservados. Portas atuais, icones existentes e assinatura de portas unica; testes e commit.",
                       "evidence":  [
-
+                                       "495b815",
+                                       "src/data/equipment.js",
+                                       "src/data/roles.js"
                                    ]
                   },
                   {
@@ -331,7 +333,7 @@
                       "area":  "campanha",
                       "priority":  "P1",
                       "title":  "Adicionar F14 entrevista, F15 podcast 4 e F16 congresso",
-                      "status":  "PENDING",
+                      "status":  "VALIDATED",
                       "dependsOn":  [
                                         "P1-004"
                                     ],
@@ -342,7 +344,9 @@
                                 ],
                       "acceptance":  "Cada fase com referencia, alternativa, 3 estrelas, verba e findProblem nulo; evitar sobreposicao com fases existentes.",
                       "evidence":  [
-
+                                       "1eae926",
+                                       "src/data/briefings.js",
+                                       "src/data/solutions.js"
                                    ]
                   },
                   {
@@ -368,7 +372,7 @@
                       "area":  "homologacao",
                       "priority":  "P5",
                       "title":  "Pacote final de homologacao e relatorio",
-                      "status":  "PENDING",
+                      "status":  "VALIDATED",
                       "dependsOn":  [
                                         "HOM-004"
                                     ],
@@ -378,7 +382,9 @@
                                 ],
                       "acceptance":  "Jogo, portal, evidencias, limitacoes e commit final em um pacote local.",
                       "evidence":  [
-
+                                       "RELATORIO-FINAL.md",
+                                       "release-homologacao/OnAirSimulator-Homologacao.zip",
+                                       "homologacao/index.html"
                                    ]
                   }
               ]

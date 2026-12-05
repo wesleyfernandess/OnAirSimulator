@@ -26,8 +26,8 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 
 - Portal navegável em `homologacao/index.html`, gerado de `homologacao/data.json`.
 - `data.json` é produzido por `tools/homologacao/build-data.mjs` a partir do código real:
-  - 87 equipamentos, 82 selecionáveis, 6 categorias;
-  - 13 fases, custos de referência e 3 estrelas;
+  - 92 equipamentos, 87 selecionáveis, 6 categorias;
+  - 16 fases, custos de referência e 3 estrelas;
   - 3 dificuldades (Fácil, Normal, Profissional) com seletor na interface;
   - 191 ícones, roles e portas;
   - resultado real de `npm test`;
@@ -52,7 +52,7 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 
 | Teste | Resultado |
 |---|---|
-| `npm test` | **132/132** |
+| `npm test` | **141/141** |
 | QA do jogo (`tests/e2e/qa_lote1.py`) | **18/18** |
 | QA da Academia (`tests/e2e/qa_academy.py`) | **12/12** |
 | QA do Sandbox (`tests/e2e/qa_sandbox.py`) | **12/12** |
@@ -66,7 +66,7 @@ Resoluções verificadas: 1440×900 e 390×844. Sem erros de console.
 
 ## 3. O que ainda NÃO foi entregue
 
-A meta de 150–200 equipamentos, 40–50 fases, capas, vídeos e integração montagem×operação **não foi concluída**. O portal mostra o estado real (87 equipamentos / 13 fases), não a meta. O pacote ZIP local foi gerado, mas não é uma publicação oficial.
+A meta de 150–200 equipamentos, 40–50 fases, capas, vídeos e integração montagem×operação **não foi concluída**. O portal mostra o estado real (92 equipamentos / 16 fases), não a meta. O pacote ZIP local foi gerado, mas não é uma publicação oficial.
 
 ### O que a sessão autônoma real acrescentou
 
@@ -80,13 +80,16 @@ Quatro sessões do supervisor OpenCode produziram:
 - **P3-001:** Academia com 6 exercícios, checklist pelo motor, progresso local, repetição e retorno seguro à campanha, commit `b3fb68c`.
 - **P3-002:** Sandbox com bancada livre, diagnóstico pelo motor, save próprio e isolamento total da carreira, commit `184867b`.
 - **P3-003:** Plantão SOS com 10 chamados reproduzíveis, diagnóstico, correção, progresso e isolamento da carreira, commit `8e3fd10`.
-- `npm test` passou de 95 para **132/132**.
+- **P1-004:** 5 utilidades de áudio (splitter, stagebox, IFB TX/RX e amp de fones de rack), commit `495b815`.
+- **P1-005:** Fases 14–16 (entrevista, podcast com 4 participantes e congresso), com referência e alternativa, commit pendente de fechamento.
+- `npm test` passou de 95 para **141/141**.
 - QA do jogo 18/18, da enciclopédia 28/28, da Academia 12/12, do Sandbox 12/12, do SOS 13/13 e do portal 17/17.
-- O supervisor parou ao atingir o limite de sessões. A próxima tarefa é `P1-004` (mais equipamentos de áudio).
+- O supervisor parou ao atingir o limite de sessões. A expansão para 150–200/40–50 exige novo lote e decisão de escopo.
 
 O backlog em `homologacao/backlog.json` organiza o restante:
 
-- P1-004/005: mais equipamentos de áudio e fases 14–16.
+- P4-001: integração montagem×operação (bloqueada por contrato de motor).
+- P5-001: pacote final consolidado.
 - P4-001: integração montagem×operação (bloqueada por contrato de motor).
 - P5-001: pacote final/ZIP.
 

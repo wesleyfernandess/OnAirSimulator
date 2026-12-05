@@ -1,32 +1,32 @@
 {
   "project": "OnAirSimulator",
   "portal": "Homologacao",
-  "generatedAt": "2026-12-05T05:36:49.381Z",
+  "generatedAt": "2026-12-05T05:58:39.104Z",
   "branch": "eddy/homologacao-expansao",
-  "commit": "8e3fd10",
-  "commitDate": "2026-12-05T02:36:33-03:00",
+  "commit": "bdda6e0",
+  "commitDate": "2026-12-05T02:57:39-03:00",
   "baseline": "a1bfbaa",
   "checkpoint": {
     "version": 1,
     "project": "OnAirSimulator",
     "branch": "eddy/homologacao-expansao",
     "baseline": "a1bfbaa",
-    "status": "RUNNING",
+    "status": "PAUSED",
     "done": false,
-    "session": 9,
-    "currentTask": "P3-003",
-    "nextTask": "P1-004",
-    "lastCommit": "8e3fd10",
-    "lastStableCommit": "8e3fd10",
+    "session": 10,
+    "currentTask": "P1-005",
+    "nextTask": null,
+    "lastCommit": "bdda6e0",
+    "lastStableCommit": "bdda6e0",
     "tests": {
-      "node": "132/132",
+      "node": "141/141",
       "browser": "18/18 jogo; 28/28 enciclopedia; 12/12 academia; 12/12 sandbox; 13/13 SOS; 17/17 portal"
     },
     "blockers": [
       "Claude Code CLI sem autenticacao valida neste ambiente (Invalid API key). Usar perfil OpenCode."
     ],
-    "notes": "P3-003 concluida: Plantao SOS com 10 chamados reproduziveis, diagnostico, correcao, progresso e isolamento da carreira. 132/132 testes; QA 13/13 SOS. Proxima frente: P1-004 (mais equipamentos).",
-    "updatedAt": "2026-12-05T02:36:48.6740048-03:00",
+    "notes": "P1-004 (5 utilidades de audio) e P1-005 (F14-F16) concluidas. Estado: 92 equipamentos, 87 selecionaveis, 16 fases, 141/141 testes. Supervisores parados; meta 150-200/40-50 exige novo lote e decisao sobre extensoes de motor.",
+    "updatedAt": "2026-12-05T02:58:38.4212610-03:00",
     "autonomy": {
       "supervisorTest": "PASS mock (2 sessoes) + PASS real OpenCode (2 sessoes)",
       "executor": "OpenCode real; Claude Code com auth invalida",
@@ -36,9 +36,9 @@
     },
     "package": "release-homologacao/OnAirSimulator-Homologacao.zip",
     "counts": {
-      "equipment": 87,
-      "selectable": 82,
-      "phases": 13,
+      "equipment": 92,
+      "selectable": 87,
+      "phases": 16,
       "icons": 191
     },
     "difficulty": {
@@ -77,7 +77,7 @@
   },
   "backlog": {
     "version": 1,
-    "updatedAt": "2026-12-05T02:36:48.7497928-03:00",
+    "updatedAt": "2026-12-05T02:57:40.1750236-03:00",
     "tasks": [
       {
         "id": "AUTO-001",
@@ -375,7 +375,7 @@
         "area": "catalogo",
         "priority": "P1",
         "title": "Adicionar 5 equipamentos de audio diretos sem duplicacao",
-        "status": "PENDING",
+        "status": "VALIDATED",
         "dependsOn": [
           "P3-003"
         ],
@@ -384,15 +384,19 @@
           "src/data/roles.js",
           "tests/catalog.test.mjs"
         ],
-        "acceptance": "Splitter, distribuidor, stagebox analogico, IFB e amp de fones; portas atuais, icones existentes, sem duplicar; testes e commit.",
-        "evidence": []
+        "acceptance": "Splitter, stagebox e IFB entregues; distribuidor (dist-audio) e amp de fones 4 saidas ja existiam e foram preservados. Portas atuais, icones existentes e assinatura de portas unica; testes e commit.",
+        "evidence": [
+          "495b815",
+          "src/data/equipment.js",
+          "src/data/roles.js"
+        ]
       },
       {
         "id": "P1-005",
         "area": "campanha",
         "priority": "P1",
         "title": "Adicionar F14 entrevista, F15 podcast 4 e F16 congresso",
-        "status": "PENDING",
+        "status": "VALIDATED",
         "dependsOn": [
           "P1-004"
         ],
@@ -402,7 +406,11 @@
           "tests/catalog.test.mjs"
         ],
         "acceptance": "Cada fase com referencia, alternativa, 3 estrelas, verba e findProblem nulo; evitar sobreposicao com fases existentes.",
-        "evidence": []
+        "evidence": [
+          "1eae926",
+          "src/data/briefings.js",
+          "src/data/solutions.js"
+        ]
       },
       {
         "id": "P4-001",
@@ -425,7 +433,7 @@
         "area": "homologacao",
         "priority": "P5",
         "title": "Pacote final de homologacao e relatorio",
-        "status": "PENDING",
+        "status": "VALIDATED",
         "dependsOn": [
           "HOM-004"
         ],
@@ -434,19 +442,23 @@
           "homologacao/"
         ],
         "acceptance": "Jogo, portal, evidencias, limitacoes e commit final em um pacote local.",
-        "evidence": []
+        "evidence": [
+          "RELATORIO-FINAL.md",
+          "release-homologacao/OnAirSimulator-Homologacao.zip",
+          "homologacao/index.html"
+        ]
       }
     ]
   },
   "counts": {
-    "equipment": 87,
-    "selectable": 82,
+    "equipment": 92,
+    "selectable": 87,
     "fixed": 5,
     "categories": 6,
-    "phases": 13,
-    "roles": 44,
+    "phases": 16,
+    "roles": 46,
     "icons": 191,
-    "referencedIcons": 86,
+    "referencedIcons": 91,
     "missingIcons": 0
   },
   "categories": [
@@ -4412,6 +4424,306 @@
       "iconOk": true
     },
     {
+      "id": "splitter-mic",
+      "name": "Splitter de microfone passivo (1 → 2)",
+      "cat": "Áudio",
+      "price": 45,
+      "roles": [],
+      "desc": "Divide um microfone em dois caminhos iguais, por exemplo a mesa do PA e a gravação. É passivo: não precisa de energia e não altera o som.",
+      "img": "audio/patch-bay",
+      "icon": "conv",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR"
+        },
+        {
+          "id": "out-xlr-1",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "out-xlr-2",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "stagebox-analogico",
+      "name": "Stagebox analógico 8 canais",
+      "cat": "Áudio",
+      "price": 160,
+      "roles": [
+        "stagebox"
+      ],
+      "desc": "Recolhe até 8 microfones no palco e leva os canais para a mesa por um snake. Evita puxar um XLR por microfone até a régie. No jogo, as duas saídas representam os grupos do snake.",
+      "img": "audio/stage-box",
+      "icon": "iface",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "in-xlr-2",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "in-xlr-3",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 3"
+        },
+        {
+          "id": "in-xlr-4",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 4"
+        },
+        {
+          "id": "in-xlr-5",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 5"
+        },
+        {
+          "id": "in-xlr-6",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 6"
+        },
+        {
+          "id": "in-xlr-7",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 7"
+        },
+        {
+          "id": "in-xlr-8",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 8"
+        },
+        {
+          "id": "out-xlr-1",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "out-xlr-2",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "ifb-tx",
+      "name": "Estação transmissora IFB",
+      "cat": "Áudio",
+      "price": 240,
+      "roles": [
+        "ifb-tx"
+      ],
+      "desc": "Leva o programa e o talkback por rádio até o ponto de ouvido de quem apresenta. Recebe o programa e a fala do operador em XLR e transmite por RF.",
+      "img": "sem-fio/central-intercom-sem-fio",
+      "icon": "receiver",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "in-xlr-2",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "out-rf-1",
+          "dir": "out",
+          "type": "rf",
+          "req": false,
+          "label": "RF"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "ifb-rx",
+      "name": "Receptor IFB de cinto",
+      "cat": "Áudio",
+      "price": 120,
+      "roles": [
+        "headphone"
+      ],
+      "desc": "Recebe o retorno IFB por rádio e toca no fone de ouvido do apresentador. Trabalha a pilha e precisa estar pareado com a estação IFB.",
+      "img": "sem-fio/beltpack-intercom",
+      "icon": "receiver",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-rf-1",
+          "dir": "in",
+          "type": "rf",
+          "req": false,
+          "label": "RF"
+        },
+        {
+          "id": "in-pilha-1",
+          "dir": "in",
+          "type": "pilha",
+          "req": true,
+          "label": "Pilha"
+        },
+        {
+          "id": "out-fone-1",
+          "dir": "out",
+          "type": "fone",
+          "req": false,
+          "label": "Fone"
+        }
+      ],
+      "iconOk": true
+    },
+    {
+      "id": "amp-fone-rack",
+      "name": "Amplificador de fones de rack (8 saídas)",
+      "cat": "Áudio",
+      "price": 140,
+      "roles": [],
+      "desc": "Versão de rack com duas entradas e oito saídas de fone, para dar retorno a uma equipe maior. O amplificador de 4 saídas continua no catálogo para montagens pequenas.",
+      "img": "audio/amplificador",
+      "icon": "iface",
+      "fixed": false,
+      "ports": [
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "in-xlr-2",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "out-fone-1",
+          "dir": "out",
+          "type": "fone",
+          "req": false,
+          "label": "Fone 1"
+        },
+        {
+          "id": "out-fone-2",
+          "dir": "out",
+          "type": "fone",
+          "req": false,
+          "label": "Fone 2"
+        },
+        {
+          "id": "out-fone-3",
+          "dir": "out",
+          "type": "fone",
+          "req": false,
+          "label": "Fone 3"
+        },
+        {
+          "id": "out-fone-4",
+          "dir": "out",
+          "type": "fone",
+          "req": false,
+          "label": "Fone 4"
+        },
+        {
+          "id": "out-fone-5",
+          "dir": "out",
+          "type": "fone",
+          "req": false,
+          "label": "Fone 5"
+        },
+        {
+          "id": "out-fone-6",
+          "dir": "out",
+          "type": "fone",
+          "req": false,
+          "label": "Fone 6"
+        },
+        {
+          "id": "out-fone-7",
+          "dir": "out",
+          "type": "fone",
+          "req": false,
+          "label": "Fone 7"
+        },
+        {
+          "id": "out-fone-8",
+          "dir": "out",
+          "type": "fone",
+          "req": false,
+          "label": "Fone 8"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": true
+    },
+    {
       "id": "local-tomada",
       "name": "Tomada do local",
       "cat": "Local",
@@ -5786,14 +6098,314 @@
           "hint": "O jardim é pequeno: HDMI resolve o vídeo. O dinheiro vai para os transmissores, a gravação e a equipe."
         }
       ]
+    },
+    {
+      "id": "f14-entrevista",
+      "title": "Fase 14 · Entrevista de estúdio",
+      "client": "Canal de notícias · entrevista de estúdio",
+      "minLevel": 14,
+      "budget": 5200,
+      "summary": "Entrevista de 45 minutos num estúdio pequeno, com apresentador e convidado sentados frente a frente. Duas câmeras, uma lapela em cada um e o programa voltando no ouvido do apresentador pelo IFB: ele precisa ouvir o convidado e a própria voz sem tirar o olho do ponto de câmera.",
+      "reqCount": 13,
+      "referenceCost": 4531,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "cams",
+          "label": "2 câmeras chegando no ar",
+          "type": "reach",
+          "hint": "Uma câmera no apresentador e outra no convidado. As duas entram no corte por HDMI."
+        },
+        {
+          "id": "lapel",
+          "label": "Lapela no apresentador e no convidado",
+          "type": "reach",
+          "hint": "A lapela tem saída XLR, mas não transmite sozinha: ligue cada uma no seu bodypack de cinto."
+        },
+        {
+          "id": "bodypack",
+          "label": "2 bodypacks pareados",
+          "type": "reach",
+          "hint": "Cada bodypack precisa de pilha e de um canal livre no receptor de 4 canais. É ele que leva a lapela até a mesa."
+        },
+        {
+          "id": "mics",
+          "label": "2 microfones no ar",
+          "type": "reach",
+          "hint": "As duas lapelas chegando na transmissão contam como dois microfones no ar."
+        },
+        {
+          "id": "mixer",
+          "label": "Corte no computador ou mesa",
+          "type": "reach",
+          "hint": "O corte recebe as duas câmeras e o áudio e manda o programa para a internet."
+        },
+        {
+          "id": "return",
+          "label": "Retorno de programa no ouvido do apresentador",
+          "type": "fed",
+          "hint": "Mande uma saída auxiliar da mesa para a estação IFB; o receptor de cinto leva o programa ao ouvido do apresentador. Um amplificador de fones com fone com fio também cumpre o retorno."
+        },
+        {
+          "id": "mv",
+          "label": "Monitor para o operador",
+          "type": "monitor",
+          "hint": "Ligue um monitor numa saída do corte para acompanhar o enquadramento e o áudio."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "Switcher, duas câmeras, monitor, mesa, receptor, distribuidor e estação IFB pedem energia. São 3 tomadas: use duas réguas."
+        },
+        {
+          "id": "tripe",
+          "label": "Um tripé por câmera",
+          "type": "perRole",
+          "hint": "A entrevista é sentada, mas nenhuma câmera fica na mão: um tripé por câmera."
+        },
+        {
+          "id": "op",
+          "label": "Operador de corte contratado",
+          "type": "count",
+          "hint": "Alguém precisa cortar entre o apresentador e o convidado durante a conversa."
+        },
+        {
+          "id": "crew",
+          "label": "2 cinegrafistas no estúdio",
+          "type": "count",
+          "hint": "Duas câmeras, dois cinegrafistas: um acompanha cada pessoa."
+        },
+        {
+          "id": "audio",
+          "label": "Técnico de áudio contratado",
+          "type": "count",
+          "hint": "Lapelas, bodypacks, IFB e distribuidor: alguém precisa cuidar do áudio e conferir as pilhas."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "O estúdio é pequeno: não gaste com SDI nem com estrutura de show. O dinheiro vai para os transmissores, o IFB e a equipe."
+        }
+      ]
+    },
+    {
+      "id": "f15-podcast-4",
+      "title": "Fase 15 · Podcast com quatro participantes",
+      "client": "Rede PodCasters · gravação semanal",
+      "minLevel": 15,
+      "budget": 5600,
+      "summary": "Podcast semanal de 1h30 com quatro pessoas em volta da mesa. Cada participante tem o próprio microfone e o próprio retorno de fone; a conversa é cortada por duas câmeras e gravada em áudio separada da live, para o arquivo do programa.",
+      "reqCount": 13,
+      "referenceCost": 4212,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "cams",
+          "label": "2 câmeras chegando no ar",
+          "type": "reach",
+          "hint": "Um plano geral da mesa e um close de quem fala: as duas câmeras entram no corte por HDMI."
+        },
+        {
+          "id": "mics",
+          "label": "4 microfones no ar",
+          "type": "reach",
+          "hint": "Quatro participantes, quatro microfones chegando na transmissão. Cada um no seu canal da mesa."
+        },
+        {
+          "id": "stands",
+          "label": "Um pedestal por microfone",
+          "type": "perRole",
+          "hint": "Microfone de mesa sem pedestal fica no ar ou na mão de alguém: coloque um tripé de microfone em cada um."
+        },
+        {
+          "id": "returns",
+          "label": "Retorno nos quatro fones",
+          "type": "fed",
+          "hint": "A mesa manda uma saída auxiliar para o amplificador de fones de rack, e cada participante usa um fone. Sem o amplificador, o retorno não chega em todos."
+        },
+        {
+          "id": "rec-audio",
+          "label": "Gravação em áudio do episódio",
+          "type": "fed",
+          "hint": "O gravador precisa receber a mixagem que saiu da mesa. Gravar uma câmera isolada não serve."
+        },
+        {
+          "id": "mixer",
+          "label": "Corte no computador ou mesa",
+          "type": "reach",
+          "hint": "O corte junta as duas câmeras e o áudio da mesa e manda o programa para a internet."
+        },
+        {
+          "id": "mv",
+          "label": "Monitor para o operador",
+          "type": "monitor",
+          "hint": "Ligue um monitor numa saída do corte para acompanhar quem está no ar."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "Switcher, duas câmeras, monitor, mesa, amplificador de fones e gravador pedem energia. São 3 tomadas: use duas réguas."
+        },
+        {
+          "id": "tripe",
+          "label": "Um tripé por câmera",
+          "type": "perRole",
+          "hint": "O episódio é longo: nenhuma câmera fica na mão."
+        },
+        {
+          "id": "op",
+          "label": "Operador de corte contratado",
+          "type": "count",
+          "hint": "Com quatro pessoas na mesa, alguém precisa escolher quem está no ar."
+        },
+        {
+          "id": "crew",
+          "label": "2 cinegrafistas no estúdio",
+          "type": "count",
+          "hint": "Duas câmeras, dois cinegrafistas: um no plano geral e outro no close."
+        },
+        {
+          "id": "audio",
+          "label": "Técnico de áudio contratado",
+          "type": "count",
+          "hint": "Quatro microfones, quatro retornos e a gravação: o áudio precisa de alguém dedicado."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "O estúdio é pequeno: HDMI resolve o vídeo. O dinheiro vai para os microfones, o retorno de todos e a gravação."
+        }
+      ]
+    },
+    {
+      "id": "f16-congresso",
+      "title": "Fase 16 · Congresso com múltiplos retornos",
+      "client": "Instituto Horizonte · congresso anual",
+      "minLevel": 16,
+      "budget": 7200,
+      "summary": "Plenária de 3 horas num auditório com o palco a 20 metros da régie. Três microfones no palco (púlpito e dois de mão), plateia reagindo, duas caixas de retorno para os palestrantes, in-ear para quem apresenta e o PA do auditório para a plateia. A câmera do fundo fica longe e vai de SDI; a do palco vai de HDMI.",
+      "reqCount": 17,
+      "referenceCost": 6256,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "cams",
+          "label": "2 câmeras chegando no ar",
+          "type": "reach",
+          "hint": "A câmera do fundo pega o palco inteiro e a do palco fecha nos convidados."
+        },
+        {
+          "id": "sdi",
+          "label": "Câmera do fundo chegando por SDI",
+          "type": "via",
+          "hint": "A câmera do fundo está a mais de 20 m da régie. Use uma câmera com saída SDI (ou HDMI + conversor ao lado dela) e leve SDI até o switcher."
+        },
+        {
+          "id": "mixer",
+          "label": "Corte no computador ou mesa",
+          "type": "reach",
+          "hint": "O switcher recebe as câmeras, o áudio da mesa e manda o programa para a internet."
+        },
+        {
+          "id": "stagebox",
+          "label": "Áudio do palco passando pelo stagebox",
+          "type": "reach",
+          "hint": "Ligue os microfones do palco no stagebox e leve as saídas dele até a mesa. Assim o áudio do palco chega na transmissão sem um cabo por microfone."
+        },
+        {
+          "id": "mics",
+          "label": "3 microfones do palco no ar",
+          "type": "reach",
+          "hint": "Púlpito e dois microfones de mão para a mesa-redonda: três fontes de voz chegando na transmissão."
+        },
+        {
+          "id": "amb",
+          "label": "Perguntas e aplausos da plateia no ar",
+          "type": "reach",
+          "hint": "Microfone ambiente apontado para a plateia, entrando na mesa de som. Sem ele, quem assiste não ouve as perguntas."
+        },
+        {
+          "id": "pa",
+          "label": "Plateia ouvindo pelo PA do auditório",
+          "type": "fed",
+          "hint": "Uma saída da mesa vai para a caixa ativa do PA. O público precisa ouvir quem está no palco."
+        },
+        {
+          "id": "returns",
+          "label": "Duas caixas de retorno no palco",
+          "type": "fed",
+          "hint": "A saída auxiliar da mesa passa pelo distribuidor e alimenta as duas caixas viradas para o palco. Os palestrantes precisam se ouvir."
+        },
+        {
+          "id": "iem",
+          "label": "In-ear do apresentador",
+          "type": "fed",
+          "hint": "O distribuidor manda o programa para o transmissor in-ear; o receptor de cinto, com pilha, vai no ouvido do apresentador."
+        },
+        {
+          "id": "mv",
+          "label": "Monitor para o operador",
+          "type": "monitor",
+          "hint": "Ligue um monitor numa saída do switcher. Se ele só tiver SDI, use um monitor com entrada SDI."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "Na régie: switcher, monitor, mesa, distribuidor e PA. No palco: stagebox, duas câmeras, duas caixas de retorno e o transmissor in-ear. Use uma régua em cada lado."
+        },
+        {
+          "id": "tripe",
+          "label": "Um tripé por câmera",
+          "type": "perRole",
+          "hint": "A plenária é longa e as câmeras ficam paradas: um tripé por câmera."
+        },
+        {
+          "id": "op",
+          "label": "Operador de corte contratado",
+          "type": "count",
+          "hint": "Alguém precisa cortar entre palco, plateia e fundo do auditório durante a plenária."
+        },
+        {
+          "id": "crew",
+          "label": "2 cinegrafistas no auditório",
+          "type": "count",
+          "hint": "Uma câmera no fundo e outra no palco: duas pessoas acompanhando o evento."
+        },
+        {
+          "id": "audio",
+          "label": "Técnico de áudio contratado",
+          "type": "count",
+          "hint": "Stagebox, retornos, PA, in-ear e ambiente: o áudio do congresso precisa de alguém dedicado."
+        },
+        {
+          "id": "video",
+          "label": "Técnico de vídeo contratado",
+          "type": "count",
+          "hint": "SDI do fundo, switcher híbrido e monitoração: alguém precisa conferir os cabos e o sinal."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "O dinheiro vai para o stagebox, os retornos, o in-ear e a equipe. Não superdimensione o vídeo: duas câmeras bastam."
+        }
+      ]
     }
   ],
   "tests": {
     "ok": true,
-    "pass": 132,
+    "pass": 141,
     "fail": 0,
     "command": "npm test",
-    "logTail": "  type: 'test'\n  ...\n1..132\n# tests 132\n# suites 0\n# pass 132\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 178.0412\n"
+    "logTail": "  type: 'test'\n  ...\n1..141\n# tests 141\n# suites 0\n# pass 141\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 182.2843\n"
   },
   "browser": {
     "pass": 17,
@@ -5823,6 +6435,6 @@
       "pass": 13,
       "fail": 0
     },
-    "date": "2026-12-05T02:36:48.7513080-03:00"
+    "date": "2026-12-05T02:57:40.1760275-03:00"
   }
 }
