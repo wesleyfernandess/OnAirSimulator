@@ -1,10 +1,10 @@
 {
   "project": "OnAirSimulator",
   "portal": "Homologacao",
-  "generatedAt": "2026-12-05T05:58:39.104Z",
+  "generatedAt": "2026-12-05T12:42:00.374Z",
   "branch": "eddy/homologacao-expansao",
-  "commit": "bdda6e0",
-  "commitDate": "2026-12-05T02:57:39-03:00",
+  "commit": "e9d3185",
+  "commitDate": "2026-12-05T09:41:26-03:00",
   "baseline": "a1bfbaa",
   "checkpoint": {
     "version": 1,
@@ -13,20 +13,20 @@
     "baseline": "a1bfbaa",
     "status": "PAUSED",
     "done": false,
-    "session": 10,
-    "currentTask": "P1-005",
+    "session": 11,
+    "currentTask": "P1-006",
     "nextTask": null,
-    "lastCommit": "bdda6e0",
-    "lastStableCommit": "bdda6e0",
+    "lastCommit": "e9d3185",
+    "lastStableCommit": "e9d3185",
     "tests": {
-      "node": "141/141",
-      "browser": "18/18 jogo; 28/28 enciclopedia; 12/12 academia; 12/12 sandbox; 13/13 SOS; 17/17 portal"
+      "node": "147/147",
+      "browser": "18/18 jogo; 28/28 enciclopedia; 12/12 academia; 12/12 sandbox; 13/13 SOS; 10/10 tutorial; 17/17 portal"
     },
     "blockers": [
       "Claude Code CLI sem autenticacao valida neste ambiente (Invalid API key). Usar perfil OpenCode."
     ],
-    "notes": "P1-004 (5 utilidades de audio) e P1-005 (F14-F16) concluidas. Estado: 92 equipamentos, 87 selecionaveis, 16 fases, 141/141 testes. Supervisores parados; meta 150-200/40-50 exige novo lote e decisao sobre extensoes de motor.",
-    "updatedAt": "2026-12-05T02:58:38.4212610-03:00",
+    "notes": "P1-006 concluida: tutorial do assistente antes da F1, coach passo a passo, promocao para Operador de montagem, cargos por nivel e 16 fases organizadas em capitulos. 147/147 testes e todos os QAs verdes. Supervisor parado; proximo lote exige decisao de escopo.",
+    "updatedAt": "2026-12-05T09:41:59.6303237-03:00",
     "autonomy": {
       "supervisorTest": "PASS mock (2 sessoes) + PASS real OpenCode (2 sessoes)",
       "executor": "OpenCode real; Claude Code com auth invalida",
@@ -39,6 +39,8 @@
       "equipment": 92,
       "selectable": 87,
       "phases": 16,
+      "tutorial": 1,
+      "cards": 17,
       "icons": 191
     },
     "difficulty": {
@@ -73,11 +75,28 @@
       "challenges": 10,
       "tests": "13/13",
       "noCareer": true
+    },
+    "tutorial": {
+      "status": "ready",
+      "entry": "Comece por aqui",
+      "id": "f0-tutorial",
+      "tests": "10/10"
+    },
+    "career": {
+      "roles": [
+        "Assistente de montagem",
+        "Operador de montagem",
+        "Operador de corte",
+        "Técnico de vídeo",
+        "Coordenador técnico",
+        "Diretor técnico"
+      ],
+      "promotionAfterTutorial": "Operador de montagem"
     }
   },
   "backlog": {
     "version": 1,
-    "updatedAt": "2026-12-05T02:57:40.1750236-03:00",
+    "updatedAt": "2026-12-05T09:41:59.7352951-03:00",
     "tasks": [
       {
         "id": "AUTO-001",
@@ -447,6 +466,27 @@
           "release-homologacao/OnAirSimulator-Homologacao.zip",
           "homologacao/index.html"
         ]
+      },
+      {
+        "id": "P1-006",
+        "area": "experiencia",
+        "priority": "P1",
+        "title": "Tutorial do assistente, cargos e capitulos",
+        "status": "VALIDATED",
+        "dependsOn": [
+          "P1-005"
+        ],
+        "files": [
+          "src/data/briefings.js",
+          "src/data/career.js",
+          "src/ui/app.js",
+          "tests/career.test.mjs"
+        ],
+        "acceptance": "Tutorial guiado, promocao para operador, cargos por nivel e fases agrupadas por capitulo.",
+        "evidence": [
+          "e9d3185",
+          "tests/e2e/qa_tutorial.py"
+        ]
       }
     ]
   },
@@ -455,7 +495,7 @@
     "selectable": 87,
     "fixed": 5,
     "categories": 6,
-    "phases": 16,
+    "phases": 17,
     "roles": 46,
     "icons": 191,
     "referencedIcons": 91,
@@ -468,6 +508,15 @@
     "Rede",
     "Energia",
     "Suporte e equipe"
+  ],
+  "chapters": [
+    "Tutorial",
+    "Fundamentos",
+    "Pequenas produções",
+    "Eventos sociais e corporativos",
+    "Música e entretenimento",
+    "Esportes",
+    "Televisão"
   ],
   "ports": {
     "sdi": {
@@ -4880,9 +4929,61 @@
   ],
   "phases": [
     {
+      "id": "f0-tutorial",
+      "title": "Tutorial · Primeiro dia como assistente",
+      "client": "Sua produtora · primeiro dia",
+      "chapter": "Tutorial",
+      "minLevel": 1,
+      "budget": 1200,
+      "summary": "Você entrou como assistente de montagem. Antes do primeiro evento, o operador pediu uma bancada simples: uma câmera, um computador, um monitor e internet. Sem equipamento sobrando e sem pressa.",
+      "reqCount": 6,
+      "referenceCost": 830,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "cam",
+          "label": "Câmera ligada e chegando no ar",
+          "type": "reach",
+          "hint": "Câmera → captura USB → computador → internet. Comece pela energia."
+        },
+        {
+          "id": "mixer",
+          "label": "Computador de corte no ar",
+          "type": "reach",
+          "hint": "O computador junta a câmera e manda o programa para a internet."
+        },
+        {
+          "id": "monitor",
+          "label": "Monitor mostrando o programa",
+          "type": "monitor",
+          "hint": "Ligue uma saída HDMI do computador na entrada do monitor."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "Câmera, computador e monitor precisam de energia. A tomada do local tem 3 saídas."
+        },
+        {
+          "id": "tripe",
+          "label": "Tripé na câmera",
+          "type": "perRole",
+          "hint": "A câmera não fica na mão no primeiro dia: use um tripé."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "O tutorial tem verba curta: não adicione equipamento que não está no checklist."
+        }
+      ]
+    },
+    {
       "id": "f1-forum",
       "title": "Fase 1 · Fórum com palestra",
       "client": "Associação Comercial da cidade",
+      "chapter": "Fundamentos",
       "minLevel": 1,
       "budget": 4000,
       "summary": "Evento de 3 horas num auditório, transmitido ao vivo pela internet. Você monta toda a produção do zero.",
@@ -4969,6 +5070,7 @@
       "id": "f2-podcast",
       "title": "Fase 2 · Podcast com 2 câmeras",
       "client": "Canal de entrevistas (podcast semanal)",
+      "chapter": "Pequenas produções",
       "minLevel": 2,
       "budget": 2700,
       "summary": "Gravação e live de 1h30 num estúdio pequeno. Dois apresentadores e um convidado conversam sentados à mesa, e o episódio vai ao vivo para a internet enquanto grava.",
@@ -5043,6 +5145,7 @@
       "id": "f3-culto",
       "title": "Fase 3 · Culto com banda",
       "client": "Igreja Batista do bairro (equipe de mídia)",
+      "chapter": "Música e entretenimento",
       "minLevel": 3,
       "budget": 3000,
       "summary": "Culto de domingo à noite, 2 horas, com banda ao vivo. A igreja quer transmitir pela internet e mostrar o mesmo programa no telão do templo.",
@@ -5129,6 +5232,7 @@
       "id": "f4-culto-completo",
       "title": "Fase 4 · Culto com estrutura completa",
       "client": "Igreja Batista do bairro (a própria equipe de mídia)",
+      "chapter": "Música e entretenimento",
       "minLevel": 4,
       "budget": 4750,
       "summary": "A igreja montou a própria equipe de mídia e quer a estrutura completa: corte num computador, transmissão num computador separado, 4 câmeras, mesa de som própria, projeção de letras no telão e TVs de retorno no palco. Culto de domingo à noite, 2 horas.",
@@ -5245,6 +5349,7 @@
       "id": "f5-show",
       "title": "Fase 5 · Show com câmeras longe da house mix",
       "client": "Produtora do festival (palco principal)",
+      "chapter": "Música e entretenimento",
       "minLevel": 5,
       "budget": 5000,
       "summary": "Show de 3 horas num palco aberto, com 4 câmeras espalhadas e o áudio da banda vindo da mesa do PA. A house mix fica a 30 m do palco e o programa precisa ir para a internet e para duas TVs de retorno.",
@@ -5343,8 +5448,9 @@
       "id": "f6-futsal",
       "title": "Fase 6 · Final de futsal no ginásio",
       "client": "Liga regional de futsal",
+      "chapter": "Esportes",
       "minLevel": 6,
-      "budget": 6000,
+      "budget": 5500,
       "summary": "Final do campeonato regional de futsal, transmitida ao vivo para a internet. São 3 câmeras, narração, som da torcida e replay do lance. O ginásio tem internet cabeada perto da mesa de arbitragem e tomadas nas laterais.",
       "reqCount": 14,
       "referenceCost": 4751,
@@ -5441,8 +5547,9 @@
       "id": "f7-webinar",
       "title": "Fase 7 · Webinar corporativo",
       "client": "Empresa de tecnologia (área de RH)",
+      "chapter": "Fundamentos",
       "minLevel": 7,
-      "budget": 2000,
+      "budget": 1800,
       "summary": "Webinar de 1 hora para 300 funcionários, transmitido pela internet. Uma apresentadora fala ao microfone, um notebook passa os slides e uma câmera mostra o estúdio. Produção pequena, verba apertada e nenhum espaço para equipamento sobrando.",
       "reqCount": 10,
       "referenceCost": 1533,
@@ -5515,8 +5622,9 @@
       "id": "f8-camara",
       "title": "Fase 8 · Sessão da Câmara Municipal",
       "client": "Câmara Municipal",
+      "chapter": "Pequenas produções",
       "minLevel": 8,
-      "budget": 3800,
+      "budget": 3200,
       "summary": "Sessão ordinária de 3 horas, transmitida ao vivo pelo site da Câmara. Duas câmeras cobrem a mesa e o plenário, quatro microfones captam os vereadores e o presidente, e a sessão precisa ficar gravada para a ata.",
       "reqCount": 12,
       "referenceCost": 2727,
@@ -5601,6 +5709,7 @@
       "id": "f9-telejornal",
       "title": "Fase 9 · Telejornal ao vivo",
       "client": "Emissora de TV local",
+      "chapter": "Televisão",
       "minLevel": 9,
       "budget": 6500,
       "summary": "Telejornal diário de 1 hora, ao vivo. Três câmeras no estúdio, âncora e convidado com microfones, teleprompter, GC com o nome dos entrevistados e um servidor de playback para as matérias. O programa vai para a internet por um encoder separado do corte.",
@@ -5705,8 +5814,9 @@
       "id": "f10-debate",
       "title": "Fase 10 · Debate eleitoral",
       "client": "Emissora de TV (coordenação de eleições)",
+      "chapter": "Televisão",
       "minLevel": 10,
-      "budget": 7000,
+      "budget": 6300,
       "summary": "Debate eleitoral de 2 horas, ao vivo, com 4 candidatos no estúdio. Cada candidato tem microfone e retorno de fone, o programa vai para a internet por um encoder separado e uma TV de retorno mostra o que está no ar.",
       "reqCount": 13,
       "referenceCost": 5504,
@@ -5797,6 +5907,7 @@
       "id": "f11-formatura",
       "title": "Fase 11 · Formatura no teatro",
       "client": "Faculdade São Rafael · cerimônia de colação de grau",
+      "chapter": "Eventos sociais e corporativos",
       "minLevel": 11,
       "budget": 4950,
       "summary": "Colação de grau de 2h30 no teatro da cidade, com 60 formandos e a família na plateia. O cerimonial do teatro já opera o som das falas e da banda; a produtora leva as câmeras, o corte, a transmissão e a gravação em áudio da leitura dos nomes.",
@@ -5895,6 +6006,7 @@
       "id": "f12-leilao",
       "title": "Fase 12 · Leilão ao vivo",
       "client": "Leiloeira Regional · leilão de gado e máquinas",
+      "chapter": "Pequenas produções",
       "minLevel": 12,
       "budget": 5400,
       "summary": "Leilão de 4 horas num salão com 80 compradores, transmitido para quem dá lance pela internet. O leiloeiro anda pelo salão com microfone sem fio, a mesa de apoio confere os lotes e o público precisa ouvir tudo pelas caixas do PA. O GC mostra o lote e o lance atual.",
@@ -5999,6 +6111,7 @@
       "id": "f13-casamento",
       "title": "Fase 13 · Casamento no jardim",
       "client": "Família Almeida · cerimônia de casamento",
+      "chapter": "Eventos sociais e corporativos",
       "minLevel": 13,
       "budget": 4700,
       "summary": "Cerimônia de 1h30 num jardim, para 60 convidados e transmissão para a família que não pôde viajar. Dois noivos com lapela, celebrante com microfone de mão, aplausos da plateia e uma gravação em áudio dos votos separada da live.",
@@ -6103,6 +6216,7 @@
       "id": "f14-entrevista",
       "title": "Fase 14 · Entrevista de estúdio",
       "client": "Canal de notícias · entrevista de estúdio",
+      "chapter": "Fundamentos",
       "minLevel": 14,
       "budget": 5200,
       "summary": "Entrevista de 45 minutos num estúdio pequeno, com apresentador e convidado sentados frente a frente. Duas câmeras, uma lapela em cada um e o programa voltando no ouvido do apresentador pelo IFB: ele precisa ouvir o convidado e a própria voz sem tirar o olho do ponto de câmera.",
@@ -6195,8 +6309,9 @@
       "id": "f15-podcast-4",
       "title": "Fase 15 · Podcast com quatro participantes",
       "client": "Rede PodCasters · gravação semanal",
+      "chapter": "Pequenas produções",
       "minLevel": 15,
-      "budget": 5600,
+      "budget": 5000,
       "summary": "Podcast semanal de 1h30 com quatro pessoas em volta da mesa. Cada participante tem o próprio microfone e o próprio retorno de fone; a conversa é cortada por duas câmeras e gravada em áudio separada da live, para o arquivo do programa.",
       "reqCount": 13,
       "referenceCost": 4212,
@@ -6287,6 +6402,7 @@
       "id": "f16-congresso",
       "title": "Fase 16 · Congresso com múltiplos retornos",
       "client": "Instituto Horizonte · congresso anual",
+      "chapter": "Eventos sociais e corporativos",
       "minLevel": 16,
       "budget": 7200,
       "summary": "Plenária de 3 horas num auditório com o palco a 20 metros da régie. Três microfones no palco (púlpito e dois de mão), plateia reagindo, duas caixas de retorno para os palestrantes, in-ear para quem apresenta e o PA do auditório para a plateia. A câmera do fundo fica longe e vai de SDI; a do palco vai de HDMI.",
@@ -6402,15 +6518,15 @@
   ],
   "tests": {
     "ok": true,
-    "pass": 141,
+    "pass": 147,
     "fail": 0,
     "command": "npm test",
-    "logTail": "  type: 'test'\n  ...\n1..141\n# tests 141\n# suites 0\n# pass 141\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 182.2843\n"
+    "logTail": "  type: 'test'\n  ...\n1..147\n# tests 147\n# suites 0\n# pass 147\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 186.2729\n"
   },
   "browser": {
     "pass": 17,
     "fail": 0,
-    "note": "Portal 17/17; jogo 18/18; enciclopedia 28/28; academia 12/12; sandbox 12/12; SOS 13/13.",
+    "note": "Portal 17/17; jogo 18/18; enciclopedia 28/28; academia 12/12; sandbox 12/12; SOS 13/13; tutorial 10/10.",
     "portal": {
       "pass": 17,
       "fail": 0
@@ -6435,6 +6551,10 @@
       "pass": 13,
       "fail": 0
     },
-    "date": "2026-12-05T02:57:40.1760275-03:00"
+    "tutorial": {
+      "pass": 10,
+      "fail": 0
+    },
+    "date": "2026-12-05T09:41:59.7362498-03:00"
   }
 }

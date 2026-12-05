@@ -1,6 +1,6 @@
 {
     "version":  1,
-    "updatedAt":  "2026-12-05T02:57:40.1750236-03:00",
+    "updatedAt":  "2026-12-05T09:41:59.7352951-03:00",
     "tasks":  [
                   {
                       "id":  "AUTO-001",
@@ -385,6 +385,27 @@
                                        "RELATORIO-FINAL.md",
                                        "release-homologacao/OnAirSimulator-Homologacao.zip",
                                        "homologacao/index.html"
+                                   ]
+                  },
+                  {
+                      "id":  "P1-006",
+                      "area":  "experiencia",
+                      "priority":  "P1",
+                      "title":  "Tutorial do assistente, cargos e capitulos",
+                      "status":  "VALIDATED",
+                      "dependsOn":  [
+                                        "P1-005"
+                                    ],
+                      "files":  [
+                                    "src/data/briefings.js",
+                                    "src/data/career.js",
+                                    "src/ui/app.js",
+                                    "tests/career.test.mjs"
+                                ],
+                      "acceptance":  "Tutorial guiado, promocao para operador, cargos por nivel e fases agrupadas por capitulo.",
+                      "evidence":  [
+                                       "e9d3185",
+                                       "tests/e2e/qa_tutorial.py"
                                    ]
                   }
               ]

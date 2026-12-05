@@ -1,7 +1,7 @@
 {
     "pass":  17,
     "fail":  0,
-    "note":  "Portal 17/17; jogo 18/18; enciclopedia 28/28; academia 12/12; sandbox 12/12; SOS 13/13.",
+    "note":  "Portal 17/17; jogo 18/18; enciclopedia 28/28; academia 12/12; sandbox 12/12; SOS 13/13; tutorial 10/10.",
     "portal":  {
                    "pass":  17,
                    "fail":  0
@@ -26,5 +26,9 @@
                 "pass":  13,
                 "fail":  0
             },
-    "date":  "2026-12-05T02:57:40.1760275-03:00"
+    "tutorial":  {
+                     "pass":  10,
+                     "fail":  0
+                 },
+    "date":  "2026-12-05T09:41:59.7362498-03:00"
 }

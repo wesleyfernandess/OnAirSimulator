@@ -5,20 +5,20 @@
     "baseline":  "a1bfbaa",
     "status":  "PAUSED",
     "done":  false,
-    "session":  10,
-    "currentTask":  "P1-005",
+    "session":  11,
+    "currentTask":  "P1-006",
     "nextTask":  null,
-    "lastCommit":  "bdda6e0",
-    "lastStableCommit":  "bdda6e0",
+    "lastCommit":  "e9d3185",
+    "lastStableCommit":  "e9d3185",
     "tests":  {
-                  "node":  "141/141",
-                  "browser":  "18/18 jogo; 28/28 enciclopedia; 12/12 academia; 12/12 sandbox; 13/13 SOS; 17/17 portal"
+                  "node":  "147/147",
+                  "browser":  "18/18 jogo; 28/28 enciclopedia; 12/12 academia; 12/12 sandbox; 13/13 SOS; 10/10 tutorial; 17/17 portal"
               },
     "blockers":  [
                      "Claude Code CLI sem autenticacao valida neste ambiente (Invalid API key). Usar perfil OpenCode."
                  ],
-    "notes":  "P1-004 (5 utilidades de audio) e P1-005 (F14-F16) concluidas. Estado: 92 equipamentos, 87 selecionaveis, 16 fases, 141/141 testes. Supervisores parados; meta 150-200/40-50 exige novo lote e decisao sobre extensoes de motor.",
-    "updatedAt":  "2026-12-05T02:58:38.4212610-03:00",
+    "notes":  "P1-006 concluida: tutorial do assistente antes da F1, coach passo a passo, promocao para Operador de montagem, cargos por nivel e 16 fases organizadas em capitulos. 147/147 testes e todos os QAs verdes. Supervisor parado; proximo lote exige decisao de escopo.",
+    "updatedAt":  "2026-12-05T09:41:59.6303237-03:00",
     "autonomy":  {
                      "supervisorTest":  "PASS mock (2 sessoes) + PASS real OpenCode (2 sessoes)",
                      "executor":  "OpenCode real; Claude Code com auth invalida",
@@ -31,6 +31,8 @@
                    "equipment":  92,
                    "selectable":  87,
                    "phases":  16,
+                   "tutorial":  1,
+                   "cards":  17,
                    "icons":  191
                },
     "difficulty":  {
@@ -65,5 +67,22 @@
                 "challenges":  10,
                 "tests":  "13/13",
                 "noCareer":  true
-            }
+            },
+    "tutorial":  {
+                     "status":  "ready",
+                     "entry":  "Comece por aqui",
+                     "id":  "f0-tutorial",
+                     "tests":  "10/10"
+                 },
+    "career":  {
+                   "roles":  [
+                                 "Assistente de montagem",
+                                 "Operador de montagem",
+                                 "Operador de corte",
+                                 "Técnico de vídeo",
+                                 "Coordenador técnico",
+                                 "Diretor técnico"
+                             ],
+                   "promotionAfterTutorial":  "Operador de montagem"
+               }
 }
