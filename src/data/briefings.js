@@ -75,6 +75,8 @@ export const DIFFICULTIES = [
 ];
 
 export const CHAPTERS = [
+  'Assistente de montagem',
+  'Operador de montagem',
   'Fundamentos',
   'Pequenas produções',
   'Eventos sociais e corporativos',
@@ -83,49 +85,15 @@ export const CHAPTERS = [
   'Televisão',
 ];
 
-// Primeiro dia: tutorial curto, guiado e sem equipe paga. A pessoa entra como assistente,
-// aprende energia, HDMI, captura USB, monitor e rede, e ao concluir é promovida a operador.
+// A carreira inicial (8 etapas) e as fases de esportes ficam em módulos próprios.
+// O tutorial antigo é o primeiro item de INTRO: o ID f0-tutorial continua válido para saves.
+import { INTRO } from './intro.js';
+import { OPERATOR } from './operator.js';
 import { SPORTS } from './sports.js';
+import { CAMPAIGN2 } from './campaign2.js';
 
-export const TUTORIAL = {
-  id: 'f0-tutorial',
-  title: 'Tutorial · Primeiro dia como assistente',
-  tutorial: true,
-  client: 'Sua produtora · primeiro dia',
-  minLevel: 1,
-  budget: 1200,
-  stars: { efficiency: 1.15, mistakes: 3 },
-  summary: 'Você entrou como assistente de montagem. Antes do primeiro evento, o operador pediu uma bancada simples: uma câmera, um computador, um monitor e internet. Sem equipamento sobrando e sem pressa.',
-  rundown: [
-    ['09:00', 'Chegada', 'O operador explica a bancada e pede para você montar o caminho da câmera até a internet.'],
-    ['09:10', 'Montagem', 'Câmera no tripé, energia, HDMI, captura USB, computador e monitor.'],
-    ['09:30', 'Teste', 'Você confere o sinal e mostra que a imagem chega na internet.'],
-    ['09:40', 'Promoção', 'Primeiro dia concluído: agora você é operador de montagem.']
-  ],
-  notes: [
-    'Este é o tutorial: o checklist e as dicas explicam cada passo. Não há operador, cartas ou verba apertada.',
-    'A câmera precisa de energia. O computador precisa de energia. O monitor também.',
-    'A câmera só tem HDMI; o computador não tem entrada HDMI. Use a captura HDMI → USB.',
-    'A internet é o destino final: o cabo de rede do computador precisa chegar nela.',
-    'Ao concluir, a carreira promove você de assistente para operador de montagem.'
-  ],
-  coach: [
-    'Adicione uma câmera, um tripé e um monitor do catálogo.',
-    'Ligue a câmera, o computador e o monitor na tomada do local.',
-    'Ligue o HDMI da câmera na entrada HDMI da captura USB.',
-    'Ligue a captura USB numa entrada USB do computador.',
-    'Ligue o HDMI do computador na entrada do monitor.',
-    'Ligue o RJ45 do computador na internet e clique em Testar transmissão.'
-  ],
-  requirements: [
-    { id: 'cam', label: 'Câmera ligada e chegando no ar', check: { type: 'reach', role: 'camera', min: 1 }, hint: 'Câmera → captura USB → computador → internet. Comece pela energia.' },
-    { id: 'mixer', label: 'Computador de corte no ar', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'O computador junta a câmera e manda o programa para a internet.' },
-    { id: 'monitor', label: 'Monitor mostrando o programa', check: { type: 'monitor' }, hint: 'Ligue uma saída HDMI do computador na entrada do monitor.' },
-    { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Câmera, computador e monitor precisam de energia. A tomada do local tem 3 saídas.' },
-    { id: 'tripe', label: 'Tripé na câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'A câmera não fica na mão no primeiro dia: use um tripé.' },
-    { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'O tutorial tem verba curta: não adicione equipamento que não está no checklist.' }
-  ]
-};
+export { INTRO, OPERATOR, CAMPAIGN2 };
+export const TUTORIAL = INTRO[0];
 
 export const BRIEFINGS = [
   {
@@ -134,6 +102,7 @@ export const BRIEFINGS = [
     chapter: 'Fundamentos',
     client: 'Associação Comercial da cidade',
     minLevel: 1,
+    requires: ['b2-reuniao'],
     budget: 4000,
     stars: { efficiency: 1.05, mistakes: 3 },
     summary: 'Evento de 3 horas num auditório, transmitido ao vivo pela internet. Você monta toda a produção do zero.',
@@ -800,8 +769,18 @@ export const BRIEFINGS = [
   ...SPORTS
 ];
 
-// Todas as fases do roadmap de expansão (lote 2) estão implementadas até a F16.
-// A lista fica vazia até o contrato do próximo lote; o portal mostra só fases jogáveis.
-export const ALL_PHASES = [TUTORIAL, ...BRIEFINGS];
+// Ordem da campanha: primeiro o capítulo do assistente, depois as fases de produção.
+// IDs antigos continuam intactos; a numeração visível (A1..A8, F1..F20) é derivada daqui.
+export const ALL_PHASES = [...INTRO, ...OPERATOR, ...BRIEFINGS, ...CAMPAIGN2];
 
 export const UPCOMING = [];
+
+// Dificuldade sugerida pela progressão da campanha. O jogador ainda pode trocar a dificuldade
+// nas fases de produção; o treinamento do primeiro dia fica sempre travado.
+export function recommendedDifficulty(b) {
+  if (b?.intro) return 'treinamento';
+  const lv = b?.minLevel ?? 1;
+  if (lv <= 3) return 'facil';
+  if (lv <= 16) return 'normal';
+  return 'profissional';
+}

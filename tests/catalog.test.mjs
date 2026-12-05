@@ -5,9 +5,10 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { CATALOG, CATEGORIES, EQUIPMENT } from '../src/data/equipment.js';
 import { ROLES } from '../src/data/roles.js';
-import { BRIEFINGS, UPCOMING, CHAPTERS, TUTORIAL, ALL_PHASES } from '../src/data/briefings.js';
+import { BRIEFINGS, INTRO, OPERATOR, UPCOMING, CHAPTERS, TUTORIAL, ALL_PHASES, recommendedDifficulty } from '../src/data/briefings.js';
 import { REFERENCES, ALTERNATIVES } from '../src/data/solutions.js';
 import { PORTS } from '../src/data/ports.js';
+import { DEPARTMENTS, departmentById, categoryById } from '../src/data/taxonomy.js';
 import { bill, evaluate, stars, findProblem, canConnect, computeActive, fedFromMics, missing, onAir } from '../src/engine/graph.js';
 
 const iconIndex = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/icons/index.json', import.meta.url)), 'utf8'));
@@ -96,6 +97,43 @@ test('catálogo: equipamentos fixos existem e são usados apenas como venue', ()
   }
 });
 
+test('catálogo: taxonomia hierárquica válida em todos os itens', () => {
+  assert.equal(new Set(DEPARTMENTS.map((d) => d.id)).size, DEPARTMENTS.length, 'departamento repetido');
+  for (const d of DEPARTMENTS) {
+    assert.equal(new Set(d.categories.map((c) => c.id)).size, d.categories.length, `${d.id}: categoria repetida`);
+  }
+  const usados = new Set();
+  for (const e of EQUIPMENT) {
+    const d = departmentById(e.department);
+    assert.ok(d, `${e.id}: departamento inválido (${e.department})`);
+    const c = categoryById(e.department, e.category);
+    assert.ok(c, `${e.id}: categoria inválida (${e.department}/${e.category})`);
+    assert.ok(c.subcategories.includes(e.subcategory), `${e.id}: subcategoria inválida (${e.subcategory})`);
+    assert.ok(['equipment', 'professional', 'support', 'consumable', 'fixed'].includes(e.kind), `${e.id}: kind inválido`);
+    assert.ok(['Básico', 'Intermediário', 'Profissional', 'Avançado', 'Broadcast', 'Infraestrutura'].includes(e.tier), `${e.id}: tier inválido`);
+    assert.ok(Array.isArray(e.tags) && e.tags.length > 0, `${e.id}: sem tags`);
+    usados.add(e.department);
+    if (e.kind === 'professional') assert.ok(e.roles.length > 0, `${e.id}: profissional sem role`);
+  }
+  assert.ok(usados.size >= 9, `taxonomia precisa cobrir ao menos 9 departamentos (tem ${usados.size})`);
+  assert.equal(EQUIPMENT.filter((e) => e.kind === 'professional').length, 17, 'profissionais precisam ficar separados');
+});
+
+test('catálogo: variantes anunciam capacidade real de portas', () => {
+  const count = (id, dir, type) => CATALOG[id].ports.filter((p) => p.dir === dir && p.type === type).length;
+  assert.equal(count('switcher-sdi-16', 'in', 'sdi'), 16);
+  assert.equal(count('cap-hdmi-8', 'in', 'hdmi'), 8);
+  assert.equal(count('dist-hdmi-8', 'out', 'hdmi'), 8);
+  assert.equal(count('mesa-digital-48', 'in', 'xlr'), 48);
+  assert.equal(count('switch-rede-16', 'in', 'rj45'), 16);
+  assert.equal(count('switcher-sdi-16', 'out', 'sdi'), 2);
+  assert.equal(count('nobreak', 'out', 'ac'), 4);
+  assert.equal(count('dist-sdi-8', 'out', 'sdi'), 8);
+  assert.equal(count('cap-sdi-8', 'in', 'sdi'), 8);
+  assert.equal(count('switch-rede-24', 'in', 'rj45'), 24);
+  assert.equal(count('gerador', 'out', 'ac'), 4);
+});
+
 test('catálogo: base expandida sem perder os equipamentos antigos', () => {
   for (const id of ['cam-fixa', 'cam-mirrorless', 'switcher', 'pc', 'mic-sf', 'mesa-som', 'regua', 'operador']) {
     assert.ok(CATALOG[id], `equipamento antigo ausente: ${id}`);
@@ -121,8 +159,7 @@ test('catálogo: lote P1-001 adiciona distribuição e captura sem substituir fu
 
 test('fases: ids únicos, progressão de nível e conteúdo obrigatório', () => {
   const ids = new Set();
-  let lastLevel = 0;
-  for (const b of BRIEFINGS) {
+  for (const b of ALL_PHASES) {
     assert.ok(!ids.has(b.id), `fase repetida: ${b.id}`);
     ids.add(b.id);
     assert.ok(b.title && b.client && b.summary, `${b.id}: título/cliente/resumo ausente`);
@@ -130,26 +167,37 @@ test('fases: ids únicos, progressão de nível e conteúdo obrigatório', () =>
     assert.ok(Array.isArray(b.rundown) && b.rundown.length >= 4, `${b.id}: roteiro curto`);
     assert.ok(Array.isArray(b.notes) && b.notes.length >= 3, `${b.id}: notas de local insuficientes`);
     assert.ok(Number.isInteger(b.minLevel) && b.minLevel >= 1, `${b.id}: minLevel inválido`);
+  }
+  let lastLevel = 0;
+  for (const b of BRIEFINGS) {
     assert.ok(b.minLevel >= lastLevel, `${b.id}: progressão de nível regrediu`);
     lastLevel = b.minLevel;
   }
+  assert.equal(ALL_PHASES[0].id, 'f0-tutorial', 'o primeiro contato precisa ser o assistente');
   assert.equal(BRIEFINGS[0].minLevel, 1, 'a primeira fase precisa liberar no nível 1');
   for (const id of OLD_PHASES) assert.ok(ids.has(id), `fase antiga ausente (save quebraria): ${id}`);
   assert.ok(BRIEFINGS.length >= 10, 'campanha abaixo da meta do lote');
+});
+
+test('dificuldade: treinamento no início e subida gradual na campanha', () => {
+  for (const b of INTRO) assert.equal(recommendedDifficulty(b), 'treinamento');
+  assert.equal(recommendedDifficulty(BRIEFINGS.find((b) => b.id === 'f1-forum')), 'facil');
+  assert.equal(recommendedDifficulty(BRIEFINGS.find((b) => b.id === 'f7-webinar')), 'normal');
+  assert.equal(recommendedDifficulty(BRIEFINGS.find((b) => b.id === 'f17-volei')), 'profissional');
 });
 
 test('capítulos: ordem única, todos usados e toda fase classificada', () => {
   assert.ok(CHAPTERS.length >= 5, 'campanha precisa de pelo menos cinco capítulos');
   assert.equal(new Set(CHAPTERS).size, CHAPTERS.length, 'capítulo repetido');
   for (const ch of CHAPTERS) {
-    assert.ok(BRIEFINGS.some((b) => b.chapter === ch), `capítulo vazio: ${ch}`);
+    assert.ok(ALL_PHASES.some((b) => b.chapter === ch), `capítulo vazio: ${ch}`);
   }
-  for (const b of BRIEFINGS) assert.ok(CHAPTERS.includes(b.chapter), `${b.id}: capítulo fora da lista`);
+  for (const b of ALL_PHASES) assert.ok(CHAPTERS.includes(b.chapter), `${b.id}: capítulo fora da lista`);
 });
 
 test('fases: requisitos válidos, com dica e ids únicos', () => {
   const rolesComEquipamento = new Set(EQUIPMENT.flatMap((e) => e.roles));
-  for (const b of BRIEFINGS) {
+  for (const b of ALL_PHASES) {
     const ids = new Set();
     assert.ok(Array.isArray(b.requirements) && b.requirements.length > 0, `${b.id}: sem requisitos`);
     for (const r of b.requirements) {
@@ -173,7 +221,7 @@ test('fases: requisitos válidos, com dica e ids únicos', () => {
 });
 
 test('fases: toda referência existe, usa equipamentos/portas reais e passa em tudo', () => {
-  for (const b of BRIEFINGS) {
+  for (const b of ALL_PHASES) {
     const ref = REFERENCES[b.id];
     assert.equal(typeof ref, 'function', `${b.id}: sem solução de referência`);
     const state = ref();
@@ -182,27 +230,63 @@ test('fases: toda referência existe, usa equipamentos/portas reais e passa em t
     const ev = evaluate(CATALOG, state, b);
     for (const r of ev.reqs) assert.ok(r.ok, `${b.id}: falhou ${r.label} (${r.detail})`);
     const custo = bill(CATALOG, state).total;
-    assert.ok(custo <= b.budget, `${b.id}: referência custa ${custo}, acima da verba ${b.budget}`);
+    if (b.budget != null) assert.ok(custo <= b.budget, `${b.id}: referência custa ${custo}, acima da verba ${b.budget}`);
     assert.equal(stars(CATALOG, state, b, { refCost: custo, mistakes: 0 }).stars, 3, `${b.id}: referência não tira 3 estrelas`);
     assert.equal(findProblem(CATALOG, state, b), null, `${b.id}: findProblem aponta erro na referência`);
   }
 });
 
-test('tutorial: primeira fase é simples, guiada e tem referência/alternativa', () => {
+test('carreira inicial: oito etapas simples, encadeadas e sem internet antes da hora', () => {
+  assert.equal(INTRO.length, 8, 'o primeiro capítulo precisa de oito etapas');
   assert.equal(TUTORIAL.id, 'f0-tutorial');
-  assert.equal(TUTORIAL.tutorial, true);
-  assert.ok(TUTORIAL.coach.length >= 5, 'tutorial precisa de passo a passo');
-  assert.ok(TUTORIAL.requirements.some((r) => r.check.type === 'budget'));
-  for (const [tag, fn] of [['ref', REFERENCES[TUTORIAL.id]], ['alt', ALTERNATIVES[TUTORIAL.id]]]) {
-    assert.equal(typeof fn, 'function', `tutorial sem ${tag}`);
-    const state = fn();
-    assertMount(state, `tutorial-${tag}`);
-    const ev = evaluate(CATALOG, state, TUTORIAL);
-    for (const r of ev.reqs) assert.ok(r.ok, `tutorial/${tag}: falhou ${r.label}`);
-    const cost = bill(CATALOG, state).total;
-    assert.ok(cost <= TUTORIAL.budget, `tutorial/${tag}: custo ${cost} acima da verba`);
-    assert.equal(stars(CATALOG, state, TUTORIAL, { refCost: cost, mistakes: 0 }).stars, 3);
-    assert.equal(findProblem(CATALOG, state, TUTORIAL), null);
+  assert.equal(TUTORIAL.intro, true);
+  assert.equal(TUTORIAL.chapter, 'Assistente de montagem');
+  assert.equal(TUTORIAL.requires.length, 0);
+  assert.equal(TUTORIAL.budget, null, 'a primeira etapa não deve começar com verba');
+  assert.ok(TUTORIAL.coach.length >= 3, 'tutorial precisa de passo a passo');
+  assert.ok(!TUTORIAL.requirements.some((r) => r.check.type === 'budget'), 'a primeira etapa não deve ter requisito de verba');
+  assert.ok(!TUTORIAL.requirements.some((r) => ['reach', 'through'].includes(r.check.type)), 'A1 não deve exigir internet');
+  for (let i = 1; i < INTRO.length; i++) {
+    assert.deepEqual(INTRO[i].requires, [INTRO[i - 1].id], `${INTRO[i].id}: precisa encadear na etapa anterior`);
+    assert.equal(INTRO[i].chapter, 'Assistente de montagem', `${INTRO[i].id}: capítulo errado`);
+  }
+  for (const b of INTRO) {
+    for (const [tag, fn] of [['ref', REFERENCES[b.id]], ['alt', ALTERNATIVES[b.id]]]) {
+      assert.equal(typeof fn, 'function', `${b.id} sem ${tag}`);
+      const state = fn();
+      assertMount(state, `intro-${tag}`);
+      const ev = evaluate(CATALOG, state, b);
+      for (const r of ev.reqs) assert.ok(r.ok, `${b.id}/${tag}: falhou ${r.label}`);
+      const cost = bill(CATALOG, state).total;
+      if (b.budget != null) assert.ok(cost <= b.budget, `${b.id}/${tag}: custo ${cost} acima da verba`);
+      assert.equal(stars(CATALOG, state, b, { refCost: cost, mistakes: 0 }).stars, 3);
+      assert.equal(findProblem(CATALOG, state, b), null);
+    }
+  }
+  const forum = BRIEFINGS.find((b) => b.id === 'f1-forum');
+  assert.deepEqual(forum.requires, ['b2-reuniao'], 'o fórum precisa esperar as duas produções de operador');
+});
+
+test('operador de montagem: duas produções-ponte, uma local e uma híbrida', () => {
+  assert.equal(OPERATOR.length, 2);
+  assert.deepEqual(OPERATOR[0].requires, ['f0-08-avaliacao']);
+  assert.deepEqual(OPERATOR[1].requires, ['b1-gravacao']);
+  assert.equal(OPERATOR[0].local, true, 'B1 precisa ser uma produção local, sem internet');
+  assert.ok(!OPERATOR[0].requirements.some((r) => ['reach', 'through'].includes(r.check.type)), 'B1 não deve exigir internet');
+  assert.ok(OPERATOR[1].requirements.some((r) => r.check.type === 'reach'), 'B2 precisa validar a transmissão');
+  for (const b of OPERATOR) {
+    assert.equal(b.chapter, 'Operador de montagem');
+    for (const [tag, fn] of [['ref', REFERENCES[b.id]], ['alt', ALTERNATIVES[b.id]]]) {
+      assert.equal(typeof fn, 'function', `${b.id} sem ${tag}`);
+      const state = fn();
+      assertMount(state, `operator-${tag}`);
+      const ev = evaluate(CATALOG, state, b);
+      for (const r of ev.reqs) assert.ok(r.ok, `${b.id}/${tag}: falhou ${r.label}`);
+      const cost = bill(CATALOG, state).total;
+      assert.ok(cost <= b.budget, `${b.id}/${tag}: custo ${cost} acima da verba`);
+      assert.equal(stars(CATALOG, state, b, { refCost: cost, mistakes: 0 }).stars, 3);
+      assert.equal(findProblem(CATALOG, state, b), null);
+    }
   }
 });
 
@@ -218,7 +302,7 @@ test('fases: montagem alternativa cumpre tudo, cabe na verba e não é cópia da
     const ev = evaluate(CATALOG, state, b);
     for (const r of ev.reqs) assert.ok(r.ok, `${id}: alternativa falhou ${r.label} (${r.detail})`);
     const custo = bill(CATALOG, state).total;
-    assert.ok(custo <= b.budget, `${id}: alternativa custa ${custo}, acima da verba ${b.budget}`);
+    if (b.budget != null) assert.ok(custo <= b.budget, `${id}: alternativa custa ${custo}, acima da verba ${b.budget}`);
     assert.equal(stars(CATALOG, state, b, { refCost: custo, mistakes: 0 }).stars, 3, `${id}: alternativa não tira 3 estrelas`);
     assert.equal(findProblem(CATALOG, state, b), null, `${id}: findProblem aponta erro na alternativa`);
     const refTipos = [...new Set(REFERENCES[id]().devices.map((d) => d.type))].sort();

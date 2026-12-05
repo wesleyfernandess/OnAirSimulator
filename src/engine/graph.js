@@ -122,8 +122,11 @@ export function reachedVia(cat, state, role, cable, active = computeActive(cat, 
 
 // Telas (role `role`, ativas) cuja fonte tem o role `source` e está ativa. A fonte de uma tela é o primeiro
 // equipamento com roles subindo pelo cabo de sinal (não utilitário) que entra nela, atravessando equipamentos
-// sem roles (distribuidor, conversor, captura), que precisam estar ativos para repassar o sinal.
-// Ex.: TV ← distribuidor ← PC de projeção mostra 'projection'; TV ← PC de corte mostra 'mixer'.
+// sem roles (distribuidor) ou com roles transparentes (conversor, captura), que precisam estar
+// ativos para repassar o sinal. Ex.: TV ← distribuidor ← PC de projeção mostra 'projection';
+// monitor ← conversor ← câmera continua mostrando 'camera'. TV ← PC de corte mostra 'mixer'.
+const TRANSPARENT_ROLES = new Set(['converter', 'capture', 'distributor']);
+const isTransparent = (def) => (def.roles || []).every((r) => TRANSPARENT_ROLES.has(r));
 export function sourcesOf(cat, state, uid, active = computeActive(cat, state)) {
   const found = new Set(), seen = new Set([uid]), queue = [uid];
   while (queue.length) {
@@ -132,7 +135,8 @@ export function sourcesOf(cat, state, uid, active = computeActive(cat, state)) {
       if (c.to.uid !== u || UTILITY.has(c.type) || seen.has(c.from.uid)) continue;
       const up = c.from.uid; seen.add(up);
       if (!active.get(up)) continue;
-      if (def(cat, state, up)?.roles.length) found.add(up); else queue.push(up);
+      const upDef = def(cat, state, up);
+      if (upDef?.roles.length && !isTransparent(upDef)) found.add(up); else queue.push(up);
     }
   }
   return found;

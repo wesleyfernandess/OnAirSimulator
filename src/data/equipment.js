@@ -1,4 +1,5 @@
 import { PORTS } from './ports.js';
+import { classify } from './taxonomy.js';
 
 // Gera portas: P('in','sdi',4) => 4 entradas SDI. req = obrigatória para o equipamento funcionar.
 const P = (dir, type, n = 1, req = false) =>
@@ -21,21 +22,21 @@ export const EQUIPMENT = [
     desc: 'Lente cambiável: precisa de uma lente. Só tem saída HDMI. Use fonte (dummy battery) para eventos longos.', ports: [...P('in', 'lente', 1, true), ...P('out', 'hdmi'), ...AC] },
   { id: 'lente', cat: 'Vídeo', icon: 'lens', img: 'video/lente-video', name: 'Lente zoom 24-70', price: 120, roles: [],
     desc: 'Lente para câmera mirrorless ou DSLR.', ports: P('out', 'lente') },
-  { id: 'conv-hdmi-sdi', cat: 'Vídeo', icon: 'conv', img: 'hdmi/conversor-hdmi-sdi', name: 'Conversor HDMI → SDI', price: 60, roles: [],
+  { id: 'conv-hdmi-sdi', cat: 'Vídeo', icon: 'conv', img: 'hdmi/conversor-hdmi-sdi', name: 'Conversor HDMI → SDI', price: 60, roles: ['converter'],
     desc: 'Transforma HDMI em SDI para correr cabo longo até a house mix.', ports: [...P('in', 'hdmi'), ...P('out', 'sdi'), ...AC] },
-  { id: 'conv-sdi-hdmi', cat: 'Vídeo', icon: 'conv', img: 'video/conversor-sdi-hdmi', name: 'Conversor SDI → HDMI', price: 60, roles: [],
+  { id: 'conv-sdi-hdmi', cat: 'Vídeo', icon: 'conv', img: 'video/conversor-sdi-hdmi', name: 'Conversor SDI → HDMI', price: 60, roles: ['converter'],
     desc: 'Transforma SDI em HDMI, por exemplo para um monitor ou mesa HDMI.', ports: [...P('in', 'sdi'), ...P('out', 'hdmi'), ...AC] },
-  { id: 'cap-sdi', cat: 'Vídeo', icon: 'card', img: 'video/placa-captura-pcie', name: 'Placa de captura PCIe 4× SDI', price: 200, roles: [],
+  { id: 'cap-sdi', cat: 'Vídeo', icon: 'card', img: 'video/placa-captura-pcie', name: 'Placa de captura PCIe 4× SDI', price: 200, roles: ['capture'],
     desc: 'Vai dentro do computador e recebe até 4 câmeras SDI.', ports: [...P('in', 'sdi', 4), ...P('out', 'pcie')] },
-  { id: 'cap-hdmi', cat: 'Vídeo', icon: 'card', img: 'video/placa-captura-pcie', name: 'Placa de captura PCIe 4× HDMI', price: 180, roles: [],
+  { id: 'cap-hdmi', cat: 'Vídeo', icon: 'card', img: 'video/placa-captura-pcie', name: 'Placa de captura PCIe 4× HDMI', price: 180, roles: ['capture'],
     desc: 'Vai dentro do computador e recebe até 4 fontes HDMI.', ports: [...P('in', 'hdmi', 4), ...P('out', 'pcie')] },
-  { id: 'cap-usb', cat: 'Vídeo', icon: 'conv', img: 'hdmi/captura-hdmi-usb', name: 'Captura USB 1× HDMI', price: 40, roles: [],
+  { id: 'cap-usb', cat: 'Vídeo', icon: 'conv', img: 'hdmi/captura-hdmi-usb', name: 'Captura USB 1× HDMI', price: 40, roles: ['capture'],
     desc: 'Captura externa simples: uma entrada HDMI, liga no USB do computador.', ports: [...P('in', 'hdmi'), ...P('out', 'usb')] },
   { id: 'switcher', cat: 'Vídeo', icon: 'switcher', img: 'video/switcher-video-hdmi', name: 'Mesa de corte 4× HDMI', price: 250, roles: ['mixer'],
     desc: 'Switcher de hardware: corta 4 fontes HDMI, recebe áudio e transmite direto pela rede.', ports: [...P('in', 'hdmi', 4), ...P('in', 'xlr', 2), ...P('out', 'hdmi'), ...P('out', 'rj45'), ...P('out', 'usb'), ...AC] },
   { id: 'monitor', cat: 'Vídeo', icon: 'monitor', img: 'video/monitor-profissional', name: 'Monitor 24"', price: 60, roles: ['monitor'],
     desc: 'Para o operador ver o multiview (todas as fontes + preview + program).', ports: [...P('in', 'hdmi'), ...AC] },
-  { id: 'dist-hdmi', cat: 'Vídeo', icon: 'conv', img: 'hdmi/splitter-hdmi-1x4', name: 'Distribuidor HDMI 1 → 4', price: 40, roles: [],
+  { id: 'dist-hdmi', cat: 'Vídeo', icon: 'conv', img: 'hdmi/splitter-hdmi-1x4', name: 'Distribuidor HDMI 1 → 4', price: 40, roles: ['distributor'],
     desc: 'Copia uma fonte HDMI para até 4 destinos ao mesmo tempo, como telão, TV de retorno e corte. Uma saída de vídeo só liga num lugar; para mandar a mesma imagem para vários, distribua.', ports: [...P('in', 'hdmi'), ...P('out', 'hdmi', 4), ...AC] },
   { id: 'tv-retorno', cat: 'Vídeo', icon: 'monitor', img: 'tv/monitor-programa', name: 'TV de retorno (palco)', price: 50, roles: ['return-tv'],
     desc: 'Fica no chão do palco virada para quem está se apresentando. Uma com as letras da projeção ajuda banda e pastor; outra com o programa mostra o que está indo ao ar.', ports: [...P('in', 'hdmi'), ...AC] },
@@ -200,7 +201,7 @@ export const EQUIPMENT = [
   { id: 'gravador-audio', cat: 'Áudio', icon: 'card', img: 'audio/gravador-audio-rack', name: 'Gravador de áudio 2 canais', price: 180, roles: ['audio-recorder'],
     desc: 'Grava a mixagem em cartão ou SSD, fora do caminho da transmissão. Se a live cair, o áudio do evento continua salvo para conferência e backup.', ports: [...P('in', 'xlr', 2), ...AC] },
 
-  { id: 'da-sdi', cat: 'Vídeo', icon: 'conv', img: 'hdmi/distribuidor-hdmi', name: 'Distribuidor SDI 1 → 4', price: 110, roles: [],
+  { id: 'da-sdi', cat: 'Vídeo', icon: 'conv', img: 'hdmi/distribuidor-hdmi', name: 'Distribuidor SDI 1 → 4', price: 110, roles: ['distributor'],
     desc: 'Copia uma saída SDI para até quatro destinos de uma vez: corte, monitor, gravador e retorno. Uma saída de câmera só liga num lugar; para o mesmo sinal em vários, distribua.', ports: [...P('in', 'sdi'), ...P('out', 'sdi', 4), ...AC] },
   { id: 'monitor-campo', cat: 'Vídeo', icon: 'monitor', img: 'video/monitor-campo', name: 'Monitor de campo 7"', price: 80, roles: ['monitor'],
     desc: 'Monitor pequeno preso na câmera para o operador ver o enquadramento. Funciona a pilha, então não precisa de tomada no meio do salão.', ports: [...P('in', 'hdmi'), ...P('in', 'pilha', 1, true)] },
@@ -221,6 +222,71 @@ export const EQUIPMENT = [
   { id: 'amp-fone-rack', cat: 'Áudio', icon: 'iface', img: 'audio/amplificador', name: 'Amplificador de fones de rack (8 saídas)', price: 140, roles: [],
     desc: 'Versão de rack com duas entradas e oito saídas de fone, para dar retorno a uma equipe maior. O amplificador de 4 saídas continua no catálogo para montagens pequenas.', ports: [...P('in', 'xlr', 2), ...P('out', 'fone', 8), ...AC] },
 
+  // --- Variantes funcionais do catálogo (capacidade maior, mesma lógica de portas) ---
+  // Sem imagem declarada de propósito: usam o ícone de traço até existir arte específica.
+  { id: 'switcher-sdi-16', cat: 'Vídeo', icon: 'switcher', name: 'Mesa de corte 16× SDI', price: 1400, roles: ['mixer'],
+    desc: 'Mesa de broadcast com 16 entradas SDI, duas saídas de programa e áudio XLR. Para eventos grandes, estúdios e múltiplas câmeras com replay e GC.', ports: [...P('in', 'sdi', 16), ...P('out', 'sdi', 2), ...P('in', 'xlr', 2), ...P('out', 'rj45'), ...AC] },
+  { id: 'cap-hdmi-8', cat: 'Vídeo', icon: 'card', name: 'Placa de captura PCIe 8× HDMI', price: 320, roles: ['capture'],
+    desc: 'Recebe até 8 fontes HDMI num único slot PCIe. Para computadores de corte que precisam de muitas câmeras e fontes de jogo.', ports: [...P('in', 'hdmi', 8), ...P('out', 'pcie')] },
+  { id: 'dist-hdmi-8', cat: 'Vídeo', icon: 'conv', name: 'Distribuidor HDMI 1 → 8', price: 80, roles: ['distributor'],
+    desc: 'Copia uma fonte HDMI para até 8 destinos. Para alimentar vários monitores, TVs de retorno e gravadores sem perder a fonte original.', ports: [...P('in', 'hdmi'), ...P('out', 'hdmi', 8), ...AC] },
+  { id: 'mesa-digital-48', cat: 'Áudio', icon: 'mixer', name: 'Mesa digital 48 canais', price: 1600, roles: ['audio-mixer'],
+    desc: 'Mesa digital de grande porte, com 48 entradas XLR, duas saídas master e USB. Para bandas, congressos e produções com muitos microfones.', ports: [...P('in', 'xlr', 48), { id: 'out-xlr-1', dir: 'out', type: 'xlr', req: false, label: 'Master PGM' }, { id: 'out-xlr-2', dir: 'out', type: 'xlr', req: false, label: 'Aux (retorno)' }, ...P('out', 'usb'), ...AC] },
+  { id: 'switch-rede-16', cat: 'Rede', icon: 'router', name: 'Switch de rede 16 portas', price: 220, roles: [],
+    desc: 'Distribui a rede cabeada para 16 equipamentos, com 4 uplinks. Para régies com computadores, encoders, câmeras IP e controladores.', ports: [...P('in', 'rj45', 16), ...P('out', 'rj45', 4), ...AC] },
+  { id: 'nobreak', cat: 'Energia', icon: 'battery', name: 'Nobreak 1 kVA', price: 180, roles: [],
+    desc: 'Passa a energia e distribui quatro tomadas. O motor valida o caminho elétrico; a autonomia real da bateria ainda não é simulada.', ports: [...P('in', 'ac', 1, true), ...P('out', 'ac', 4)] },
+  { id: 'projetor', cat: 'Vídeo', icon: 'monitor', name: 'Projetor portátil', price: 350, roles: ['screen'],
+    desc: 'Projeta o programa numa tela grande. Recebe HDMI e precisa de energia; para eventos em que o telão do local não basta.', ports: [...P('in', 'hdmi'), ...AC] },
+  { id: 'painel-led', cat: 'Vídeo', icon: 'monitor', name: 'Painel LED modular', price: 900, roles: ['screen'],
+    desc: 'Painel de LED para palco e eventos. Recebe HDMI e precisa de energia; a imagem é tratada como uma tela de programa.', ports: [...P('in', 'hdmi'), ...AC] },
+  { id: 'rack-12u', cat: 'Suporte e equipe', icon: 'sandbox', name: 'Rack 12U', price: 120, roles: [],
+    desc: 'Organiza equipamentos de régie em altura padrão. Não carrega sinal; é estrutura de montagem e transporte.', ports: [] },
+  { id: 'case-rack', cat: 'Suporte e equipe', icon: 'sandbox', name: 'Case para rack', price: 80, roles: [],
+    desc: 'Protege o rack no transporte. Não carrega sinal; é estrutura de logística.', ports: [] },
+  { id: 'gerador', cat: 'Energia', icon: 'battery', name: 'Gerador portátil', price: 450, roles: [],
+    desc: 'Fonte de energia para locais sem tomada suficiente. Entrega quatro tomadas; o motor valida a alimentação, não o consumo de combustível.', ports: [...P('out', 'ac', 4)] },
+  { id: 'dist-sdi-8', cat: 'Vídeo', icon: 'conv', name: 'Distribuidor SDI 1 → 8', price: 180, roles: ['distributor'],
+    desc: 'Copia uma saída SDI para oito destinos, como monitores, gravadores e retornos. Para o mesmo sinal em muitos lugares.', ports: [...P('in', 'sdi'), ...P('out', 'sdi', 8), ...AC] },
+  { id: 'cap-sdi-8', cat: 'Vídeo', icon: 'card', name: 'Placa de captura PCIe 8× SDI', price: 360, roles: ['capture'],
+    desc: 'Recebe até oito câmeras SDI num único slot PCIe. Para computadores de corte com muitas fontes profissionais.', ports: [...P('in', 'sdi', 8), ...P('out', 'pcie')] },
+  { id: 'switch-rede-24', cat: 'Rede', icon: 'router', name: 'Switch de rede 24 portas', price: 320, roles: [],
+    desc: 'Rede cabeada para 24 equipamentos, com quatro uplinks. Para régies grandes com câmeras IP, computadores e encoders.', ports: [...P('in', 'rj45', 24), ...P('out', 'rj45', 4), ...AC] },
+  { id: 'slider', cat: 'Suporte e equipe', icon: 'tripod', name: 'Slider de câmera', price: 180, roles: ['tripod'],
+    desc: 'Trilho curto para movimento lateral suave. Conta como suporte de câmera no checklist.', ports: [] },
+  { id: 'grua', cat: 'Suporte e equipe', icon: 'tripod', name: 'Grua de câmera', price: 600, roles: ['tripod'],
+    desc: 'Braço para planos altos e movimentos amplos. Conta como suporte de câmera no checklist.', ports: [] },
+  { id: 'suporte-monitor', cat: 'Suporte e equipe', icon: 'monitor', name: 'Suporte de monitor', price: 40, roles: [],
+    desc: 'Braço ou pedestal para posicionar o monitor na régie. Não carrega sinal; é apoio de montagem.', ports: [] },
+  { id: 'truss', cat: 'Suporte e equipe', icon: 'sandbox', name: 'Truss 2 m', price: 120, roles: [],
+    desc: 'Estrutura para pendurar luzes, painéis e suportes. Não carrega sinal; é estrutura de palco.', ports: [] },
+  { id: 'tela-projecao', cat: 'Suporte e equipe', icon: 'monitor', name: 'Tela de projeção 3×2 m', price: 90, roles: [],
+    desc: 'Tela passiva para o projetor. Não tem porta: a imagem chega pelo projetor, não pela tela.', ports: [] },
+  { id: 'processadora-led', cat: 'Vídeo', icon: 'conv', name: 'Processadora LED', price: 700, roles: [],
+    desc: 'Recebe HDMI, processa e entrega HDMI para o painel de LED. O motor valida o caminho, não o mapeamento de pixels.', ports: [...P('in', 'hdmi'), ...P('out', 'hdmi'), ...AC] },
+
+  // Equipe profissional (aba própria; não é equipamento de bancada)
+  { id: 'assistente-montagem', cat: 'Suporte e equipe', icon: 'person', name: 'Assistente de montagem (diária)', price: 300, roles: ['assistant'],
+    desc: 'Apoia a montagem, separa cabos e confere energia. É o cargo inicial da carreira.', ports: [] },
+  { id: 'montador', cat: 'Suporte e equipe', icon: 'person', name: 'Montador audiovisual (diária)', price: 380, roles: ['rigger'],
+    desc: 'Monta racks, suportes e estruturas com segurança. Não opera o corte.', ports: [] },
+  { id: 'operador-ptz', cat: 'Suporte e equipe', icon: 'person', name: 'Operador de PTZ (diária)', price: 500, roles: ['ptz-operator', 'camera-operator'],
+    desc: 'Controla câmeras PTZ, presets e enquadramentos sem estar no palco.', ports: [] },
+  { id: 'operador-streaming', cat: 'Suporte e equipe', icon: 'person', name: 'Operador de streaming (diária)', price: 450, roles: ['streaming-operator'],
+    desc: 'Acompanha encoder, bitrate, rede e publicação da live.', ports: [] },
+  { id: 'operador-vt', cat: 'Suporte e equipe', icon: 'person', name: 'Operador de VT (diária)', price: 400, roles: ['vt-operator'],
+    desc: 'Opera playback, vinhetas, VTs e materiais gravados durante o programa.', ports: [] },
+  { id: 'tecnico-iluminacao', cat: 'Suporte e equipe', icon: 'person', name: 'Técnico de iluminação (diária)', price: 450, roles: ['lighting-tech'],
+    desc: 'Cuida de cenas, potência e controle de luz. Ainda não há motor de DMX nesta versão.', ports: [] },
+  { id: 'tecnico-rede', cat: 'Suporte e equipe', icon: 'person', name: 'Técnico de rede (diária)', price: 500, roles: ['network-tech'],
+    desc: 'Cuida de switches, links, IPs e redundância de internet.', ports: [] },
+  { id: 'tecnico-broadcast', cat: 'Suporte e equipe', icon: 'person', name: 'Técnico broadcast (diária)', price: 650, roles: ['broadcast-tech'],
+    desc: 'Cuida de SDI, fibra, sincronismo e matrizes em produções profissionais.', ports: [] },
+  { id: 'produtor', cat: 'Suporte e equipe', icon: 'person', name: 'Produtor (diária)', price: 700, roles: ['producer'],
+    desc: 'Responde pelo cliente, cronograma, equipe e custos da produção.', ports: [] },
+  { id: 'diretor', cat: 'Suporte e equipe', icon: 'person', name: 'Diretor de corte (diária)', price: 900, roles: ['director'],
+    desc: 'Decide o que entra no ar e comanda o corte, o replay e o GC.', ports: [] },
+
   // Fixos do local (não aparecem no catálogo)
   { id: 'local-tomada', cat: 'Local', icon: 'outlet', img: 'energia/tomada-parede', name: 'Tomada do local', price: 0, roles: [], fixed: true,
     desc: 'O local libera só 3 tomadas perto da house mix.', ports: P('out', 'ac', 3) },
@@ -235,3 +301,6 @@ export const EQUIPMENT = [
 ];
 
 export const CATALOG = Object.fromEntries(EQUIPMENT.map(e => [e.id, e]));
+
+// Taxonomia anexada uma vez. Mantém `cat` legado para saves, enciclopédia e testes antigos.
+for (const e of EQUIPMENT) Object.assign(e, classify(e));

@@ -5,7 +5,8 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { EQUIPMENT, CATALOG, CATEGORIES } from '../../src/data/equipment.js';
-import { BRIEFINGS, CHAPTERS, TUTORIAL } from '../../src/data/briefings.js';
+import { DEPARTMENTS } from '../../src/data/taxonomy.js';
+import { ALL_PHASES, CHAPTERS, recommendedDifficulty } from '../../src/data/briefings.js';
 import { REFERENCES } from '../../src/data/solutions.js';
 import { PORTS } from '../../src/data/ports.js';
 import { ROLES } from '../../src/data/roles.js';
@@ -46,18 +47,26 @@ const equipment = EQUIPMENT.map((e) => ({
   img: e.img || null,
   icon: e.icon || null,
   fixed: !!e.fixed,
+  department: e.department,
+  category: e.category,
+  subcategory: e.subcategory,
+  kind: e.kind,
+  tier: e.tier,
+  capacity: e.capacity,
+  tags: e.tags,
+  rank: e.rank,
   ports: (e.ports || []).map((p) => ({ id: p.id, dir: p.dir, type: p.type, req: !!p.req, label: p.label })),
   iconOk: e.img ? iconSet.has(e.img) && existsSync(join(root, `assets/icons/${e.img}.webp`)) : false,
 }));
 
-const phases = [TUTORIAL, ...BRIEFINGS].map((b) => {
+const phases = ALL_PHASES.map((b) => {
   const refFn = REFERENCES[b.id];
   const state = refFn ? refFn() : null;
   const cost = state ? bill(CATALOG, state).total : null;
   const ev = state ? evaluate(CATALOG, state, b) : null;
   const starResult = state && ev ? stars(CATALOG, state, b, { refCost: cost, mistakes: 0 }) : null;
   return {
-    id: b.id, title: b.title, client: b.client, chapter: b.chapter || 'Tutorial', minLevel: b.minLevel, budget: b.budget,
+    id: b.id, title: b.title, client: b.client, chapter: b.chapter, minLevel: b.minLevel, budget: b.budget, intro: !!b.intro, requires: b.requires || [], recommended: recommendedDifficulty(b),
     summary: b.summary, reqCount: b.requirements.length, referenceCost: cost,
     referenceOk: ev ? ev.allOk : false, stars: starResult ? starResult.stars : null,
     requirements: b.requirements.map((r) => ({ id: r.id, label: r.label, type: r.check.type, hint: r.hint })),
@@ -87,16 +96,24 @@ const data = {
   counts: {
     equipment: EQUIPMENT.length,
     selectable: EQUIPMENT.filter((e) => !e.fixed).length,
+    catalog: EQUIPMENT.filter((e) => !e.fixed && e.kind !== 'professional').length,
     fixed: EQUIPMENT.filter((e) => e.fixed).length,
     categories: CATEGORIES.length,
-    phases: BRIEFINGS.length + 1,
+    phases: ALL_PHASES.length,
+    intro: ALL_PHASES.filter((b) => b.intro).length,
+    operator: ALL_PHASES.filter((b) => b.chapter === 'Operador de montagem').length,
+    production: ALL_PHASES.filter((b) => !b.intro && b.chapter !== 'Operador de montagem').length,
+    campaign: ALL_PHASES.filter((b) => !b.intro).length,
+    departments: DEPARTMENTS.length,
+    professionals: EQUIPMENT.filter((e) => e.kind === 'professional').length,
     roles: Object.keys(ROLES).length,
     icons: allIcons.length,
     referencedIcons: equipment.filter((e) => e.img).length,
     missingIcons: equipment.filter((e) => e.img && !e.iconOk).length,
   },
   categories: CATEGORIES,
-  chapters: ['Tutorial', ...CHAPTERS],
+  departments: DEPARTMENTS,
+  chapters: CHAPTERS,
   ports: Object.fromEntries(Object.entries(PORTS).map(([k, v]) => [k, { label: v.label, color: v.color, cost: v.cost, desc: v.desc }])),
   equipment,
   phases,
