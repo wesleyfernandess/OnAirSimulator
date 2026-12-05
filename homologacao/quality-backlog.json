@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-05T21:51:32.713Z",
+  "updatedAt": "2026-12-05T23:30:04.683Z",
   "tasks": [
     {
       "id": "Q0-001",
@@ -473,7 +473,7 @@
       "area": "plataforma",
       "priority": "P8",
       "title": "Unificar i18n homologação x PR #38",
-      "status": "PENDING",
+      "status": "PARTIAL",
       "owner": "agente-c",
       "dependsOn": [
         "Q0-001"
@@ -483,7 +483,11 @@
         "index.html"
       ],
       "acceptance": "Um contrato canônico, fallback e cobertura PT/EN/ES.",
-      "evidence": [],
+      "evidence": [
+        "src/i18n/index.js",
+        "tests/i18n-contract.test.mjs",
+        "docs/contratos/i18n-unificacao.md"
+      ],
       "updatedAt": "2026-12-05T20:48:25.940Z"
     },
     {

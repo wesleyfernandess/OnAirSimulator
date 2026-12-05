@@ -101,3 +101,7 @@ Corrigidos e verificados nesta rodada: A01, A02, A03, A04, A06, B01, B02, B04, B
 - `qa_integracao.py`: 8/8; `qa_ciclo.py`: 30/30.
 
 Limites que permanecem: PR #33 não mesclado; partida esportiva local sintética; vMix/OBS reais; Supabase hospedado; playtest humano; 30 minutos reais.
+
+## Fechamento da rodada
+
+Adaptador de i18n entregue (`t(chave, vars)` e storage duplo) com proposta de unificação em `docs/contratos/i18n-unificacao.md`. Unificação completa depende de decisão do Wesley sobre o dicionário oficial. Nenhum merge foi feito.

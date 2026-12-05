@@ -137,7 +137,7 @@
       "dependsOn": [],
       "owner": "agente-a",
       "order": 8,
-      "updatedAt": "2026-12-05T21:51:32.712Z"
+      "updatedAt": "2026-12-05T23:30:04.681Z"
     },
     {
       "id": "A09",
@@ -528,7 +528,7 @@
       "dependsOn": [],
       "owner": "agente-c",
       "order": 31,
-      "updatedAt": "2026-12-05T21:51:32.712Z"
+      "updatedAt": "2026-12-05T23:30:04.682Z"
     },
     {
       "id": "D01",
@@ -667,5 +667,5 @@
       "updatedAt": "2026-12-05T21:51:32.712Z"
     }
   ],
-  "updatedAt": "2026-12-05T21:51:32.712Z"
+  "updatedAt": "2026-12-05T23:30:04.682Z"
 }

@@ -11,6 +11,8 @@ import STRINGS from './strings.js';
 export const SUPPORTED = Object.freeze(['pt', 'en', 'es']);
 export const DEFAULT_LANGUAGE = 'en';
 export const STORAGE_KEY = 'onair-lang';
+// Compatibilidade com o sistema incorporado pelo PR #38 na main (`onair-idioma-v1`).
+export const LEGACY_STORAGE_KEY = 'onair-idioma-v1';
 
 const DICTIONARIES = Object.freeze({ pt, en, es });
 const REQUIREMENT_MAPS = Object.freeze({ en: REQUIREMENTS_EN, es: REQUIREMENTS_ES });
@@ -130,7 +132,7 @@ export function detectLanguage(navigatorLanguage) {
 export function loadLanguage(storage) {
   if (!storage || typeof storage.getItem !== 'function') return null;
   try {
-    const stored = storage.getItem(STORAGE_KEY);
+    const stored = storage.getItem(STORAGE_KEY) ?? storage.getItem(LEGACY_STORAGE_KEY);
     const base = baseTag(stored);
     return SUPPORTED.includes(base) ? base : null;
   } catch {
@@ -144,6 +146,7 @@ export function saveLanguage(storage, lang) {
   if (storage && typeof storage.setItem === 'function') {
     try {
       storage.setItem(STORAGE_KEY, language);
+      storage.setItem(LEGACY_STORAGE_KEY, language);
     } catch {
       // Storage bloqueado (modo privado/cota cheia) não pode derrubar a UI.
     }
@@ -155,18 +158,26 @@ export function saveLanguage(storage, lang) {
  * Traduz uma chave com interpolação. Fallback: idioma -> inglês -> a própria chave.
  * Placeholders sem variável correspondente são preservados.
  */
-export function t(lang, key, vars = {}) {
-  const language = normalizeLanguage(lang);
+const LANGUAGE_ARG = /^[a-zA-Z][a-zA-Z_-]{0,8}$/;
+
+// Aceita as duas assinaturas em uso no projeto:
+//   t('pt', 'chave', vars)  — contrato anterior da homologação
+//   t('chave', vars)        — contrato incorporado pelo PR #38 na main
+export function t(langOrKey, keyOrVars, vars = {}) {
+  const explicitLanguage = typeof keyOrVars === 'string' && LANGUAGE_ARG.test(String(langOrKey));
+  const language = explicitLanguage ? normalizeLanguage(langOrKey) : currentLanguage;
+  const key = explicitLanguage ? keyOrVars : String(langOrKey);
+  const values = explicitLanguage ? vars : (keyOrVars && typeof keyOrVars === 'object' ? keyOrVars : {});
   const entry = STRINGS[key];
   if (entry) {
     const value = isText(entry[language]) ? entry[language]
       : isText(entry.en) ? entry.en
         : isText(entry.pt) ? entry.pt : '';
-    if (value) return interpolate(value, vars);
+    if (value) return interpolate(value, values);
   }
   const value = localizedValue(language, key);
   if (!isText(value)) return key;
-  return interpolate(value, vars);
+  return interpolate(value, values);
 }
 
 /** Cria uma função t(key, vars) presa a um idioma já normalizado. */

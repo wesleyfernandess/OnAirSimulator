@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import STRINGS from '../src/i18n/strings.js';
-import { t, tx, translator, setCurrentLanguage, getCurrentLanguage } from '../src/i18n/index.js';
+import { t, tx, translator, setCurrentLanguage, getCurrentLanguage, loadLanguage, saveLanguage, LEGACY_STORAGE_KEY } from '../src/i18n/index.js';
 
 const placeholders = (s) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
 
@@ -36,6 +36,24 @@ test('t(): exemplos do contrato e fallback en→pt', () => {
   assert.equal(t('xx', 'acao.testar'), 'Test the stream');
   assert.equal(t('pt', 'custo.total', { n: 4000 }), 'Custo total: 4000');
   assert.equal(translator('en')('acao.testar'), 'Test the stream');
+});
+
+test('compatibilidade: t(chave, vars) do PR #38 e storage legado', () => {
+  setCurrentLanguage('es');
+  assert.equal(t('acao.testar'), 'Probar transmisión');
+  setCurrentLanguage('pt');
+  assert.equal(t('acao.testar'), 'Testar transmissão');
+  assert.equal(t('custo.total', { n: 250 }), 'Custo total: 250');
+  // Chamada antiga continua intacta.
+  assert.equal(t('en', 'acao.testar'), 'Test the stream');
+  const store = new Map();
+  const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
+  saveLanguage(storage, 'es');
+  assert.equal(loadLanguage(storage), 'es');
+  assert.equal(store.get(LEGACY_STORAGE_KEY), 'es');
+  const onlyLegacy = { getItem: (k) => (k === LEGACY_STORAGE_KEY ? 'pt' : null), setItem: () => {} };
+  assert.equal(loadLanguage(onlyLegacy), 'pt');
+  setCurrentLanguage('pt');
 });
 
 test('tx(): campo multilíngue com fallback en→pt e string legada', () => {

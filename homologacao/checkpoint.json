@@ -13,7 +13,7 @@
   "lastCommit": "96444b7",
   "lastStableCommit": "9ffc33c",
   "tests": {
-    "node": "757/757",
+    "node": "758/758",
     "browser": "950/950 (40 QAs)"
   },
   "blockers": [
@@ -21,7 +21,7 @@
     "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
   ],
   "notes": "Rodada Professional Quality: auditoria independente (39 achados), segurança competitiva, correção de invariantes do motor, design system, integração de comparador/editor/ciclo e produção jogável. PR #30 permanece aberto, sem merge.",
-  "updatedAt": "2026-12-05T21:51:32.714Z",
+  "updatedAt": "2026-12-05T23:30:04.684Z",
   "autonomy": {
     "supervisorTest": "PASS real OpenCode em 2026-12-05 12:21 (P2-006; limite de passos, trabalho concluído manualmente)",
     "executor": "OpenCode real; Claude Code com auth inválida",
@@ -200,7 +200,7 @@
     "note": "Supabase local validado: migrations, RLS, OTP por código no Mailpit e submit-run com o motor oficial. Ainda sem projeto hospedado/SMTP público; XP/dinheiro/ranking oficiais seguem pendentes de rotina transacional."
   },
   "quality": {
-    "tests": 757,
+    "tests": 758,
     "browserChecks": 950,
     "qas": 40,
     "branch": "eddy/homologacao-expansao",
