@@ -20,18 +20,18 @@
       "status": "partial",
       "task": "ISS-004",
       "request": "Ensaio, falhas, distância, phantom, PoE, redundância.",
-      "done": "Tipos de porta, fibra, NDI, PoE e testes de caminho.",
-      "pending": "Relógio de ensaio, falhas temporizadas e contingência automática."
+      "done": "Ensaio de estabilidade com relatório, phantom, PoE, HDMI longo e contingência de internet.",
+      "pending": "Injeção de falhas durante o ensaio e contingência automática de pilha/nobreak."
     },
     {
       "number": 5,
       "title": "Operação integrada",
       "author": "wesleyfernandess",
-      "status": "partial",
+      "status": "validated",
       "task": "ISS-005",
       "request": "Cortar o que foi montado, com fontes reais do setup.",
-      "done": "Página de operação com multiview, preview, program, CUT e comandos do rundown derivados da bancada; QA 18/18.",
-      "pending": "GC, replay, áudio e PTZ na mesma sessão; resultado operacional na carreira."
+      "done": "Operação com fontes da bancada, áudio, GC, replay, tally e PTZ; QA 47/47.",
+      "pending": "Resultado operacional somar na carreira e eventos ao vivo compartilhados."
     },
     {
       "number": 10,
@@ -40,8 +40,8 @@
       "status": "partial",
       "task": "ISS-010",
       "request": "Seletor, detecção, persistência e textos traduzidos.",
-      "done": "Infraestrutura PT/EN/ES, detecção, fallback, persistência, 190 chaves e 12 equipamentos traduzidos.",
-      "pending": "Seletor integrado ao app e tradução integral de 420 itens, 60 fases, Academia e telas dinâmicas."
+      "done": "PT/EN/ES com seletor, 60 fases traduzidas (EN/ES) e F1-F20 com notas/rundown; 12 equipamentos e UI base.",
+      "pending": "Traduzir 420 equipamentos, requisitos e notas/rundown de C1-C30."
     },
     {
       "number": 12,
@@ -60,18 +60,18 @@
       "status": "partial",
       "task": "ISS-016",
       "request": "Próprio x locado, desgaste, custos e fechamento.",
-      "done": "Fechamento financeiro, desgaste, margem, compra e idempotência com testes.",
-      "pending": "Loja/inventário visual e transações oficiais no backend."
+      "done": "Fechamento no resultado, desgaste, margem, loja, inventário e compra com saldo; QA 45/45.",
+      "pending": "Próprio x locado por item e transações oficiais no servidor."
     },
     {
       "number": 17,
       "title": "Dia do evento",
       "author": "wesleyfernandess",
-      "status": "partial",
+      "status": "validated",
       "task": "ISS-017",
       "request": "Agenda, relógio, pedidos, prazos e satisfação.",
-      "done": "Banco de 12 acontecimentos, agenda, escolhas, satisfação e resumo com testes.",
-      "pending": "Relógio visual e integração na bancada."
+      "done": "Painel do dia com relógio comprimido, agenda, 12 eventos, escolhas, prazos, satisfação e resumo; QA 45/45.",
+      "pending": "Integrar pedidos que exigem mexer na bancada e contratos avançados."
     },
     {
       "number": 20,
@@ -90,8 +90,8 @@
       "status": "partial",
       "task": "ISS-022",
       "request": "PTZ com AC/PoE, 2 SDI, HDMI, NDI e controle.",
-      "done": "Câmera PTZ NDI com AC/PoE alternativo, 2 SDI, HDMI, NDI e controle separado; testes positivos/negativos.",
-      "pending": "Exercício de Academia e fase dedicada."
+      "done": "Câmera PTZ AC/PoE, 2 SDI, HDMI, NDI e controle; exercício de Academia PTZ/PoE/NDI.",
+      "pending": "Fase dedicada e validação de controle PTZ na operação."
     },
     {
       "number": 23,
@@ -100,8 +100,8 @@
       "status": "partial",
       "task": "ISS-023",
       "request": "Pontos de dobra, chicotes, snap, alinhar e Organizar.",
-      "done": "Organizar, snap, filtros de cabo, zonas e selo de acabamento integrados.",
-      "pending": "Pontos de dobra arrastáveis e chicotes."
+      "done": "Organizar, snap, filtros, seleção múltipla, alinhar e distribuir; cabos e ids preservados.",
+      "pending": "Pontos de dobra arrastáveis e chicotes/calhas."
     },
     {
       "number": 26,

@@ -1,10 +1,10 @@
 {
   "project": "OnAirSimulator",
   "portal": "Homologacao",
-  "generatedAt": "2026-12-05T16:00:56.720Z",
+  "generatedAt": "2026-12-05T16:42:25.615Z",
   "branch": "eddy/homologacao-expansao",
-  "commit": "1896175",
-  "commitDate": "2026-12-05T13:00:25-03:00",
+  "commit": "9834d4f",
+  "commitDate": "2026-12-05T13:25:51-03:00",
   "baseline": "a1bfbaa",
   "checkpoint": {
     "version": 1,
@@ -15,21 +15,21 @@
     "prUrl": "https://github.com/wesleyfernandess/OnAirSimulator/pull/30",
     "status": "READY_FOR_REVIEW",
     "done": false,
-    "session": 18,
-    "currentTask": "ISS-020",
-    "nextTask": "ISS-004",
-    "lastCommit": "f87caf7",
+    "session": 19,
+    "currentTask": "ISS-005",
+    "nextTask": "ISS-016",
+    "lastCommit": "bb51143",
     "lastStableCommit": "9ffc33c",
     "tests": {
-      "node": "348/348",
-      "browser": "373/373 (21 QAs: inclui bancada 36, operação 19, cronômetro/idioma 10)"
+      "node": "418/418",
+      "browser": "464/464 (23 QAs: bancada 40, operação 47, dia/loja 49, cronômetro/idioma 12, financeiro 8)"
     },
     "blockers": [
       "Claude Code CLI sem autenticação válida neste ambiente (Invalid API key). Executor real: OpenCode.",
       "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
     ],
-    "notes": "Entrega grande no PR #30: 60 fases, 420 itens, 26 tipos de porta, carreira A1-A8, B1-B2, 10 certificações, teste prático de corte, Supabase local validado, operação derivada da bancada, cronômetro, fechamento financeiro, seletor PT/EN/ES e matriz das 12 issues. As issues #2 #4 #5 #10 #16 #17 #22 #23 #28 seguem parciais com módulos reais e limitações registradas; #20 #12 #26 estão validados na homologação. Nada foi mesclado.",
-    "updatedAt": "2026-12-05T16:00:25.763Z",
+    "notes": "Entrega ampliada no PR #30: 60 fases, 420 itens, 26 portas, carreira A1-A8, 10 certificações, teste prático de corte, Supabase local validado com RLS/OTP/submit-run e recompensas idempotentes (0004), configuração Supabase externa para GitHub Pages, operação com áudio/GC/replay/tally/PTZ, dia do evento com 12 acontecimentos, loja/inventário, cronômetro, seleção múltipla e 60 fases em EN/ES. 5 issues validadas e 7 parciais com limitações explícitas; nada mesclado.",
+    "updatedAt": "2026-12-05T16:41:45.131Z",
     "autonomy": {
       "supervisorTest": "PASS real OpenCode em 2026-12-05 12:21 (P2-006; limite de passos, trabalho concluído manualmente)",
       "executor": "OpenCode real; Claude Code com auth inválida",
@@ -73,7 +73,7 @@
     "academy": {
       "status": "ready",
       "entry": "#bAcademy",
-      "exercises": 20,
+      "exercises": 21,
       "tests": "14/14"
     },
     "sandbox": {
@@ -200,7 +200,7 @@
   },
   "backlog": {
     "version": 1,
-    "updatedAt": "2026-12-05T15:52:49.622Z",
+    "updatedAt": "2026-12-05T16:26:37.604Z",
     "tasks": [
       {
         "id": "P2-020",
@@ -221,7 +221,7 @@
           "src/data/campaign4.js",
           "tests/campaign4.test.mjs"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P2-021",
@@ -242,7 +242,7 @@
           "src/data/campaign5.js",
           "tests/campaign5.test.mjs"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P2-022",
@@ -263,7 +263,7 @@
           "src/data/campaign6.js",
           "tests/campaign6.test.mjs"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P2-023",
@@ -284,7 +284,7 @@
           "src/data/equipment-extra-a.js",
           "tests/catalog-expansion.test.mjs"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P2-024",
@@ -304,7 +304,7 @@
           "src/data/equipment-extra-b.js",
           "tests/catalog-expansion.test.mjs"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P2-025",
@@ -324,7 +324,7 @@
           "src/data/equipment-extra-c.js",
           "tests/catalog-expansion.test.mjs"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P2-006",
@@ -346,7 +346,7 @@
           "homologacao/evidencias/assets-audit.md",
           "src/ui/icons.js"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P2-007",
@@ -365,7 +365,7 @@
         "evidence": [
           "tests/motor-expansion.test.mjs"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P2-008",
@@ -383,7 +383,7 @@
         ],
         "acceptance": "Entrevista/webinar/podcast em ordem pedagógica, capítulos coerentes e saves preservados.",
         "evidence": [],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P2-026",
@@ -400,7 +400,7 @@
         ],
         "acceptance": "Corrigir reutilizações enganosas e criar arte para novas famílias.",
         "evidence": [],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P2-027",
@@ -417,7 +417,7 @@
         ],
         "acceptance": "Planta com zonas, distâncias, energia/rede e visita que altera a montagem.",
         "evidence": [],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P2-028",
@@ -434,7 +434,7 @@
         ],
         "acceptance": "Ensaio, falhas reproduzíveis e etapas do evento integradas.",
         "evidence": [],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P2-029",
@@ -451,7 +451,7 @@
         ],
         "acceptance": "Gestão inicial com contratos validados e sem economia quebrada.",
         "evidence": [],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P2-030",
@@ -468,7 +468,7 @@
         ],
         "acceptance": "Área de equipe e logística com consequências reais.",
         "evidence": [],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P2-031",
@@ -485,7 +485,7 @@
         ],
         "acceptance": "Ferramentas declarativas com validação e import/export seguro.",
         "evidence": [],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "AUTO-001",
@@ -918,7 +918,7 @@
           "tests/e2e/qa_carreira_inicial.py",
           "tests/career.test.mjs"
         ],
-        "updatedAt": "2026-12-05T15:52:49.621Z"
+        "updatedAt": "2026-12-05T16:26:37.603Z"
       },
       {
         "id": "P1-009",
@@ -938,7 +938,7 @@
         "evidence": [
           "tests/e2e/qa_operador.py"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P1-010",
@@ -959,7 +959,7 @@
           "tests/catalog.test.mjs",
           "docs/planejamento/catalogo-taxonomia.md"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P1-011",
@@ -979,7 +979,7 @@
         "evidence": [
           "tests/e2e/qa_catalogo.py"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P1-012",
@@ -1001,7 +1001,7 @@
           "tests/catalog.test.mjs",
           "homologacao/data.json"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P1-013",
@@ -1021,7 +1021,7 @@
         "evidence": [
           "tests/e2e/qa_academy.py"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P1-014",
@@ -1042,7 +1042,7 @@
         "evidence": [
           "tests/e2e/qa_sos.py"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P1-015",
@@ -1064,7 +1064,7 @@
         "evidence": [
           "tests/e2e/qa_campaign2.py"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P2-003",
@@ -1085,7 +1085,7 @@
           "tests/e2e/qa_carreira_inicial.py",
           "tests/e2e/qa_catalogo.py"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P2-004",
@@ -1105,7 +1105,7 @@
         ],
         "acceptance": "Subdividida em P2-020, P2-021 e P2-022.",
         "evidence": [],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P2-005",
@@ -1123,7 +1123,7 @@
         ],
         "acceptance": "Subdividida em P2-023, P2-024 e P2-025.",
         "evidence": [],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "ONLINE-001",
@@ -1141,7 +1141,7 @@
         ],
         "acceptance": "Tabelas centrais, RLS, ranking público seguro, start-run/submit-run com validação e testes estáticos.",
         "evidence": [],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "ONLINE-002",
@@ -1159,7 +1159,7 @@
         ],
         "acceptance": "Modo visitante, OTP via SDK quando configurado, fila/debounce, conflito por revisão, migração explícita e rankings vazios sem backend.",
         "evidence": [],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "ONLINE-003",
@@ -1179,7 +1179,7 @@
         "evidence": [
           "tests/e2e/qa_online.py"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "ONLINE-004",
@@ -1195,7 +1195,7 @@
         ],
         "acceptance": "Arquitetura, threat model, setup local, plano de QA e limites declarados.",
         "evidence": [],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "ONLINE-005",
@@ -1213,7 +1213,7 @@
         ],
         "acceptance": "Projeto sob controle da equipe, SMTP testado, dois navegadores sincronizados, RLS e ranking validados. Sem credenciais no repositório.",
         "evidence": [],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P2-009",
@@ -1230,7 +1230,7 @@
         ],
         "acceptance": "Inspector pronto; planta/ensaio em P2-027/P2-028.",
         "evidence": [],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P5-002",
@@ -1253,7 +1253,7 @@
         ],
         "acceptance": "Só depois do escopo global e da revisão do Eddy; um PR, sem merge.",
         "evidence": [],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P2-010",
@@ -1273,7 +1273,7 @@
           "tests/campaign3.test.mjs",
           "tests/e2e/qa_campaign3.py"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P2-011",
@@ -1293,7 +1293,7 @@
           "tests/catalog.test.mjs",
           "tests/motor-expansion.test.mjs"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P2-012",
@@ -1313,7 +1313,7 @@
           "tests/e2e/qa_inspector.py",
           "tests/e2e/qa_records.py"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P2-013",
@@ -1335,7 +1335,7 @@
           "tests/certifications.test.mjs",
           "tests/e2e/qa_certifications.py"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P2-014",
@@ -1353,7 +1353,7 @@
         ],
         "acceptance": "Subdividida em P2-020..P2-022.",
         "evidence": [],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P2-015",
@@ -1371,7 +1371,7 @@
         ],
         "acceptance": "Subdividida em P2-023..P2-025.",
         "evidence": [],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P2-016",
@@ -1388,7 +1388,7 @@
         ],
         "acceptance": "Subdividida em P2-027/P2-028.",
         "evidence": [],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "AUT-004",
@@ -1404,7 +1404,7 @@
         ],
         "acceptance": "Sessão real executada e commit produzido.",
         "evidence": [],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "ONLINE-006",
@@ -1426,7 +1426,7 @@
           "docs/online/local-validation.md",
           "homologacao/evidencias/supabase-local.txt"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "ONLINE-007",
@@ -1442,7 +1442,7 @@
         ],
         "acceptance": "Projeto autorizado, SMTP, dois navegadores, RLS e ranking.",
         "evidence": [],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "P2-032",
@@ -1466,7 +1466,7 @@
           "tests/e2e/qa_corte.py",
           "simulador-corte/index.html"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "ISS-002",
@@ -1491,7 +1491,7 @@
           "tests/board.test.mjs",
           "tests/e2e/qa_board.py"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "ISS-004",
@@ -1511,11 +1511,11 @@
         ],
         "acceptance": "Falhas sem contingência, sucesso com contingência e limites de cabo testados.",
         "evidence": [
-          "src/engine/graph.js",
-          "tests/engine-ptz.test.mjs",
-          "tests/audio-pro.test.mjs"
+          "src/data/rehearsal.js",
+          "src/ui/rehearsal-panel.js",
+          "tests/rehearsal.test.mjs"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "ISS-005",
@@ -1538,7 +1538,7 @@
           "tests/operation.test.mjs",
           "tests/e2e/qa_operacao.py"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "ISS-010",
@@ -1556,12 +1556,11 @@
         ],
         "acceptance": "Detecção, fallback en, dicionários em paridade e localização sem quebrar IDs.",
         "evidence": [
-          "src/i18n/",
-          "src/ui/lang-ui.js",
-          "tests/i18n.test.mjs",
-          "tests/e2e/qa_timer_lang.py"
+          "src/i18n/phases-en.js",
+          "src/i18n/phases-es.js",
+          "tests/i18n-phases.test.mjs"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "ISS-012",
@@ -1584,7 +1583,7 @@
           "tests/timer.test.mjs",
           "tests/e2e/qa_timer_lang.py"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "ISS-016",
@@ -1602,11 +1601,11 @@
         ],
         "acceptance": "Receita, despesas, lucro, margem, compra e caixa atualizado uma vez.",
         "evidence": [
-          "src/data/finance.js",
-          "src/ui/finance-ui.js",
-          "tests/finance.test.mjs"
+          "src/ui/shop.js",
+          "tests/shop.test.mjs",
+          "tests/e2e/qa_day_shop.py"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "ISS-017",
@@ -1614,7 +1613,7 @@
         "priority": "P2",
         "issue": 17,
         "title": "Dia do evento com perguntas, pedidos e satisfação",
-        "status": "IMPLEMENTED",
+        "status": "VALIDATED",
         "dependsOn": [
           "ISS-012"
         ],
@@ -1624,10 +1623,11 @@
         ],
         "acceptance": "Agenda, 12 acontecimentos, resolução única e resumo final.",
         "evidence": [
-          "src/data/events.js",
-          "tests/events.test.mjs"
+          "src/ui/day-panel.js",
+          "tests/day-panel.test.mjs",
+          "tests/e2e/qa_day_shop.py"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "ISS-020",
@@ -1649,7 +1649,7 @@
           "tests/e2e/qa_board.py",
           "tests/e2e/qa_carreira_inicial.py"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "ISS-022",
@@ -1657,7 +1657,7 @@
         "priority": "P2",
         "issue": 22,
         "title": "Câmera PTZ com SDI, HDMI, NDI e PoE",
-        "status": "VALIDATED",
+        "status": "IMPLEMENTED",
         "dependsOn": [
           "P2-007"
         ],
@@ -1668,11 +1668,10 @@
         ],
         "acceptance": "AC ou PoE, NDI leva programa, controle/tally separados e testes negativos.",
         "evidence": [
-          "src/data/equipment.js",
-          "src/engine/graph.js",
-          "tests/engine-ptz.test.mjs"
+          "tests/engine-ptz.test.mjs",
+          "src/data/academy.js"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "ISS-023",
@@ -1691,11 +1690,11 @@
         ],
         "acceptance": "Organizar preserva topologia, snap e filtros; selo de acabamento informativo.",
         "evidence": [
-          "src/ui/board.js",
-          "tests/board.test.mjs",
+          "src/ui/selection.js",
+          "tests/selection.test.mjs",
           "tests/e2e/qa_board.py"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "ISS-026",
@@ -1716,7 +1715,7 @@
           "docs/planejamento/github-issues-matrix.md",
           "tests/campaign2.test.mjs"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       },
       {
         "id": "ISS-028",
@@ -1739,7 +1738,7 @@
           "src/engine/graph.js",
           "tests/audio-pro.test.mjs"
         ],
-        "updatedAt": "2026-12-05T15:52:49.622Z"
+        "updatedAt": "2026-12-05T16:26:37.604Z"
       }
     ]
   },
@@ -38140,15 +38139,15 @@
   ],
   "tests": {
     "ok": true,
-    "pass": 348,
+    "pass": 418,
     "fail": 0,
     "command": "npm test",
-    "logTail": "  type: 'test'\n  ...\n1..348\n# tests 348\n# suites 0\n# pass 348\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 471.316\n"
+    "logTail": "  type: 'test'\n  ...\n1..418\n# tests 418\n# suites 0\n# pass 418\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 568.2854\n"
   },
   "browser": {
-    "pass": 373,
+    "pass": 464,
     "fail": 0,
-    "note": "21 QAs: 36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 27 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online visitante; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte; 36 bancada (zonas/organizar/erros); 19 operação; 10 cronômetro/idioma.",
+    "note": "23 QAs: 36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 27 portal; 28 enciclopédia; 14 academia (21 exercícios); 12 sandbox; 14 SOS; 8 esportes; 14 online visitante; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte; 40 bancada; 47 operação; 12 cronômetro/idioma; 8 financeiro; 49 dia do evento/loja.",
     "portal": {
       "pass": 27,
       "fail": 0
@@ -38222,17 +38221,25 @@
       "fail": 0
     },
     "board": {
-      "pass": 36,
+      "pass": 40,
       "fail": 0
     },
     "operation": {
-      "pass": 19,
+      "pass": 47,
       "fail": 0
     },
     "timerLang": {
-      "pass": 10,
+      "pass": 12,
       "fail": 0
     },
-    "date": "2026-12-05T23:30:00.000Z"
+    "finance": {
+      "pass": 8,
+      "fail": 0
+    },
+    "dayShop": {
+      "pass": 49,
+      "fail": 0
+    },
+    "date": "2026-12-06T00:30:00.000Z"
   }
 }

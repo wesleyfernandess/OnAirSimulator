@@ -7,21 +7,21 @@
   "prUrl": "https://github.com/wesleyfernandess/OnAirSimulator/pull/30",
   "status": "READY_FOR_REVIEW",
   "done": false,
-  "session": 18,
-  "currentTask": "ISS-020",
-  "nextTask": "ISS-004",
+  "session": 19,
+  "currentTask": "ISS-005",
+  "nextTask": "ISS-016",
   "lastCommit": "bb51143",
   "lastStableCommit": "9ffc33c",
   "tests": {
-    "node": "348/348",
-    "browser": "381/381 (22 QAs: inclui bancada 36, operação 19, cronômetro/idioma 10, financeiro 8)"
+    "node": "418/418",
+    "browser": "464/464 (23 QAs: bancada 40, operação 47, dia/loja 49, cronômetro/idioma 12, financeiro 8)"
   },
   "blockers": [
     "Claude Code CLI sem autenticação válida neste ambiente (Invalid API key). Executor real: OpenCode.",
     "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
   ],
-  "notes": "Entrega grande no PR #30: 60 fases, 420 itens, 26 tipos de porta, carreira A1-A8, B1-B2, 10 certificações, teste prático de corte, Supabase local validado, operação derivada da bancada, cronômetro, fechamento financeiro, seletor PT/EN/ES e matriz das 12 issues. As issues #2 #4 #5 #10 #16 #17 #22 #23 #28 seguem parciais com módulos reais e limitações registradas; #20 #12 #26 estão validados na homologação. Nada foi mesclado.",
-  "updatedAt": "2026-12-05T16:01:58.798Z",
+  "notes": "Entrega ampliada no PR #30: 60 fases, 420 itens, 26 portas, carreira A1-A8, 10 certificações, teste prático de corte, Supabase local validado com RLS/OTP/submit-run e recompensas idempotentes (0004), configuração Supabase externa para GitHub Pages, operação com áudio/GC/replay/tally/PTZ, dia do evento com 12 acontecimentos, loja/inventário, cronômetro, seleção múltipla e 60 fases em EN/ES. 5 issues validadas e 7 parciais com limitações explícitas; nada mesclado.",
+  "updatedAt": "2026-12-05T16:41:45.131Z",
   "autonomy": {
     "supervisorTest": "PASS real OpenCode em 2026-12-05 12:21 (P2-006; limite de passos, trabalho concluído manualmente)",
     "executor": "OpenCode real; Claude Code com auth inválida",
@@ -65,7 +65,7 @@
   "academy": {
     "status": "ready",
     "entry": "#bAcademy",
-    "exercises": 20,
+    "exercises": 21,
     "tests": "14/14"
   },
   "sandbox": {

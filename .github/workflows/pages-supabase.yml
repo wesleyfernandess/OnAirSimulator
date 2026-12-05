@@ -20,7 +20,6 @@ on:
 
 permissions:
   contents: read
-  pages: read
 
 concurrency:
   group: pages-supabase-manual
@@ -54,9 +53,6 @@ jobs:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: node tools/online/configure-supabase.mjs --check
-
-      - name: Configurar Pages
-        uses: actions/configure-pages@v5
 
       - name: Empacotar o site
         uses: actions/upload-pages-artifact@v3

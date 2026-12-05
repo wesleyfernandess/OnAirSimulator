@@ -54,7 +54,7 @@ Estados: **Implementado**, **Parcial**, **Fundação**, **Bloqueado**, **Pendent
 
 | ID | Requisito | Estado | Evidência | Próxima ação |
 |---|---|---|---|---|
-| MOD-01 | Academia 20 | Implementado | `academy.js`, QA 14/14 | — |
+| MOD-01 | Academia 21 | Implementado | `academy.js`, QA 14/14 | — |
 | MOD-02 | SOS 20 | Implementado | `sos.js`, QA 14/14 | — |
 | MOD-03 | Sandbox | Implementado | QA 12/12 | — |
 | MOD-04 | Enciclopédia | Implementado | QA 28/28 | — |

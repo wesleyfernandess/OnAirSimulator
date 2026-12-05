@@ -290,6 +290,23 @@ test('configure --check: recusa service_role e não vaza a chave no erro', () =>
   );
 });
 
+test('integração: index carrega a config antes do app e o app faz boot antes do sync', () => {
+  const index = readFileSync(join(root, 'index.html'), 'utf8');
+  const app = readFileSync(join(root, 'src', 'ui', 'app.js'), 'utf8');
+
+  const configTag = index.indexOf('<script src="supabase-config.js"></script>');
+  const appTag = index.indexOf('<script type="module" src="src/ui/app.js"></script>');
+  assert.ok(configTag >= 0, 'index.html precisa carregar supabase-config.js');
+  assert.ok(appTag >= 0, 'index.html precisa carregar src/ui/app.js');
+  assert.ok(configTag < appTag, 'supabase-config.js precisa vir antes do módulo do app');
+
+  const bootCall = app.indexOf('applySupabaseBoot();');
+  const syncCall = app.indexOf('getSyncEngine()');
+  assert.ok(bootCall >= 0, 'app.js precisa chamar applySupabaseBoot()');
+  assert.ok(syncCall >= 0, 'app.js precisa criar o sync engine');
+  assert.ok(bootCall < syncCall, 'o boot do Supabase precisa acontecer antes do sync engine');
+});
+
 test('configure --check: aceita argumentos --url/--anon-key e recusa http remoto', () => {
   const output = checkCli({}, ['--check', `--url=${URL_GLOBAL}`, `--anon-key=${PUBLIC_KEY}`]);
   assert.match(output, /OK/);

@@ -324,7 +324,7 @@ seguro" sem os passos acima.
 | Migrations no projeto | **Não aplicadas** em nenhum projeto externo; `db push` é o primeiro passo real. |
 | Edge Functions | **Não publicadas**; `start-run` e `submit-run` precisam de deploy e teste com JWT real. |
 | SMTP/OTP público | **Não validado.** Exige domínio verificado, remetente, templates e teste de entrega (inclusive spam). |
-| Ranking/XP oficiais | A rotina transacional `apply_verified_run` existe na migration `0004_rewards.sql`, mas **não foi exercitada em projeto hospedado**. Até o QA real, trate ranking/XP como não comprovados. |
+| Ranking/XP oficiais | A rotina transacional `apply_verified_run` existe na migration `0004_rewards.sql`, mas **está pendente de validação em projeto hospedado**. Até o QA real, trate ranking/XP como não comprovados. |
 | Sincronização entre dispositivos | Serviços existem, mas não há evidência de dois navegadores reais convergindo. |
 | CORS/redirect | Dependem das URLs configuradas no painel; o código já está preparado. |
 | Deploy oficial do Pages | O workflow é manual e não altera a fonte oficial. A troca para GitHub Actions precisa de decisão e aprovação do Wesley. |

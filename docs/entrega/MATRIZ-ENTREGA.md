@@ -17,7 +17,7 @@ Atualizado em 2026-12-05. Esta matriz evita confundir implementação, fundaçã
 | Aba Equipe | Implementado | `src/ui/app.js`, `qa_catalogo.py` |
 | Catálogo contextual | Implementado em A1–A8/B1–B2 | `src/ui/app.js`, `qa_catalogo.py` |
 | Variantes funcionais | Implementado (20 novas na primeira rodada; +30 em integração) | `src/data/equipment.js`, `tests/catalog.test.mjs` |
-| Academia 20 exercícios | Implementado | `src/data/academy.js`, `qa_academy.py` |
+| Academia 21 exercícios | Implementado | `src/data/academy.js`, `qa_academy.py` |
 | SOS 20 chamados | Implementado | `src/data/sos.js`, `qa_sos.py` |
 | Sandbox | Implementado | `qa_sandbox.py` |
 | Enciclopédia | Implementado | `qa_encyclopedia.py` |

@@ -50,14 +50,14 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 ### Issues oficiais do GitHub
 
 - **12 issues auditadas** via `gh`, com matriz em `docs/planejamento/github-issues-matrix.md` e aba própria no portal.
-- **Validadas na homologação:** #12 (cronômetro), #20 (erros explicados/dicas) e #26 (auditoria do lote 1).
-- **Parciais com código real:** #2/#23 (zonas, Organizar, snap, filtros, erros), #5 (página de Operação com fontes da bancada), #10 (infra PT/EN/ES + seletor), #16 (fechamento financeiro), #17 (12 eventos), #22 (PTZ AC/PoE/NDI/controle) e #28 (P10, phantom, amplificação, IFB/intercom/tally).
-- **Limitações explícitas:** dobras de cabo, relógio visual do dia, loja/inventário visual, tradução integral do conteúdo, GC/replay/áudio na operação, roteamento por canal de stagebox e academia/fase dedicada à PTZ.
+- **Validadas na homologação:** #5 (Operação com áudio, GC, replay, tally e PTZ), #12 (cronômetro), #17 (dia do evento, 12 acontecimentos e satisfação), #20 (erros/dicas) e #26 (auditoria do lote 1).
+- **Parciais com código real:** #2/#23 (zonas, Organizar, snap, filtros, seleção, alinhar/distribuir e erros), #4 (ensaio, phantom, PoE, HDMI longo e contingência), #10 (PT/EN/ES com 60 fases e seletor), #16 (fechamento, loja e inventário), #22 (PTZ AC/PoE/NDI/controle + academia) e #28 (P10, phantom, amplificação, IFB/intercom/tally).
+- **Limitações explícitas:** dobras/chicotes de cabo, próprio x locado por item, tradução dos 420 equipamentos/requisitos, fase dedicada à PTZ e roteamento por canal de stagebox.
 - Nenhuma issue foi atribuída, encerrada ou mesclada por esta entrega.
 
 ### Modos
 
-- **Academia:** 20 exercícios (6 originais preservados + 14 novos).
+- **Academia:** 21 exercícios (6 originais preservados + 14 novos).
 - **SOS:** 20 chamados reproduzíveis, com categorias e correção validada.
 - **Sandbox:** preservado, catálogo completo, sem carreira.
 - **Enciclopédia:** integrada ao catálogo, com taxonomia e portas.
@@ -85,12 +85,12 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 | Fases do primeiro dia | **8** |
 | Fases de operador | **2** |
 | Fases de produção | **50** |
-| Exercícios da Academia | **20** |
+| Exercícios da Academia | **21** |
 | Chamados SOS | **20** |
 | Certificações internas | **10** |
 | Ícones | **191** |
-| Testes Node | **348/348** |
-| Verificações de navegador | **381/381** |
+| Testes Node | **418/418** |
+| Verificações de navegador | **464/464** |
 
 As metas de **60 fases** e **420 itens** foram atingidas com referências, alternativas, testes de integridade e QA de navegador. O backlog em `homologacao/backlog.json` mantém o que ainda falta em operação integrada, avaliações de capítulo, online hospedado e conteúdo avançado.
 
@@ -98,16 +98,17 @@ As metas de **60 fases** e **420 itens** foram atingidas com referências, alter
 
 | Teste | Resultado |
 |---|---|
-| `npm test` | **348/348** |
+| `npm test` | **418/418** |
 | QA carreira inicial (`qa_carreira_inicial.py`) | **36/36** |
 | QA operador (`qa_operador.py`) | **18/18** |
 | QA catálogo (`qa_catalogo.py`) | **22/22** |
 | QA campanha C1–C6 (`qa_campaign2.py`) | **19/19** |
 | QA jogo (`qa_lote1.py`) | **18/18** |
 | QA portal (`qa_portal.py`) | **27/27** |
-| QA bancada/erros (`qa_board.py`) | **36/36** |
-| QA operação (`qa_operacao.py`) | **19/19** |
-| QA cronômetro/idioma (`qa_timer_lang.py`) | **10/10** |
+| QA bancada/erros (`qa_board.py`) | **40/40** |
+| QA operação (`qa_operacao.py`) | **47/47** |
+| QA cronômetro/idioma (`qa_timer_lang.py`) | **12/12** |
+| QA dia do evento/loja (`qa_day_shop.py`) | **49/49** |
 | QA financeiro (`qa_finance.py`) | **8/8** |
 | QA enciclopédia (`qa_encyclopedia.py`) | **28/28** |
 | QA Academia (`qa_academy.py`) | **14/14** |
