@@ -241,7 +241,7 @@ export const es = {
     },
     'stagebox-analogico': {
       name: 'Stagebox analógico de 8 canales',
-      desc: 'Recoge hasta 8 micrófonos en el escenario y lleva los canales a la mesa por un snake. Evita tirar un XLR por micrófono hasta la régie. En el juego, las dos salidas representan los grupos del snake.'
+      desc: 'Recoge hasta 8 micrófonos en el escenario y lleva los canales a la mesa por un snake. Evita tirar un XLR por micrófono hasta la house mix. En el juego, las dos salidas representan los grupos del snake.'
     },
     'ifb-tx': {
       name: 'Estación transmisora IFB',

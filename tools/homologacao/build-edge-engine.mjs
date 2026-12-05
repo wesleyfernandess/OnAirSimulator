@@ -94,6 +94,20 @@ const ENTRY_EXPORTS = [
   'onAir',
   'levelFor',
   'applyResult',
+  'programOutput',
+  'previewOutput',
+  'switcherInputs',
+  'matrixRoute',
+  'channelMap',
+  'selectedInput',
+  'encoderOutput',
+  'protocolOf',
+  'PROTOCOLS',
+  'networkWarnings',
+  'powerBudget',
+  'cableLimit',
+  'CABLE_LIMITS',
+  'lengthProblems',
 ];
 
 const sha256 = (value) => createHash('sha256').update(value).digest('hex');

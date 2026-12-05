@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T16:59:03.121Z",
+  "generated_at": "2026-12-05T17:51:43.224Z",
   "generator": "tools/homologacao/build-edge-engine.mjs",
   "bundle": "onair-edge-engine",
   "bundle_version": "1.0.0",
@@ -18,13 +18,13 @@
     },
     "data/roles.js": {
       "source": "src/data/roles.js",
-      "sha256": "b5ef9450df7b35c7aba4ef598c32b1de6df9c3da6e30d85c27663521ac6feef3",
-      "bytes": 4998
+      "sha256": "b476c98ad347fa5200e21b18e24ed22ff2a11a2d131c1122c3662ecb4b737149",
+      "bytes": 5001
     },
     "data/intro.js": {
       "source": "src/data/intro.js",
-      "sha256": "cf07b3b0a9133e3af72c102098bb756330b7b20386e5cf2adadd7ac40c693e1c",
-      "bytes": 18180
+      "sha256": "e67712ea8e00ef59f6c888791615ca8fe26ed3e77c14404838cf176b29cacebd",
+      "bytes": 27695
     },
     "data/operator.js": {
       "source": "src/data/operator.js",
@@ -33,48 +33,48 @@
     },
     "data/sports.js": {
       "source": "src/data/sports.js",
-      "sha256": "fdf0cab98061753436247b43f4ee83e6e5722365209d54f6c717df81676ad07f",
-      "bytes": 13748
+      "sha256": "29f9aee7ad534fe887edaac55064575fe84be404c7cf9ac92a94bf9c5a682ca1",
+      "bytes": 13757
     },
     "data/campaign2.js": {
       "source": "src/data/campaign2.js",
-      "sha256": "94be70bb426ec015f8ba1ca8cdd78576b2bea35cb520ae08fd7899681d5e3254",
-      "bytes": 29950
+      "sha256": "8d62b465b55622de2c41ac4c89b9eb7af190936c67d765fb474d479b9b65e28e",
+      "bytes": 29965
     },
     "data/campaign3.js": {
       "source": "src/data/campaign3.js",
-      "sha256": "ef7140ff929e66632fea7c989906dc613894c9b69a8a6e4efd97872caba0d4df",
-      "bytes": 32372
+      "sha256": "ad73dfe4ddce68aa1698972ec0347d326dcfb685fd8a0dcb70cba93e8a73ed85",
+      "bytes": 32396
     },
     "data/campaign4.js": {
       "source": "src/data/campaign4.js",
-      "sha256": "d6d204ab06dc90e2326d461e5f63b3391dafe284eac72bb232ee850078cd9995",
-      "bytes": 38420
+      "sha256": "9b76b2edaff973fd9219ea6b719b8fa1071dbcc0243997212faa6024aa42e9a7",
+      "bytes": 38456
     },
     "data/campaign5.js": {
       "source": "src/data/campaign5.js",
-      "sha256": "273bea43e7e5a88fe2aa84ea47550cc75e498d7056f6ba9f2459b9dfc1a26843",
-      "bytes": 35683
+      "sha256": "66f3994601eab13b09b2ecb2692c2f33e7bbebaa33f030eede2dab8feee0307c",
+      "bytes": 35716
     },
     "data/campaign6.js": {
       "source": "src/data/campaign6.js",
-      "sha256": "167d32ce4776e9df080f5f708560ff65840f19a96e654f427713a23d7d4b8037",
-      "bytes": 41951
+      "sha256": "99bcf45a0f2a97c4039cf0b09652b7abe88c204f46817cf2b7cf84348579534d",
+      "bytes": 42005
     },
     "data/campaign7.js": {
       "source": "src/data/campaign7.js",
-      "sha256": "6b161b24dbc1f6eddc3efe29a47528c541ff35215d7ab67f45b2f9d489e9a3ff",
-      "bytes": 6139
+      "sha256": "8c682da0401cbc58246697f52ff0992838d1ff59631fb5966c76e352d9b04361",
+      "bytes": 6145
     },
     "data/briefings.js": {
       "source": "src/data/briefings.js",
-      "sha256": "5636a2f40839b92c573f391927c8da5c5b29f2409d88d2bf71fbf640cdbbedfe",
-      "bytes": 84135
+      "sha256": "dcfd5bdf992acfa99b9083c19044ddc920ce44c4c00c53d56c7b59782ea07588",
+      "bytes": 84186
     },
     "data/solutions.js": {
       "source": "src/data/solutions.js",
-      "sha256": "4e4ae54d9c944592b239157c98c4de439adbdf892edae269e6070dcb083586d1",
-      "bytes": 137468
+      "sha256": "58cd4fe01bcb2cbdb94cff40242b6fc547a3ef88ac0f289fcb5c74cdbe3dad26",
+      "bytes": 137480
     },
     "data/solutions-campaign4.js": {
       "source": "src/data/solutions-campaign4.js",
@@ -88,8 +88,8 @@
     },
     "data/solutions-campaign6.js": {
       "source": "src/data/solutions-campaign6.js",
-      "sha256": "e05291fa6243f7c7fd19f4e7467d5c6d1f3a09581640b5550dda9fa035d1af6e",
-      "bytes": 39968
+      "sha256": "90670d9a420fa4671a90f034fab029fc2b2e2f36cb743e73b086e63d2db8b367",
+      "bytes": 39971
     },
     "data/solutions-campaign7.js": {
       "source": "src/data/solutions-campaign7.js",
@@ -98,28 +98,28 @@
     },
     "data/equipment.js": {
       "source": "src/data/equipment.js",
-      "sha256": "8527f4f3bdbbb8423225db8608ec854fc940db3f076a4913981b171f1779a1fe",
-      "bytes": 58825
+      "sha256": "7ada0769b5d1fa9df82aec82c8d0a5b417b5962f2ab3de711ce8d73c7662b7d3",
+      "bytes": 59360
     },
     "data/equipment-extra-a.js": {
       "source": "src/data/equipment-extra-a.js",
-      "sha256": "3cd20a0d0e8cd99b952d77d0c93ddb51fb8adca821bcad215abf2595af7a80c6",
-      "bytes": 29987
+      "sha256": "1f212f25310c4ef0489cd6a062f1f98816a70ca37f326f234f24fba6ecd52649",
+      "bytes": 30008
     },
     "data/equipment-extra-b.js": {
       "source": "src/data/equipment-extra-b.js",
-      "sha256": "0bcdc60a659968aeef073dd2366cee10857d4f07f85eb16cb87e7fc138258c4d",
-      "bytes": 29920
+      "sha256": "07316d41deb2be0ec8d9f781954b488fa5bcc6f0d8ed25662c924bdd8a815299",
+      "bytes": 29938
     },
     "data/equipment-extra-c.js": {
       "source": "src/data/equipment-extra-c.js",
-      "sha256": "c6c20a7ba79f137599f5c88ecd6e3efc7c12f363c5d0846e8a13b61e8ac33312",
-      "bytes": 25565
+      "sha256": "774a8f5f3adb51f3ea3e2a94531a32f44beccba727a3193b89b13995df4b2de3",
+      "bytes": 25589
     },
     "engine/graph.js": {
       "source": "src/engine/graph.js",
-      "sha256": "09a3db4011cbd42dd696ed3ee91272a0620647fd3f4b597b5295036e145caccf",
-      "bytes": 32139
+      "sha256": "7210973f876d946f40167dc14d07ece429dd9b4738050a1d7811b80c33b8ef01",
+      "bytes": 50137
     }
   },
   "exports": [
@@ -141,12 +141,26 @@
     "computeActive",
     "onAir",
     "levelFor",
-    "applyResult"
+    "applyResult",
+    "programOutput",
+    "previewOutput",
+    "switcherInputs",
+    "matrixRoute",
+    "channelMap",
+    "selectedInput",
+    "encoderOutput",
+    "protocolOf",
+    "PROTOCOLS",
+    "networkWarnings",
+    "powerBudget",
+    "cableLimit",
+    "CABLE_LIMITS",
+    "lengthProblems"
   ],
   "hashes": {
-    "catalog": "8527f4f3bdbbb8423225db8608ec854fc940db3f076a4913981b171f1779a1fe",
-    "phases": "71591988315808291f8f7d9b129fb6fa5f6e199de539c78f35253ae353d37393",
-    "engine": "09a3db4011cbd42dd696ed3ee91272a0620647fd3f4b597b5295036e145caccf",
-    "bundle": "66902f29510c739b2809dffbde097666afa513c58b98140ae2d311bd0a75d6fc"
+    "catalog": "7ada0769b5d1fa9df82aec82c8d0a5b417b5962f2ab3de711ce8d73c7662b7d3",
+    "phases": "587be96a2543332bf3b62c2be155c8803e143581ffd51e509a5acd9e0b22f193",
+    "engine": "7210973f876d946f40167dc14d07ece429dd9b4738050a1d7811b80c33b8ef01",
+    "bundle": "a33eae6e96fd1ec50b98d1b198bce9290ad11f15d0987ca241776659f0a52bcc"
   }
 }

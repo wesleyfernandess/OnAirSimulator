@@ -640,7 +640,7 @@ function challengeStageOutlet() {
     title: 'Câmera do palco sem energia',
     client: 'Futsal · câmera atrás da grade',
     symptom: 'A câmera PTZ está no lugar e o SDI chega no corte, mas ela não liga. As três tomadas da house mix já estão ocupadas.',
-    hint: 'O local tem tomadas na frente do palco. Puxe energia da tomada do palco em vez de sobrecarregar a régie.',
+    hint: 'O local tem tomadas na frente do palco. Puxe energia da tomada do palco em vez de sobrecarregar a house mix.',
     minutes: 3,
     devices: [tomada, palco, net, ptz, sw, mon, mesa, mic],
     cables: [

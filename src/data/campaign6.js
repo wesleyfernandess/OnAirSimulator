@@ -28,13 +28,13 @@ export const CAMPAIGN6 = [
       ['21:30', 'Encerramento', 'Premiação, discurso curto, cartela final e saída do ar.']
     ],
     notes: [
-      'As quatro câmeras ficam longe da régie. A broadcast e a cinema trabalham em SDI; a PTZ também tem SDI. A POV só sai em HDMI e precisa de um conversor HDMI → SDI antes do switcher.',
+      'As quatro câmeras ficam longe da house mix. A broadcast e a cinema trabalham em SDI; a PTZ também tem SDI. A POV só sai em HDMI e precisa de um conversor HDMI → SDI antes do switcher.',
       'A câmera broadcast e a cinema têm duas saídas SDI. Use a primeira no switcher e a segunda no servidor de replay: o mesmo lance precisa ser gravado sem tirar a câmera do ar.',
       'O GC de dois canais entrega placar e estatísticas na mesma fonte SDI. Ele não substitui o replay nem o playback de vinhetas.',
       'A narração é sem fio e a torcida entra pelo microfone ambiente. O microfone shotgun fica apontado para a beira da quadra e pega o técnico sem captar o ginásio inteiro.',
       'O árbitro usa um receptor in-ear para ouvir o retorno da mesa. A mesa manda uma saída auxiliar para o transmissor in-ear; o receptor precisa de pilha.',
       'O programa sai do switcher por um distribuidor SDI: uma cópia vai ao encoder e outra ao gravador de backup. Só o encoder transmite.',
-      'O ginásio libera 3 tomadas na régie e 4 no palco. São 15 equipamentos na energia: três réguas e as tomadas do palco dão conta.',
+      'O ginásio libera 3 tomadas na house mix e 4 no palco. São 15 equipamentos na energia: três réguas e as tomadas do palco dão conta.',
       'A federação paga $ 12.500 pela final. Quatro câmeras, replay, GC e equipe pesam no orçamento.'
     ],
     requirements: [
@@ -53,7 +53,7 @@ export const CAMPAIGN6 = [
       { id: 'encoder', label: 'Programa indo pelo encoder separado', check: { type: 'through', role: 'mixer', via: 'encoder', min: 1 }, hint: 'O switcher entrega o programa ao distribuidor, que manda uma cópia ao encoder. Só o encoder vai para a internet.' },
       { id: 'mv', label: 'Multiview para o operador', check: { type: 'monitor' }, hint: 'Ligue um monitor numa saída SDI do switcher para acompanhar as quatro câmeras.' },
       { id: 'rec', label: 'Gravação de backup do programa', check: { type: 'count', role: 'recorder', min: 1 }, hint: 'O gravador recebe uma cópia do programa pelo distribuidor e fica fora do caminho da live.' },
-      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Régie: switcher, encoder, conversor, replay, GC, monitor, gravador, distribuidor, mesa, receptor e in-ear. Palco: quatro câmeras.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'House mix: switcher, encoder, conversor, replay, GC, monitor, gravador, distribuidor, mesa, receptor e in-ear. Palco: quatro câmeras.' },
       { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Quatro câmeras, quatro apoios.' },
       { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa cortar o jogo e chamar replay e GC no ritmo do lance.' },
       { id: 'replay-op', label: 'Operador de replay contratado', check: { type: 'count', role: 'operator-replay', min: 1 }, hint: 'O replay precisa de alguém escolhendo o ângulo e executando o lance.' },
@@ -88,7 +88,7 @@ export const CAMPAIGN6 = [
       'Os músicos usam retorno in-ear. A mesa manda dois mixes para o transmissor de dois canais, e cada receptor de cinto precisa de pilha e do seu pareamento.',
       'As câmeras ficam perto o suficiente para HDMI: a mirrorless profissional, a PTZ e a POV entram direto no switcher HDMI de 12 entradas.',
       'O festival é grande: o programa sai do switcher por um distribuidor HDMI, uma cópia vai ao encoder e a outra ao painel de LED. O monitor do operador fica na segunda saída do switcher.',
-      'O palco libera 4 tomadas e a régie 3, além do ponto de internet. São 14 equipamentos na energia: duas réguas, uma tomada direta e as tomadas do palco resolvem.',
+      'O palco libera 4 tomadas e a house mix 3, além do ponto de internet. São 14 equipamentos na energia: duas réguas, uma tomada direta e as tomadas do palco resolvem.',
       'A produtora reservou $ 9.500 para a noite. In-ear, PA e LED pesam no orçamento.'
     ],
     requirements: [
@@ -103,7 +103,7 @@ export const CAMPAIGN6 = [
       { id: 'mixer', label: 'Corte no switcher', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'O switcher junta as três câmeras e o áudio e manda o programa ao LED e ao encoder.' },
       { id: 'encoder', label: 'Programa indo pelo encoder separado', check: { type: 'through', role: 'mixer', via: 'encoder', min: 1 }, hint: 'O switcher entrega o programa ao distribuidor, que manda uma cópia ao encoder. Só o encoder vai para a internet.' },
       { id: 'mv', label: 'Monitor para o operador', check: { type: 'monitor' }, hint: 'Ligue um monitor numa saída HDMI do switcher para acompanhar as câmeras.' },
-      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Régie: switcher, encoder, distribuidor, monitor, mesa, receptor e transmissor in-ear. Palco: três câmeras, LED, duas caixas e subwoofer.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'House mix: switcher, encoder, distribuidor, monitor, mesa, receptor e transmissor in-ear. Palco: três câmeras, LED, duas caixas e subwoofer.' },
       { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Três câmeras, três apoios.' },
       { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa alternar os planos durante as bandas.' },
       { id: 'audio', label: 'Técnico de áudio contratado', check: { type: 'count', role: 'audio-tech', min: 1 }, hint: 'Dois sem fio, ambiente, shotgun, PA, sub e dois mixes de in-ear: o áudio precisa de alguém dedicado.' },
@@ -136,7 +136,7 @@ export const CAMPAIGN6 = [
       'O shotgun acompanha o solista nas passagens mais sutis; o ambiente condensador capta os aplausos e a respiração da plateia.',
       'A gravação em áudio é separada da live: outra saída da mesa alimenta o gravador. Se a transmissão cair, a ópera continua registrada.',
       'O programa vai para a internet por um encoder separado. O switcher não se liga direto na rede.',
-      'O teatro libera 3 tomadas na régie e 4 no palco, além do ponto de internet, da mesa do PA e do telão. São 10 equipamentos na energia.',
+      'O teatro libera 3 tomadas na house mix e 4 no palco, além do ponto de internet, da mesa do PA e do telão. São 10 equipamentos na energia.',
       'A temporada reservou $ 5.200 para a noite. Equipamentos, cabos e equipe precisam caber na verba.'
     ],
     requirements: [
@@ -152,7 +152,7 @@ export const CAMPAIGN6 = [
       { id: 'mixer', label: 'Corte no switcher', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'O switcher junta as duas câmeras e o áudio da mesa e entrega o programa ao encoder.' },
       { id: 'encoder', label: 'Programa indo pelo encoder separado', check: { type: 'through', role: 'mixer', via: 'encoder', min: 1 }, hint: 'O switcher manda o programa em HDMI para o encoder; só o encoder vai para a internet.' },
       { id: 'mv', label: 'Monitor para o operador', check: { type: 'monitor' }, hint: 'Ligue um monitor numa saída HDMI do switcher para acompanhar solista e palco.' },
-      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Régie: switcher, encoder, distribuidor, notebook, TV, monitor, mesa e gravador. Palco: duas câmeras.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'House mix: switcher, encoder, distribuidor, notebook, TV, monitor, mesa e gravador. Palco: duas câmeras.' },
       { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'A ópera é longa: um apoio por câmera.' },
       { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa alternar solista, coro e plano geral durante os atos.' },
       { id: 'audio', label: 'Técnico de áudio contratado', check: { type: 'count', role: 'audio-tech', min: 1 }, hint: 'PA do teatro, shotgun, ambiente e gravação: alguém precisa cuidar do áudio e conferir a gravação.' },
@@ -170,7 +170,7 @@ export const CAMPAIGN6 = [
     budget: 9000,
     stars: { efficiency: 1.05, mistakes: 0 },
     venue: ['local-tomada', 'local-tomada-palco', 'local-internet'],
-    summary: 'Noite de apuração de 6 horas num estúdio de TV. Três câmeras, GC de dados com placar por estado, playback de mapas e matérias, quatro fontes de voz, dois monitores de régie, tally, intercom, genlock e gravação do programa em backup.',
+    summary: 'Noite de apuração de 6 horas num estúdio de TV. Três câmeras, GC de dados com placar por estado, playback de mapas e matérias, quatro fontes de voz, dois monitores de house mix, tally, intercom, genlock e gravação do programa em backup.',
     rundown: [
       ['17:00', 'Abertura', 'Cartela da rede e mapa do país no GC; os âncoras se apresentam.'],
       ['18:00', 'Primeiros resultados', 'O GC atualiza os números por estado e o playback roda os mapas.'],
@@ -185,7 +185,7 @@ export const CAMPAIGN6 = [
       'O estúdio tem tally, intercom e genlock. São sinais de controle e sincronismo: não entram no programa, mas precisam estar ligados e a equipe precisa deles.',
       'O programa é gravado em backup por um gravador de dois canais. Uma cópia do programa sai do distribuidor para o gravador, fora do caminho da live.',
       'O switcher tem duas saídas HDMI: uma passa pelo distribuidor e alimenta encoder e gravador; a outra vai direto ao monitor principal. O monitor de estúdio recebe a segunda cópia do distribuidor.',
-      'O estúdio libera 3 tomadas na régie e 4 no palco, além do ponto de internet. São 16 equipamentos na energia: três réguas e as tomadas do palco.',
+      'O estúdio libera 3 tomadas na house mix e 4 no palco, além do ponto de internet. São 16 equipamentos na energia: três réguas e as tomadas do palco.',
       'A rede reservou $ 9.000 para a noite. GC, playback, monitores e equipe pesam na verba.'
     ],
     requirements: [
@@ -200,10 +200,10 @@ export const CAMPAIGN6 = [
       { id: 'encoder', label: 'Programa indo pelo encoder separado', check: { type: 'through', role: 'mixer', via: 'encoder', min: 1 }, hint: 'O switcher entrega o programa ao distribuidor, que manda uma cópia ao encoder. Só o encoder vai para a internet.' },
       { id: 'mv', label: 'Monitor principal para o operador', check: { type: 'monitor' }, hint: 'Ligue um monitor direto numa saída do switcher para acompanhar as fontes.' },
       { id: 'tally', label: 'Central de tally no estúdio', check: { type: 'count', role: 'tally', min: 1 }, hint: 'A central de tally acende a luz da câmera que está no ar. É controle, não programa.' },
-      { id: 'intercom', label: 'Intercom da equipe', check: { type: 'count', role: 'intercom', min: 1 }, hint: 'A central de intercom liga régie, câmeras e direção durante a noite inteira.' },
+      { id: 'intercom', label: 'Intercom da equipe', check: { type: 'count', role: 'intercom', min: 1 }, hint: 'A central de intercom liga house mix, câmeras e direção durante a noite inteira.' },
       { id: 'sync', label: 'Genlock no estúdio', check: { type: 'count', role: 'sync', min: 1 }, hint: 'O gerador de genlock sincroniza as fontes para o corte não piscar.' },
       { id: 'rec', label: 'Gravação do programa em backup', check: { type: 'count', role: 'recorder', min: 1 }, hint: 'O gravador de dois canais recebe uma cópia do programa e fica fora do caminho da live.' },
-      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Régie: switcher, encoder, distribuidor, monitores, GC, playback, notebook, gravador, mesa, tally, intercom e genlock. Palco: três câmeras.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'House mix: switcher, encoder, distribuidor, monitores, GC, playback, notebook, gravador, mesa, tally, intercom e genlock. Palco: três câmeras.' },
       { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Três câmeras, três apoios.' },
       { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa cortar âncoras, convidado, GC e playback durante a apuração.' },
       { id: 'gc-op', label: 'Operador de GC contratado', check: { type: 'count', role: 'operator-gc', min: 1 }, hint: 'Os números mudam a cada boletim: alguém precisa digitar e conferir.' },
@@ -232,8 +232,8 @@ export const CAMPAIGN6 = [
       ['11:00', 'Encerramento', 'Hino final, agradecimento e saída do ar.']
     ],
     notes: [
-      'O pátio não tem tomada. O gerador de 8 tomadas é a única fonte de energia; as réguas multiplicam as saídas para a régie e para o projetor.',
-      'As câmeras ficam longe da régie e trabalham em SDI. A broadcast e a mirrorless profissional têm saída SDI; nada de HDMI atravessando o pátio.',
+      'O pátio não tem tomada. O gerador de 8 tomadas é a única fonte de energia; as réguas multiplicam as saídas para a house mix e para o projetor.',
+      'As câmeras ficam longe da house mix e trabalham em SDI. A broadcast e a mirrorless profissional têm saída SDI; nada de HDMI atravessando o pátio.',
       'O projetor mostra o programa do corte para as famílias. Ele recebe HDMI, então o programa SDI passa por um conversor SDI → HDMI.',
       'O púlpito tem microfone próprio; o comandante é pego por um shotgun e a banda e os aplausos pelo microfone ambiente. A mesa manda o áudio para o switcher e para o PA.',
       'O PA do pátio usa duas caixas ativas: a mesa alimenta a primeira e a saída de link leva o mesmo áudio à segunda.',
@@ -283,14 +283,14 @@ export const CAMPAIGN6 = [
       ['18:30', 'Premiação', 'Entrega da taça, discurso curto, cartela final e saída do ar.']
     ],
     notes: [
-      'A arena é grande: as quatro câmeras ficam longe da régie. Broadcast, cinema e PTZ saem em SDI; a POV entra por um conversor HDMI → SDI.',
+      'A arena é grande: as quatro câmeras ficam longe da house mix. Broadcast, cinema e PTZ saem em SDI; a POV entra por um conversor HDMI → SDI.',
       'O replay de quatro canais recebe as câmeras pelas segundas saídas SDI. A saída de replay volta ao switcher como mais uma fonte.',
       'O GC de dois canais entrega placar e estatísticas. Ele não substitui o replay nem o playback: são fontes diferentes.',
       'O link é redundante: o encoder SDI entrega o programa ao roteador de bonding, que soma dois links. O ponto de internet do local continua na bancada como referência.',
       'O comentarista ouve o retorno por IFB: a mesa manda uma auxiliar para a estação IFB, que transmite ao receptor de cinto. O fone só liga na saída do receptor.',
       'Tally, intercom e genlock são sinais de controle e sincronismo. Não entram no programa, mas a equipe depende deles durante a final.',
       'O programa é gravado em backup por um gravador de dois canais, alimentado por uma cópia do distribuidor SDI.',
-      'A arena libera 3 tomadas na régie e 4 no palco. São 21 equipamentos na energia: duas réguas de 8 tomadas, uma tomada direta e as tomadas do palco.',
+      'A arena libera 3 tomadas na house mix e 4 no palco. São 21 equipamentos na energia: duas réguas de 8 tomadas, uma tomada direta e as tomadas do palco.',
       'A liga reservou $ 16.000 para a final. Quatro câmeras, replay, GC, link redundante e equipe completa pesam no orçamento.'
     ],
     requirements: [
@@ -311,9 +311,9 @@ export const CAMPAIGN6 = [
       { id: 'mv', label: 'Multiview para o operador', check: { type: 'monitor' }, hint: 'Ligue o monitor multiview direto numa saída SDI do switcher.' },
       { id: 'rec', label: 'Gravação do programa em backup', check: { type: 'count', role: 'recorder', min: 1 }, hint: 'O gravador de dois canais recebe uma cópia do programa pelo distribuidor.' },
       { id: 'tally', label: 'Central de tally na arena', check: { type: 'count', role: 'tally', min: 1 }, hint: 'A central de tally acende a luz da câmera que está no ar. É controle, não programa.' },
-      { id: 'intercom', label: 'Intercom da equipe', check: { type: 'count', role: 'intercom', min: 1 }, hint: 'A central de intercom liga régie, câmeras e direção durante a final.' },
-      { id: 'sync', label: 'Genlock na régie', check: { type: 'count', role: 'sync', min: 1 }, hint: 'O gerador de genlock sincroniza as fontes para o corte não piscar.' },
-      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Régie: switcher, encoder, distribuidores, conversor, replay, GC, monitores, gravador, mesa, receptor, in-ear/IFB, modem, tally, intercom e genlock. Palco: quatro câmeras.' },
+      { id: 'intercom', label: 'Intercom da equipe', check: { type: 'count', role: 'intercom', min: 1 }, hint: 'A central de intercom liga house mix, câmeras e direção durante a final.' },
+      { id: 'sync', label: 'Genlock na house mix', check: { type: 'count', role: 'sync', min: 1 }, hint: 'O gerador de genlock sincroniza as fontes para o corte não piscar.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'House mix: switcher, encoder, distribuidores, conversor, replay, GC, monitores, gravador, mesa, receptor, in-ear/IFB, modem, tally, intercom e genlock. Palco: quatro câmeras.' },
       { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Quatro câmeras, quatro apoios.' },
       { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa cortar a final e chamar replay e GC no ritmo do lance.' },
       { id: 'replay-op', label: 'Operador de replay contratado', check: { type: 'count', role: 'operator-replay', min: 1 }, hint: 'O replay de quatro canais precisa de alguém escolhendo o ângulo e executando o lance.' },

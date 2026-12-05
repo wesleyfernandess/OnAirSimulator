@@ -43,7 +43,7 @@ Este PR consolida a homologação da branch `eddy/homologacao-expansao` em uma �
 
 ### 4. Modos
 
-- Academia: **20 exercícios**.
+- Academia: **21 exercícios**.
 - SOS: **20 chamados** reproduzíveis.
 - Sandbox, Enciclopédia, dificuldades e portal preservados/atualizados.
 
@@ -51,13 +51,18 @@ Este PR consolida a homologação da branch `eddy/homologacao-expansao` em uma �
 
 - **12 issues auditadas** com matriz e aba no portal; nenhuma atribuída, encerrada ou mesclada.
 - **Validadas:** #2, #4, #5, #10, #12, #16, #17, #20, #22, #23, #26 e #28 — com limitações documentadas (crosspoint interno do stagebox e integração hospedada).
-- Operação: `operacao/` lê a bancada, mostra somente fontes montadas, CUT/preview/program, áudio, GC, replay, tally e PTZ; 47/47 no QA.
+- Formação: slides HTML/SVG por equipamento, 52 perguntas de quiz, briefing guiado que avança só após a ação correta e cronômetro pausado em briefing/carreira/fases — `qa_formacao.py` 49/49.
+- Operação: `operacao/` lê a bancada, mostra somente fontes montadas, CUT/preview/program, áudio, GC, replay, tally e PTZ — `qa_operacao.py` 47/47. Estações progressivas por nível (Iniciação→Direção) com GC, áudio efetivo opcional, streaming simulado, PTZ e diretor — `qa_estacoes.py` 49/49.
+- Produtora: contratos reproduzíveis, agenda com conflitos, patrimônio físico, equipe treinável, veículos/carregamento, manutenção e eventos simultâneos — `qa_gestao.py` 41/41. Modo Livre sem XP/dinheiro/estrelas/cartas.
 
 ### 6. Fundação online (Supabase)
 
 - Migrations/RLS, bundle do motor e `submit-run` validados no Supabase local; serviços, fallback visitante, UI e documentação.
 - RLS testada com dois usuários/anon; OTP por código testado no Mailpit; `submit-run` aceita a referência e rejeita a bancada adulterada.
-- **Não há projeto Supabase hospedado nem SMTP público neste PR.** XP/dinheiro/ranking oficiais e sync entre dispositivos seguem pendentes.
+- Anti-cheat reforçado: equipamento fixo fora do `venue` da fase é rejeitado (`unexpected_venue_equipment`) e `catalog_hash`/`phases_hash` da versão precisam bater com o bundle (`version_mismatch`; linhas legadas sem hash continuam válidas).
+- Recompensas serializadas por `user_id` na migration `0005` (`SELECT ... FOR UPDATE` em `career_progress`), com idempotência por `run_id` e teste de duas partidas da mesma fase em `supabase/tests/security.sql`.
+- Ranking separa custo técnico padronizado (`catalog-bill`) do resultado empresarial (`finance-closing`, ainda indisponível); nenhum resultado de `localStorage` é aceito como oficial.
+- **Não há projeto Supabase hospedado nem SMTP público neste PR.** XP/dinheiro/ranking oficiais e sync entre dispositivos seguem pendentes de execução real; ver `docs/online/security.md` e `docs/online/rewards.md`.
 
 ## Números reais
 
@@ -72,14 +77,14 @@ Este PR consolida a homologação da branch `eddy/homologacao-expansao` em uma �
 | Academia | 20 |
 | SOS | 20 |
 | Certificações | 10 |
-| Testes Node | 459/459 |
-| QA navegador | 483/483 |
+| Testes Node | 546/546 |
+| QA navegador | 622/622 |
 
 As metas de 61 fases e 420 itens foram atingidas e cobertas por testes de integridade, referências, alternativas e QA de navegador.
 
 ## Testes
 
-- `npm test`: 459/459.
+- `npm test`: 546/546.
 - QAs de navegador: carreira 36/36, operador 18/18, catálogo 22/22, campanha2 19/19, campanha3 18/18, jogo 18/18, portal 27/27, enciclopédia 28/28, academia 14/14, sandbox 12/12, SOS 14/14, esportes 8/8, certificações 7/7, inspector 20/20, recordes 24/24, monitoração 3/3, corte 6/6, bancada 40/40, operação 47/47, cronômetro/idioma 12/12, dia/loja 49/49, financeiro 8/8, online visitante 14/14.
 - Supabase local: RLS_OK com dois usuários/anon; OTP por código no Mailpit; `submit-run` validou a referência (3 estrelas) e rejeitou a bancada adulterada.
 - QA estático da documentação online: 100/100 (não substitui teste com Supabase real).
@@ -106,7 +111,9 @@ As metas de 61 fases e 420 itens foram atingidas e cobertas por testes de integr
 
 - PR #27: **fechado** como substituído por este PR #30, sem merge. O histórico e os commits foram preservados.
 - PR #29: **fechado** sem merge. O conteúdo foi incorporado e evoluído aqui.
-- PR #30: único PR aberto desta entrega consolidada.
+- PR #30: homologação consolidada do Eddy, aberto, sem merge.
+- PR #31: catálogo integrado pelo Wesley a partir de `feat/eddy-1-catalogo`; não alterado por nossos agentes.
+- PR #33: frente de replay/simulação esportiva de `eddy/simulacao-replay`, preservada e não mesclada.
 
 Não fazer merge. A aprovação final é do Wesley.
 

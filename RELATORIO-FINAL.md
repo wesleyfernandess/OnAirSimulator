@@ -60,6 +60,10 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 - **Sandbox:** preservado, catálogo completo, sem carreira.
 - **Enciclopédia:** integrada ao catálogo, com taxonomia e portas.
 - **Dificuldades:** Fácil/Normal/Profissional, com recomendação por fase e travas no treinamento.
+- **Formação:** slides HTML/SVG por equipamento, 52 perguntas de quiz, briefing guiado que valida cada ação e cronômetro pausado em modais.
+- **Operação por níveis:** sete estações compartilhando sessão (corte, replay, GC, áudio, streaming, PTZ e diretor), de Iniciação a Direção.
+- **Produtora:** contratos com semente reproduzível, agenda com conflitos, patrimônio físico, equipe, logística, manutenção e eventos simultâneos.
+- **House mix:** terminologia padronizada em toda a interface e nos dados editados.
 
 ### Fundação online (Supabase)
 
@@ -87,8 +91,8 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 | Chamados SOS | **20** |
 | Certificações internas | **10** |
 | Ícones | **191** |
-| Testes Node | **459/459** |
-| Verificações de navegador | **483/483** |
+| Testes Node | **546/546** |
+| Verificações de navegador | **622/622** |
 
 As metas de **61 fases** e **420 itens** foram atingidas com referências, alternativas, testes de integridade e QA de navegador. O backlog em `homologacao/backlog.json` mantém o que ainda falta em operação integrada, avaliações de capítulo, online hospedado e conteúdo avançado.
 
@@ -96,7 +100,7 @@ As metas de **61 fases** e **420 itens** foram atingidas com referências, alter
 
 | Teste | Resultado |
 |---|---|
-| `npm test` | **459/459** |
+| `npm test` | **546/546** |
 | QA carreira inicial (`qa_carreira_inicial.py`) | **36/36** |
 | QA operador (`qa_operador.py`) | **18/18** |
 | QA catálogo (`qa_catalogo.py`) | **22/22** |
@@ -168,8 +172,10 @@ release-homologacao/OnAirSimulator-Homologacao.zip
 
 - PR #27: fechado como substituído pelo PR #30; sem merge.
 - PR #29: fechado sem merge.
-- **PR #30:** único PR aberto, consolidado contra a `main`, sem merge.
-- Nenhuma alteração foi feita na `main` ou no site oficial.
+- **PR #30:** nosso PR de homologação consolidada, aberto, sem merge; referência para o Wesley.
+- **PR #31:** catálogo do Eddy integrado pelo Wesley na `main` (`feat/eddy-1-catalogo`); não foi alterado por nossos agentes.
+- **PR #33:** frente de replay/simulação esportiva (`eddy/simulacao-replay`) apontando para nossa branch; preservada e não mesclada.
+- Nenhuma alteração foi feita na `main`, nas branches `feat/eddy-*` ou no site oficial.
 
 ## 8. Próximo passo
 

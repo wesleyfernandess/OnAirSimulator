@@ -34,6 +34,11 @@ export const INTRO = [
       'Confira o checklist: os dois itens precisam ficar verdes.',
       'A energia fica para a próxima etapa.'
     ],
+    slides: ['camera', 'tripod'],
+    steps: [
+      { id: 'cam', action: 'Adicione uma câmera à bancada.', equipamento: 'cam-fixa', porta: null, validação: 'Pelo menos uma câmera (role camera) na bancada.', feedback: 'Abra o catálogo e escolha “Câmera de lente fixa”.' },
+      { id: 'tripe', action: 'Adicione um tripé para apoiar a câmera.', equipamento: 'tripe', porta: null, validação: 'Um tripé para cada câmera.', feedback: 'A câmera não fica na mão: adicione um tripé do catálogo.' }
+    ],
     requirements: [
       { id: 'cam', label: 'Câmera na bancada', check: { type: 'count', role: 'camera', min: 1 }, hint: 'Abra o catálogo e adicione uma câmera.' },
       { id: 'tripe', label: 'Tripé na câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'A câmera não fica na mão: adicione um tripé.' }
@@ -67,6 +72,12 @@ export const INTRO = [
       'Mantenha a câmera e o tripé na bancada.',
       'Ligue a saída de energia da tomada na entrada AC da câmera.',
       'Confira no checklist se a câmera ficou ativa.'
+    ],
+    slides: ['camera', 'tripod'],
+    steps: [
+      { id: 'cam', action: 'Mantenha a câmera na bancada.', equipamento: 'cam-fixa', porta: null, validação: 'Câmera presente no catálogo da bancada.', feedback: 'Adicione uma câmera antes de ligar a energia.' },
+      { id: 'power', action: 'Ligue a tomada à entrada AC da câmera.', equipamento: 'cam-fixa', porta: 'local-tomada:out-ac-1 → cam-fixa:in-ac-1', validação: 'A câmera fica ativa: evaluate confirma a energia.', feedback: 'Use a saída AC da tomada e a entrada AC da câmera; saída com entrada, sempre do mesmo tipo.' },
+      { id: 'tripe', action: 'Apoie a câmera num tripé.', equipamento: 'tripe', porta: null, validação: 'Tripé por câmera confirmado pelo checklist.', feedback: 'A câmera continua no tripé nesta etapa.' }
     ],
     requirements: [
       { id: 'cam', label: 'Câmera na bancada', check: { type: 'count', role: 'camera', min: 1 }, hint: 'Adicione uma câmera ao catálogo.' },
@@ -104,6 +115,12 @@ export const INTRO = [
       'Ligue a saída HDMI da câmera na entrada HDMI do monitor.',
       'O checklist deve confirmar que o monitor está mostrando a câmera.'
     ],
+    slides: ['camera', 'monitor'],
+    steps: [
+      { id: 'image', action: 'Ligue a saída HDMI da câmera na entrada HDMI do monitor.', equipamento: 'monitor', porta: 'cam-fixa:out-hdmi-1 → monitor:in-hdmi-1', validação: 'O monitor mostra a câmera (check shows).', feedback: 'HDMI sai da câmera e entra no monitor; saída com entrada, nunca saída com saída.' },
+      { id: 'power', action: 'Ligue a câmera e o monitor na tomada.', equipamento: 'local-tomada', porta: 'out-ac → in-ac', validação: 'Todos os equipamentos ativos.', feedback: 'O monitor também precisa de energia para acender.' },
+      { id: 'tripe', action: 'Mantenha a câmera no tripé.', equipamento: 'tripe', porta: null, validação: 'Tripé por câmera confirmado pelo checklist.', feedback: 'Adicione um tripé para a câmera.' }
+    ],
     requirements: [
       { id: 'image', label: 'Monitor mostrando a câmera', check: { type: 'shows', role: 'monitor', source: 'camera', min: 1 }, hint: 'Ligue a saída HDMI da câmera na entrada HDMI do monitor.' },
       { id: 'power', label: 'Câmera e monitor ligados', check: { type: 'allActive' }, hint: 'As duas pontas precisam de energia: câmera e monitor.' },
@@ -139,6 +156,12 @@ export const INTRO = [
       'Ligue a saída XLR do microfone numa entrada XLR da mesa.',
       'Ligue a mesa na tomada.',
       'Confira se o checklist acusa áudio chegando na mesa.'
+    ],
+    slides: ['microphone', 'audio-mixer'],
+    steps: [
+      { id: 'mic', action: 'Adicione um microfone com fio à bancada.', equipamento: 'mic-fio', porta: null, validação: 'Microfone com role mic presente.', feedback: 'Escolha “Microfone com fio (bastão)” no catálogo.' },
+      { id: 'audio', action: 'Ligue o XLR do microfone numa entrada XLR da mesa.', equipamento: 'mesa-som', porta: 'mic-fio:out-xlr-1 → mesa-som:in-xlr-1', validação: 'O som do microfone chega na mesa (check fed).', feedback: 'XLR sai do microfone e entra na mesa; microfone com fio não precisa de pilha.' },
+      { id: 'power', action: 'Ligue a mesa de som na tomada.', equipamento: 'local-tomada', porta: 'out-ac → mesa-som:in-ac-1', validação: 'Mesa ativa confirmada por evaluate.', feedback: 'Sem energia a mesa não mistura nem repassa o áudio.' }
     ],
     requirements: [
       { id: 'mic', label: 'Microfone na bancada', check: { type: 'count', role: 'mic', min: 1 }, hint: 'Adicione um microfone com fio.' },
@@ -176,6 +199,13 @@ export const INTRO = [
       'Ligue a câmera no conversor por SDI e o conversor no monitor por HDMI.',
       'Ligue a câmera, o conversor e o monitor na tomada.'
     ],
+    slides: ['converter', 'monitor'],
+    steps: [
+      { id: 'conv', action: 'Adicione um conversor SDI → HDMI.', equipamento: 'conv-sdi-hdmi', porta: null, validação: 'Conversor com role converter na bancada.', feedback: 'A câmera sai em SDI e o monitor entra em HDMI: o conversor faz a ponte.' },
+      { id: 'image', action: 'Ligue SDI da câmera ao conversor e HDMI do conversor ao monitor.', equipamento: 'conv-sdi-hdmi', porta: 'cam-fixa:out-sdi-1 → conv-sdi-hdmi:in-sdi-1 → monitor:in-hdmi-1', validação: 'O monitor mostra a câmera pelo conversor.', feedback: 'Respeite a direção: SDI entra no conversor e HDMI sai dele.' },
+      { id: 'power', action: 'Ligue câmera, conversor e monitor na tomada.', equipamento: 'local-tomada', porta: 'out-ac → in-ac', validação: 'Todos os equipamentos ativos.', feedback: 'O conversor ativo também precisa de energia.' },
+      { id: 'tripe', action: 'Mantenha a câmera no tripé.', equipamento: 'tripe', porta: null, validação: 'Tripé por câmera confirmado pelo checklist.', feedback: 'A câmera continua no tripé.' }
+    ],
     requirements: [
       { id: 'image', label: 'Monitor mostrando a câmera pelo conversor', check: { type: 'shows', role: 'monitor', source: 'camera', min: 1 }, hint: 'Câmera → SDI → conversor SDI/HDMI → HDMI → monitor.' },
       { id: 'conv', label: 'Conversor SDI → HDMI na bancada', check: { type: 'count', role: 'converter', min: 1 }, hint: 'Adicione um conversor SDI → HDMI.' },
@@ -212,6 +242,14 @@ export const INTRO = [
       'Câmera → HDMI → captura → USB → computador.',
       'Ligue o HDMI do computador no monitor.',
       'Ligue câmera, computador e monitor na tomada.'
+    ],
+    slides: ['capture-usb', 'switcher'],
+    steps: [
+      { id: 'cap', action: 'Adicione uma captura HDMI → USB.', equipamento: 'cap-usb', porta: null, validação: 'Captura com role capture na bancada.', feedback: 'O computador não tem entrada HDMI: use a captura USB.' },
+      { id: 'image', action: 'Ligue HDMI da câmera na captura e USB da captura no computador.', equipamento: 'cap-usb', porta: 'cam-fixa:out-hdmi-1 → cap-usb:in-hdmi-1 → pc:in-usb-1', validação: 'O monitor mostra o computador (check shows).', feedback: 'HDMI entra na captura, USB sai dela; HDMI direto no USB não encaixa.' },
+      { id: 'power', action: 'Ligue câmera, computador e monitor na tomada.', equipamento: 'local-tomada', porta: 'out-ac → in-ac', validação: 'Todos os equipamentos ativos.', feedback: 'Os três equipamentos precisam de energia.' },
+      { id: 'tripe', action: 'Mantenha a câmera no tripé.', equipamento: 'tripe', porta: null, validação: 'Tripé por câmera confirmado pelo checklist.', feedback: 'Adicione um tripé para a câmera.' },
+      { id: 'budget', action: 'Confira se o custo ficou dentro da verba.', equipamento: null, porta: null, validação: 'Custo da bancada ≤ verba da etapa.', feedback: 'A verba é de $ 1.000: não adicione equipamento fora do checklist.' }
     ],
     requirements: [
       { id: 'cap', label: 'Captura HDMI → USB na bancada', check: { type: 'count', role: 'capture', min: 1 }, hint: 'Adicione uma captura USB 1× HDMI.' },
@@ -251,6 +289,15 @@ export const INTRO = [
       'Confira o checklist: câmera e computador precisam chegar na internet.',
       'Clique em Testar transmissão quando os itens estiverem verdes.'
     ],
+    slides: ['network-switch', 'encoder'],
+    steps: [
+      { id: 'cam', action: 'Confirme que a câmera chega ao computador pela captura.', equipamento: 'cap-usb', porta: 'cam-fixa:out-hdmi-1 → cap-usb → pc', validação: 'Câmera no ar (check reach).', feedback: 'Câmera → captura → computador antes de pensar na internet.' },
+      { id: 'mixer', action: 'Ligue a saída RJ45 do computador na internet do local.', equipamento: 'local-internet', porta: 'pc:out-rj45-1 → local-internet:in-rj45-1', validação: 'Computador de corte chega na internet.', feedback: 'Use cabo de rede RJ45; Wi-Fi não é o caminho desta etapa.' },
+      { id: 'monitor', action: 'Confira o programa no monitor.', equipamento: 'monitor', porta: 'pc:out-hdmi-1 → monitor:in-hdmi-1', validação: 'Monitor mostra o programa do corte.', feedback: 'Ligue uma saída HDMI do computador no monitor.' },
+      { id: 'power', action: 'Confira energia de câmera, computador e monitor.', equipamento: 'local-tomada', porta: 'out-ac → in-ac', validação: 'Todos os equipamentos ativos.', feedback: 'Sem energia o sinal para antes da internet.' },
+      { id: 'tripe', action: 'Mantenha a câmera no tripé.', equipamento: 'tripe', porta: null, validação: 'Tripé por câmera confirmado pelo checklist.', feedback: 'A câmera continua no tripé.' },
+      { id: 'budget', action: 'Confira a verba de $ 1.000.', equipamento: null, porta: null, validação: 'Custo da bancada ≤ verba da etapa.', feedback: 'Não adicione equipamento que não entra no checklist.' }
+    ],
     requirements: [
       { id: 'cam', label: 'Câmera chegando na internet', check: { type: 'reach', role: 'camera', min: 1 }, hint: 'Câmera → captura → computador → internet.' },
       { id: 'mixer', label: 'Computador de corte na internet', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'Ligue a saída de rede do computador na internet do local.' },
@@ -282,7 +329,7 @@ export const INTRO = [
       'A avaliação junta tudo: vídeo, áudio, energia e rede.',
       'O microfone entra na mesa por XLR; a mesa manda o áudio para o computador por USB.',
       'A câmera entra no computador pela captura HDMI → USB.',
-      'A tomada tem três saídas; use uma régua para ligar os quatro equipamentos da régie.',
+      'A tomada tem três saídas; use uma régua para ligar os quatro equipamentos da house mix.',
       'Fechando a avaliação, a carreira promove você a operador de montagem.'
     ],
     coach: [
@@ -290,6 +337,16 @@ export const INTRO = [
       'Monte o áudio: microfone → mesa → computador.',
       'Ligue tudo na energia (use uma régua) e o computador na internet.',
       'Confira o checklist e clique em Testar transmissão.'
+    ],
+    slides: ['switcher', 'capture-pcie', 'audio-mixer'],
+    steps: [
+      { id: 'cam', action: 'Monte o vídeo: câmera → captura → computador → internet.', equipamento: 'cap-usb', porta: 'cam-fixa:out-hdmi-1 → cap-usb → pc → local-internet', validação: 'Câmera no ar (check reach).', feedback: 'A câmera precisa chegar no computador pela captura e depois na internet.' },
+      { id: 'mixer', action: 'Ligue o computador de corte à internet.', equipamento: 'local-internet', porta: 'pc:out-rj45-1 → local-internet:in-rj45-1', validação: 'Computador de corte no ar.', feedback: 'O programa do computador precisa sair pela porta RJ45.' },
+      { id: 'audio', action: 'Monte o áudio: microfone → XLR → mesa → computador.', equipamento: 'mesa-som', porta: 'mic-fio:out-xlr-1 → mesa-som:in-xlr-1 → pc:in-usb-1', validação: 'Som do microfone chega na mesa (check fed).', feedback: 'Microfone entra na mesa por XLR; a mesa manda a mixagem para o computador por USB.' },
+      { id: 'monitor', action: 'Ligue o monitor numa saída do computador.', equipamento: 'monitor', porta: 'pc:out-hdmi-1 → monitor:in-hdmi-1', validação: 'Monitor mostrando o programa.', feedback: 'O monitor confere o que está indo ao ar.' },
+      { id: 'power', action: 'Ligue tudo na energia; use uma régua na house mix.', equipamento: 'regua', porta: 'local-tomada:out-ac → regua:in-ac-1 → equipamentos', validação: 'Todos os equipamentos ativos.', feedback: 'A tomada tem três saídas: uma régua multiplica pontos sem ligar régua em régua.' },
+      { id: 'tripe', action: 'Apoie a câmera no tripé.', equipamento: 'tripe', porta: null, validação: 'Tripé por câmera confirmado pelo checklist.', feedback: 'A câmera não fica na mão na avaliação.' },
+      { id: 'budget', action: 'Feche a avaliação dentro da verba de $ 1.400.', equipamento: null, porta: null, validação: 'Custo da bancada ≤ verba da etapa.', feedback: 'Monte enxuto: só o que o checklist pede.' }
     ],
     requirements: [
       { id: 'cam', label: 'Câmera chegando na internet', check: { type: 'reach', role: 'camera', min: 1 }, hint: 'Câmera → captura → computador → internet.' },
@@ -304,3 +361,14 @@ export const INTRO = [
 ];
 
 export const INTRO_IDS = INTRO.map((p) => p.id);
+
+// O coach guiado usa o resultado real do motor para avançar: um passo só fecha
+// quando o requisito ligado a ele é confirmado por evaluate(). Nunca liga cabos sozinho.
+export function stepDone(step, evaluation) {
+  if (!step || !evaluation || !Array.isArray(evaluation.reqs)) return false;
+  const req = evaluation.reqs.find((r) => r.id === step.id);
+  return !!req?.ok;
+}
+
+export const firstPendingStep = (phase, evaluation) =>
+  (phase?.steps || []).find((step) => !stepDone(step, evaluation)) || null;

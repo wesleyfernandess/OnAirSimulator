@@ -1285,7 +1285,7 @@
         "tests/board.test.mjs",
         "tests/e2e/qa_board.py"
       ],
-      "acceptance": "Zonas Palco/Régie/Saída, snap, filtros de cabo, legibilidade mobile e F1 jogável.",
+      "acceptance": "Zonas Palco/House mix/Saída, snap, filtros de cabo, legibilidade mobile e F1 jogável.",
       "evidence": [
         "src/ui/board.js",
         "tests/board.test.mjs",

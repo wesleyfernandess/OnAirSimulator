@@ -158,7 +158,7 @@ export const PHASES_ES = {
     chapter: 'Música y entretenimiento',
     notes: [
       'El escenario tiene 4 tomacorrientes y la house mix tiene 3. No lleves una extensión de 30 m: cada equipo debe tomar energía del lado más cercano.',
-      'Las cámaras 2, 3 y 4 están lejos de la house mix. El HDMI no lleva señal a 25 m; lleva SDI hasta la régie.',
+      'Las cámaras 2, 3 y 4 están lejos de la house mix. El HDMI no lleva señal a 25 m; lleva SDI hasta la house mix.',
       'El audio de la banda ya está mezclado en la mesa del PA. Pide una salida auxiliar en lugar de microfonear todo de nuevo. El público necesita un micrófono ambiente.',
       'Dos TVs en el piso del escenario muestran el programa para que la banda siga lo que está al aire. Las dos deben recibir el corte, no una cámara suelta.',
       'Los vocalistas necesitan retorno. Una salida auxiliar de la mesa alimenta un amplificador de auriculares o un sistema in-ear.',
@@ -222,7 +222,7 @@ export const PHASES_ES = {
       'El Ayuntamiento no tiene equipo de transmisión: la productora lleva cámaras, audio y grabación.',
       'Son 4 micrófonos con cable: tres en la mesa de los concejales y uno de atril para el presidente. Cada uno entra en un canal de la mesa de sonido.',
       'La sesión debe quedar grabada en archivo para el acta, además de ir en vivo. La grabadora queda fuera del camino del directo.',
-      'El pleno tiene 3 tomacorrientes y un punto de internet por cable. La mesa de sonido y la computadora quedan en la régie, al fondo de la sala.',
+      'El pleno tiene 3 tomacorrientes y un punto de internet por cable. La mesa de sonido y la computadora quedan en la house mix, al fondo de la sala.',
       'El Ayuntamiento paga $ 3.800 por la sesión. La grabación y la mesa de sonido deben caber en el presupuesto.'
     ],
     rundown: [
@@ -243,7 +243,7 @@ export const PHASES_ES = {
       'El GC es otra fuente de video: su salida HDMI entra en una captura de la computadora de corte.',
       'El servidor de playback pasa las notas y la cortinilla. Su salida HDMI también entra al corte.',
       'El programa va a internet por un encoder separado. La computadora de corte no se conecta directo a internet: si se reinicia, el directo sigue.',
-      'La régie tiene 3 tomacorrientes y el estudio tiene 4, además del punto de internet por cable. Son muchos equipos: planifica las regletas.',
+      'La house mix tiene 3 tomacorrientes y el estudio tiene 4, además del punto de internet por cable. Son muchos equipos: planifica las regletas.',
       'La emisora paga $ 6.500 por el telediario. Equipo humano y equipos deben caber en el presupuesto.'
     ],
     rundown: [
@@ -266,7 +266,7 @@ export const PHASES_ES = {
       'El GC muestra nombre y partido. Su salida HDMI entra en una captura de la computadora de corte.',
       'Una TV de retorno mirando a los candidatos muestra el programa. Debe recibir el corte, no una cámara suelta.',
       'El programa va a internet por un encoder separado. La computadora de corte no puede tener camino directo a internet.',
-      'La régie tiene 3 tomacorrientes y el estudio tiene 4, además del punto de internet. Son 11 equipos enchufados: dos regletas en la régie, sin conectar regleta en regleta.',
+      'La house mix tiene 3 tomacorrientes y el estudio tiene 4, además del punto de internet. Son 11 equipos enchufados: dos regletas en la house mix, sin conectar regleta en regleta.',
       'La emisora reservó $ 7.000 para el debate. El equipo humano y el encoder pesan en el presupuesto.'
     ],
     rundown: [
@@ -286,7 +286,7 @@ export const PHASES_ES = {
     notes: [
       'El teatro tiene técnico de sonido propio: los discursos, el himno y la banda ya salen mezclados de la mesa del PA. Pide la salida auxiliar en XLR en lugar de microfonear el escenario de nuevo.',
       'Los aplausos y la reacción de las familias son parte de la ceremonia: un micrófono ambiente apuntado al público evita un directo mudo.',
-      'La cámara del fondo del teatro y la del público están a más de 25 m de la house mix. El HDMI no lleva señal a esa distancia: lleva SDI hasta la régie.',
+      'La cámara del fondo del teatro y la del público están a más de 25 m de la house mix. El HDMI no lleva señal a esa distancia: lleva SDI hasta la house mix.',
       'La facultad quiere una grabación de audio de la ceremonia para revisar la lectura de los nombres. Queda fuera del camino del directo: si la transmisión se cae, la grabación continúa.',
       'La maestra de ceremonias sigue el programa en un auricular, para no hablar encima de lo que ya está al aire.',
       'Energía: 3 tomacorrientes cerca de la house mix y 4 al frente del escenario, además del punto de internet por cable. Cada equipo toma energía del lado más cercano.',
@@ -311,7 +311,7 @@ export const PHASES_ES = {
       'Quien está en el salón debe oír al subastador por las cajas del PA. La mesa de sonido manda la mezcla a la transmisión y también a una caja activa.',
       'El público reacciona todo el tiempo, y quien mira por internet necesita oír las pujas y los aplausos: micrófono ambiente apuntado a la platea.',
       'El GC es la fuente del número de lote y de la puja actual. Su salida HDMI entra al corte como una fuente de video más.',
-      'El salón es pequeño: las dos cámaras quedan a pocos metros de la régie y van por HDMI. No hace falta SDI ni conversor.',
+      'El salón es pequeño: las dos cámaras quedan a pocos metros de la house mix y van por HDMI. No hace falta SDI ni conversor.',
       'El local entrega 3 tomacorrientes y un punto de internet por cable. Son muchos equipos encendidos a la vez: planifica las regletas.',
       'La casa de subastas paga $ 5.400 por el evento. Lo que quede después de equipos, cables y equipo humano es la ganancia de la productora.'
     ],
@@ -335,7 +335,7 @@ export const PHASES_ES = {
       'Cada transmisor necesita su pila. Lleva repuesto: la ceremonia no se detiene para cambiar la batería.',
       'Los invitados aplauden y reaccionan durante toda la ceremonia. Un micrófono ambiente apuntado al público evita un directo mudo en los momentos importantes.',
       'La familia pidió una grabación de audio separada del directo, para guardar los votos. Graba la mezcla de la mesa, fuera del camino de la transmisión.',
-      'El jardín es pequeño: las cámaras quedan cerca de la régie y van por HDMI. El local entrega 3 tomacorrientes y un punto de internet.',
+      'El jardín es pequeño: las cámaras quedan cerca de la house mix y van por HDMI. El local entrega 3 tomacorrientes y un punto de internet.',
       'La familia reservó $ 4.700 para la ceremonia. Equipos, cables y equipo humano deben caber en el presupuesto.'
     ],
     rundown: [
@@ -354,7 +354,7 @@ export const PHASES_ES = {
     chapter: 'Fundamentos',
     notes: [
       'La solapa no transmite sola: cada una entra en el bodypack de cintura, que manda el audio por RF al receptor de 4 canales.',
-      'El presentador sigue el programa por el IFB: la mesa manda una salida auxiliar a la estación IFB y él usa el receptor de cintura en el oído. Así sabe cuándo terminó la nota, sin mirar a la régie.',
+      'El presentador sigue el programa por el IFB: la mesa manda una salida auxiliar a la estación IFB y él usa el receptor de cintura en el oído. Así sabe cuándo terminó la nota, sin mirar a la house mix.',
       'La mesa tiene solo dos salidas XLR y el programa debe ir al corte y al IFB al mismo tiempo: el distribuidor de audio lo resuelve sin cambiar cables en medio de la entrevista.',
       'El estudio entrega 3 tomacorrientes y un punto de internet por cable. Son 8 equipos encendidos: dos regletas alcanzan.',
       'El canal paga $ 5.200 por la entrevista. Lo que quede después de equipos, cables y equipo humano es la ganancia de la productora.'
@@ -391,14 +391,14 @@ export const PHASES_ES = {
   'f16-congresso': {
     title: 'Fase 16 · Congreso con múltiples retornos',
     client: 'Instituto Horizonte · congreso anual',
-    summary: 'Plenaria de 3 horas en un auditorio con el escenario a 20 metros de la régie. Tres micrófonos en el escenario (atril y dos de mano), público que reacciona, dos cajas de retorno para los ponentes, in-ear para quien presenta y el PA del auditorio para el público. La cámara del fondo está lejos y va por SDI; la del escenario va por HDMI.',
+    summary: 'Plenaria de 3 horas en un auditorio con el escenario a 20 metros de la house mix. Tres micrófonos en el escenario (atril y dos de mano), público que reacciona, dos cajas de retorno para los ponentes, in-ear para quien presenta y el PA del auditorio para el público. La cámara del fondo está lejos y va por SDI; la del escenario va por HDMI.',
     chapter: 'Eventos sociales y corporativos',
     notes: [
-      'El escenario está a 20 m de la régie. El stagebox recoge los micrófonos del escenario y sube un solo cable hasta la mesa, en lugar de llevar un XLR por micrófono por el pasillo.',
+      'El escenario está a 20 m de la house mix. El stagebox recoge los micrófonos del escenario y sube un solo cable hasta la mesa, en lugar de llevar un XLR por micrófono por el pasillo.',
       'La mesa digital tiene cuatro salidas: la primera va al corte, la segunda al distribuidor que alimenta las dos cajas de retorno y el transmisor in-ear, y la tercera al PA del auditorio.',
       'El retorno no es el PA: las cajas hacia el escenario existen para que quien habla se oiga; el público oye por las cajas del PA, que reciben otra salida de la mesa.',
-      'La cámara del fondo de la platea está a más de 20 m: el HDMI no llega. Lleva SDI hasta la régie y usa un switcher que acepte SDI y HDMI.',
-      'El auditorio entrega 3 tomacorrientes en la régie y 4 en el escenario, además del punto de internet por cable. Una regleta en cada lado cubre los equipos extra.',
+      'La cámara del fondo de la platea está a más de 20 m: el HDMI no llega. Lleva SDI hasta la house mix y usa un switcher que acepte SDI y HDMI.',
+      'El auditorio entrega 3 tomacorrientes en la house mix y 4 en el escenario, además del punto de internet por cable. Una regleta en cada lado cubre los equipos extra.',
       'El instituto paga $ 7.200 por el congreso. Equipos, cables y equipo humano deben caber en el presupuesto.'
     ],
     rundown: [
@@ -460,7 +460,7 @@ export const PHASES_ES = {
       'La narración es inalámbrica; la hinchada necesita ambiente.',
       'El GC muestra marcador y tarjetas. El encoder queda separado del corte.',
       'El módem 4G es el enlace de respaldo: el motor valida la presencia de dos fuentes de internet, no el failover automático.',
-      'La cancha tiene 4 tomacorrientes en el lateral y 3 en la house mix. Dos regletas resuelven la régie.',
+      'La cancha tiene 4 tomacorrientes en el lateral y 3 en la house mix. Dos regletas resuelven la house mix.',
       'La federación paga $ 7.500 por la final.'
     ],
     rundown: [
@@ -480,7 +480,7 @@ export const PHASES_ES = {
       'La cámara de la curva está a más de 30 m de la house mix: usa SDI.',
       'El reportero usa micrófono inalámbrico; los motores son el ambiente.',
       'El módem 4G es el enlace de respaldo. El motor valida la presencia, no el failover.',
-      'El circuito tiene 3 tomacorrientes en la régie y 4 en el área del podio.',
+      'El circuito tiene 3 tomacorrientes en la house mix y 4 en el área del podio.',
       'El cliente paga $ 4.200 por la etapa.'
     ],
     rundown: [
@@ -655,7 +655,7 @@ export const PHASES_ES = {
   'c28-apuracao-eleitoral': {
     title: 'C28 · Escrutinio electoral con GC y datos',
     client: 'Red pública · noche de escrutinio',
-    summary: 'Noche de escrutinio de 6 horas en un estudio de TV. Tres cámaras, GC de datos con resultados por estado, playback de mapas y notas, cuatro fuentes de voz, dos monitores de régie, tally, intercom, genlock y grabación del programa como respaldo.',
+    summary: 'Noche de escrutinio de 6 horas en un estudio de TV. Tres cámaras, GC de datos con resultados por estado, playback de mapas y notas, cuatro fuentes de voz, dos monitores de house mix, tally, intercom, genlock y grabación del programa como respaldo.',
     chapter: 'Televisión'
   },
   'c29-formatura-militar': {

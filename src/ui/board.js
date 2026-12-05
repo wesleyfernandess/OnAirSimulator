@@ -60,13 +60,13 @@ export function zoneOf(equipment) {
   // Quem está no palco captando ou apresentando.
   if (starts(roles, 'camera') || starts(roles, 'mic') || any('slides', 'prompter')) return 'palco';
 
-  // Rede é infra, mas encoder/decoder/conversor processam sinal e ficam na régie.
+  // Rede é infra, mas encoder/decoder/conversor processam sinal e ficam na house mix.
   if (cat === 'rede') return any('encoder', 'decoder', 'converter') ? 'regie' : 'infra';
 
   // Iluminação: o controle é infra; as luminárias ficam no palco.
   if (cat === 'iluminacao') return has('lighting-controller') ? 'infra' : 'palco';
 
-  // Áudio de operação (mesas, interfaces, retornos) fica na régie.
+  // Áudio de operação (mesas, interfaces, retornos) fica na house mix.
   if (cat === 'audio') return 'regie';
 
   // Processamento de vídeo e computadores.
@@ -89,7 +89,7 @@ export function snapPosition(x, y, grid = 20) {
   return { x: snap(x), y: snap(y) };
 }
 
-// Distribui os equipamentos em três colunas de zona (palco à esquerda, régie no centro, saída à direita).
+// Distribui os equipamentos em três colunas de zona (palco à esquerda, house mix no centro, saída à direita).
 // Devolve novos objetos com x/y ajustados; todos os outros campos são preservados.
 // A ordem original é mantida e o resultado é determinístico para a mesma entrada.
 export function organizeLayout(devices, catalog, { width = 2200, height = 1500 } = {}) {
@@ -105,7 +105,7 @@ export function organizeLayout(devices, catalog, { width = 2200, height = 1500 }
   for (const device of list) {
     const definition = catalog?.[device?.type];
     const zone = zoneOf(definition || device);
-    // Infraestrutura (energia, rede e suporte) ocupa o centro com a régie: são as mesmas mesas de operação.
+    // Infraestrutura (energia, rede e suporte) ocupa o centro com a house mix: são as mesmas mesas de operação.
     const slot = zone === 'infra' ? 'regie' : zone;
     const state = cursor.get(slot) || cursor.get('regie');
     const cardH = deviceHeight(definition, device);

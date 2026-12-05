@@ -7,21 +7,21 @@
   "prUrl": "https://github.com/wesleyfernandess/OnAirSimulator/pull/30",
   "status": "READY_FOR_REVIEW",
   "done": false,
-  "session": 20,
-  "currentTask": "ISS-028",
-  "nextTask": "ISS-028",
+  "session": 21,
+  "currentTask": "P8-002",
+  "nextTask": "P8-002",
   "lastCommit": "f6bd51c",
   "lastStableCommit": "9ffc33c",
   "tests": {
-    "node": "459/459",
-    "browser": "483/483 (24 QAs: bancada 52, operação 47, dia/loja 49, ensaio 6, financeiro 9, cronômetro/idioma 12)"
+    "node": "546/546",
+    "browser": "622/622 (27 QAs: formação, estações, gestão, bancada, operação, dia/loja, ensaio)"
   },
   "blockers": [
     "Claude Code CLI sem autenticação válida neste ambiente (Invalid API key). Executor real: OpenCode.",
     "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
   ],
-  "notes": "Entrega final no PR #30: 61 fases, 420 itens, 26 portas, 21 exercícios, 10 certificações, 12 issues validadas na homologação com limitações documentadas, Supabase local com RLS/OTP/submit-run e recompensas idempotentes, Supabase externo preparado para GitHub Pages. Sem merge e sem alteração do site oficial.",
-  "updatedAt": "2026-12-05T17:21:25.285Z",
+  "notes": "Entrega final ampliada no PR #30: 61 fases, 420 itens, 26 portas, 21 exercícios, 10 certificações, slides/quizzes/briefing guiado, Modo Livre sem pontuação, estações de operação por níveis, produtora com contratos/agenda/equipe/logística, motor com roteamento interno, Supabase local seguro com recompensas serializadas e configuração externa preparada. 12 issues validadas na homologação; nada integrado à main nem mesclado.",
+  "updatedAt": "2026-12-05T17:56:50.842Z",
   "autonomy": {
     "supervisorTest": "PASS real OpenCode em 2026-12-05 12:21 (P2-006; limite de passos, trabalho concluído manualmente)",
     "executor": "OpenCode real; Claude Code com auth inválida",

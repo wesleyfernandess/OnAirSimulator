@@ -272,7 +272,7 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 </style>
   <section id="stage" aria-label="Bancada de montagem">
     <div id="boardBar" role="toolbar" aria-label="Ferramentas da bancada">
-      <button class="btool" id="bOrganize" type="button" aria-label="Organizar equipamentos por zona: palco à esquerda, régie no centro, saída à direita">Organizar</button>
+      <button class="btool" id="bOrganize" type="button" aria-label="Organizar equipamentos por zona: palco à esquerda, house mix no centro, saída à direita">Organizar</button>
       <button class="btool" id="bHarness" type="button" aria-pressed="false" aria-label="Chicote: separar levemente cabos do mesmo fluxo no desenho, sem alterar conexões">Chicote</button>
       <div class="seltools" role="group" aria-label="Seleção múltipla: Shift+clique nos equipamentos">
         <button class="btool" id="bSelClear" type="button" disabled aria-label="Limpar seleção">Limpar</button>
@@ -291,7 +291,7 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
       </div>
       <span class="finish" id="finishBadge" aria-label="Acabamento informativo da bancada">Acabamento: —</span>
     </div>
-    <div id="board"><div id="zones" aria-hidden="true"><div class="zone"><span>Palco</span></div><div class="zone"><span>Régie</span></div><div class="zone"><span>Saída</span></div></div><svg id="wires"></svg><svg id="temp"></svg></div>
+    <div id="board"><div id="zones" aria-hidden="true"><div class="zone"><span>Palco</span></div><div class="zone"><span>House mix</span></div><div class="zone"><span>Saída</span></div></div><svg id="wires"></svg><svg id="temp"></svg></div>
   </section>
 
 <style>
@@ -385,6 +385,11 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 .verba{margin:12px 0 4px;padding:12px 14px;border:1px solid #6b5520;background:#2a2213;border-radius:10px}
 .verba b{display:block;font:700 30px/1.1 "Barlow Condensed",sans-serif;color:var(--amb)}
 .verba span{display:block;color:#c3cad4;font-size:14px}
+/* Formação P1: atalhos de slides dentro do briefing e dos modais do catálogo. */
+.slides-links{margin:12px 0;padding:10px 12px;border:1px dashed #47505c;border-radius:10px;background:#14171b}
+.slides-links>b{display:block;margin-bottom:7px;color:var(--mute);font:600 13px Barlow,sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.slides-links .slidemenu{margin:0 6px 6px 0;min-height:40px;height:40px;font-size:15px;border-color:#6b5520;color:var(--amb);background:#2a2213}
+.slides-links .slidemenu:hover,.btn.slidemenu:hover{border-color:var(--amb)}
 .run{list-style:none;padding:0;margin:14px 0;display:grid;gap:0}
 .run li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 .run time{font:700 18px "Barlow Condensed",sans-serif;color:var(--amb)}

@@ -232,14 +232,14 @@ export const EVENT_TEMPLATES = [
         }),
     ]),
 
-  event('energia', 'incident', 'Tomada da régie desarmou',
-    'Uma tomada da régie desarma e derruba o monitor e o encoder no meio do programa.', [
+  event('energia', 'incident', 'Tomada da house mix desarmou',
+    'Uma tomada da house mix desarma e derruba o monitor e o encoder no meio do programa.', [
       opt('ligar-nobreak', 'Ligar o encoder no nobreak',
         'O nobreak segura a transmissão; a compra pesa no caixa.', {
           satisfaction: 6, cashDelta: -200, extraMinutes: 4, needsEquipment: ['nobreak'],
         }),
       opt('dividir-carga', 'Dividir a carga com outra tomada',
-        'A régie volta, mas a equipe perde tempo passando extensão.', {
+        'A house mix volta, mas a equipe perde tempo passando extensão.', {
           satisfaction: 3, extraMinutes: 8,
         }),
       opt('seguir-sem-monitor', 'Seguir sem o monitor',

@@ -77,7 +77,7 @@ with sync_playwright() as p:
     page.wait_for_selector('#brief.show')
     brief = page.inner_text('#brief')
     check('briefing fala em treinamento guiado', 'Treinamento guiado' in brief)
-    check('briefing apresenta o instrutor', 'Passo a passo do primeiro dia' in brief)
+    check('briefing apresenta o instrutor', 'Guia do instrutor' in brief)
     check('briefing explica que a A1 é local', 'transmissão nem internet' in brief.lower())
     page.screenshot(path=os.path.join(OUT, 'carreira-inicial-briefing.png'), full_page=True)
     page.evaluate("document.getElementById('bStart').click()")
@@ -86,7 +86,7 @@ with sync_playwright() as p:
     check('A1 entra na bancada', 'A1' in page.inner_text('#phase'))
     check('dificuldade travada no treinamento', page.eval_on_selector('#bDiff', 'el => el.disabled'))
     check('botão chama conferência, não transmissão', 'Conferir etapa' in page.inner_text('#bTest'))
-    check('instrutor contextual aparece', page.is_visible('#coach') and 'Câmera na bancada' in page.inner_text('#coach'))
+    check('instrutor contextual aparece', page.is_visible('#coach') and 'Instrutor técnico' in page.inner_text('#coach'))
     check('catálogo destaca o próximo equipamento', page.locator('#cat .coach-pick').count() >= 1)
     page.screenshot(path=os.path.join(OUT, 'carreira-inicial-a1-coach.png'), full_page=True)
 

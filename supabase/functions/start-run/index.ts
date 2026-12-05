@@ -11,6 +11,7 @@
 // (ver submit-run e docs/online/schema.md).
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { CATALOG_SHA256, PHASES_SHA256 } from '../_shared/index.js';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -123,7 +124,7 @@ Deno.serve(async (req) => {
   // 3. Versão: precisa existir e estar ativa no catálogo oficial.
   const { data: version, error: versionError } = await admin
     .from('game_versions')
-    .select('id, engine_version, is_active')
+    .select('id, engine_version, is_active, catalog_hash, phases_hash')
     .eq('id', gameVersion)
     .eq('is_active', true)
     .maybeSingle();
@@ -133,6 +134,16 @@ Deno.serve(async (req) => {
   }
   if (!version) {
     return json({ error: 'unsupported_game_version' }, 409);
+  }
+
+  // Hash do conteúdo: se a versão registrar hashes, eles precisam bater com o
+  // bundle oficial desta função. Linhas legadas com hashes nulos são aceitas;
+  // a checagem definitiva também acontece no submit-run.
+  if (
+    (version.catalog_hash != null && version.catalog_hash !== CATALOG_SHA256) ||
+    (version.phases_hash != null && version.phases_hash !== PHASES_SHA256)
+  ) {
+    return json({ error: 'version_mismatch', reason: 'bundle_hash_mismatch' }, 409);
   }
 
   // 4. Idempotência: a mesma chave do mesmo usuário devolve a mesma partida.

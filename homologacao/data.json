@@ -1,10 +1,10 @@
 {
   "project": "OnAirSimulator",
   "portal": "Homologacao",
-  "generatedAt": "2026-12-05T17:20:57.572Z",
+  "generatedAt": "2026-12-05T17:58:32.931Z",
   "branch": "eddy/homologacao-expansao",
-  "commit": "1cadab1",
-  "commitDate": "2026-12-05T13:45:59-03:00",
+  "commit": "6d403d6",
+  "commitDate": "2026-12-05T14:21:25-03:00",
   "baseline": "a1bfbaa",
   "checkpoint": {
     "version": 1,
@@ -15,21 +15,21 @@
     "prUrl": "https://github.com/wesleyfernandess/OnAirSimulator/pull/30",
     "status": "READY_FOR_REVIEW",
     "done": false,
-    "session": 20,
-    "currentTask": "ISS-028",
-    "nextTask": "ISS-028",
-    "lastCommit": "2cbb001",
+    "session": 21,
+    "currentTask": "P8-002",
+    "nextTask": "P8-002",
+    "lastCommit": "f6bd51c",
     "lastStableCommit": "9ffc33c",
     "tests": {
-      "node": "459/459",
-      "browser": "483/483 (24 QAs: bancada 52, operação 47, dia/loja 49, ensaio 6, financeiro 9, cronômetro/idioma 12)"
+      "node": "546/546",
+      "browser": "622/622 (27 QAs: formação, estações, gestão, bancada, operação, dia/loja, ensaio)"
     },
     "blockers": [
       "Claude Code CLI sem autenticação válida neste ambiente (Invalid API key). Executor real: OpenCode.",
       "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
     ],
-    "notes": "Entrega final no PR #30: 61 fases, 420 itens, 26 portas, 21 exercícios, 10 certificações, 12 issues validadas na homologação com limitações documentadas, Supabase local com RLS/OTP/submit-run e recompensas idempotentes, Supabase externo preparado para GitHub Pages. Sem merge e sem alteração do site oficial.",
-    "updatedAt": "2026-12-05T17:18:27.255Z",
+    "notes": "Entrega final ampliada no PR #30: 61 fases, 420 itens, 26 portas, 21 exercícios, 10 certificações, slides/quizzes/briefing guiado, Modo Livre sem pontuação, estações de operação por níveis, produtora com contratos/agenda/equipe/logística, motor com roteamento interno, Supabase local seguro com recompensas serializadas e configuração externa preparada. 12 issues validadas na homologação; nada integrado à main nem mesclado.",
+    "updatedAt": "2026-12-05T17:56:50.842Z",
     "autonomy": {
       "supervisorTest": "PASS real OpenCode em 2026-12-05 12:21 (P2-006; limite de passos, trabalho concluído manualmente)",
       "executor": "OpenCode real; Claude Code com auth inválida",
@@ -1486,7 +1486,7 @@
           "tests/board.test.mjs",
           "tests/e2e/qa_board.py"
         ],
-        "acceptance": "Zonas Palco/Régie/Saída, snap, filtros de cabo, legibilidade mobile e F1 jogável.",
+        "acceptance": "Zonas Palco/House mix/Saída, snap, filtros de cabo, legibilidade mobile e F1 jogável.",
         "evidence": [
           "src/ui/board.js",
           "tests/board.test.mjs",
@@ -4923,7 +4923,7 @@
       "roles": [
         "mixer"
       ],
-      "desc": "Corta até 8 fontes SDI e recebe áudio XLR. É o padrão de broadcast para câmeras longe da régie. Também envia controle PTZ para as câmeras robóticas.",
+      "desc": "Corta até 8 fontes SDI e recebe áudio XLR. É o padrão de broadcast para câmeras longe da house mix. Também envia controle PTZ para as câmeras robóticas.",
       "img": "video/switcher-profissional-sdi",
       "icon": "switcher",
       "fixed": false,
@@ -7791,7 +7791,7 @@
       "roles": [
         "stagebox"
       ],
-      "desc": "Recolhe até 8 microfones no palco e leva os canais para a mesa por um snake. Evita puxar um XLR por microfone até a régie. No jogo, as duas saídas representam os grupos do snake.",
+      "desc": "Recolhe até 8 microfones no palco e leva os canais para a mesa por um snake. Evita puxar um XLR por microfone até a house mix. No jogo, as duas saídas representam os grupos do snake.",
       "img": "audio/stage-box",
       "icon": "iface",
       "fixed": false,
@@ -8887,7 +8887,7 @@
       "cat": "Rede",
       "price": 220,
       "roles": [],
-      "desc": "Distribui a rede cabeada para 16 equipamentos, com 4 uplinks. Para régies com computadores, encoders, câmeras IP e controladores.",
+      "desc": "Distribui a rede cabeada para 16 equipamentos, com 4 uplinks. Para house mixs com computadores, encoders, câmeras IP e controladores.",
       "img": null,
       "icon": "router",
       "fixed": false,
@@ -9211,7 +9211,7 @@
       "cat": "Suporte e equipe",
       "price": 120,
       "roles": [],
-      "desc": "Organiza equipamentos de régie em altura padrão. Não carrega sinal; é estrutura de montagem e transporte.",
+      "desc": "Organiza equipamentos de house mix em altura padrão. Não carrega sinal; é estrutura de montagem e transporte.",
       "img": null,
       "icon": "sandbox",
       "fixed": false,
@@ -9511,7 +9511,7 @@
       "cat": "Rede",
       "price": 320,
       "roles": [],
-      "desc": "Rede cabeada para 24 equipamentos, com quatro uplinks. Para régies grandes com câmeras IP, computadores e encoders.",
+      "desc": "Rede cabeada para 24 equipamentos, com quatro uplinks. Para house mixs grandes com câmeras IP, computadores e encoders.",
       "img": null,
       "icon": "router",
       "fixed": false,
@@ -9799,7 +9799,7 @@
       "cat": "Suporte e equipe",
       "price": 40,
       "roles": [],
-      "desc": "Braço ou pedestal para posicionar o monitor na régie. Não carrega sinal; é apoio de montagem.",
+      "desc": "Braço ou pedestal para posicionar o monitor na house mix. Não carrega sinal; é apoio de montagem.",
       "img": null,
       "icon": "monitor",
       "fixed": false,
@@ -10388,7 +10388,7 @@
       "roles": [
         "capture"
       ],
-      "desc": "Recebe duas câmeras SDI num slot PCIe. Para transmissão com duas câmeras longe da régie, sem conversor na entrada.",
+      "desc": "Recebe duas câmeras SDI num slot PCIe. Para transmissão com duas câmeras longe da house mix, sem conversor na entrada.",
       "img": null,
       "icon": "card",
       "fixed": false,
@@ -10497,7 +10497,7 @@
       "roles": [
         "distributor"
       ],
-      "desc": "Copia uma saída SDI para dezesseis destinos: monitores, gravadores, retornos e outras régies. Para quando o mesmo sinal precisa chegar em muita gente.",
+      "desc": "Copia uma saída SDI para dezesseis destinos: monitores, gravadores, retornos e outras house mixs. Para quando o mesmo sinal precisa chegar em muita gente.",
       "img": null,
       "icon": "conv",
       "fixed": false,
@@ -10711,7 +10711,7 @@
       "roles": [
         "monitor"
       ],
-      "desc": "Monitor de régie com duas entradas SDI e uma HDMI. Permite alternar entre programa, preview e uma fonte extra sem trocar cabo.",
+      "desc": "Monitor de house mix com duas entradas SDI e uma HDMI. Permite alternar entre programa, preview e uma fonte extra sem trocar cabo.",
       "img": null,
       "icon": "monitor",
       "fixed": false,
@@ -12416,7 +12416,7 @@
       "cat": "Áudio",
       "price": 60,
       "roles": [],
-      "desc": "Isola dois sinais de linha em XLR, sem energia, para evitar ruído e loop de terra entre palco e régie. Passa o áudio sem colorir.",
+      "desc": "Isola dois sinais de linha em XLR, sem energia, para evitar ruído e loop de terra entre palco e house mix. Passa o áudio sem colorir.",
       "img": null,
       "icon": "conv",
       "fixed": false,
@@ -12652,7 +12652,7 @@
       "cat": "Rede",
       "price": 650,
       "roles": [],
-      "desc": "Rede cabeada para 48 equipamentos, com quatro uplinks. Para emissora, arena e régie com muitas câmeras IP, computadores e encoders.",
+      "desc": "Rede cabeada para 48 equipamentos, com quatro uplinks. Para emissora, arena e house mix com muitas câmeras IP, computadores e encoders.",
       "img": null,
       "icon": "router",
       "fixed": false,
@@ -13103,7 +13103,7 @@
       "roles": [
         "decoder"
       ],
-      "desc": "Recebe o stream pela rede e devolve SDI para equipamentos broadcast. Útil para levar o programa a uma régie ou a um monitor SDI distante.",
+      "desc": "Recebe o stream pela rede e devolve SDI para equipamentos broadcast. Útil para levar o programa a uma house mix ou a um monitor SDI distante.",
       "img": null,
       "icon": "conv",
       "fixed": false,
@@ -13488,7 +13488,7 @@
       "cat": "Suporte e equipe",
       "price": 220,
       "roles": [],
-      "desc": "Organiza 24 unidades de equipamento de régie em altura padrão. Não carrega sinal; é estrutura de montagem e transporte.",
+      "desc": "Organiza 24 unidades de equipamento de house mix em altura padrão. Não carrega sinal; é estrutura de montagem e transporte.",
       "img": null,
       "icon": "sandbox",
       "fixed": false,
@@ -13854,7 +13854,7 @@
       "roles": [
         "intercom"
       ],
-      "desc": "Conecta a equipe de régie e câmera em um canal de comunicação. Não carrega áudio de programa.",
+      "desc": "Conecta a equipe de house mix e câmera em um canal de comunicação. Não carrega áudio de programa.",
       "img": null,
       "icon": "receiver",
       "fixed": false,
@@ -15442,7 +15442,7 @@
         "camera",
         "camera-broadcast"
       ],
-      "desc": "Câmera de estúdio com duas saídas SDI, genlock, tally e intercom. Feita para ficar fixa na régie e operar o dia inteiro.",
+      "desc": "Câmera de estúdio com duas saídas SDI, genlock, tally e intercom. Feita para ficar fixa na house mix e operar o dia inteiro.",
       "img": null,
       "icon": "camera",
       "fixed": false,
@@ -16380,7 +16380,7 @@
       "roles": [
         "mixer"
       ],
-      "desc": "Corta quatro câmeras SDI, recebe áudio XLR e entrega programa em SDI, HDMI e rede. Para régie pequena que já trabalha em SDI.",
+      "desc": "Corta quatro câmeras SDI, recebe áudio XLR e entrega programa em SDI, HDMI e rede. Para house mix pequena que já trabalha em SDI.",
       "img": null,
       "icon": "switcher",
       "fixed": false,
@@ -17880,7 +17880,7 @@
       "roles": [
         "playback"
       ],
-      "desc": "Roda vinhetas e VTs com duas saídas SDI e uma HDMI, e recebe mídia por USB. É o playback de régie broadcast, com saída pronta para a mesa.",
+      "desc": "Roda vinhetas e VTs com duas saídas SDI e uma HDMI, e recebe mídia por USB. É o playback de house mix broadcast, com saída pronta para a mesa.",
       "img": null,
       "icon": "pc",
       "fixed": false,
@@ -18846,7 +18846,7 @@
       "roles": [
         "distributor"
       ],
-      "desc": "Recebe SDI e HDMI e distribui as duas famílias de sinal. Resolve régie que mistura monitor HDMI e gravador SDI.",
+      "desc": "Recebe SDI e HDMI e distribui as duas famílias de sinal. Resolve house mix que mistura monitor HDMI e gravador SDI.",
       "img": null,
       "icon": "conv",
       "fixed": false,
@@ -19459,13 +19459,13 @@
     },
     {
       "id": "monitor-15",
-      "name": "Monitor de régie 15\"",
+      "name": "Monitor de house mix 15\"",
       "cat": "Vídeo",
       "price": 180,
       "roles": [
         "monitor"
       ],
-      "desc": "Tela de régie com duas HDMI, duas SDI e saída de loop. Serve para preview ou programa sem ocupar o espaço de um monitor grande.",
+      "desc": "Tela de house mix com duas HDMI, duas SDI e saída de loop. Serve para preview ou programa sem ocupar o espaço de um monitor grande.",
       "img": null,
       "icon": "monitor",
       "fixed": false,
@@ -19537,7 +19537,7 @@
       "roles": [
         "monitor"
       ],
-      "desc": "Monitor grande 4K para multiview e conferência de texto. Exige espaço na régie e uma saída compatível.",
+      "desc": "Monitor grande 4K para multiview e conferência de texto. Exige espaço na house mix e uma saída compatível.",
       "img": null,
       "icon": "monitor",
       "fixed": false,
@@ -25587,7 +25587,7 @@
       "cat": "Rede",
       "price": 90,
       "roles": [],
-      "desc": "Switch de 5 portas para ligar poucos equipamentos de rede na régie. Não gerencia VLAN nem prioridade de tráfego; para live grande, prefira um switch gerenciável.",
+      "desc": "Switch de 5 portas para ligar poucos equipamentos de rede na house mix. Não gerencia VLAN nem prioridade de tráfego; para live grande, prefira um switch gerenciável.",
       "img": null,
       "icon": "globe",
       "fixed": false,
@@ -25871,7 +25871,7 @@
       "cat": "Rede",
       "price": 180,
       "roles": [],
-      "desc": "Switch de 12 portas para régie média, com dois uplinks. Separe o tráfego de vídeo do tráfego de internet quando possível.",
+      "desc": "Switch de 12 portas para house mix média, com dois uplinks. Separe o tráfego de vídeo do tráfego de internet quando possível.",
       "img": null,
       "icon": "globe",
       "fixed": false,
@@ -27037,7 +27037,7 @@
       "roles": [
         "decoder"
       ],
-      "desc": "Decoder de rede com duas saídas SDI, para monitoração em régie broadcast. Funciona com stream pela rede, não com sinal SDI de câmera.",
+      "desc": "Decoder de rede com duas saídas SDI, para monitoração em house mix broadcast. Funciona com stream pela rede, não com sinal SDI de câmera.",
       "img": null,
       "icon": "conv",
       "fixed": false,
@@ -27223,7 +27223,7 @@
       "cat": "Rede",
       "price": 120,
       "roles": [],
-      "desc": "Access point PoE para cobrir a régie ou a plateia com Wi-Fi. Precisa de switch PoE ou injetor e não substitui cabo no caminho da transmissão.",
+      "desc": "Access point PoE para cobrir a house mix ou a plateia com Wi-Fi. Precisa de switch PoE ou injetor e não substitui cabo no caminho da transmissão.",
       "img": null,
       "icon": "globe",
       "fixed": false,
@@ -27374,7 +27374,7 @@
       "cat": "Energia",
       "price": 20,
       "roles": [],
-      "desc": "Régua de 6 tomadas para a régie, com espaço para fontes e carregadores. Continua limitada pela tomada de origem e pelo disjuntor.",
+      "desc": "Régua de 6 tomadas para a house mix, com espaço para fontes e carregadores. Continua limitada pela tomada de origem e pelo disjuntor.",
       "img": null,
       "icon": "strip",
       "fixed": false,
@@ -27927,7 +27927,7 @@
       "cat": "Energia",
       "price": 520,
       "roles": [],
-      "desc": "Nobreak de 3 kVA com oito tomadas, para régie e equipamentos críticos. A autonomia depende da carga ligada nele e não é simulada no jogo.",
+      "desc": "Nobreak de 3 kVA com oito tomadas, para house mix e equipamentos críticos. A autonomia depende da carga ligada nele e não é simulada no jogo.",
       "img": null,
       "icon": "battery",
       "fixed": false,
@@ -28448,7 +28448,7 @@
       "roles": [
         "tripod"
       ],
-      "desc": "Tripé robusto com rodízios para mover a câmera pela régie sem desmontar. As rodas exigem piso liso; em palco irregular, use um tripé fixo.",
+      "desc": "Tripé robusto com rodízios para mover a câmera pela house mix sem desmontar. As rodas exigem piso liso; em palco irregular, use um tripé fixo.",
       "img": null,
       "icon": "camera",
       "fixed": false,
@@ -29055,7 +29055,7 @@
       "cat": "Suporte e equipe",
       "price": 70,
       "roles": [],
-      "desc": "Braço para prender dois monitores na régie e liberar espaço na bancada. Cada tela ainda precisa do seu cabo de vídeo e energia.",
+      "desc": "Braço para prender dois monitores na house mix e liberar espaço na bancada. Cada tela ainda precisa do seu cabo de vídeo e energia.",
       "img": null,
       "icon": "monitor",
       "fixed": false,
@@ -29081,7 +29081,7 @@
       "cat": "Suporte e equipe",
       "price": 35,
       "roles": [],
-      "desc": "Fixa um monitor na parede ou na estrutura da régie. Não carrega sinal; confira o peso máximo antes de instalar.",
+      "desc": "Fixa um monitor na parede ou na estrutura da house mix. Não carrega sinal; confira o peso máximo antes de instalar.",
       "img": null,
       "icon": "monitor",
       "fixed": false,
@@ -29133,7 +29133,7 @@
       "cat": "Suporte e equipe",
       "price": 150,
       "roles": [],
-      "desc": "Rack de altura média para régie com mesa, gravadores e distribuidores. Facilita a montagem, mas pesa no transporte.",
+      "desc": "Rack de altura média para house mix com mesa, gravadores e distribuidores. Facilita a montagem, mas pesa no transporte.",
       "img": null,
       "icon": "strip",
       "fixed": false,
@@ -29441,11 +29441,11 @@
     },
     {
       "id": "mesa-regie",
-      "name": "Mesa de régie dobrável",
+      "name": "Mesa de house mix dobrável",
       "cat": "Suporte e equipe",
       "price": 70,
       "roles": [],
-      "desc": "Mesa para apoiar monitores, teclado e mesa de corte na régie. Dobra para transportar, mas balança se receber peso demais.",
+      "desc": "Mesa para apoiar monitores, teclado e mesa de corte na house mix. Dobra para transportar, mas balança se receber peso demais.",
       "img": null,
       "icon": "strip",
       "fixed": false,
@@ -29471,7 +29471,7 @@
       "cat": "Suporte e equipe",
       "price": 90,
       "roles": [],
-      "desc": "Carrinho para levar cases e racks do carro até a régie. Ajuda na logística, mas não substitui duas pessoas em carga pesada.",
+      "desc": "Carrinho para levar cases e racks do carro até a house mix. Ajuda na logística, mas não substitui duas pessoas em carga pesada.",
       "img": null,
       "icon": "card",
       "fixed": false,
@@ -31478,7 +31478,7 @@
       "roles": [
         "converter"
       ],
-      "desc": "Leva HDMI por cabo de rede até a ponta receptora, longe da régie, e mantém uma saída HDMI local para monitorar. É extensão ponto a ponto: não transmite para a internet.",
+      "desc": "Leva HDMI por cabo de rede até a ponta receptora, longe da house mix, e mantém uma saída HDMI local para monitorar. É extensão ponto a ponto: não transmite para a internet.",
       "img": null,
       "icon": "conv",
       "fixed": false,
@@ -33217,7 +33217,7 @@
         },
         {
           "id": "video-tech",
-          "label": "Técnico de vídeo na régie",
+          "label": "Técnico de vídeo na house mix",
           "type": "count",
           "hint": "Com 3 câmeras, playback, GC e encoder, alguém precisa cuidar de cabos e monitoração."
         },
@@ -33297,7 +33297,7 @@
           "id": "power",
           "label": "Tudo ligado e funcionando",
           "type": "allActive",
-          "hint": "Conte os equipamentos da régie: PC, 3 câmeras, mesa, amplificador, GC, distribuidor, TV, monitor e encoder. Duas réguas nas 3 tomadas."
+          "hint": "Conte os equipamentos da house mix: PC, 3 câmeras, mesa, amplificador, GC, distribuidor, TV, monitor e encoder. Duas réguas nas 3 tomadas."
         },
         {
           "id": "tripe",
@@ -33851,7 +33851,7 @@
       "intro": false,
       "requires": [],
       "recommended": "normal",
-      "summary": "Plenária de 3 horas num auditório com o palco a 20 metros da régie. Três microfones no palco (púlpito e dois de mão), plateia reagindo, duas caixas de retorno para os palestrantes, in-ear para quem apresenta e o PA do auditório para a plateia. A câmera do fundo fica longe e vai de SDI; a do palco vai de HDMI.",
+      "summary": "Plenária de 3 horas num auditório com o palco a 20 metros da house mix. Três microfones no palco (púlpito e dois de mão), plateia reagindo, duas caixas de retorno para os palestrantes, in-ear para quem apresenta e o PA do auditório para a plateia. A câmera do fundo fica longe e vai de SDI; a do palco vai de HDMI.",
       "reqCount": 17,
       "referenceCost": 6256,
       "referenceOk": true,
@@ -33867,7 +33867,7 @@
           "id": "sdi",
           "label": "Câmera do fundo chegando por SDI",
           "type": "via",
-          "hint": "A câmera do fundo está a mais de 20 m da régie. Use uma câmera com saída SDI (ou HDMI + conversor ao lado dela) e leve SDI até o switcher."
+          "hint": "A câmera do fundo está a mais de 20 m da house mix. Use uma câmera com saída SDI (ou HDMI + conversor ao lado dela) e leve SDI até o switcher."
         },
         {
           "id": "mixer",
@@ -33921,7 +33921,7 @@
           "id": "power",
           "label": "Tudo ligado e funcionando",
           "type": "allActive",
-          "hint": "Na régie: switcher, monitor, mesa, distribuidor e PA. No palco: stagebox, duas câmeras, duas caixas de retorno e o transmissor in-ear. Use uma régua em cada lado."
+          "hint": "Na house mix: switcher, monitor, mesa, distribuidor e PA. No palco: stagebox, duas câmeras, duas caixas de retorno e o transmissor in-ear. Use uma régua em cada lado."
         },
         {
           "id": "tripe",
@@ -34329,7 +34329,7 @@
           "id": "power",
           "label": "Tudo ligado e funcionando",
           "type": "allActive",
-          "hint": "Régie: corte, mesa, receptor, monitor e modem. Pódio: 2 câmeras."
+          "hint": "House mix: corte, mesa, receptor, monitor e modem. Pódio: 2 câmeras."
         },
         {
           "id": "tripe",
@@ -34641,7 +34641,7 @@
           "id": "power",
           "label": "Tudo ligado e funcionando",
           "type": "allActive",
-          "hint": "Régie: corte, playback, mesa, receptor, distribuidores, caixa, sub e monitor. Palco: 2 câmeras."
+          "hint": "House mix: corte, playback, mesa, receptor, distribuidores, caixa, sub e monitor. Palco: 2 câmeras."
         },
         {
           "id": "tripe",
@@ -34751,7 +34751,7 @@
           "id": "power",
           "label": "Tudo ligado e funcionando",
           "type": "allActive",
-          "hint": "Régie: corte, mesa, distribuidor, PA, sub, gravador e monitor. Palco: 2 câmeras e 2 monitores."
+          "hint": "House mix: corte, mesa, distribuidor, PA, sub, gravador e monitor. Palco: 2 câmeras e 2 monitores."
         },
         {
           "id": "tripe",
@@ -35149,7 +35149,7 @@
           "id": "sdi",
           "label": "Câmera longe chegando por SDI",
           "type": "via",
-          "hint": "A câmera cinema fica longe da régie: use a saída SDI direto no switcher híbrido."
+          "hint": "A câmera cinema fica longe da house mix: use a saída SDI direto no switcher híbrido."
         },
         {
           "id": "led",
@@ -35203,7 +35203,7 @@
           "id": "power",
           "label": "Tudo ligado e funcionando",
           "type": "allActive",
-          "hint": "Régie: switcher, encoder, playback, mesa, receptor, distribuidores, monitor e monitor de LED. Palco: 2 câmeras, LED, PA e retornos."
+          "hint": "House mix: switcher, encoder, playback, mesa, receptor, distribuidores, monitor e monitor de LED. Palco: 2 câmeras, LED, PA e retornos."
         },
         {
           "id": "tripe",
@@ -35497,7 +35497,7 @@
           "id": "sdi",
           "label": "Câmera longe chegando por SDI",
           "type": "via",
-          "hint": "A câmera do fundo está longe da régie: use a saída SDI da mirrorless profissional direto no switcher híbrido."
+          "hint": "A câmera do fundo está longe da house mix: use a saída SDI da mirrorless profissional direto no switcher híbrido."
         },
         {
           "id": "pov",
@@ -35551,7 +35551,7 @@
           "id": "power",
           "label": "Tudo ligado e funcionando",
           "type": "allActive",
-          "hint": "Régie: switcher, encoder, monitor, mesa e gravador. Palco: 3 câmeras e o projetor."
+          "hint": "House mix: switcher, encoder, monitor, mesa e gravador. Palco: 3 câmeras e o projetor."
         },
         {
           "id": "tripe",
@@ -36003,7 +36003,7 @@
           "id": "comm",
           "label": "Intercom da equipe",
           "type": "count",
-          "hint": "A central de intercom fala com a régie sem passar pelo programa."
+          "hint": "A central de intercom fala com a house mix sem passar pelo programa."
         },
         {
           "id": "tally",
@@ -36033,7 +36033,7 @@
           "id": "power",
           "label": "Tudo ligado e funcionando",
           "type": "allActive",
-          "hint": "Régie e palco somam 18 equipamentos na energia: use quatro réguas e as tomadas diretas."
+          "hint": "House mix e palco somam 18 equipamentos na energia: use quatro réguas e as tomadas diretas."
         },
         {
           "id": "tripe",
@@ -36075,7 +36075,7 @@
           "id": "coord",
           "label": "Coordenador técnico contratado",
           "type": "count",
-          "hint": "Arena, palco e régie em pontos diferentes pedem alguém comandando a equipe."
+          "hint": "Arena, palco e house mix em pontos diferentes pedem alguém comandando a equipe."
         },
         {
           "id": "budget",
@@ -36179,7 +36179,7 @@
           "id": "power",
           "label": "Tudo ligado e funcionando",
           "type": "allActive",
-          "hint": "Régie e palco somam 16 equipamentos: três réguas, duas no palco e uma na régie."
+          "hint": "House mix e palco somam 16 equipamentos: três réguas, duas no palco e uma na house mix."
         },
         {
           "id": "tripe",
@@ -36253,7 +36253,7 @@
           "id": "sdi",
           "label": "2 câmeras chegando por SDI",
           "type": "via",
-          "hint": "Cinema e mirrorless estão longe da régie: leve SDI das duas até o switcher híbrido."
+          "hint": "Cinema e mirrorless estão longe da house mix: leve SDI das duas até o switcher híbrido."
         },
         {
           "id": "mics",
@@ -36459,7 +36459,7 @@
           "id": "power",
           "label": "Tudo ligado e funcionando",
           "type": "allActive",
-          "hint": "Régie e palco somam 19 equipamentos: quatro réguas e as tomadas diretas dão conta."
+          "hint": "House mix e palco somam 19 equipamentos: quatro réguas e as tomadas diretas dão conta."
         },
         {
           "id": "tripe",
@@ -36759,7 +36759,7 @@
           "id": "sdi",
           "label": "Câmera longe chegando por SDI",
           "type": "via",
-          "hint": "A câmera broadcast fica longe da régie: leve a saída SDI até uma entrada SDI do switcher híbrido."
+          "hint": "A câmera broadcast fica longe da house mix: leve a saída SDI até uma entrada SDI do switcher híbrido."
         },
         {
           "id": "playback",
@@ -36825,7 +36825,7 @@
           "id": "power",
           "label": "Tudo ligado e funcionando",
           "type": "allActive",
-          "hint": "Switcher, encoder, 2 câmeras, LED, playback, GC, monitor e mesa pedem energia. Palco e régie têm tomadas separadas."
+          "hint": "Switcher, encoder, 2 câmeras, LED, playback, GC, monitor e mesa pedem energia. Palco e house mix têm tomadas separadas."
         },
         {
           "id": "tripe",
@@ -36947,7 +36947,7 @@
           "id": "power",
           "label": "Tudo ligado e funcionando",
           "type": "allActive",
-          "hint": "Régie: switcher, encoder, playback, mesa, distribuidor, monitor. Palco: 2 câmeras, LED, 2 caixas e subwoofer."
+          "hint": "House mix: switcher, encoder, playback, mesa, distribuidor, monitor. Palco: 2 câmeras, LED, 2 caixas e subwoofer."
         },
         {
           "id": "tripe",
@@ -37015,7 +37015,7 @@
           "id": "sdi",
           "label": "Câmera longe chegando por SDI",
           "type": "via",
-          "hint": "A broadcast fica longe da régie: leve SDI até uma entrada SDI do switcher híbrido."
+          "hint": "A broadcast fica longe da house mix: leve SDI até uma entrada SDI do switcher híbrido."
         },
         {
           "id": "led",
@@ -37197,7 +37197,7 @@
           "id": "power",
           "label": "Tudo ligado e funcionando",
           "type": "allActive",
-          "hint": "Régie: switcher, encoder, monitor e mesa. Palco: 3 câmeras. Use as 3 tomadas da régie e as 4 do palco."
+          "hint": "House mix: switcher, encoder, monitor e mesa. Palco: 3 câmeras. Use as 3 tomadas da house mix e as 4 do palco."
         },
         {
           "id": "tripe",
@@ -37343,7 +37343,7 @@
           "id": "power",
           "label": "Tudo ligado e funcionando",
           "type": "allActive",
-          "hint": "Régie: switcher, encoder, conversor, replay, GC, monitor, gravador, distribuidor, mesa, receptor e in-ear. Palco: quatro câmeras."
+          "hint": "House mix: switcher, encoder, conversor, replay, GC, monitor, gravador, distribuidor, mesa, receptor e in-ear. Palco: quatro câmeras."
         },
         {
           "id": "tripe",
@@ -37483,7 +37483,7 @@
           "id": "power",
           "label": "Tudo ligado e funcionando",
           "type": "allActive",
-          "hint": "Régie: switcher, encoder, distribuidor, monitor, mesa, receptor e transmissor in-ear. Palco: três câmeras, LED, duas caixas e subwoofer."
+          "hint": "House mix: switcher, encoder, distribuidor, monitor, mesa, receptor e transmissor in-ear. Palco: três câmeras, LED, duas caixas e subwoofer."
         },
         {
           "id": "tripe",
@@ -37611,7 +37611,7 @@
           "id": "power",
           "label": "Tudo ligado e funcionando",
           "type": "allActive",
-          "hint": "Régie: switcher, encoder, distribuidor, notebook, TV, monitor, mesa e gravador. Palco: duas câmeras."
+          "hint": "House mix: switcher, encoder, distribuidor, notebook, TV, monitor, mesa e gravador. Palco: duas câmeras."
         },
         {
           "id": "tripe",
@@ -37657,7 +37657,7 @@
         "c27-opera-legendas"
       ],
       "recommended": "profissional",
-      "summary": "Noite de apuração de 6 horas num estúdio de TV. Três câmeras, GC de dados com placar por estado, playback de mapas e matérias, quatro fontes de voz, dois monitores de régie, tally, intercom, genlock e gravação do programa em backup.",
+      "summary": "Noite de apuração de 6 horas num estúdio de TV. Três câmeras, GC de dados com placar por estado, playback de mapas e matérias, quatro fontes de voz, dois monitores de house mix, tally, intercom, genlock e gravação do programa em backup.",
       "reqCount": 22,
       "referenceCost": 8265,
       "referenceOk": true,
@@ -37733,7 +37733,7 @@
           "id": "intercom",
           "label": "Intercom da equipe",
           "type": "count",
-          "hint": "A central de intercom liga régie, câmeras e direção durante a noite inteira."
+          "hint": "A central de intercom liga house mix, câmeras e direção durante a noite inteira."
         },
         {
           "id": "sync",
@@ -37751,7 +37751,7 @@
           "id": "power",
           "label": "Tudo ligado e funcionando",
           "type": "allActive",
-          "hint": "Régie: switcher, encoder, distribuidor, monitores, GC, playback, notebook, gravador, mesa, tally, intercom e genlock. Palco: três câmeras."
+          "hint": "House mix: switcher, encoder, distribuidor, monitores, GC, playback, notebook, gravador, mesa, tally, intercom e genlock. Palco: três câmeras."
         },
         {
           "id": "tripe",
@@ -38061,11 +38061,11 @@
           "id": "intercom",
           "label": "Intercom da equipe",
           "type": "count",
-          "hint": "A central de intercom liga régie, câmeras e direção durante a final."
+          "hint": "A central de intercom liga house mix, câmeras e direção durante a final."
         },
         {
           "id": "sync",
-          "label": "Genlock na régie",
+          "label": "Genlock na house mix",
           "type": "count",
           "hint": "O gerador de genlock sincroniza as fontes para o corte não piscar."
         },
@@ -38073,7 +38073,7 @@
           "id": "power",
           "label": "Tudo ligado e funcionando",
           "type": "allActive",
-          "hint": "Régie: switcher, encoder, distribuidores, conversor, replay, GC, monitores, gravador, mesa, receptor, in-ear/IFB, modem, tally, intercom e genlock. Palco: quatro câmeras."
+          "hint": "House mix: switcher, encoder, distribuidores, conversor, replay, GC, monitores, gravador, mesa, receptor, in-ear/IFB, modem, tally, intercom e genlock. Palco: quatro câmeras."
         },
         {
           "id": "tripe",
@@ -38169,7 +38169,7 @@
         },
         {
           "id": "decoder",
-          "label": "Decoder NDI → HDMI na régie",
+          "label": "Decoder NDI → HDMI na house mix",
           "type": "count",
           "hint": "O fluxo NDI precisa virar HDMI antes de entrar no conversor para a mesa SDI."
         },
@@ -38232,15 +38232,15 @@
   ],
   "tests": {
     "ok": true,
-    "pass": 459,
+    "pass": 546,
     "fail": 0,
     "command": "npm test",
-    "logTail": "  type: 'test'\n  ...\n1..459\n# tests 459\n# suites 0\n# pass 459\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 634.0798\n"
+    "logTail": "  type: 'test'\n  ...\n1..546\n# tests 546\n# suites 0\n# pass 546\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 897.5941\n"
   },
   "browser": {
-    "pass": 483,
+    "pass": 622,
     "fail": 0,
-    "note": "24 QAs: 36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 27 portal; 28 enciclopédia; 14 academia (21 exercícios); 12 sandbox; 14 SOS; 8 esportes; 14 online visitante; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte; 52 bancada/comandos de dobra; 47 operação; 12 cronômetro/idioma; 9 financeiro; 49 dia/loja; 6 ensaio com falhas.",
+    "note": "27 QAs: 36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 27 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte; 52 bancada; 47 operação; 12 cronômetro/idioma; 9 financeiro; 49 dia/loja; 6 ensaio; 49 formação; 49 estações; 41 gestão.",
     "portal": {
       "pass": 27,
       "fail": 0
@@ -38337,6 +38337,18 @@
       "pass": 6,
       "fail": 0
     },
-    "date": "2026-12-06T02:30:00.000Z"
+    "date": "2026-12-06T06:00:00.000Z",
+    "formacao": {
+      "pass": 49,
+      "fail": 0
+    },
+    "estacoes": {
+      "pass": 49,
+      "fail": 0
+    },
+    "gestao": {
+      "pass": 41,
+      "fail": 0
+    }
   }
 }

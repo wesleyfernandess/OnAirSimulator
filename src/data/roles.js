@@ -11,7 +11,7 @@ export const ROLES = {
   'camera-ptz': 'Câmera robótica com pan, tilt e zoom.',
   'camera-pov': 'Câmera compacta para ângulo alternativo.',
   'camera-operator': 'Pessoa que opera a câmera.',
-  mixer: 'Corta e junta fontes de vídeo; é o centro da régie.',
+  mixer: 'Corta e junta fontes de vídeo; é o centro da house mix.',
   converter: 'Converte tipos de vídeo, como HDMI para SDI ou SDI para HDMI.',
   capture: 'Captura vídeo de uma câmera para dentro do computador.',
   distributor: 'Copia uma saída de vídeo para vários destinos, como monitor e gravador.',

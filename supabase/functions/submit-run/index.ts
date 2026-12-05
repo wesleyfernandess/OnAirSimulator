@@ -37,6 +37,8 @@ import {
   canConnect,
   BUNDLE_VERSION,
   BUNDLE_SHA256,
+  CATALOG_SHA256,
+  PHASES_SHA256,
 } from '../_shared/index.js';
 import { verifySubmission } from '../_shared/verify.js';
 
@@ -71,6 +73,51 @@ const RUN_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9
 const VERSION_ID = /^v?[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?$/;
 const IDEMPOTENCY_KEY = /^[A-Za-z0-9._:-]{8,128}$/;
 const DIFFICULTIES = new Set(['facil', 'normal', 'profissional']);
+
+// Venue padrão do briefings.js para fases que não declaram `venue`.
+// A tabela de fases oficial (ALL_PHASES) é a autoridade; o cliente nunca informa o venue.
+const DEFAULT_VENUE = ['local-tomada', 'local-internet'];
+
+// Equipamentos fixos são os do catálogo oficial com `fixed: true`. O jogador pode
+// usar apenas os fixos do venue da fase reservada; um fixo extra (ex.: telão numa
+// fase que não o prevê) é tentativa de burlar o briefing e deve ser rejeitado
+// ANTES da verificação, porque o motor avalia a bancada recebida, não a original.
+function validateVenueEquipment(phase, bench) {
+  const phaseVenue = Array.isArray(phase?.venue) ? phase.venue : [];
+  const allowed = new Set(phaseVenue.length > 0 ? phaseVenue : DEFAULT_VENUE);
+
+  for (const device of bench.devices) {
+    const type = (device as { type?: unknown }).type;
+    const def = typeof type === 'string' ? CATALOG[type] : null;
+    if (def && def.fixed === true && !allowed.has(type)) {
+      return {
+        error: 'unexpected_venue_equipment',
+        phase_id: phase?.id ?? null,
+        type,
+      };
+    }
+  }
+  return null;
+}
+
+// Verifica a integridade do conteúdo oficial reservado. Linhas legadas com
+// catalog_hash/phases_hash nulos são aceitas (compatibilidade histórica): elas
+// foram gravadas antes do manifest existir. Se qualquer hash estiver presente,
+// ele precisa bater com o bundle importado por esta função; falha fecha a porta.
+function checkVersionHashes(versionRow) {
+  const catalogHash = versionRow?.catalog_hash ?? null;
+  const phasesHash = versionRow?.phases_hash ?? null;
+  const mismatch =
+    (catalogHash != null && catalogHash !== CATALOG_SHA256) ||
+    (phasesHash != null && phasesHash !== PHASES_SHA256);
+  return {
+    ok: !mismatch,
+    legacy: catalogHash == null && phasesHash == null,
+    catalog_hash: catalogHash,
+    phases_hash: phasesHash,
+  };
+}
+
 const ALLOWED_FIELDS = new Set([
   'run_id',
   'game_version',
@@ -260,6 +307,36 @@ Deno.serve(async (req) => {
   // 4. Versão: a submissão precisa ser da mesma versão reservada no start-run.
   if (run.game_version_id !== gameVersion) {
     return json({ error: 'game_version_mismatch' }, 409);
+  }
+
+  // 4b. Hash do conteúdo: a versão reservada precisa apontar para o MESMO catálogo
+  // e tabela de fases do bundle importado. Linhas legadas sem hash são aceitas.
+  const { data: versionRow, error: versionRowError } = await admin
+    .from('game_versions')
+    .select('catalog_hash, phases_hash, is_active')
+    .eq('id', run.game_version_id)
+    .maybeSingle();
+
+  if (versionRowError) {
+    return json({ error: 'version_lookup_failed' }, 500);
+  }
+  if (!versionRow || versionRow.is_active !== true) {
+    return json({ error: 'version_mismatch', reason: 'version_not_active' }, 409);
+  }
+  const hashes = checkVersionHashes(versionRow);
+  if (!hashes.ok) {
+    // Não ecoa hashes do banco: o erro é suficiente para o cliente atualizar.
+    return json({ error: 'version_mismatch', reason: 'bundle_hash_mismatch' }, 409);
+  }
+
+  // 4c. Venue: nenhum equipamento fixo fora do venue oficial da fase reservada.
+  const phase = ALL_PHASES.find((item) => item.id === run.phase_id);
+  if (!phase) {
+    return json({ error: 'phase_not_found', phase_id: run.phase_id }, 404);
+  }
+  const venueError = validateVenueEquipment(phase, body.bench);
+  if (venueError) {
+    return json(venueError, 400);
   }
 
   // 5. Idempotência: repetição devolve o estado já registrado sem duplicar recompensa.

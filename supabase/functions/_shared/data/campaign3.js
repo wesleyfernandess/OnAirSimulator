@@ -33,7 +33,7 @@ export const CAMPAIGN3 = [
       'O servidor de playback toca vinheta e matéria. Também é uma fonte HDMI do switcher, não vai direto para a internet.',
       'O programa não sai do switcher direto para a rede: ele vai por HDMI para o encoder, e só o encoder transmite. Se o switcher reiniciar, a live continua.',
       'O auditório é pequeno: a câmera de ombro trabalha em SDI e a câmera fixa em HDMI, por isso o switcher desta fase é híbrido.',
-      'Energia: 3 tomadas na régie e 4 no estúdio. São 9 equipamentos na tomada: duas réguas e uma tomada direta resolvem.',
+      'Energia: 3 tomadas na house mix e 4 no estúdio. São 9 equipamentos na tomada: duas réguas e uma tomada direta resolvem.',
       'A emissora paga $ 5.200 pelo telejornal. Equipe, equipamentos e cabos saem desse valor.'
     ],
     requirements: [
@@ -78,13 +78,13 @@ export const CAMPAIGN3 = [
       'A mesa digital tem quatro saídas: a primeira vai para o switcher, a segunda passa por um distribuidor e alimenta o PA, e a terceira passa por outro distribuidor e alimenta os retornos.',
       'A câmera cinema tem duas saídas SDI. Use uma no switcher e a outra no servidor de replay, sem precisar de distribuidor.',
       'O festival é grande: o programa vai para a internet por um encoder separado do switcher.',
-      'O palco libera 4 tomadas e a régie 3, além do ponto de internet. São 16 equipamentos na energia: três réguas e quatro tomadas diretas dão conta.',
+      'O palco libera 4 tomadas e a house mix 3, além do ponto de internet. São 16 equipamentos na energia: três réguas e quatro tomadas diretas dão conta.',
       'A produtora reservou $ 7.800 para a noite. Equipamentos, cabos e equipe precisam caber na verba.'
     ],
     requirements: [
       { id: 'cams', label: '2 câmeras chegando no ar', check: { type: 'reach', role: 'camera', min: 2 }, hint: 'Uma câmera cinema no detalhe do palco e uma fixa no plano geral; as duas entram no switcher.' },
       { id: 'cine', label: 'Câmera cinema no palco', check: { type: 'reach', role: 'camera-cinema', min: 1 }, hint: 'A câmera cinematográfica tem duas saídas SDI e fundo desfocado para o show. Não esqueça a lente.' },
-      { id: 'sdi', label: 'Câmera longe chegando por SDI', check: { type: 'via', role: 'camera', cable: 'sdi', min: 1 }, hint: 'A câmera cinema fica longe da régie: use a saída SDI direto no switcher híbrido.' },
+      { id: 'sdi', label: 'Câmera longe chegando por SDI', check: { type: 'via', role: 'camera', cable: 'sdi', min: 1 }, hint: 'A câmera cinema fica longe da house mix: use a saída SDI direto no switcher híbrido.' },
       { id: 'led', label: 'Programa no painel de LED', check: { type: 'shows', role: 'screen', source: 'mixer', min: 1 }, hint: 'O painel de LED mostra o programa do corte. Ligue uma saída HDMI do switcher nele.' },
       { id: 'pa', label: 'PA com caixas e subwoofer no ar', check: { type: 'fed', role: 'pa-speaker', min: 3 }, hint: 'A mesa manda o áudio para um distribuidor, que alimenta as duas caixas ativas e o subwoofer. Os três precisam receber som de microfone.' },
       { id: 'returns', label: '2 monitores de retorno no palco', check: { type: 'fed', role: 'stage-monitor', min: 2 }, hint: 'Outra saída da mesa passa por um distribuidor e alimenta os dois monitores virados para os músicos.' },
@@ -93,7 +93,7 @@ export const CAMPAIGN3 = [
       { id: 'mixer', label: 'Corte no switcher', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'O switcher junta câmeras e áudio e manda o programa para o LED e para o encoder.' },
       { id: 'encoder', label: 'Programa indo pelo encoder separado', check: { type: 'through', role: 'mixer', via: 'encoder', min: 1 }, hint: 'O switcher manda o programa em HDMI para o encoder; só o encoder vai para a internet.' },
       { id: 'mv', label: 'Multiview para o operador', check: { type: 'monitor' }, hint: 'Ligue um monitor numa saída SDI do switcher para acompanhar as câmeras.' },
-      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Régie: switcher, encoder, playback, mesa, receptor, distribuidores, monitor e monitor de LED. Palco: 2 câmeras, LED, PA e retornos.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'House mix: switcher, encoder, playback, mesa, receptor, distribuidores, monitor e monitor de LED. Palco: 2 câmeras, LED, PA e retornos.' },
       { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'A noite é longa: nenhuma câmera fica na mão.' },
       { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa alternar os planos durante as bandas.' },
       { id: 'audio', label: 'Técnico de áudio contratado', check: { type: 'count', role: 'audio-tech', min: 1 }, hint: 'Dois sem fio, ambiente, PA, sub e retorno: o áudio precisa de alguém dedicado.' },
@@ -213,17 +213,17 @@ export const CAMPAIGN3 = [
     ],
     notes: [
       'O telão do teatro é um projetor: ele recebe o programa em HDMI, como uma TV de retorno, e mostra o que está no ar.',
-      'A câmera do fundo do teatro fica longe da régie. Use a câmera mirrorless profissional com lente e leve SDI até o switcher híbrido.',
+      'A câmera do fundo do teatro fica longe da house mix. Use a câmera mirrorless profissional com lente e leve SDI até o switcher híbrido.',
       'As falas e o hino já saem mixados da mesa do PA do teatro. Peça a saída auxiliar em XLR em vez de microfonear o palco de novo.',
       'Aplausos e reações das famílias precisam entrar na live: microfone ambiente apontado para a plateia.',
       'A faculdade quer uma gravação em áudio da leitura dos nomes. O gravador recebe uma saída auxiliar da mesa, fora do caminho da transmissão.',
       'O programa vai para a internet por um encoder separado. O switcher não se liga direto na rede.',
-      'Energia: 3 tomadas na régie e 4 no palco, além do ponto de internet. Cada equipamento pega energia do lado mais próximo.',
+      'Energia: 3 tomadas na house mix e 4 no palco, além do ponto de internet. Cada equipamento pega energia do lado mais próximo.',
       'A faculdade reservou $ 5.400 para a colação. Equipamentos, cabos e equipe precisam caber na verba.'
     ],
     requirements: [
       { id: 'cams', label: '3 câmeras chegando no ar', check: { type: 'reach', role: 'camera', min: 3 }, hint: 'Uma câmera no fundo do teatro, uma fixa no palco e uma POV na plateia.' },
-      { id: 'sdi', label: 'Câmera longe chegando por SDI', check: { type: 'via', role: 'camera', cable: 'sdi', min: 1 }, hint: 'A câmera do fundo está longe da régie: use a saída SDI da mirrorless profissional direto no switcher híbrido.' },
+      { id: 'sdi', label: 'Câmera longe chegando por SDI', check: { type: 'via', role: 'camera', cable: 'sdi', min: 1 }, hint: 'A câmera do fundo está longe da house mix: use a saída SDI da mirrorless profissional direto no switcher híbrido.' },
       { id: 'pov', label: 'Câmera POV no corredor', check: { type: 'reach', role: 'camera-pov', min: 1 }, hint: 'A POV compacta pega a entrada dos formandos pelo corredor da plateia.' },
       { id: 'telao', label: 'Programa no telão do teatro', check: { type: 'shows', role: 'screen', source: 'mixer', min: 1 }, hint: 'O projetor mostra o programa do corte. Ligue uma saída HDMI do switcher nele.' },
       { id: 'pa', label: 'Áudio do PA do teatro no ar', check: { type: 'reach', role: 'pa-feed', min: 1 }, hint: 'A mesa do PA já está na bancada. Leve a saída auxiliar XLR dela até a sua mesa de som.' },
@@ -232,7 +232,7 @@ export const CAMPAIGN3 = [
       { id: 'mixer', label: 'Corte no switcher', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'O switcher junta as três câmeras e o áudio da mesa e manda o programa para o telão e o encoder.' },
       { id: 'encoder', label: 'Programa indo pelo encoder separado', check: { type: 'through', role: 'mixer', via: 'encoder', min: 1 }, hint: 'O switcher manda o programa em HDMI para o encoder; só o encoder vai para a internet.' },
       { id: 'mv', label: 'Multiview para o operador', check: { type: 'monitor' }, hint: 'Ligue um monitor numa saída do switcher para acompanhar palco, plateia e fundo.' },
-      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Régie: switcher, encoder, monitor, mesa e gravador. Palco: 3 câmeras e o projetor.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'House mix: switcher, encoder, monitor, mesa e gravador. Palco: 3 câmeras e o projetor.' },
       { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'A cerimônia é longa: um apoio por câmera.' },
       { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa alternar palco, plateia e fundo durante a chamada dos nomes.' },
       { id: 'audio', label: 'Técnico de áudio contratado', check: { type: 'count', role: 'audio-tech', min: 1 }, hint: 'PA, ambiente, gravação e retorno: alguém precisa cuidar do áudio e conferir se a gravação está rodando.' },

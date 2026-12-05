@@ -84,6 +84,184 @@ export function channelOk(cat, state, check, active = computeActive(cat, state),
     (check.reach !== true || air.has(p.targetUid))));
 }
 
+// ---------------------------------------------------------------------------
+// Roteamento interno por família. Tudo é opcional e puro: sem `state.routes` ou
+// `state.selected` o motor continua com o contrato histórico (qualquer entrada
+// ativa repassa para qualquer saída). Os índices das portas são os reais
+// (`in-sdi-3` -> 3); nunca renumereamos nada.
+// ---------------------------------------------------------------------------
+const isState = (value) => Boolean(value) && typeof value === 'object' && Array.isArray(value.devices) && Array.isArray(value.cables);
+const isCatalog = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+  && Object.values(value).some((e) => e && Array.isArray(e.ports));
+const refOf = (value) => (value && typeof value === 'object' && !Array.isArray(value)
+  && typeof value.uid === 'string' && typeof value.port === 'string'
+  ? { uid: value.uid, port: value.port } : null);
+const isNumber = (value) => typeof value === 'number' && Number.isFinite(value) && value > 0;
+
+// Aceita (state, uid, cat?) e também (cat, state, uid) — a ordem usada pelas
+// funções antigas do motor — para as APIs novas não tropeçarem em chamadas
+// vindas de outra área do projeto.
+function routeArgs(a, b, c) {
+  if (isState(a)) return { state: a, uid: b, cat: isCatalog(c) ? c : null };
+  if (isState(b)) return { state: b, uid: c, cat: isCatalog(a) ? a : null };
+  return { state: null, uid: null, cat: null };
+}
+
+function activeUid(state, cat, active, uid) {
+  if (active) {
+    if (typeof active.get === 'function') return Boolean(active.get(uid));
+    if (active instanceof Set) return active.has(uid);
+    if (Array.isArray(active)) return active.includes(uid);
+  }
+  if (state?.active && state.active !== active) return activeUid(state, cat, state.active, uid);
+  if (cat && isState(state)) return computeActive(cat, state).get(uid) === true;
+  return true; // sem informação de energia, não inventamos desligamento.
+}
+
+const signalIn = (state, uid) => (state?.cables || [])
+  .filter((c) => c.to.uid === uid && carriesSignal(c.type))
+  .sort((a, b) => portIndex(a.to.port) - portIndex(b.to.port));
+const signalOut = (state, uid) => (state?.cables || [])
+  .filter((c) => c.from.uid === uid && carriesSignal(c.type))
+  .sort((a, b) => portIndex(a.from.port) - portIndex(b.from.port));
+
+const NETWORK_TYPES = new Set(['rj45', 'ndi', 'dante']);
+
+// Switcher: PGM/PVW vêm de state.routes[uid] (refs de ponto de cabo). Aceitamos
+// tanto a porta de origem ({ uid:'cam2', port:'out-sdi-1' }) quanto a entrada do
+// switcher ({ uid:uid, port:'in-sdi-2' }). Sem rota, o fallback é determinístico:
+// a primeira entrada de sinal alimentada por um equipamento ativo, por índice.
+// O valor devolvido é sempre a PONTA DE ORIGEM (o que está no ar no barramento).
+export function programOutput(state, uid, cat) { return busOutput(state, uid, cat, 'program'); }
+export const previewOutput = (state, uid, cat) => busOutput(state, uid, cat, 'preview');
+
+// Entradas de sinal do switcher, ordenadas pelo ÍNDICE REAL da porta. Serve para
+// UI/checks mostrarem "entrada 1, 2, 3..." sem renumear portas do catálogo.
+export function switcherInputs(state, uid, cat) {
+  const args = routeArgs(state, uid, cat);
+  if (!args.state || !args.uid) return [];
+  const active = args.cat ? computeActive(args.cat, args.state) : args.state.active;
+  return signalIn(args.state, args.uid).map((c) => ({
+    index: portIndex(c.to.port), port: c.to.port,
+    sourceUid: c.from.uid, sourcePort: c.from.port,
+    active: activeUid(args.state, args.cat, active, c.from.uid),
+  }));
+}
+
+function busOutput(state, uid, cat, bus) {
+  const args = routeArgs(state, uid, cat);
+  if (!args.state || !args.uid) return null;
+  const declared = refOf(args.state.routes?.[args.uid]?.[bus]);
+  if (declared) return declared;
+  const active = args.cat ? computeActive(args.cat, args.state) : args.state.active;
+  const first = signalIn(args.state, args.uid)
+    .find((c) => activeUid(args.state, args.cat, active, c.from.uid));
+  return first ? { uid: first.from.uid, port: first.from.port } : null;
+}
+
+// Filtros aplicados por onAir() SÓ quando há rota declarada. `inputPort`
+// restringe qual entrada do switcher pode repassar; `outputPort` restringe qual
+// saída pode seguir adiante; `sourceUid/port` restringe a origem upstream.
+function programFilters(state) {
+  const filters = new Map();
+  if (!isState(state) || !state.routes || typeof state.routes !== 'object') return filters;
+  for (const uid of Object.keys(state.routes)) {
+    const ref = refOf(state.routes[uid]?.program);
+    if (!ref || !state.devices.some((d) => d.uid === uid)) continue;
+    if (ref.uid === uid) {
+      if (/^out-/.test(ref.port)) filters.set(uid, { outputPort: ref.port });
+      else if (/^in-/.test(ref.port)) filters.set(uid, { inputPort: ref.port });
+      else filters.set(uid, { sourceUid: uid, sourcePort: ref.port });
+    } else filters.set(uid, { sourceUid: ref.uid, sourcePort: ref.port });
+  }
+  return filters;
+}
+
+// Matriz: crosspoint por índice real da porta. Sem declaração, o pareamento é
+// determinístico i -> i. `state.routes[uid].matrix` (ou `state.crosspoints[uid]`)
+// aceita [{ from, to }], com from/to podendo ser índice ou id de porta.
+export function matrixRoute(state, uid, cat) {
+  const args = routeArgs(state, uid, cat);
+  if (!args.state || !args.uid) return [];
+  const { state: s, uid: u } = args;
+  const ins = signalIn(s, u), outs = signalOut(s, u);
+  if (!ins.length || !outs.length) return [];
+  const crosspointIndex = (x, keys) => {
+    for (const key of keys) if (x?.[key] != null) return portIndex(x[key]);
+    return null;
+  };
+  const declared = s.routes?.[u]?.matrix ?? s.crosspoints?.[u];
+  const wanted = [];
+  if (Array.isArray(declared)) {
+    for (const x of declared) {
+      const from = crosspointIndex(x, ['from', 'input', 'in', 'source']);
+      const to = crosspointIndex(x, ['to', 'output', 'out', 'target']);
+      if (from != null && to != null) wanted.push([from, to]);
+    }
+  }
+  if (!wanted.length) {
+    const maxIndex = Math.max(1, ...ins.map((c) => portIndex(c.to.port)), ...outs.map((c) => portIndex(c.from.port)));
+    for (let i = 1; i <= maxIndex; i++) wanted.push([i, i]);
+  }
+  const pairs = [];
+  for (const [from, to] of wanted) {
+    const inc = ins.find((c) => portIndex(c.to.port) === from);
+    const outc = outs.find((c) => portIndex(c.from.port) === to);
+    if (!inc || !outc) continue;
+    pairs.push({ from, to, input: inc.to.port, output: outc.from.port, sourceUid: inc.from.uid, targetUid: outc.to.uid });
+  }
+  return pairs.sort((a, b) => a.from - b.from || a.to - b.to);
+}
+
+// Monitor: state.selected[uid] pode ser a origem ({ uid, port }), o id da
+// entrada do monitor ('in-hdmi-2') ou só o uid da origem. Devolvemos a origem
+// selecionada; `sourcesOf` usa esse filtro quando `showing` encontra a seleção.
+export function selectedInput(state, uid, cat) {
+  const args = routeArgs(state, uid, cat);
+  if (!args.state || !args.uid) return null;
+  const sel = args.state.selected?.[args.uid];
+  if (sel == null) return null;
+  const ins = signalIn(args.state, args.uid);
+  const port = typeof sel === 'string' ? sel
+    : typeof sel === 'object' && !Array.isArray(sel) ? (sel.port ?? sel.input) : null;
+  if (port != null) {
+    const hit = ins.find((c) => c.to.port === String(port)) || ins.find((c) => c.from.port === String(port));
+    if (hit) return { uid: hit.from.uid, port: hit.from.port };
+  }
+  if (typeof sel === 'string') {
+    const hit = ins.find((c) => c.from.uid === sel);
+    if (hit) return { uid: hit.from.uid, port: hit.from.port };
+  }
+  const ref = refOf(sel);
+  if (ref && ref.uid !== args.uid) return ref;
+  return null;
+}
+
+// Entrada do monitor correspondente à seleção (para UI/checks por índice).
+export function selectedPort(state, uid, cat) {
+  const ref = selectedInput(state, uid, cat);
+  if (!ref) return null;
+  const args = routeArgs(state, uid, cat);
+  const hit = signalIn(args.state, args.uid).find((c) => c.from.uid === ref.uid && c.from.port === ref.port);
+  return hit?.to.port ?? null;
+}
+
+// Encoder: programa (cabo que carrega sinal, vindo de equipamento ativo) na
+// entrada; saída de rede no barramento. Controle/tally/intercom NÃO contam.
+export function encoderOutput(state, uid, cat) {
+  const args = routeArgs(state, uid, cat);
+  if (!args.state || !args.uid) return null;
+  const { state: s, uid: u } = args;
+  const device = s.devices?.find((d) => d.uid === u);
+  const def = args.cat?.[device?.type];
+  const netCable = signalOut(s, u).find((c) => NETWORK_TYPES.has(c.type));
+  const outPort = def?.ports?.find((p) => p.dir === 'out' && NETWORK_TYPES.has(p.type))?.id
+    ?? netCable?.from.port ?? 'out-rj45-1';
+  const active = args.cat ? computeActive(args.cat, s) : s.active;
+  const fed = signalIn(s, u).some((c) => carriesSignal(c.type) && activeUid(s, args.cat, active, c.from.uid));
+  return fed ? { uid: u, port: outPort } : null;
+}
+
 // Entrada alimentada por cabo vindo de um equipamento ativo.
 const powered = (state, active, uid, port) => {
   const c = state.cables.find(c => c.to.uid === uid && c.to.port === port);
@@ -141,13 +319,37 @@ export function onAir(cat, state, active = computeActive(cat, state)) {
   for (const c of state.cables) {
     if (!carriesSignal(c.type)) continue;
     if (!rev.has(c.to.uid)) rev.set(c.to.uid, []);
-    rev.get(c.to.uid).push(c.from.uid);
+    rev.get(c.to.uid).push(c);
   }
+  // Rotas declaradas filtram o caminho de programa; sem elas, nada muda.
+  const filters = programFilters(state);
+  const allowedFrom = (c) => {
+    const f = filters.get(c.from.uid);
+    if (f?.outputPort && c.from.port !== f.outputPort) return false;
+    // Encoder só gera saída de rede se houver PROGRAMA chegando na entrada:
+    // controle/tally/intercom não viram transmissão.
+    const device = state.devices.find((d) => d.uid === c.from.uid);
+    if (cat[device?.type]?.roles?.includes('encoder')) {
+      return signalIn(state, c.from.uid).some((x) => carriesSignal(x.type)
+        && activeUid(state, cat, active, x.from.uid));
+    }
+    return true;
+  };
+  const allowedInto = (c) => {
+    const f = filters.get(c.to.uid);
+    if (!f) return true;
+    if (f.inputPort) return c.to.port === f.inputPort;
+    if (f.sourceUid) return c.from.uid === f.sourceUid && (!f.sourcePort || c.from.port === f.sourcePort);
+    return true;
+  };
   const air = new Set(), queue = state.devices.filter(d => cat[d.type].roles.includes('internet') && active.get(d.uid)).map(d => d.uid);
   queue.forEach(u => air.add(u));
   while (queue.length) {
     const u = queue.shift();
-    for (const up of rev.get(u) || []) if (!air.has(up) && active.get(up)) { air.add(up); queue.push(up); }
+    for (const c of rev.get(u) || []) {
+      const up = c.from.uid;
+      if (!air.has(up) && active.get(up) && allowedFrom(c) && allowedInto(c)) { air.add(up); queue.push(up); }
+    }
   }
   return air;
 }
@@ -213,12 +415,15 @@ export function reachedVia(cat, state, role, cable, active = computeActive(cat, 
 // monitor ← conversor ← câmera continua mostrando 'camera'. TV ← PC de corte mostra 'mixer'.
 const TRANSPARENT_ROLES = new Set(['converter', 'capture', 'distributor']);
 const isTransparent = (def) => (def.roles || []).every((r) => TRANSPARENT_ROLES.has(r));
-export function sourcesOf(cat, state, uid, active = computeActive(cat, state)) {
+export function sourcesOf(cat, state, uid, active = computeActive(cat, state), options = {}) {
+  const rawOnly = options.onlySource ?? options.only;
+  const only = refOf(rawOnly) ?? (typeof rawOnly === 'string' ? { uid: rawOnly, port: null } : null);
   const found = new Set(), seen = new Set([uid]), queue = [uid];
   while (queue.length) {
     const u = queue.shift();
     for (const c of state.cables) {
       if (c.to.uid !== u || !carriesSignal(c.type) || seen.has(c.from.uid)) continue;
+      if (only && u === uid && (c.from.uid !== only.uid || (only.port && c.from.port !== only.port))) continue;
       const up = c.from.uid; seen.add(up);
       if (!active.get(up)) continue;
       const upDef = def(cat, state, up);
@@ -229,8 +434,13 @@ export function sourcesOf(cat, state, uid, active = computeActive(cat, state)) {
 }
 
 export function showing(cat, state, role, source, active = computeActive(cat, state)) {
-  return new Set(withRole(cat, state, role).filter(d => active.get(d.uid) &&
-    [...sourcesOf(cat, state, d.uid, active)].some(u => def(cat, state, u).roles.includes(source))).map(d => d.uid));
+  return new Set(withRole(cat, state, role).filter(d => {
+    if (!active.get(d.uid)) return false;
+    const selected = selectedInput(state, d.uid, cat);
+    const options = selected ? { onlySource: selected } : {};
+    return [...sourcesOf(cat, state, d.uid, active, options)]
+      .some(u => def(cat, state, u)?.roles.includes(source));
+  }).map(d => d.uid));
 }
 
 // Equipamentos com role `role` cujo sinal chega na internet e deixa de chegar se tirarmos do grafo os
@@ -276,6 +486,153 @@ export function evaluate(cat, state, briefing, options = {}) {
 
 // Cabos que carregam sinal até o ar (para a animação do teste).
 export const liveCables = (state, air) => state.cables.filter(c => carriesSignal(c.type) && air.has(c.from.uid) && air.has(c.to.uid));
+
+// ---------------------------------------------------------------------------
+// Rede/protocolos. Funções puras e didáticas: NDI e Dante coexistem (são
+// protocolos diferentes na mesma rede); PoE é alimentação e NUNCA barramento
+// de programa. Não há "conflito NDI + Dante" por padrão.
+// ---------------------------------------------------------------------------
+export const PROTOCOLS = Object.freeze({
+  ndi: 'NDI', dante: 'Dante', poe: 'PoE', rj45: 'RJ45', sdi: 'SDI', hdmi: 'HDMI',
+  fiber: 'Fiber', xlr: 'XLR', usb: 'USB', p10: 'P10', speakon: 'Speakon', fone: 'Fone',
+  ctrl: 'Controle', tally: 'Tally', intercom: 'Intercom', genlock: 'Genlock',
+  timecode: 'Timecode', dmx: 'DMX', thunderbolt: 'Thunderbolt', usbc: 'USB-C',
+  ac: 'Energia', pilha: 'Pilha', lente: 'Lente', phantom: 'Phantom',
+});
+export const protocolOf = (type) => PROTOCOLS[type] ?? null;
+
+export function networkWarnings(state) {
+  const warnings = [];
+  if (!isState(state)) return warnings;
+  const live = (uid) => activeUid(state, null, state.active, uid);
+
+  // PoE como programa: só se alguém declarou explicitamente uma rota/seleção
+  // apontando para uma ponta de cabo PoE. O cabo PoE sozinho é alimentação.
+  const refs = [];
+  for (const [uid, route] of Object.entries(state.routes || {})) {
+    if (!route || typeof route !== 'object') continue;
+    for (const bus of ['program', 'preview']) {
+      const ref = refOf(route[bus]);
+      if (ref) refs.push({ uid, bus, ref });
+    }
+  }
+  for (const [uid, sel] of Object.entries(state.selected || {})) {
+    const ref = refOf(sel);
+    if (ref) refs.push({ uid, bus: 'monitor', ref });
+  }
+  for (const { uid, bus, ref } of refs) {
+    const isPoe = state.cables.some((c) => c.type === 'poe' &&
+      ((c.from.uid === ref.uid && c.from.port === ref.port) || (c.to.uid === ref.uid && c.to.port === ref.port)));
+    if (isPoe) warnings.push({ kind: 'poe-not-program', uid, bus, msg: `PoE alimenta o equipamento; não transporta programa (${bus} de ${uid}).` });
+  }
+
+  // Congestionamento: vários fluxos de rede ativos num switch sem capacidade
+  // declarada. A presença simultânea de NDI e Dante NÃO é aviso de conflito.
+  for (const d of state.devices) {
+    const isSwitch = /^(switch|roteador)/.test(d.type) || (d.roles || []).includes('switch');
+    if (!isSwitch) continue;
+    const declaredCapacity = [d.capacityVa, d.capacity, d.capacityGbps, d.switchCapacity, d.bandwidth]
+      .some((v) => Number.isFinite(v));
+    if (declaredCapacity) continue;
+    const streams = state.cables.filter((c) => NETWORK_TYPES.has(c.type) && carriesSignal(c.type)
+      && (c.from.uid === d.uid || c.to.uid === d.uid) && live(c.from.uid) && live(c.to.uid));
+    if (streams.length >= 2) {
+      const protocols = [...new Set(streams.map((c) => protocolOf(c.type)))];
+      warnings.push({
+        kind: 'congestion', uid: d.uid, streams: streams.length, protocols,
+        msg: `Switch ${d.uid} sem capacidade declarada com ${streams.length} fluxos ativos (${protocols.join(' + ')}). Confira a banda da rede.`,
+      });
+    }
+  }
+  return warnings;
+}
+
+// ---------------------------------------------------------------------------
+// Energia. Valores de `power`/`consumption`/`capacityVa` são estimativas
+// didáticas em VA declaradas no catálogo. Se o equipamento não declara consumo,
+// ele entra em `unknown` com 0 — o motor NÃO inventa consumo nem dispara
+// sobrecarga sem capacidade declarada na fonte (tomada/nobreak/gerador).
+// ---------------------------------------------------------------------------
+function acSourceFor(state, sourceSet, uid) {
+  const rev = new Map();
+  for (const c of state.cables) {
+    if (c.type !== 'ac') continue;
+    if (!rev.has(c.to.uid)) rev.set(c.to.uid, []);
+    rev.get(c.to.uid).push(c.from.uid);
+  }
+  const seen = new Set([uid]), queue = [uid];
+  while (queue.length) {
+    const u = queue.shift();
+    if (sourceSet.has(u)) return u;
+    for (const up of rev.get(u) || []) if (!seen.has(up)) { seen.add(up); queue.push(up); }
+  }
+  return null;
+}
+
+export function powerBudget(state, catalog) {
+  const s = isState(state) ? state : isState(catalog) ? catalog : null;
+  const cat = isCatalog(catalog) ? catalog : isCatalog(state) ? state : null;
+  if (!s) return { consumption: 0, capacity: null, overloaded: false, headroom: null, unknown: [], sources: [], consumers: [], bySource: [] };
+
+  const consumers = [], sources = [], unknown = [];
+  let consumption = 0, capacity = 0, hasCapacity = false;
+  for (const d of s.devices) {
+    const e = cat?.[d.type] || d; // permite defs inline nos próprios devices
+    const ports = e.ports || [];
+    const acOut = ports.some((p) => p.dir === 'out' && p.type === 'ac');
+    const acIn = ports.some((p) => p.dir === 'in' && p.type === 'ac');
+    let cap = isNumber(e.capacityVa) ? e.capacityVa
+      : isNumber(e.capacityVA) ? e.capacityVA : null;
+    const capIsPower = cap == null && acOut && !acIn;
+    if (capIsPower) cap = isNumber(e.power) ? e.power : null;
+    if (cap != null) {
+      capacity += cap; hasCapacity = true;
+      sources.push({ uid: d.uid, capacityVa: cap });
+    }
+    const use = isNumber(e.consumption) ? e.consumption : capIsPower ? null : isNumber(e.power) ? e.power : null;
+    if (use != null) {
+      consumption += use;
+      consumers.push({ uid: d.uid, power: use });
+    } else if (cap == null) unknown.push(d.uid);
+  }
+  const sourceSet = new Set(sources.map((x) => x.uid));
+  const bySource = sources.map((src) => ({ ...src, load: 0, consumers: [], overloaded: false }));
+  const byUid = new Map(bySource.map((b) => [b.uid, b]));
+  for (const con of consumers) {
+    const bucket = byUid.get(acSourceFor(s, sourceSet, con.uid));
+    if (bucket) { bucket.load += con.power; bucket.consumers.push(con.uid); }
+  }
+  for (const b of bySource) b.overloaded = b.load > b.capacityVa;
+  return {
+    consumption,
+    capacity: hasCapacity ? capacity : null,
+    overloaded: hasCapacity && consumption > capacity,
+    headroom: hasCapacity ? capacity - consumption : null,
+    unknown, sources, consumers, bySource,
+  };
+}
+
+// Distâncias didáticas (metros). Fora da lista, não há limite chancelado:
+// lengthProblems não inventa valor. canConnect continua igual — comprimento é
+// informação de planejamento, não regra de encaixe de conector.
+export const CABLE_LIMITS = Object.freeze({ hdmi: 10, sdi: 100, fiber: 2000, rj45: 100, xlr: 100, p10: 30 });
+export const cableLimit = (type) => (Object.prototype.hasOwnProperty.call(CABLE_LIMITS, type) ? CABLE_LIMITS[type] : null);
+
+export function lengthProblems(cables) {
+  if (!Array.isArray(cables)) return [];
+  const problems = [];
+  for (const c of cables) {
+    const length = isNumber(c?.length) ? c.length : isNumber(c?.meters) ? c.meters : null;
+    if (length == null) continue;
+    const limit = cableLimit(c?.type);
+    if (limit == null || length <= limit) continue;
+    problems.push({
+      kind: 'length', id: c.id ?? null, type: c.type, length, limit,
+      msg: `Cabo ${PORTS[c.type]?.label ?? c.type} com ${length} m passa do recomendado (${limit} m).`,
+    });
+  }
+  return problems;
+}
 
 // Lista de cabos para levar e custo total (issue #16).
 // `options.owned` aceita Set ou array de uids e/ou ids do catálogo. Equipamento próprio NÃO

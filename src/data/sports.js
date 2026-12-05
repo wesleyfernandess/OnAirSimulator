@@ -104,7 +104,7 @@ export const SPORTS = [
       'A narração é sem fio; a torcida precisa de ambiente.',
       'O GC mostra placar e cartões. O encoder fica separado do corte.',
       'O modem 4G é o link reserva: o motor valida a presença de duas fontes de internet, não o failover automático.',
-      'O campo tem 4 tomadas na lateral e 3 na house mix. Duas réguas resolvem a régie.',
+      'O campo tem 4 tomadas na lateral e 3 na house mix. Duas réguas resolvem a house mix.',
       'A federação paga $ 7.500 pela final.'
     ],
     requirements: [
@@ -146,7 +146,7 @@ export const SPORTS = [
       'A câmera da curva fica a mais de 30 m da house mix: use SDI.',
       'O repórter usa microfone sem fio; os motores são o ambiente.',
       'O modem 4G é o link reserva. O motor valida a presença, não o failover.',
-      'O circuito tem 3 tomadas na régie e 4 na área do pódio.',
+      'O circuito tem 3 tomadas na house mix e 4 na área do pódio.',
       'O cliente paga $ 4.200 pela etapa.'
     ],
     requirements: [
@@ -157,7 +157,7 @@ export const SPORTS = [
       { id: 'amb', label: 'Motores no ar', check: { type: 'reach', role: 'mic-ambient', min: 1 }, hint: 'Microfone ambiente para a pista.' },
       { id: 'net', label: 'Duas fontes de internet na bancada', check: { type: 'count', role: 'internet', min: 2 }, hint: 'Internet do local + modem 4G.' },
       { id: 'mv', label: 'Monitor para o operador', check: { type: 'monitor' }, hint: 'Monitor numa saída do corte.' },
-      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Régie: corte, mesa, receptor, monitor e modem. Pódio: 2 câmeras.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'House mix: corte, mesa, receptor, monitor e modem. Pódio: 2 câmeras.' },
       { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Dois tripés.' },
       { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa cortar a prova.' },
       { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'A verba é curta: duas câmeras e um repórter bastam.' }

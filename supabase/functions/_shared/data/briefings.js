@@ -286,7 +286,7 @@ export const BRIEFINGS = [
     ],
     notes: [
       'O palco tem 4 tomadas e a house mix tem 3. Não puxe extensão de 30 m: cada equipamento deve pegar energia do lado mais próximo.',
-      'As câmeras 2, 3 e 4 ficam longe da house mix. HDMI não chega com sinal a 25 m; leve SDI até a régie.',
+      'As câmeras 2, 3 e 4 ficam longe da house mix. HDMI não chega com sinal a 25 m; leve SDI até a house mix.',
       'O áudio da banda já está mixado na mesa do PA. Peça uma saída auxiliar em vez de microfonear tudo de novo. A plateia precisa de um microfone ambiente.',
       'Duas TVs no chão do palco mostram o programa para a banda acompanhar o que está no ar. As duas precisam receber o corte, não uma câmera solta.',
       'Os vocalistas precisam de retorno. Uma saída auxiliar da mesa alimenta um amplificador de fones ou um sistema in-ear.',
@@ -406,7 +406,7 @@ export const BRIEFINGS = [
       'A Câmara não tem equipe de transmissão: a produtora leva câmeras, áudio e gravação.',
       'São 4 microfones com fio: três na mesa dos vereadores e um de púlpito para o presidente. Cada um entra num canal da mesa de som.',
       'A sessão precisa ser gravada em arquivo para a ata, além de ir ao vivo. O gravador fica fora do caminho da live.',
-      'O plenário tem 3 tomadas e um ponto de internet cabeada. A mesa de som e o computador ficam na régie, no fundo da sala.',
+      'O plenário tem 3 tomadas e um ponto de internet cabeada. A mesa de som e o computador ficam na house mix, no fundo da sala.',
       'A Câmara paga $ 3.800 pela sessão. A gravação e a mesa de som precisam caber na verba.'
     ],
     requirements: [
@@ -447,7 +447,7 @@ export const BRIEFINGS = [
       'O GC é mais uma fonte de vídeo: a saída HDMI dele entra numa captura do computador de corte.',
       'O servidor de playback roda as matérias e a vinheta. A saída HDMI dele também entra no corte.',
       'O programa vai para a internet por um encoder separado. O computador de corte não se liga direto na internet: se ele reiniciar, a live continua.',
-      'A régie tem 3 tomadas e o estúdio tem 4, além do ponto de internet cabeada. São muitos equipamentos: planeje as réguas.',
+      'A house mix tem 3 tomadas e o estúdio tem 4, além do ponto de internet cabeada. São muitos equipamentos: planeje as réguas.',
       'A emissora paga $ 6.500 pelo telejornal. Equipe e equipamentos precisam caber na verba.'
     ],
     requirements: [
@@ -463,7 +463,7 @@ export const BRIEFINGS = [
       { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Adicione tripés para as 3 câmeras.' },
       { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa cortar o telejornal no dia.' },
       { id: 'gc-op', label: 'Operador de GC contratado', check: { type: 'count', role: 'operator-gc', min: 1 }, hint: 'O GC precisa de alguém digitando nomes e cargos durante o programa.' },
-      { id: 'video-tech', label: 'Técnico de vídeo na régie', check: { type: 'count', role: 'video-tech', min: 1 }, hint: 'Com 3 câmeras, playback, GC e encoder, alguém precisa cuidar de cabos e monitoração.' },
+      { id: 'video-tech', label: 'Técnico de vídeo na house mix', check: { type: 'count', role: 'video-tech', min: 1 }, hint: 'Com 3 câmeras, playback, GC e encoder, alguém precisa cuidar de cabos e monitoração.' },
       { id: 'crew', label: '2 cinegrafistas no estúdio', check: { type: 'count', role: 'camera-operator', min: 2 }, hint: 'Com 3 câmeras e convidado entrando ao vivo, duas pessoas operando evitam câmera parada.' },
       { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'A mesa analógica de 8 canais resolve o áudio; o dinheiro extra vai para o encoder e o playback.' }
     ]
@@ -492,7 +492,7 @@ export const BRIEFINGS = [
       'O GC mostra nome e partido. A saída HDMI dele entra numa captura do computador de corte.',
       'Uma TV de retorno virada para os candidatos mostra o programa. Ela precisa receber o corte, não uma câmera solta.',
       'O programa vai para a internet por um encoder separado. O computador de corte não pode ter caminho direto para a internet.',
-      'A régie tem 3 tomadas e o estúdio tem 4, além do ponto de internet. São 11 equipamentos na tomada: duas réguas na régie, sem ligar régua em régua.',
+      'A house mix tem 3 tomadas e o estúdio tem 4, além do ponto de internet. São 11 equipamentos na tomada: duas réguas na house mix, sem ligar régua em régua.',
       'A emissora reservou $ 7.000 para o debate. A equipe e o encoder pesam no orçamento.'
     ],
     requirements: [
@@ -503,7 +503,7 @@ export const BRIEFINGS = [
       { id: 'tv', label: 'TV de retorno mostrando o programa', check: { type: 'shows', role: 'return-tv', source: 'mixer', min: 1 }, hint: 'Ligue a TV numa saída do corte ou num distribuidor que venha do corte.' },
       { id: 'encoder', label: 'Programa indo pelo encoder separado', check: { type: 'through', role: 'mixer', via: 'encoder', min: 1 }, hint: 'O corte manda o programa para o encoder, e só o encoder vai para a internet. Sem caminho direto do corte para a rede.' },
       { id: 'mv', label: 'Monitor para o operador', check: { type: 'monitor' }, hint: 'Ligue um monitor numa saída do corte.' },
-      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Conte os equipamentos da régie: PC, 3 câmeras, mesa, amplificador, GC, distribuidor, TV, monitor e encoder. Duas réguas nas 3 tomadas.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Conte os equipamentos da house mix: PC, 3 câmeras, mesa, amplificador, GC, distribuidor, TV, monitor e encoder. Duas réguas nas 3 tomadas.' },
       { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Adicione tripés para as 3 câmeras.' },
       { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa cortar o debate no dia.' },
       { id: 'gc-op', label: 'Operador de GC contratado', check: { type: 'count', role: 'operator-gc', min: 1 }, hint: 'Nome e partido de cada candidato precisam ser digitados ao vivo no GC.' },
@@ -532,7 +532,7 @@ export const BRIEFINGS = [
     notes: [
       'O teatro tem técnico de som próprio: as falas, o hino e a banda já saem mixados na mesa do PA. Peça a saída auxiliar em XLR em vez de microfonear o palco de novo.',
       'Aplausos e reação das famílias fazem parte da cerimônia: um microfone ambiente apontado para a plateia evita uma live muda.',
-      'A câmera do fundo do teatro e a da plateia ficam a mais de 25 m da house mix. HDMI não chega com sinal a essa distância: leve SDI até a régie.',
+      'A câmera do fundo do teatro e a da plateia ficam a mais de 25 m da house mix. HDMI não chega com sinal a essa distância: leve SDI até a house mix.',
       'A faculdade quer uma gravação em áudio da cerimônia para conferir a leitura dos nomes. Ela fica fora do caminho da live: se a transmissão cair, a gravação continua.',
       'A mestre de cerimônias acompanha o programa num fone, para não falar por cima do que já está no ar.',
       'Energia: 3 tomadas perto da house mix e 4 na frente do palco, além do ponto de internet cabeada. Cada equipamento pega energia do lado mais próximo.',
@@ -578,7 +578,7 @@ export const BRIEFINGS = [
       'Quem está no salão precisa ouvir o leiloeiro pelas caixas do PA. A mesa de som manda a mixagem para a transmissão e também para uma caixa ativa.',
       'O público reage o tempo todo, e quem assiste pela internet precisa ouvir os lances e os aplausos: microfone ambiente apontado para a plateia.',
       'O GC é a fonte do número do lote e do lance atual. A saída HDMI dele entra no corte como mais uma fonte de vídeo.',
-      'O salão é pequeno: as duas câmeras ficam a poucos metros da régie e vão de HDMI. Não precisa de SDI nem de conversor.',
+      'O salão é pequeno: as duas câmeras ficam a poucos metros da house mix e vão de HDMI. Não precisa de SDI nem de conversor.',
       'O local libera 3 tomadas e um ponto de internet cabeada. São muitos equipamentos ligados ao mesmo tempo: planeje as réguas.',
       'A leiloeira paga $ 5.400 pelo evento. O que sobrar depois de equipamentos, cabos e equipe é o lucro da produtora.'
     ],
@@ -624,7 +624,7 @@ export const BRIEFINGS = [
       'Cada transmissor precisa da sua pilha. Leve reserva: a cerimônia não para para trocar bateria.',
       'Os convidados aplaudem e reagem durante toda a cerimônia. Um microfone ambiente apontado para a plateia evita uma live muda nos momentos importantes.',
       'A família pediu uma gravação em áudio separada da live, para guardar os votos. Grave a mixagem da mesa, fora do caminho da transmissão.',
-      'O jardim é pequeno: as câmeras ficam perto da régie e vão de HDMI. O local libera 3 tomadas e um ponto de internet.',
+      'O jardim é pequeno: as câmeras ficam perto da house mix e vão de HDMI. O local libera 3 tomadas e um ponto de internet.',
       'A família reservou $ 4.700 para a cerimônia. Equipamentos, cabos e equipe precisam caber na verba.'
     ],
     requirements: [
@@ -664,7 +664,7 @@ export const BRIEFINGS = [
     ],
     notes: [
       'Lapela não transmite sozinha: cada uma entra no bodypack de cinto, que manda o áudio por RF para o receptor de 4 canais.',
-      'O apresentador acompanha o programa pelo IFB: a mesa manda uma saída auxiliar para a estação IFB e ele usa o receptor de cinto no ouvido. Assim ele sabe quando a reportagem acabou, sem olhar para a régie.',
+      'O apresentador acompanha o programa pelo IFB: a mesa manda uma saída auxiliar para a estação IFB e ele usa o receptor de cinto no ouvido. Assim ele sabe quando a reportagem acabou, sem olhar para a house mix.',
       'A mesa tem só duas saídas XLR e o programa precisa ir para o corte e para o IFB ao mesmo tempo: o distribuidor de áudio resolve sem trocar cabo no meio da entrevista.',
       'O estúdio libera 3 tomadas e um ponto de internet cabeada. São 8 equipamentos ligados: duas réguas dão conta.',
       'O canal paga $ 5.200 pela entrevista. O que sobrar depois de equipamentos, cabos e equipe é o lucro da produtora.'
@@ -735,7 +735,7 @@ export const BRIEFINGS = [
     budget: 7200,
     stars: { efficiency: 1.05, mistakes: 0 },
     venue: ['local-tomada', 'local-tomada-palco', 'local-internet'],
-    summary: 'Plenária de 3 horas num auditório com o palco a 20 metros da régie. Três microfones no palco (púlpito e dois de mão), plateia reagindo, duas caixas de retorno para os palestrantes, in-ear para quem apresenta e o PA do auditório para a plateia. A câmera do fundo fica longe e vai de SDI; a do palco vai de HDMI.',
+    summary: 'Plenária de 3 horas num auditório com o palco a 20 metros da house mix. Três microfones no palco (púlpito e dois de mão), plateia reagindo, duas caixas de retorno para os palestrantes, in-ear para quem apresenta e o PA do auditório para a plateia. A câmera do fundo fica longe e vai de SDI; a do palco vai de HDMI.',
     rundown: [
       ['08:00', 'Abertura', 'Cartela do congresso e chamada para a plenária.'],
       ['08:10', 'Palestra de abertura', 'O palestrante fala no púlpito e caminha pelo palco com microfone de mão.'],
@@ -744,16 +744,16 @@ export const BRIEFINGS = [
       ['11:00', 'Encerramento', 'Agradecimento, cartela final e saída do ar.']
     ],
     notes: [
-      'O palco fica a 20 m da régie. O stagebox recolhe os microfones do palco e sobe um cabo só até a mesa, em vez de puxar um XLR por microfone pelo corredor.',
+      'O palco fica a 20 m da house mix. O stagebox recolhe os microfones do palco e sobe um cabo só até a mesa, em vez de puxar um XLR por microfone pelo corredor.',
       'A mesa digital tem quatro saídas: a primeira vai para o corte, a segunda para o distribuidor que alimenta as duas caixas de retorno e o transmissor in-ear, e a terceira para o PA do auditório.',
       'Retorno não é PA: as caixas viradas para o palco existem para quem fala se ouvir; a plateia ouve pelas caixas do PA, que recebem outra saída da mesa.',
-      'A câmera do fundo da plateia fica a mais de 20 m: HDMI não chega. Leve SDI até a régie e use um switcher que aceite SDI e HDMI.',
-      'O auditório libera 3 tomadas na régie e 4 no palco, além do ponto de internet cabeada. Uma régua em cada lado resolve os equipamentos extras.',
+      'A câmera do fundo da plateia fica a mais de 20 m: HDMI não chega. Leve SDI até a house mix e use um switcher que aceite SDI e HDMI.',
+      'O auditório libera 3 tomadas na house mix e 4 no palco, além do ponto de internet cabeada. Uma régua em cada lado resolve os equipamentos extras.',
       'O instituto paga $ 7.200 pelo congresso. Equipamentos, cabos e equipe precisam caber na verba.'
     ],
     requirements: [
       { id: 'cams', label: '2 câmeras chegando no ar', check: { type: 'reach', role: 'camera', min: 2 }, hint: 'A câmera do fundo pega o palco inteiro e a do palco fecha nos convidados.' },
-      { id: 'sdi', label: 'Câmera do fundo chegando por SDI', check: { type: 'via', role: 'camera', cable: 'sdi', min: 1 }, hint: 'A câmera do fundo está a mais de 20 m da régie. Use uma câmera com saída SDI (ou HDMI + conversor ao lado dela) e leve SDI até o switcher.' },
+      { id: 'sdi', label: 'Câmera do fundo chegando por SDI', check: { type: 'via', role: 'camera', cable: 'sdi', min: 1 }, hint: 'A câmera do fundo está a mais de 20 m da house mix. Use uma câmera com saída SDI (ou HDMI + conversor ao lado dela) e leve SDI até o switcher.' },
       { id: 'mixer', label: 'Corte no computador ou mesa', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'O switcher recebe as câmeras, o áudio da mesa e manda o programa para a internet.' },
       { id: 'stagebox', label: 'Áudio do palco passando pelo stagebox', check: { type: 'reach', role: 'stagebox', min: 1 }, hint: 'Ligue os microfones do palco no stagebox e leve as saídas dele até a mesa. Assim o áudio do palco chega na transmissão sem um cabo por microfone.' },
       { id: 'mics', label: '3 microfones do palco no ar', check: { type: 'reach', role: 'mic', min: 3 }, hint: 'Púlpito e dois microfones de mão para a mesa-redonda: três fontes de voz chegando na transmissão.' },
@@ -762,7 +762,7 @@ export const BRIEFINGS = [
       { id: 'returns', label: 'Duas caixas de retorno no palco', check: { type: 'fed', role: 'stage-monitor', min: 2 }, hint: 'A saída auxiliar da mesa passa pelo distribuidor e alimenta as duas caixas viradas para o palco. Os palestrantes precisam se ouvir.' },
       { id: 'iem', label: 'In-ear do apresentador', check: { type: 'fed', role: 'headphone', min: 1 }, hint: 'O distribuidor manda o programa para o transmissor in-ear; o receptor de cinto, com pilha, vai no ouvido do apresentador.' },
       { id: 'mv', label: 'Monitor para o operador', check: { type: 'monitor' }, hint: 'Ligue um monitor numa saída do switcher. Se ele só tiver SDI, use um monitor com entrada SDI.' },
-      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Na régie: switcher, monitor, mesa, distribuidor e PA. No palco: stagebox, duas câmeras, duas caixas de retorno e o transmissor in-ear. Use uma régua em cada lado.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Na house mix: switcher, monitor, mesa, distribuidor e PA. No palco: stagebox, duas câmeras, duas caixas de retorno e o transmissor in-ear. Use uma régua em cada lado.' },
       { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'A plenária é longa e as câmeras ficam paradas: um tripé por câmera.' },
       { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa cortar entre palco, plateia e fundo do auditório durante a plenária.' },
       { id: 'crew', label: '2 cinegrafistas no auditório', check: { type: 'count', role: 'camera-operator', min: 2 }, hint: 'Uma câmera no fundo e outra no palco: duas pessoas acompanhando o evento.' },

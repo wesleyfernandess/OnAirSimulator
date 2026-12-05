@@ -43,7 +43,7 @@ export function rehearsalReport(catalog, state, { distanceM = 30, hiddenRatio = 
   const hdmiOk = distanceM <= 10 || hasRole(catalog, state, 'converter') || longHdmi.length === 0 && state.cables.some((c) => c.type === 'fiber' || c.type === 'sdi');
   push('hdmi-distance', `Cabo HDMI em ${distanceM} m`, hdmiOk,
     hdmiOk ? (distanceM <= 10 ? 'Distância curta para HDMI.' : 'Há conversor/alternativa para a distância.') : 'HDMI direto acima de 10 m é instável.',
-    'Use SDI, fibra ou extensor HDMI para a câmera longe da régie.');
+    'Use SDI, fibra ou extensor HDMI para a câmera longe da house mix.');
 
   // 4) Internet do local: backup 4G/bonding ativo evita queda.
   const localNet = state.devices.filter((d) => d.type === 'local-internet');
@@ -109,7 +109,7 @@ const FAILURES = {
     label: 'HDMI longo perdeu sinal',
     detail: 'HDMI direto acima de 10 m oscila e pode cair no meio do evento.',
     mitigated: 'Conversor/SDI/fibra cobre a distância longa.',
-    fix: 'Use SDI, fibra ou extensor HDMI para a câmera longe da régie.',
+    fix: 'Use SDI, fibra ou extensor HDMI para a câmera longe da house mix.',
     event: 'hdmi-distance',
   },
   'notebook-sem-ac': {

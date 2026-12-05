@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OnAirSimulator · Estações de Operação</title>
+<meta name="description" content="Sete estações de operação ao vivo com sessão, fonte, relógio, eventos, comandos e tally compartilhados.">
+<meta name="theme-color" content="#111316">
+<link rel="icon" href="../assets/brand/logo-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="estacoes.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html" aria-label="Voltar para o OnAirSimulator">
+    <img src="../assets/brand/logo-mark.svg" width="36" height="36" alt="">
+    <span class="brand-text">OnAirSimulator<small>Estações de operação</small></span>
+  </a>
+  <div class="phasebar">
+    <label for="phase">Fase<select id="phase" aria-label="Escolher a fase"></select></label>
+    <label for="levelSelect">Nível<select id="levelSelect" aria-label="Escolher o nível de operação"></select></label>
+    <button class="btn go" id="load" type="button">Carregar sessão</button>
+    <a class="btn ghost" id="backOperacao" href="index.html">Mesa de corte</a>
+  </div>
+</header>
+
+<div class="sessionbar" aria-label="Estado compartilhado da sessão">
+  <span class="chip amb" id="levelBadge">Nível 1 · Iniciação</span>
+  <span class="chip" id="clock">00:00.0</span>
+  <span class="chip" id="tallyShare">Tally local</span>
+  <span class="chip quiet" id="sessionId">Sem sessão</span>
+</div>
+
+<nav id="stationTabs" class="tabs" role="tablist" aria-label="Estações de operação"></nav>
+
+<main class="stations">
+  <section class="panel" id="panel-cortar" data-panel="cortar" role="tabpanel" aria-label="Estação Cortar">
+    <div class="panel-head"><h2>Cortar</h2><span class="panel-note">Preview → Program. O tally acompanha o programa da sessão.</span></div>
+    <div class="monitors">
+      <div class="monitor"><span>PREVIEW</span><b id="cutPreview">PRETO</b></div>
+      <div class="monitor on"><span>PROGRAM</span><b id="cutProgram">PRETO</b></div>
+    </div>
+    <div class="sources" id="cutSources" aria-label="Fontes da bancada"></div>
+    <div class="row">
+      <button class="btn go" id="cutBtn" type="button">CUT</button>
+      <button class="btn" id="takeBtn" type="button">TAKE</button>
+      <span class="readout" id="cutScore">0 acertos · 0 erros</span>
+    </div>
+    <p class="hint" id="cutterHint">Fonte indisponível não entra no preview. Sem bancada, nada é inventado.</p>
+  </section>
+
+  <section class="panel" id="panel-replay" data-panel="replay" role="tabpanel" aria-label="Estação Replay" hidden>
+    <div class="panel-head"><h2>Replay</h2><span class="panel-note">O clipe vem do último corte real da sessão.</span></div>
+    <div class="big-readout" id="replayClip">Sem clipe marcado</div>
+    <div class="row">
+      <button class="btn" id="replayMark" type="button">Marcar último corte</button>
+      <button class="btn" id="replayTake" type="button">Levar clipe ao ar</button>
+      <button class="btn" id="replayReturn" type="button">Voltar ao programa</button>
+    </div>
+    <p class="hint">O replay é uma fonte sintética do servidor de replay; não vira fonte fixa do multiview.</p>
+  </section>
+
+  <section class="panel" id="panel-gc" data-panel="gc" role="tabpanel" aria-label="Estação GC" hidden>
+    <div class="panel-head"><h2>GC</h2><span class="panel-note">Entrada/saída, preview/program e auditoria da informação no ar.</span></div>
+    <div class="gc-grid">
+      <div class="gc-edit">
+        <label for="gcTemplate">Modelo<select id="gcTemplate"></select></label>
+        <div class="fields" id="gcFields"></div>
+        <div class="row">
+          <button class="btn go" id="gcTakeIn" type="button">Entrada</button>
+          <button class="btn" id="gcTakeOut" type="button">Saída</button>
+          <button class="btn" id="gcAudit" type="button">Auditar no ar</button>
+        </div>
+      </div>
+      <div class="gc-monitors">
+        <div class="gc-monitor"><span>PREVIEW</span><div class="third" id="gcPreview">—</div></div>
+        <div class="gc-monitor live"><span>PROGRAM</span><div class="third" id="gcProgram">Fora do ar</div><b class="onair" id="gcOnAir" hidden>NO AR</b></div>
+      </div>
+    </div>
+    <div class="brief" id="gcExpected">Briefing do nível: —</div>
+    <div class="audit" id="gcAuditResult" aria-live="polite">Auditoria: não executada.</div>
+  </section>
+
+  <section class="panel" id="panel-audio" data-panel="audio" role="tabpanel" aria-label="Estação Áudio" hidden>
+    <div class="panel-head"><h2>Áudio</h2><span class="panel-note">Canais derivados da bancada: ganho, fader, mute, solo, aux e medidores.</span></div>
+    <div class="channels" id="audioChannels"></div>
+    <div class="row">
+      <label class="inline" for="audioMaster">Master
+        <input id="audioMaster" type="range" min="0" max="100" value="80">
+        <output id="audioMasterVal">80</output>
+      </label>
+      <button class="btn go" id="btnEffectiveAudio" type="button">Ativar áudio efetivo (Web Audio)</button>
+    </div>
+    <p class="readout" id="audioEngine">Web Audio: desligado · sem áudio efetivo</p>
+    <p class="hint" id="audioNote">Quando ativado, há áudio efetivo: oscilador simples gerado por canal, com ganho real por fader/mute/solo/master.</p>
+  </section>
+
+  <section class="panel" id="panel-streaming" data-panel="streaming" role="tabpanel" aria-label="Estação Streaming" hidden>
+    <div class="panel-head"><h2>Streaming</h2><span class="panel-note">Configuração simulada, falhas e recuperação com dashboard coerente.</span></div>
+    <div class="config">
+      <label>Fonte<select id="streamSource"></select></label>
+      <label>Resolução<select id="streamResolution"><option>720p</option><option selected>1080p</option><option>2160p</option></select></label>
+      <label>FPS<select id="streamFps"><option>24</option><option selected>30</option><option>60</option></select></label>
+      <label>Bitrate (kbps)<input id="streamBitrate" type="number" min="800" max="12000" step="100" value="4500"></label>
+      <label>Codec<select id="streamCodec"><option>H.264</option><option>HEVC</option><option>VP9</option></select></label>
+      <label>Destino<input id="streamDest" type="text" value="Plataforma de vídeo" maxlength="60"></label>
+      <label class="check"><input id="streamRecording" type="checkbox"> Gravar programa</label>
+      <label class="check"><input id="streamBackup" type="checkbox"> Link de backup</label>
+    </div>
+    <div class="row" id="streamFaults" aria-label="Injetar falhas"></div>
+    <div class="row" id="streamRecover" aria-label="Recuperar sinal"></div>
+    <div class="dash">
+      <div><span>Status</span><b id="streamStatus">—</b></div>
+      <div><span>Bitrate real</span><b id="streamBitrateNow">—</b></div>
+      <div><span>Quadros perdidos</span><b id="streamDropped">0</b></div>
+      <div><span>Latência</span><b id="streamLatency">—</b></div>
+      <div><span>Áudio</span><b id="streamAudio">—</b></div>
+      <div><span>Gravação</span><b id="streamRecorder">—</b></div>
+      <div><span>Backup</span><b id="streamBackupState">—</b></div>
+      <div><span>CPU</span><b id="streamCpu">—</b></div>
+    </div>
+    <p class="readout" id="streamIssues">Sem falhas ativas.</p>
+  </section>
+
+  <section class="panel" id="panel-ptz" data-panel="ptz" role="tabpanel" aria-label="Estação PTZ" hidden>
+    <div class="panel-head"><h2>PTZ</h2><span class="panel-note">Comandos de pan/tilt/zoom/foco, presets, tally e avaliação de enquadramento.</span></div>
+    <div class="row">
+      <label for="ptzSource">Câmera<select id="ptzSource"></select></label>
+      <span class="chip" id="ptzTally">Tally: —</span>
+    </div>
+    <div class="ptz-grid">
+      <label>Pan<input id="ptzPan" type="range" min="-100" max="100" value="0"><output id="ptzPanVal">0</output></label>
+      <label>Tilt<input id="ptzTilt" type="range" min="-100" max="100" value="0"><output id="ptzTiltVal">0</output></label>
+      <label>Zoom<input id="ptzZoom" type="range" min="1" max="8" step="0.1" value="1"><output id="ptzZoomVal">1.0x</output></label>
+      <label>Foco<input id="ptzFocus" type="range" min="0" max="100" value="50"><output id="ptzFocusVal">50</output></label>
+    </div>
+    <div class="row">
+      <label>Preset<select id="ptzPresetSlot"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+      <button class="btn" id="ptzPresetSave" type="button">Salvar preset</button>
+      <button class="btn" id="ptzPresetRecall" type="button">Chamar preset</button>
+      <button class="btn go" id="ptzCommand" type="button">Enviar comando</button>
+      <button class="btn" id="ptzAudit" type="button">Avaliar enquadramento</button>
+    </div>
+    <p class="readout" id="ptzFrameScore">Enquadramento: —</p>
+    <p class="hint" id="ptzHints">Alvo do nível aparece aqui.</p>
+  </section>
+
+  <section class="panel" id="panel-diretor" data-panel="diretor" role="tabpanel" aria-label="Estação Diretor" hidden>
+    <div class="panel-head"><h2>Diretor</h2><span class="panel-note">Comandos do rundown, coordenação entre estações, falhas e continuidade.</span></div>
+    <div class="row">
+      <button class="btn go" id="directorNext" type="button">Chamar próximo comando</button>
+      <span class="chip amb" id="directorCue">Sem comando chamado</span>
+    </div>
+    <ol class="commands" id="directorCommands"></ol>
+    <div class="row" id="directorFaults" aria-label="Injetar falhas de direção"></div>
+    <div class="row">
+      <span class="chip" id="continuityScore">Continuidade: 100%</span>
+      <span class="chip" id="directorHits">0 acertos · 0 erros</span>
+      <button class="btn" id="sessionResultBtn" type="button">Avaliar sessão</button>
+    </div>
+    <p class="readout" id="sessionResult">Resultado: —</p>
+  </section>
+</main>
+
+<aside class="events" aria-label="Log de eventos da sessão">
+  <div class="lab">Eventos da sessão <span id="eventCount">0</span></div>
+  <ol id="eventLog" aria-live="polite"><li class="empty">Carregue uma sessão.</li></ol>
+</aside>
+
+<footer class="foot">
+  Contrato compartilhado: sessão, fontes da bancada, relógio, eventos, comandos e tally são os mesmos nas sete estações.
+  Nada aqui altera a montagem, as estrelas, o XP ou a carreira. Áudio efetivo só existe quando o Web Audio é ativado.
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="estacoes.js"></script>
+</body>
+</html>

@@ -1,8 +1,11 @@
 # Segurança, threat model e privacidade (arquitetura online)
 
-> **Escopo:** este é o modelo de segurança **proposto** para o online. Nenhum projeto Supabase,
-> policy, Edge Function ou cliente online existe no repositório nesta data. Não há resultado de
-> teste real. As tabelas e funções citadas são desenho, não implementação.
+> **Escopo:** o modelo de segurança abaixo combina o que **já existe no repositório**
+> (migrations 0001–0005, RLS, grants, view pública, Edge Functions, serviços e testes
+> estáticos/SQL local) com o que ainda depende de **projeto Supabase hospedado**.
+> As tabelas e funções abaixo são reais; a execução em produção não foi feita e não
+> há evidência de OTP público, SMTP, sincronização entre dispositivos ou ranking com
+> dados reais. Partes marcadas como *proposto* continuam sendo desenho.
 >
 > Este documento não substitui revisão de segurança independente nem parecer jurídico.
 
@@ -198,9 +201,80 @@ Mitigação:
 Teste: 20 envios seguidos para o mesmo e-mail e para e-mails distintos; deve haver bloqueio/
 cooldown, sem custo descontrolado; código errado não autentica.
 
+## 4A. Estado implementado (2026-12-05)
+
+### 4A.1 Chaves e quem pode vê-las
+
+| Chave | Onde fica | Pode aparecer no navegador? |
+|---|---|---|
+| `anon` / `sb_publishable_...` | `supabase-config.js` gerado, meta tags, `localStorage` de QA | **Sim**, por design; poderes limitados pela RLS |
+| `service_role` / `sb_secret_*` | somente secrets das Edge Functions (`SUPABASE_SERVICE_ROLE_KEY`) | **Nunca** |
+| `sbp_*` (personal access token) | somente CLI/painel do operador | **Nunca** |
+| SMTP, JWT secret, connection string | painel/secret manager; `.env.local` local e ignorado | **Nunca** |
+
+`tools/online/configure-supabase.mjs` recusa `service_role`, `sb_secret_*` e `sbp_*`
+antes de gravar; `tests/supabase-boot.test.mjs` cobre a recusa. O arquivo
+versionado `supabase-config.js` fica com `null`. Rotação: chave pública → trocar
+no painel e regerar config; secret administrativa → rotacionar, atualizar secrets
+das functions, invalidar sessões e auditar logs.
+
+### 4A.2 RLS implantada
+
+`0002_rls.sql` habilita RLS em todas as tabelas públicas. Leitura do próprio
+`user_id` em `profiles`, `career_progress`, `phase_progress`, `mode_progress`,
+`player_achievements`, `game_runs`, `bench_saves`, `saved_designs` e `reports`.
+`career_progress`, `phase_progress`, `game_runs`, `leaderboard_entries` e
+`player_achievements` não têm policy de escrita para `authenticated`; grants são
+explícitos e mínimos. `leaderboard_entries` não é legível pelo cliente: apenas a
+view `public.leaderboard` (sem e-mail, `user_id` ou tokens) recebe `select` para
+`anon` e `authenticated`.
+
+`supabase/tests/rls.sql` e `supabase/tests/security.sql` exercitam duas personas
+(A e B) e anônimo: isolamento de leitura, tentativa de escrita cruzada, tentativa
+de `INSERT` direto em `leaderboard_entries`, grants e `search_path` de
+`apply_verified_run`.
+
+### 4A.3 Funções privilegiadas e `search_path`
+
+`handle_new_user`, `add_class_owner_membership`, `is_class_owner`,
+`is_class_member`, `set_updated_at` e as validações JSONB são internas: uso de
+`security definer` apenas onde necessário, `set search_path = ''` e objetos
+qualificados. `revoke ... from public, anon, authenticated` é explícito.
+
+`apply_verified_run` (0004, substituída pela 0005) é `security definer`,
+executável somente por `service_role`, com `set search_path = ''` na versão 0005,
+lock por `run_id` e por `user_id` e idempotência por `rewards_applied_at`.
+
+### 4A.4 Anti-cheat de bancada e versão
+
+Além de reconstruir o grafo com o motor oficial, `submit-run` rejeita equipamento
+fixo fora do `venue` da fase (`unexpected_venue_equipment`) e exige que
+`game_versions.catalog_hash`/`phases_hash` batam com o bundle
+(`version_mismatch`). Linhas legadas com hash nulo são aceitas; a ferramenta
+`tools/online/register-game-version.mjs` registra hashes concretos sem tocar em
+credenciais. Detalhes em [rewards.md](rewards.md).
+
+### 4A.5 Retenção, exportação e exclusão
+
+**Requisito, não implantação.** Nenhuma Edge Function de exportação/exclusão
+existe ainda. Antes do lançamento público:
+
+- exportar somente dados do próprio `auth.uid()`, com link de curta duração e sem
+  expor tokens; formato legível (perfil, carreira, fases, bancadas, partidas);
+- excluir mediante confirmação explícita, removendo dados pessoais e resultados;
+  manter apenas agregado anônimo se houver base legal documentada;
+- registrar o que permanece em backups e por quanto tempo (janela de expiração);
+- publicar aviso de privacidade com controlador/contato reais (sem placeholder);
+- definir retenção de conta inativa e regra para menores antes de abrir turmas.
+
+Abaixo, as seções 5 em diante descrevem o modelo original; onde dizem "proposta",
+trate como requisito a validar, não como evidência de execução.
+
 ## 5. Autorização e RLS (modelo proposto)
 
-Nomes de tabelas são **proposta**, não migração existente.
+Nomes de tabelas abaixo são genéricos; a implementação real usa os nomes de
+`supabase/migrations/0001_initial.sql` (por exemplo `submissions` = `game_runs`,
+`ranking_public` = view `leaderboard`).
 
 | Tabela/visão (proposta) | `anon` | Dono autenticado | Outro autenticado | `service_role` |
 |---|---|---|---|---|
@@ -393,8 +467,26 @@ Princípios:
 - [ ] plano de resposta a incidente e contatos definidos;
 - [ ] evidências de QA anexadas e revisadas por outra pessoa.
 
-## 14. O que não foi testado
+## 14. O que foi e o que não foi testado
 
-Nenhum item acima foi executado contra um projeto real. Não há evidência de RLS, OTP, SMTP,
-validação, rate limit, CSP, XSS, replay, payload ou exclusão de conta. Até que o
-[qa-plan.md](qa-plan.md) seja executado, estas são **requisitos de projeto**, não garantias.
+**Testado sem projeto hospedado:** migrações e grants por inspeção e testes
+estáticos; bundle do motor com todas as fases de referência; `submit-run` com
+dublê Node e motor real; guards de venue/versão; idempotência e serialização da
+RPC por SQL local (`rewards.sql`, `security.sql`); ausência de segredos em fontes
+versionadas. `tests/supabase-security.test.mjs` cobre esses contratos sem rede.
+
+**Não testado contra projeto real:** RLS com sessões JWT reais, OTP/SMTP, CORS,
+CSP em produção, rate limit, XSS em navegador, replay HTTP, payload excessivo,
+concorrência entre duas sessões e exportação/exclusão. Não há evidência de
+logins públicos nem de ranking com dados reais. Até que o [qa-plan.md](qa-plan.md)
+seja executado e revisado por outra pessoa, esses itens são **requisitos**, não
+garantias.
+
+### 14.1 Auditoria de segredos no histórico Git
+
+Em 2026-12-05, `git log --all -S 'service_role'` e `-S 'sb_secret'` retornaram
+apenas commits de documentação/configuração (`785610d`, `195ff6f`, `eda57bc`),
+todos com menção a nomes de variáveis ou recusa de chaves administrativas —
+nenhum valor real. `git grep -E 'eyJ[A-Za-z0-9_-]{20,}|sb_secret_[A-Za-z0-9]{20,}'`
+em fontes versionadas não encontrou chaves. Projeto hospedado, se criado, exige
+nova auditoria antes de cada publicação.

@@ -93,7 +93,7 @@ export const ACADEMY = [
     goal: 'Leve a câmera até o corte por SDI, usando o conversor HDMI → SDI.',
     minutes: 3,
     steps: ['Câmera HDMI → entrada HDMI do conversor.', 'Conversor SDI → entrada SDI do corte.'],
-    hint: 'HDMI não corre longe. Converta para SDI antes de mandar o sinal para a régie; o corte já está ligado à internet.',
+    hint: 'HDMI não corre longe. Converta para SDI antes de mandar o sinal para a house mix; o corte já está ligado à internet.',
     devices: [
       at('tomada#1', 'local-tomada', 0, 0),
       at('cam#1', 'cam-pov', 1, 0),

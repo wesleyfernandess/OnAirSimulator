@@ -24,7 +24,7 @@ Estados usados: **Pendente** (não implementado), **Parcial** (parte real, falta
 ## Critérios por issue
 
 ### #2 — visual da bancada
-- Zonas Palco → Régie → Saída, com exceções para retorno/comunicação.
+- Zonas Palco → House mix → Saída, com exceções para retorno/comunicação.
 - Cards compactos com portas nas bordas e estado ativo.
 - Cabos ortogonais, filtros por família e legibilidade em 390 px.
 - Aceite: F1, carreira inicial, desktop/mobile, screenshots e testes.

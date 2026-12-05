@@ -20,7 +20,7 @@ export const CAMPAIGN7 = [
     rundown: [
       ['18:00', 'Abertura', 'Vinheta e manchetes com a PTZ enquadrando a âncora; o programa já sai pelo encoder.'],
       ['18:08', 'Bloco local', 'O operador de PTZ reposiciona a câmera por presets enquanto o operador de corte chama o plano na mesa.'],
-      ['18:30', 'Entrevista remota', 'A PTZ vira para o convidado; o decoder NDI entrega a imagem à régie sem cabo HDMI longo.'],
+      ['18:30', 'Entrevista remota', 'A PTZ vira para o convidado; o decoder NDI entrega a imagem à house mix sem cabo HDMI longo.'],
       ['18:50', 'Últimas notícias', 'A central de tally acende na câmera; o link principal cai e a transmissão segue pelo modem de reserva.'],
       ['19:00', 'Encerramento', 'Créditos finais e saída do ar; a equipe confere a luz de tally e o estado dos dois links de internet.']
     ],
@@ -37,7 +37,7 @@ export const CAMPAIGN7 = [
     requirements: [
       { id: 'ptz', label: 'Câmera PTZ no ar', check: { type: 'reach', role: 'camera-ptz', min: 1 }, hint: 'A PTZ precisa estar ativa (AC ou PoE) e com o vídeo chegando à internet.' },
       { id: 'ndi', label: 'Vídeo da PTZ chega por NDI', check: { type: 'via', role: 'camera-ptz', cable: 'ndi', min: 1 }, hint: 'Ligue a saída NDI da câmera ao decoder NDI → HDMI. O cabo de controle não carrega imagem.' },
-      { id: 'decoder', label: 'Decoder NDI → HDMI na régie', check: { type: 'count', role: 'decoder', min: 1 }, hint: 'O fluxo NDI precisa virar HDMI antes de entrar no conversor para a mesa SDI.' },
+      { id: 'decoder', label: 'Decoder NDI → HDMI na house mix', check: { type: 'count', role: 'decoder', min: 1 }, hint: 'O fluxo NDI precisa virar HDMI antes de entrar no conversor para a mesa SDI.' },
       { id: 'mixer', label: 'Corte na mesa SDI', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'A mesa junta o vídeo da PTZ, o áudio e manda o programa ao encoder.' },
       { id: 'encoder', label: 'Programa indo pelo encoder separado', check: { type: 'through', role: 'mixer', via: 'encoder', min: 1 }, hint: 'O encoder SDI recebe a saída da mesa e é o único caminho da mesa até a internet.' },
       { id: 'mv', label: 'Monitor no corte', check: { type: 'monitor' }, hint: 'Ligue um monitor SDI numa saída da mesa de corte para acompanhar o programa.' },

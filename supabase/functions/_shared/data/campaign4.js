@@ -127,8 +127,8 @@ export const CAMPAIGN4 = [
       'O computador de corte tem duas saídas HDMI: uma passa por um distribuidor e alimenta o encoder e o painel de LED; a outra vai direto no monitor multiview.',
       'O áudio tem dois headsets dos casters, um shotgun para a narração de arena e um microfone ambiente para a plateia. A mesa digital manda a mixagem por USB.',
       'O retorno dos casters é in-ear: a segunda saída XLR da mesa alimenta o transmissor de 2 canais, e cada receptor de cinto usa uma pilha.',
-      'A comunicação da equipe não entra no programa: intercom para a régie e tally para acender a câmera que está no ar.',
-      'A arena libera 3 tomadas na régie e 4 no palco, além da internet. São 18 equipamentos na energia: quatro réguas e as tomadas diretas dão conta.',
+      'A comunicação da equipe não entra no programa: intercom para a house mix e tally para acender a câmera que está no ar.',
+      'A arena libera 3 tomadas na house mix e 4 no palco, além da internet. São 18 equipamentos na energia: quatro réguas e as tomadas diretas dão conta.',
       'A liga reservou $ 12.500 para a final. Equipamentos, cabos e equipe precisam caber na verba.'
     ],
     requirements: [
@@ -142,19 +142,19 @@ export const CAMPAIGN4 = [
       { id: 'casters', label: '2 headsets dos casters no ar', check: { type: 'reach', role: 'mic-headset', min: 2 }, hint: 'Cada caster usa um headset, cada um num canal da mesa.' },
       { id: 'amb', label: 'Plateia no ar', check: { type: 'reach', role: 'mic-ambient', min: 1 }, hint: 'O microfone ambiente pega a reação da arena e entra na mesa.' },
       { id: 'returns', label: 'Retorno nos 2 in-ears', check: { type: 'fed', role: 'headphone', min: 2 }, hint: 'A mesa manda a segunda saída XLR para o transmissor in-ear de 2 canais; cada receptor de cinto precisa de pilha.' },
-      { id: 'comm', label: 'Intercom da equipe', check: { type: 'count', role: 'intercom', min: 1 }, hint: 'A central de intercom fala com a régie sem passar pelo programa.' },
+      { id: 'comm', label: 'Intercom da equipe', check: { type: 'count', role: 'intercom', min: 1 }, hint: 'A central de intercom fala com a house mix sem passar pelo programa.' },
       { id: 'tally', label: 'Tally das câmeras', check: { type: 'count', role: 'tally', min: 1 }, hint: 'A central de tally acende a luz da câmera que está no ar.' },
       { id: 'mixer', label: 'Corte no computador', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'O computador de corte recebe game feeds e câmeras e entrega o programa ao encoder.' },
       { id: 'encoder', label: 'Programa indo pelo encoder separado', check: { type: 'through', role: 'mixer', via: 'encoder', min: 1 }, hint: 'O computador manda o programa em HDMI para o encoder; só o encoder vai para a internet.' },
       { id: 'mv', label: 'Multiview para o operador', check: { type: 'monitor' }, hint: 'Ligue o monitor multiview na segunda saída HDMI do computador de corte.' },
-      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Régie e palco somam 18 equipamentos na energia: use quatro réguas e as tomadas diretas.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'House mix e palco somam 18 equipamentos na energia: use quatro réguas e as tomadas diretas.' },
       { id: 'tripe', label: 'Um apoio por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Broadcast, PTZ e POV: três câmeras, três tripés.' },
       { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém alterna game feed, câmeras e replay durante as séries.' },
       { id: 'replay-op', label: 'Operador de replay contratado', check: { type: 'count', role: 'operator-replay', min: 1 }, hint: 'O replay precisa de alguém escolhendo e executando o lance.' },
       { id: 'gc-op', label: 'Operador de GC contratado', check: { type: 'count', role: 'operator-gc', min: 1 }, hint: 'Placar e nome dos jogadores mudam ao vivo.' },
       { id: 'audio', label: 'Técnico de áudio contratado', check: { type: 'count', role: 'audio-tech', min: 1 }, hint: 'Quatro microfones, in-ear e mesa digital: o áudio precisa de alguém dedicado.' },
       { id: 'video', label: 'Técnico de vídeo contratado', check: { type: 'count', role: 'video-tech', min: 1 }, hint: 'Placas, SDI, LED e tally: alguém confere a infraestrutura de vídeo.' },
-      { id: 'coord', label: 'Coordenador técnico contratado', check: { type: 'count', role: 'coordinator', min: 1 }, hint: 'Arena, palco e régie em pontos diferentes pedem alguém comandando a equipe.' },
+      { id: 'coord', label: 'Coordenador técnico contratado', check: { type: 'count', role: 'coordinator', min: 1 }, hint: 'Arena, palco e house mix em pontos diferentes pedem alguém comandando a equipe.' },
       { id: 'budget', label: 'Custo dentro da verba', check: { type: 'budget' }, hint: 'As placas de captura substituem switchers caros; o dinheiro vai para replay, LED, áudio e equipe.' }
     ]
   },
@@ -183,7 +183,7 @@ export const CAMPAIGN4 = [
       'A mesa digital tem seis saídas: a primeira vai para o corte, a segunda para o distribuidor que alimenta as duas caixas ativas do PA e o gravador.',
       'As caixas ativas de 12" têm saída de link: a segunda caixa recebe o áudio da primeira, sem precisar de outro distribuidor.',
       'O telão mostra o programa pelo projetor; o monitor do operador é SDI e recebe a saída SDI do switcher híbrido.',
-      'O auditório libera 3 tomadas na régie e 4 no palco. São 16 equipamentos na energia: três réguas e as tomadas diretas dão conta.',
+      'O auditório libera 3 tomadas na house mix e 4 no palco. São 16 equipamentos na energia: três réguas e as tomadas diretas dão conta.',
       'A federação paga $ 8.500 pela plenária. Equipamentos, cabos e equipe precisam caber na verba.'
     ],
     requirements: [
@@ -199,7 +199,7 @@ export const CAMPAIGN4 = [
       { id: 'mixer', label: 'Corte no switcher híbrido', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'O switcher híbrido recebe SDI da câmera do fundo e HDMI da PTZ, do decoder e do notebook.' },
       { id: 'encoder', label: 'Programa indo pelo encoder separado', check: { type: 'through', role: 'mixer', via: 'encoder', min: 1 }, hint: 'O switcher manda o programa em HDMI para o encoder; só o encoder vai para a internet.' },
       { id: 'mv', label: 'Monitor do operador', check: { type: 'monitor' }, hint: 'Ligue o monitor SDI numa saída SDI do switcher.' },
-      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Régie e palco somam 16 equipamentos: três réguas, duas no palco e uma na régie.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'House mix e palco somam 16 equipamentos: três réguas, duas no palco e uma na house mix.' },
       { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Duas câmeras, dois tripés.' },
       { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém alterna palco, plateia e palestrante remoto durante a plenária.' },
       { id: 'audio', label: 'Técnico de áudio contratado', check: { type: 'count', role: 'audio-tech', min: 1 }, hint: 'Stagebox, PA, retorno e gravação: o áudio híbrido precisa de alguém dedicado.' },
@@ -227,7 +227,7 @@ export const CAMPAIGN4 = [
       ['18:00', 'Saída do ar', 'Cumprimentos, cartela final e desligamento do gerador.']
     ],
     notes: [
-      'O sítio não tem tomada nem rede. O gerador de 8 tomadas é a única fonte de energia; duas réguas de 8 multiplicam os pontos para a régie e o altar.',
+      'O sítio não tem tomada nem rede. O gerador de 8 tomadas é a única fonte de energia; duas réguas de 8 multiplicam os pontos para a house mix e o altar.',
       'Não existe internet cabeada do local: o modem de bonding recebe o encoder em RJ45 e é o único caminho para o ar.',
       'A câmera cinema fica no altar e trabalha em SDI. A mirrorless da lateral também sai em SDI; as duas chegam ao switcher híbrido por cabo longo.',
       'Os noivos e o celebrante usam três lapelas com fio. O shotgun pega os votos e o microfone ambiente capta os aplausos dos convidados.',
@@ -238,7 +238,7 @@ export const CAMPAIGN4 = [
     requirements: [
       { id: 'cams', label: '3 câmeras chegando no ar', check: { type: 'reach', role: 'camera', min: 3 }, hint: 'Cinema no altar, mirrorless na lateral e POV no corredor: três fontes no switcher.' },
       { id: 'cinema', label: 'Câmera cinema no altar', check: { type: 'reach', role: 'camera-cinema', min: 1 }, hint: 'A câmera cinematográfica tem duas saídas SDI e fundo desfocado para a cerimônia. Não esqueça a lente.' },
-      { id: 'sdi', label: '2 câmeras chegando por SDI', check: { type: 'via', role: 'camera', cable: 'sdi', min: 2 }, hint: 'Cinema e mirrorless estão longe da régie: leve SDI das duas até o switcher híbrido.' },
+      { id: 'sdi', label: '2 câmeras chegando por SDI', check: { type: 'via', role: 'camera', cable: 'sdi', min: 2 }, hint: 'Cinema e mirrorless estão longe da house mix: leve SDI das duas até o switcher híbrido.' },
       { id: 'mics', label: '5 microfones no ar', check: { type: 'reach', role: 'mic', min: 5 }, hint: 'Três lapelas, um shotgun e o ambiente: cinco canais chegando na transmissão.' },
       { id: 'lapel', label: '3 lapelas no altar', check: { type: 'reach', role: 'mic-lapel', min: 3 }, hint: 'Noivos e celebrante, cada um com a sua lapela num canal da mesa.' },
       { id: 'shotgun', label: 'Votos pelo shotgun', check: { type: 'reach', role: 'mic-shotgun', min: 1 }, hint: 'O shotgun direcional pega os votos sem o vento e a conversa da plateia.' },
@@ -282,7 +282,7 @@ export const CAMPAIGN4 = [
       'O servidor de playback e o GC são fontes HDMI: cada um passa por um conversor HDMI→SDI antes de entrar na mesa.',
       'O áudio tem quatro canais: lapela do comediante, microfone sem fio do apresentador, shotgun para o palco e ambiente para a plateia. O microfone sem fio precisa de pilha e do receptor.',
       'A segunda saída da mesa alimenta o distribuidor de áudio: uma cópia vai para as duas caixas ativas do PA e outra para o gravador de áudio.',
-      'O clube libera 3 tomadas na régie e 4 no palco, além da internet e do telão fixo. São 19 equipamentos na energia: quatro réguas dão conta.',
+      'O clube libera 3 tomadas na house mix e 4 no palco, além da internet e do telão fixo. São 19 equipamentos na energia: quatro réguas dão conta.',
       'O clube reservou $ 8.800 pela noite. Equipamentos, cabos e equipe precisam caber na verba.'
     ],
     requirements: [
@@ -300,7 +300,7 @@ export const CAMPAIGN4 = [
       { id: 'mixer', label: 'Corte na mesa SDI', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'A mesa SDI junta as três câmeras, o playback, o GC e o áudio da mesa de som.' },
       { id: 'encoder', label: 'Programa indo pelo encoder', check: { type: 'through', role: 'mixer', via: 'encoder', min: 1 }, hint: 'O programa passa pelo conversor e pela matriz até o encoder HDMI; só o encoder vai para a internet.' },
       { id: 'mv', label: 'Monitor do operador', check: { type: 'monitor' }, hint: 'Ligue o monitor SDI na segunda saída SDI da mesa.' },
-      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Régie e palco somam 19 equipamentos: quatro réguas e as tomadas diretas dão conta.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'House mix e palco somam 19 equipamentos: quatro réguas e as tomadas diretas dão conta.' },
       { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'Três câmeras, três tripés.' },
       { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém alterna palco, plateia e close durante cada número.' },
       { id: 'camera-op', label: 'Cinegrafista contratado', check: { type: 'count', role: 'camera-operator', min: 1 }, hint: 'A câmera do close precisa de alguém acompanhando o comediante.' },

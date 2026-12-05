@@ -111,7 +111,7 @@ export const CAMPAIGN2 = [
       'O telão roda o vídeo institucional dos expositores. Ele recebe a saída HDMI do servidor de playback, não o programa do corte.',
       'A plateia precisa ouvir o palco: uma caixa ativa e um subwoofer dão o corpo do som. A mesa tem uma saída master; distribua o áudio para o corte e para as duas caixas.',
       'A câmera POV fica no palco, junto do produto; a PTZ cobre a plateia e a mesa. As duas vão de HDMI, porque o pavilhão é pequeno.',
-      'O pavilhão libera 3 tomadas perto da régie e 4 no palco, além do ponto de internet cabeada. Cada equipamento pega energia do lado mais próximo.',
+      'O pavilhão libera 3 tomadas perto da house mix e 4 no palco, além do ponto de internet cabeada. Cada equipamento pega energia do lado mais próximo.',
       'A feira paga $ 4.600 pela produção. Equipamentos, cabos e equipe precisam caber na verba.'
     ],
     requirements: [
@@ -125,7 +125,7 @@ export const CAMPAIGN2 = [
       { id: 'telao', label: 'Vídeo institucional no telão', check: { type: 'shows', role: 'screen', source: 'playback', min: 1 }, hint: 'O telão mostra o vídeo do servidor de playback, não o programa do corte. Distribua a saída HDMI.' },
       { id: 'mixer', label: 'Corte no computador ou mesa', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'O corte junta as câmeras, o playback e o áudio e manda o programa para a internet.' },
       { id: 'mv', label: 'Multiview para o operador', check: { type: 'monitor' }, hint: 'Ligue um monitor numa saída do corte para acompanhar o palco e a plateia.' },
-      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Régie: corte, playback, mesa, receptor, distribuidores, caixa, sub e monitor. Palco: 2 câmeras.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'House mix: corte, playback, mesa, receptor, distribuidores, caixa, sub e monitor. Palco: 2 câmeras.' },
       { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'A feira dura 4 horas: as duas câmeras ficam em tripé ou monopé.' },
       { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa cortar entre palco, plateia e playback durante a feira.' },
       { id: 'audio', label: 'Técnico de áudio contratado', check: { type: 'count', role: 'audio-tech', min: 1 }, hint: 'Dois sem fio, ambiente, PA, sub e distribuição: o áudio precisa de alguém dedicado.' },
@@ -155,7 +155,7 @@ export const CAMPAIGN2 = [
       'A mesa digital tem quatro saídas: a master vai para o distribuidor, que alimenta a live, o PA e o subwoofer; as auxiliares alimentam os dois monitores de palco e o gravador.',
       'Retorno não é PA: os monitores virados para os músicos servem para eles se ouvirem; a plateia ouve pela caixa ativa e pelo subwoofer.',
       'A gravação em áudio é separada da live. Se a transmissão cair, o áudio da noite continua salvo para conferência.',
-      'As duas câmeras ficam no palco e vão de HDMI até a régie. A casa libera 3 tomadas na régie e 4 no palco.',
+      'As duas câmeras ficam no palco e vão de HDMI até a house mix. A casa libera 3 tomadas na house mix e 4 no palco.',
       'A casa reservou $ 4.700 para a noite. Equipamentos, cabos e equipe precisam caber na verba.'
     ],
     requirements: [
@@ -169,7 +169,7 @@ export const CAMPAIGN2 = [
       { id: 'rec-audio', label: 'Gravação em áudio do show', check: { type: 'fed', role: 'audio-recorder', min: 1 }, hint: 'O gravador de áudio recebe uma saída auxiliar da mesa, fora do caminho da live.' },
       { id: 'mixer', label: 'Corte no computador ou mesa', check: { type: 'reach', role: 'mixer', min: 1 }, hint: 'O corte recebe as câmeras e o áudio da mesa e manda o programa para a internet.' },
       { id: 'mv', label: 'Multiview para o operador', check: { type: 'monitor' }, hint: 'Ligue um monitor numa saída do corte para acompanhar o palco.' },
-      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'Régie: corte, mesa, distribuidor, PA, sub, gravador e monitor. Palco: 2 câmeras e 2 monitores.' },
+      { id: 'power', label: 'Tudo ligado e funcionando', check: { type: 'allActive' }, hint: 'House mix: corte, mesa, distribuidor, PA, sub, gravador e monitor. Palco: 2 câmeras e 2 monitores.' },
       { id: 'tripe', label: 'Um tripé por câmera', check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: 'A noite é longa: nenhuma câmera fica na mão.' },
       { id: 'op', label: 'Operador de corte contratado', check: { type: 'count', role: 'operator', min: 1 }, hint: 'Alguém precisa cortar entre o palco e o violão durante o show.' },
       { id: 'audio', label: 'Técnico de áudio contratado', check: { type: 'count', role: 'audio-tech', min: 1 }, hint: 'Quatro microfones, PA, retorno e gravação: o áudio da noite precisa de alguém dedicado.' },

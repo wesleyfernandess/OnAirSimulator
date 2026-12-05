@@ -11,7 +11,7 @@ import { exerciseById, exerciseIndex, nextExercise, freshAcademyState, evaluateA
 import { SANDBOX, freshSandboxState, evaluateSandbox } from '../data/sandbox.js';
 import { SOS, SOS_MODE, sosById, sosIndex, nextSos, freshSosState, evaluateSos } from '../data/sos.js';
 import { icon, starIcon } from './icons.js';
-import { openEncyclopedia, closeEncyclopedia, encyclopediaOpen } from './encyclopedia.js';
+import { openEncyclopedia as openEncyclopediaBase, closeEncyclopedia, encyclopediaOpen } from './encyclopedia.js';
 import { openAuth } from './online.js';
 import { createAssemblyTimer, formatDuration } from './timer-ui.js';
 import { inventoryItems } from './shop.js';
@@ -19,7 +19,13 @@ import { toggleSelection, alignSelection, distributeSelection } from './selectio
 import { eventFinance, financeHtml } from './finance-ui.js';
 import { initLanguage } from './lang-ui.js';
 import { localizePhase, loadLanguage, detectLanguage } from '../i18n/index.js';
-import { openInspector } from './inspector.js';
+import { openInspector as openInspectorBase } from './inspector.js';
+// Formação P1: slides e quiz moram em módulos próprios; app só faz a ponte com a bancada.
+import { firstPendingStep, stepDone } from '../data/intro.js';
+import { SLIDES, slideKeyFor } from '../data/slides.js';
+import { stepQuizIds, careerQuizIds } from '../data/quiz.js';
+import { openSlides, closeSlides, slidesOpen } from './slides.js';
+import { openQuiz, closeQuiz, quizOpen } from './quiz-ui.js';
 import { openRecords } from './records.js';
 import { getSyncEngine } from '../services/sync.js';
 import { openAcademy, closeAcademy, academyOpen, recordAttempt, recordSuccess } from './academy.js';
@@ -40,6 +46,59 @@ const art = (e, size) => e.img
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = (n) => (n < 0 ? '-\u00a0' : '') + '$\u00a0' + Math.abs(n).toLocaleString('pt-BR');
+
+/* ---------- formação P1: slides acessíveis pelo briefing, inspetor e enciclopédia ---------- */
+// Os módulos donos dos modais não são editados: a ponte é feita por delegação no DOM.
+function slideButton(key, label = 'Ver slides de formação') {
+  if (!key) return '';
+  return `<button class="btn slidemenu" type="button" data-slides="${esc(key)}">${esc(label)}</button>`;
+}
+function openInspectorWithSlides(opts = {}) {
+  openInspectorBase(opts);
+  const sheet = $('oixSheet');
+  if (!sheet || sheet.querySelector('[data-slides]')) return;
+  const key = slideKeyFor(opts.type || opts.id, CATALOG);
+  if (!key) return;
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'btn slidemenu'; btn.dataset.slides = key;
+  btn.textContent = 'Ver slides de formação';
+  btn.style.marginRight = 'auto';
+  const foot = sheet.querySelector('.oix-foot');
+  if (foot) foot.prepend(btn); else sheet.append(btn);
+}
+function syncEncySlidesButton() {
+  const btn = document.querySelector('#encyclopedia .slidemenu[data-slides]');
+  if (!btn) return;
+  const sel = document.querySelector('#eList [data-pick][aria-current="true"]');
+  const key = sel ? slideKeyFor(sel.dataset.pick, CATALOG) : null;
+  btn.hidden = !key;
+  if (key) btn.dataset.slides = key;
+}
+function openEncyclopediaWithSlides() {
+  openEncyclopediaBase();
+  const controls = document.querySelector('#encyclopedia .ec-controls');
+  if (!controls || controls.querySelector('.slidemenu')) return;
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'btn slidemenu'; btn.dataset.slides = '';
+  btn.textContent = 'Slides de formação';
+  controls.appendChild(btn);
+  syncEncySlidesButton();
+}
+// Um único ponto de entrada para os botões de slides/quiz injetados em qualquer modal.
+document.addEventListener('click', (e) => {
+  const slide = e.target.closest?.('[data-slides]');
+  if (slide && slide.dataset.slides) { e.preventDefault(); openSlides({ key: slide.dataset.slides }); return; }
+  const quiz = e.target.closest?.('[data-quiz]');
+  if (!quiz) return;
+  e.preventDefault();
+  const kind = quiz.dataset.quiz;
+  if (kind === 'career') openQuiz({ ids: careerQuizIds(Object.keys(C.phases || {}).length), title: 'Revisão periódica', context: 'Carreira · a cada 3 fases' });
+  else openQuiz({ ids: stepQuizIds(F.id), title: `Quiz · ${F.title}`, context: freeModeActive() ? 'Modo Livre não pontua' : 'Etapa da formação', free: freeModeActive() });
+});
+// A enciclopédia troca a ficha sem reabrir o modal: acompanha a seleção para o botão de slides.
+document.addEventListener('click', (e) => { if (e.target.closest?.('#eList [data-pick]')) setTimeout(syncEncySlidesButton, 0); });
+const freeModeActive = () => !!(SB || A || SO);
+
 const SIM_URL = 'simulador-corte/index.html';
 const CAREER_KEY = 'onair-carreira-v1';
 const CUT_KEY = 'onair-corte-v1';
@@ -199,8 +258,41 @@ function loadBench() {
   P = phaseNow();
 }
 loadBench();
-// Inspector usa o estado vivo da bancada, sem duplicar uma fonte de verdade.
-if (typeof window !== 'undefined') window.OnAirBench = { get state() { return S; } };
+/* ---------- cronômetro: pausa por modal vs. pausa por aba oculta (#12) ---------- */
+// A pausa intencional (briefing/carreira/fases) NÃO conta como tempo escondido;
+// a pausa por aba oculta continua usando pause(true) e só é retomada com a aba visível.
+let pausedByModal = false;
+function pauseTimerForModal() {
+  if (!montagem || !montagemActive || !montagem.state.running) return;
+  pausedByModal = true;
+  montagem.pause(false);
+}
+function resumeTimerAfterModal() {
+  if (!pausedByModal) return;
+  pausedByModal = false;
+  if (!montagem || !montagemActive || document.hidden) return;
+  montagem.resume();
+}
+function syncTimerVisibility() {
+  if (!montagem || !montagemActive) return;
+  if (document.hidden) {
+    if (montagem.state.running) montagem.pause(true);
+  } else if (!pausedByModal && !montagem.state.running) {
+    montagem.resume();
+  }
+}
+
+// Inspector e QA usam o estado vivo da bancada, sem duplicar uma fonte de verdade.
+if (typeof window !== 'undefined') window.OnAirBench = {
+  get state() { return S; },
+  timer: {
+    elapsedMs: () => montagem?.elapsedMs || 0,
+    running: () => !!montagem?.state?.running,
+    pausedByModal: () => pausedByModal,
+    hiddenMs: () => montagem?.state?.hiddenMs || 0,
+    active: () => montagemActive
+  }
+};
 if (F.intro) D = DEFAULT_DIFFICULTY;
 else if (F.guided) D = recommendedDifficulty(F);
 P = phaseNow();
@@ -283,7 +375,7 @@ function enterSandbox() {
   pending = null; drag = null; wire = null; tempSvg.innerHTML = '';
   hideToast(); clearHint(); clearTest();
   document.documentElement.classList.add('sandbox');
-  $('sideLead').textContent = 'Modo livre: monte com o catálogo inteiro. O checklist é só um diagnóstico e nada aqui vale XP, dinheiro ou estrela.';
+  $('sideLead').textContent = 'Modo Livre não pontua: monte com o catálogo inteiro. O checklist é só diagnóstico; nada aqui vale XP, dinheiro, estrela ou carta.';
   $('bTest').querySelector('.full').textContent = 'Testar montagem';
   phaseHeader(); render(); stage.scrollTo(0, 0);
   save();
@@ -353,6 +445,11 @@ function careerBtn() {
 }
 const cardLabel = (n) => `${n} ${n === 1 ? 'carta' : 'cartas'} de ajuda`;
 const starRow = (n, size, cls = 'stars') => `<div class="${cls}" role="img" aria-label="${n} de 3 estrelas">${[1, 2, 3].map((i) => starIcon(i <= n, size)).join('')}</div>`;
+// Modo Livre (e os modos de treino) nunca podem tocar XP, dinheiro, cartas ou estrelas salvas.
+function applyCareerResult(...args) {
+  if (SB || A || SO) return null;
+  return applyResult(...args);
+}
 
 /* ---------- catálogo ---------- */
 function phaseHeader() {
@@ -367,7 +464,7 @@ function phaseHeader() {
     return;
   }
   if (SB) {
-    $('phase').innerHTML = `${esc(SANDBOX.title)} <b class="dchip">Livre</b>`;
+    $('phase').innerHTML = `${esc(SANDBOX.title)} <b class="dchip">Livre · não pontua</b>`;
     $('phaseNo').textContent = 'SB';
     if ($('bDiff')) $('bDiff').disabled = true;
     $('bFases').setAttribute('aria-label', `Fases (Sandbox aberto: ${SANDBOX.title})`);
@@ -397,7 +494,7 @@ $('bFases').querySelector('.ic').innerHTML = icon('phases', 22);
 phaseHeader();
 // Enciclopédia: consulta didática do mesmo catálogo, aberta pela lateral do catálogo.
 $('bEncy').querySelector('.ic').innerHTML = icon('book', 18);
-$('bEncy').onclick = openEncyclopedia;
+$('bEncy').onclick = openEncyclopediaWithSlides;
 // Academia: exercícios curtos na mesma bancada. Não mexe em verba, XP ou cartas da campanha.
 $('bAcademy').querySelector('.ic').innerHTML = icon('academy', 18);
 $('bAcademy').onclick = () => openAcademy({ currentId: A?.id || null, onStart: enterAcademy, onExit: A ? exitAcademy : null });
@@ -744,7 +841,7 @@ function organizeBoard() {
   }
   clearTest();
   render();
-  toast('Bancada organizada: palco à esquerda, régie no centro, saída à direita.');
+  toast('Bancada organizada: palco à esquerda, house mix no centro, saída à direita.');
 }
 $('bOrganize').onclick = organizeBoard;
 
@@ -802,12 +899,19 @@ function coachRoleOf(req) {
   return c.role || c.per || null;
 }
 let coachLast = null;
+// Explicação extra quando um encaixe é recusado; some na próxima ação correta.
+let coachFeedback = '';
+function coachHighlight(step, req) {
+  const model = step?.equipamento ? CATALOG[step.equipamento] : null;
+  if (model && !model.fixed && model.roles?.length) return model.roles[0];
+  return coachRoleOf(req);
+}
 function coachUI(ev) {
   const box = $('coach');
   if (!box) return;
   if ((!F.intro && !F.guided) || A || SB || SO) {
     box.hidden = true;
-    if (coachPick !== null) { coachPick = null; coachLast = null; renderCat(); }
+    if (coachPick !== null) { coachPick = null; coachLast = null; coachFeedback = ''; renderCat(); }
     return;
   }
   box.hidden = false;
@@ -817,16 +921,29 @@ function coachUI(ev) {
     box.classList.add('ok');
     $('coachTitle').textContent = 'Instrutor técnico · bancada pronta';
     $('coachMsg').textContent = 'Todos os passos estão verdes. Clique em Testar transmissão para concluir a etapa.';
-    $('coachProg').textContent = `${feitos}/${ev.reqs.length} passos`;
-    coachPick = null;
+    $('coachProg').textContent = `${F.steps?.length ? F.steps.length : ev.reqs.length}/${F.steps?.length || ev.reqs.length} passos`;
+    coachPick = null; coachFeedback = '';
     if (coachLast !== 'ok') { coachLast = 'ok'; renderCat(); }
     return;
   }
   box.classList.remove('ok');
-  $('coachTitle').textContent = `Instrutor técnico · passo ${feitos + 1} de ${ev.reqs.length}`;
-  $('coachMsg').textContent = `${falta.label}: ${falta.hint}`;
-  $('coachProg').textContent = `${feitos}/${ev.reqs.length} passos concluídos`;
-  const pick = coachRoleOf(falta);
+  // Briefing guiado real: o passo só avança quando evaluate() confirma a ação.
+  // O próprio motor (canConnect) já recusa cabos errados; o coach nunca liga nada sozinho.
+  const step = F.steps ? firstPendingStep(F, ev) : null;
+  const stepIndex = step ? F.steps.filter((s) => stepDone(s, ev)).length : 0;
+  const total = F.steps?.length || ev.reqs.length;
+  const req = step ? ev.reqs.find((r) => r.id === step.id) : falta;
+  if (step) {
+    $('coachTitle').textContent = `Instrutor técnico · passo ${stepIndex + 1} de ${total}`;
+    const porta = step.porta ? ` Porta: ${step.porta}.` : '';
+    $('coachMsg').textContent = `${step.action}${porta} ${coachFeedback || step.feedback}${coachFeedback ? ` ${step.feedback}` : ''}`;
+    $('coachProg').textContent = `${stepIndex}/${total} passos concluídos`;
+  } else {
+    $('coachTitle').textContent = `Instrutor técnico · passo ${feitos + 1} de ${total}`;
+    $('coachMsg').textContent = `${falta.label}: ${falta.hint}`;
+    $('coachProg').textContent = `${feitos}/${total} passos concluídos`;
+  }
+  const pick = step ? coachHighlight(step, req) : coachRoleOf(falta);
   if (pick !== coachLast || pick !== coachPick) {
     coachLast = pick; coachPick = pick;
     const ehProfissional = pick && teamAll.some((e) => (e.roles || []).includes(pick));
@@ -1175,8 +1292,14 @@ function tryConnect(a, b) {
     // Só conta como erro o encaixe errado de lógica (tipo ou direção). Porta ocupada ou clique no mesmo equipamento é só aviso.
     if (r.reason === 'type' || r.reason === 'dir') logMistake(a, b, r.msg);
     showConnectError(a, b, r);
+    // Erro não trava: o coach explica o passo e a bancada continua livre para corrigir.
+    if (F.steps && !A && !SB && !SO) {
+      const pending = firstPendingStep(F, lastEval || evaluate(CATALOG, S, P, { owned: ownedGear() }));
+      if (pending) { coachFeedback = pending.feedback; coachUI(lastEval || evaluate(CATALOG, S, P, { owned: ownedGear() })); }
+    }
     return;
   }
+  coachFeedback = '';
   S.cables.push(r.cable); hideConnectError(); clearTest(); render();
 }
 board.addEventListener('pointerdown', (e) => {
@@ -1245,7 +1368,7 @@ board.addEventListener('click', (e) => {
     const uid = info.dataset.inspect;
     const dev = S.devices.find((d) => d.uid === uid);
     if (!dev) return;
-    openInspector({ type: dev.type, uid });
+    openInspectorWithSlides({ type: dev.type, uid });
     return;
   }
   const x = e.target.closest('.x');
@@ -1379,16 +1502,19 @@ function toast(msg, action, fn, isErr, ms) {
 
 /* ---------- briefing ---------- */
 function openBrief() {
+  pauseTimerForModal();
   $('briefBody').innerHTML = `<p class="cl">${esc(F.client)}</p><h2 id="bT">${esc(F.title)}</h2>
   <p class="small">${F.intro ? 'Treinamento guiado · primeiro dia como assistente' : F.guided ? `Fase guiada · dificuldade <b>${esc(diffName(recommendedDifficulty(F)))}</b>` : `Dificuldade: <b>${esc(diffDef().name)}</b> — ${esc(diffDef().summary)}<br>Recomendada para esta fase: <b>${esc(diffName(recommendedDifficulty(F)))}</b>`}</p>
   ${P.budget != null ? `<div class="verba"><b>Verba disponível: ${esc(money(P.budget))}</b><span>O que sobrar é o lucro da sua produtora</span></div>` : ''}
   <p>${esc(F.summary)}</p>
-  ${F.coach ? `<div class="note"><b>Passo a passo do primeiro dia</b><ol>${F.coach.map((c) => `<li>${esc(c)}</li>`).join('')}</ol></div>` : ''}
+  ${F.steps ? `<div class="note"><b>Guia do instrutor</b><ol>${F.steps.map((s) => `<li>${esc(s.action)}${s.porta ? ` <small>${esc(s.porta)}</small>` : ''}</li>`).join('')}</ol><span>O instrutor só avança quando o motor confirma a ligação. Você faz cada cabo; nada é conectado automaticamente.</span></div>`
+    : F.coach ? `<div class="note"><b>Passo a passo do primeiro dia</b><ol>${F.coach.map((c) => `<li>${esc(c)}</li>`).join('')}</ol></div>` : ''}
+  ${F.slides?.length ? `<div class="slides-links"><b>Slides de formação</b>${F.slides.map((k) => slideButton(k, `Slides: ${SLIDES[k]?.name || k}`)).join('')}</div>` : ''}
   <ul class="run">${F.rundown.map(([t, a, b]) => `<li><time>${t}</time><div><b>${esc(a)}</b><span>${esc(b)}</span></div></li>`).join('')}</ul>
   <ul class="notes">${F.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
-  <div class="acts"><button class="btn go" id="bStart">${seen ? 'Voltar para a bancada' : 'Começar a montagem'}</button></div>`;
+  <div class="acts">${stepQuizIds(F.id) ? `<button class="btn" id="bStepQuiz" data-quiz="step">Quiz da etapa (${stepQuizIds(F.id).length} perguntas)</button>` : ''}<button class="btn go" id="bStart">${seen ? 'Voltar para a bancada' : 'Começar a montagem'}</button></div>`;
   showModal('brief'); $('brief').scrollTop = 0; $('bStart').focus({ preventScroll: true });
-  $('bStart').onclick = () => { seen = true; save(); $('brief').classList.remove('show'); };
+  $('bStart').onclick = () => { seen = true; save(); $('brief').classList.remove('show'); resumeTimerAfterModal(); };
 }
 $('bBrief').onclick = openBrief;
 $('bReset').onclick = () => {
@@ -1521,6 +1647,9 @@ function cardBlock() {
 }
 const reportBtn = `<button class="btn ghost" id="rReport" aria-haspopup="dialog">${icon('report', 20)}Reportar</button>`;
 function showResult(ev) {
+  // Defesa dupla: o fluxo do Modo Livre já termina em showSandboxResult, mas
+  // se alguém chamar showResult por engano, nada é gravado na carreira.
+  if (SB || A || SO) return;
   const b = bill(CATALOG, S, { owned: ownedGear() });
   const n = S.mistakes || 0, tol = tolerance();
   const st = stars(CATALOG, S, P, { refCost: REF?.total, mistakes: n, owned: ownedGear() });
@@ -1529,7 +1658,9 @@ function showResult(ev) {
     const prevCareer = C, roleBefore = roleFor(C, before);
     // Carreira usa a verba Normal: trocar de dificuldade muda o desafio, não o caixa.
     const careerProfit = st.onAir && F.budget != null ? F.budget - st.cost : st.profit;
-    const { career, gained } = applyResult(C, F.id, { stars: st.stars, onAir: st.onAir, profit: careerProfit });
+    const applied = applyCareerResult(C, F.id, { stars: st.stars, onAir: st.onAir, profit: careerProfit });
+    if (!applied) return;
+    const { career, gained } = applied;
     C = career; saveCareer(); careerBtn(); cardUI();
     const after = levelFor(C.xp).level;
     const roleAfter = roleFor(C, after);
@@ -1565,6 +1696,10 @@ function showResult(ev) {
     const timeLine = lastAssemblyMs
       ? `<p class="small muted">Tempo de montagem: <b>${formatDuration(lastAssemblyMs)}</b>${bestTime != null ? ` · melhor tempo da fase: <b>${formatDuration(bestTime)}</b>` : ''}. O tempo é recorde local; não altera estrelas.</p>`
       : '';
+    // Quiz curto ao fim de cada etapa A1–A8; revisão periódica na carreira a cada 3 fases.
+    const stepIds = F.intro ? stepQuizIds(F.id) : null;
+    const careerIds = !F.intro && !F.guided ? careerQuizIds(Object.keys(C.phases || {}).length) : null;
+    const quizActs = `${stepIds ? `<button class="btn" id="rQuiz" data-quiz="step">Quiz da etapa (${stepIds.length} perguntas)</button>` : ''}${careerIds ? `<button class="btn" id="rCareerQuiz" data-quiz="career">Revisão periódica (${careerIds.length} perguntas)</button>` : ''}`;
     $('resBody').innerHTML = `<p class="cl">${F.local ? 'Conferência da gravação' : F.intro ? 'Conferência da etapa' : 'Teste de transmissão'}</p><h2 id="rT" class="big">${tituloOk}</h2>
     ${D !== 'normal' ? `<p class="small muted">Carreira usa a verba Normal; a dificuldade muda o desafio, não o caixa.</p>` : ''}
     ${starRow(st.stars, 56)}
@@ -1579,7 +1714,7 @@ function showResult(ev) {
     ${cardWon}
     <div class="cmp"><div><span>Seu setup</span><b>${money(b.total)}</b><span>${b.items} itens</span></div>${REF ? `<div><span>Setup de referência</span><b>${money(REF.total)}</b><span>${REF.items} itens</span></div>` : ''}</div>
     ${F.budget != null ? financeHtml(eventFinance({ fee: F.budget, cost: st.cost })) : ''}
-    <div class="acts"><button class="btn" id="rClose">Continuar ajustando</button>${freed.length
+    <div class="acts"><button class="btn" id="rClose">Continuar ajustando</button>${quizActs}${freed.length
       ? '<button class="btn" id="rFases">Ver fases</button>' : '<button class="btn" id="rCareer">Ver carreira</button>'}${F.intro || F.local ? '' : `<a class="btn go" href="${OPERATION_URL}?phase=${encodeURIComponent(F.id)}" target="_blank" rel="noopener">Operar o que montou</a><a class="btn" href="${SIM_URL}" target="_blank" rel="noopener">Simulador de corte</a>`}${reportBtn}</div>`;
     if ($('rCareer')) $('rCareer').onclick = () => { $('result').classList.remove('show'); openCareer(); };
     if ($('rFases')) $('rFases').onclick = () => { $('result').classList.remove('show'); openFases(); };
@@ -1649,6 +1784,7 @@ function bindWipe(reopen) {
 
 /* ---------- carreira (modal) ---------- */
 function openCareer() {
+  pauseTimerForModal();
   const lv = level();
   const cards = ALL_PHASES.map((raw) => {
     const b = lf(raw);
@@ -1681,7 +1817,7 @@ function openCareer() {
     if (!document.activeElement || !$('career').contains(document.activeElement)) $('cClose').focus();
   }
 }
-function closeCareer() { confirmWipe = false; $('career').classList.remove('show'); $('bCareer').focus(); }
+function closeCareer() { confirmWipe = false; $('career').classList.remove('show'); resumeTimerAfterModal(); $('bCareer').focus(); }
 $('bCareer').onclick = openCareer;
 // Online opcional: sem Supabase configurado, abre o aviso de modo visitante.
 $('bOnline').querySelector('.ic').innerHTML = icon('globe', 18);
@@ -1710,6 +1846,7 @@ function soonCard(u) {
     <div class="lk">${icon('lock', 20)}${open ? 'Em breve' : `Libera no nível ${esc(u.minLevel)}`}</div></li>`;
 }
 function openFases() {
+  pauseTimerForModal();
   ['brief', 'result', 'career'].forEach((m) => $(m).classList.remove('show'));
   const chapters = CHAPTERS.map((ch) => {
     const list = ALL_PHASES.filter((b) => b.chapter === ch)
@@ -1730,7 +1867,7 @@ function openFases() {
   if ($('fOnline')) $('fOnline').onclick = () => { $('fases').classList.remove('show'); openAuth(); };
   if (!wasOpen) { $('fases').scrollTop = 0; $('fasesBody').querySelector('.fcard.cur [data-play], [data-play]')?.focus({ preventScroll: true }); }
 }
-function closeFases() { if (!chosen) return; confirmWipe = false; $('fases').classList.remove('show'); $('bFases').focus(); }
+function closeFases() { if (!chosen) return; confirmWipe = false; $('fases').classList.remove('show'); resumeTimerAfterModal(); $('bFases').focus(); }
 $('fasesBody').addEventListener('click', (e) => {
   const b = e.target.closest('[data-play]');
   if (!b) return;
@@ -1738,7 +1875,8 @@ $('fasesBody').addEventListener('click', (e) => {
   if (SO) exitSos({ quiet: true });
   if (A) exitAcademy({ quiet: true });
   if (SB) exitSandbox({ quiet: true });
-  if (chosen && b.dataset.play === F.id) { $('bFases').focus(); return; }
+  if (chosen && b.dataset.play === F.id) { resumeTimerAfterModal(); $('bFases').focus(); return; }
+  pausedByModal = false; // troca de fase zera montagemActive; não retomar a fase anterior
   loadPhase(b.dataset.play);
 });
 $('fases').addEventListener('click', (e) => { if (e.target === $('fases')) closeFases(); });
@@ -1854,6 +1992,8 @@ $('report').addEventListener('click', (e) => { if (e.target === $('report')) clo
 
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
+  if (slidesOpen()) { closeSlides(); return; }
+  if (quizOpen()) { closeQuiz(); return; }
   if (sandboxOpen()) { closeSandbox(); return; }
   if (sosOpen()) { closeSos(); return; }
   if (academyOpen()) { closeAcademy(); return; }
@@ -1861,7 +2001,8 @@ addEventListener('keydown', (e) => {
   if ($('report').classList.contains('show')) { closeReport(); return; }
   if ($('fases').classList.contains('show')) { closeFases(); return; }
   if ($('career').classList.contains('show')) closeCareer();
-  $('result').classList.remove('show'); if (seen) $('brief').classList.remove('show');
+  $('result').classList.remove('show');
+  if (seen && $('brief').classList.contains('show')) { $('brief').classList.remove('show'); resumeTimerAfterModal(); }
 });
 addEventListener('resize', redrawSoon);
 
@@ -1889,9 +2030,8 @@ montagem = createAssemblyTimer({ phaseId: F.id });
 montagem.mount($('boardBar'));
 montagem.startTicking();
 document.addEventListener('visibilitychange', () => {
-  if (!montagemActive || !montagem) return;
-  if (document.hidden) montagem.pause(true);
-  else montagem.resume();
+  // syncTimerVisibility respeita as duas causas: aba oculta e modal aberto.
+  syncTimerVisibility();
 });
 addEventListener('beforeunload', () => montagem?.save());
 

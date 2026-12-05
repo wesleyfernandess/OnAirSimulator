@@ -411,7 +411,7 @@ export function alternativeF11() {
 
 // Fase 12: leilão ao vivo num salão pequeno. Conceito próprio: 2 sem fio (leiloeiro + mesa de apoio),
 // ambiente para os lances da plateia, PA para o salão ouvir e GC com lote/lance.
-// Vídeo: 2 câmeras HDMI perto da régie -> placa de captura; GC entra por captura USB. Programa -> internet.
+// Vídeo: 2 câmeras HDMI perto da house mix -> placa de captura; GC entra por captura USB. Programa -> internet.
 // Áudio: receptor de 4 canais -> mesa -> USB do corte; a outra saída da mesa alimenta a caixa ativa do PA.
 // Energia: 8 equipamentos + 2 réguas nas 3 tomadas do salão.
 export function referenceF12() {
@@ -480,7 +480,7 @@ export function alternativeF12() {
 
 // Fase 13: casamento no jardim. Conceito próprio: lapela -> bodypack -> receptor de 4 canais,
 // mão do celebrante no mesmo receptor, ambiente para a plateia e gravador de áudio fora da live.
-// Vídeo: 2 câmeras HDMI perto da régie (uma mirrorless com lente) -> placa de captura; programa -> internet.
+// Vídeo: 2 câmeras HDMI perto da house mix (uma mirrorless com lente) -> placa de captura; programa -> internet.
 // Energia: 7 equipamentos + 2 réguas nas 3 tomadas do local.
 export function referenceF13() {
   const { devices, cables, add, link } = makeReference();
@@ -694,7 +694,7 @@ export function alternativeF15() {
 // palco por HDMI. O stagebox recolhe 3 microfones do palco + ambiente e sobe dois grupos de snake até a
 // mesa digital. A mesa entrega o programa ao corte (XLR 1), o auxiliar ao distribuidor (XLR 2), que
 // alimenta duas caixas de retorno e o transmissor in-ear, e uma terceira saída ao PA do auditório (XLR 3).
-// Energia: régie (switcher, monitor, mesa, distribuidor e PA) em 1 régua + 2 tomadas; palco (stagebox,
+// Energia: house mix (switcher, monitor, mesa, distribuidor e PA) em 1 régua + 2 tomadas; palco (stagebox,
 // 2 câmeras, 2 caixas de retorno e transmissor in-ear) em 1 régua + 3 tomadas.
 export function referenceF16() {
   const { devices, cables, add, link } = makeReference();
@@ -1760,7 +1760,7 @@ export function alternativeC6() {
 
 // C7: telejornal. Switcher híbrido (câmera broadcast em SDI + câmera fixa, playback e GC em HDMI),
 // teleprompter recebendo o corte, áudio da mesa e encoder separado. Energia: câmeras no palco,
-// 2 réguas + 1 tomada direta na régie.
+// 2 réguas + 1 tomada direta na house mix.
 export function referenceC7() {
   const { devices, cables, add, link } = makeReference();
   const tomada = add('local-tomada'), palco = add('local-tomada-palco'), net = add('local-internet');

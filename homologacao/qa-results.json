@@ -1,30 +1,114 @@
 {
-  "pass": 483,
+  "pass": 622,
   "fail": 0,
-  "note": "24 QAs: 36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 27 portal; 28 enciclopédia; 14 academia (21 exercícios); 12 sandbox; 14 SOS; 8 esportes; 14 online visitante; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte; 52 bancada/comandos de dobra; 47 operação; 12 cronômetro/idioma; 9 financeiro; 49 dia/loja; 6 ensaio com falhas.",
-  "portal": { "pass": 27, "fail": 0 },
-  "game": { "pass": 18, "fail": 0 },
-  "career": { "pass": 36, "fail": 0 },
-  "operator": { "pass": 18, "fail": 0 },
-  "catalog": { "pass": 22, "fail": 0 },
-  "campaign2": { "pass": 19, "fail": 0 },
-  "campaign3": { "pass": 18, "fail": 0 },
-  "encyclopedia": { "pass": 28, "fail": 0 },
-  "academy": { "pass": 14, "fail": 0 },
-  "sandbox": { "pass": 12, "fail": 0 },
-  "sos": { "pass": 14, "fail": 0 },
-  "sports": { "pass": 8, "fail": 0 },
-  "online": { "pass": 14, "fail": 0 },
-  "certifications": { "pass": 7, "fail": 0 },
-  "inspector": { "pass": 20, "fail": 0 },
-  "records": { "pass": 24, "fail": 0 },
-  "monitor": { "pass": 3, "fail": 0 },
-  "cut": { "pass": 6, "fail": 0 },
-  "board": { "pass": 52, "fail": 0 },
-  "operation": { "pass": 47, "fail": 0 },
-  "timerLang": { "pass": 12, "fail": 0 },
-  "finance": { "pass": 9, "fail": 0 },
-  "dayShop": { "pass": 49, "fail": 0 },
-  "rehearsal": { "pass": 6, "fail": 0 },
-  "date": "2026-12-06T02:30:00.000Z"
+  "note": "27 QAs: 36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 27 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte; 52 bancada; 47 operação; 12 cronômetro/idioma; 9 financeiro; 49 dia/loja; 6 ensaio; 49 formação; 49 estações; 41 gestão.",
+  "portal": {
+    "pass": 27,
+    "fail": 0
+  },
+  "game": {
+    "pass": 18,
+    "fail": 0
+  },
+  "career": {
+    "pass": 36,
+    "fail": 0
+  },
+  "operator": {
+    "pass": 18,
+    "fail": 0
+  },
+  "catalog": {
+    "pass": 22,
+    "fail": 0
+  },
+  "campaign2": {
+    "pass": 19,
+    "fail": 0
+  },
+  "campaign3": {
+    "pass": 18,
+    "fail": 0
+  },
+  "encyclopedia": {
+    "pass": 28,
+    "fail": 0
+  },
+  "academy": {
+    "pass": 14,
+    "fail": 0
+  },
+  "sandbox": {
+    "pass": 12,
+    "fail": 0
+  },
+  "sos": {
+    "pass": 14,
+    "fail": 0
+  },
+  "sports": {
+    "pass": 8,
+    "fail": 0
+  },
+  "online": {
+    "pass": 14,
+    "fail": 0
+  },
+  "certifications": {
+    "pass": 7,
+    "fail": 0
+  },
+  "inspector": {
+    "pass": 20,
+    "fail": 0
+  },
+  "records": {
+    "pass": 24,
+    "fail": 0
+  },
+  "monitor": {
+    "pass": 3,
+    "fail": 0
+  },
+  "cut": {
+    "pass": 6,
+    "fail": 0
+  },
+  "board": {
+    "pass": 52,
+    "fail": 0
+  },
+  "operation": {
+    "pass": 47,
+    "fail": 0
+  },
+  "timerLang": {
+    "pass": 12,
+    "fail": 0
+  },
+  "finance": {
+    "pass": 9,
+    "fail": 0
+  },
+  "dayShop": {
+    "pass": 49,
+    "fail": 0
+  },
+  "rehearsal": {
+    "pass": 6,
+    "fail": 0
+  },
+  "date": "2026-12-06T06:00:00.000Z",
+  "formacao": {
+    "pass": 49,
+    "fail": 0
+  },
+  "estacoes": {
+    "pass": 49,
+    "fail": 0
+  },
+  "gestao": {
+    "pass": 41,
+    "fail": 0
+  }
 }

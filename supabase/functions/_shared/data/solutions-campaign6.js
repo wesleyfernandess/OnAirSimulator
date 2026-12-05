@@ -13,7 +13,7 @@ function makeReference() {
 
 // C25: final de futsal. Switcher SDI de 16 entradas, quatro câmeras (POV por conversor), replay de
 // quatro canais, GC de dois canais, distribuidor SDI para encoder e gravador, áudio com dois sem fio,
-// ambiente, shotgun e retorno in-ear. Energia: 3 réguas na régie e as 4 tomadas do palco.
+// ambiente, shotgun e retorno in-ear. Energia: 3 réguas na house mix e as 4 tomadas do palco.
 export function referenceC25() {
   const { devices, cables, add, link } = makeReference();
   const tomada = add('local-tomada'), palco = add('local-tomada-palco'), net = add('local-internet');
