@@ -6,10 +6,12 @@ import { REFERENCES } from '../data/solutions.js';
 import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
 import { exerciseById, exerciseIndex, nextExercise, freshAcademyState, evaluateAcademy } from '../data/academy.js';
 import { SANDBOX, freshSandboxState, evaluateSandbox } from '../data/sandbox.js';
+import { SOS, SOS_MODE, sosById, sosIndex, nextSos, freshSosState, evaluateSos } from '../data/sos.js';
 import { icon, starIcon } from './icons.js';
 import { openEncyclopedia, closeEncyclopedia, encyclopediaOpen } from './encyclopedia.js';
 import { openAcademy, closeAcademy, academyOpen, recordAttempt, recordSuccess } from './academy.js';
 import { openSandbox, closeSandbox, sandboxOpen } from './sandbox.js';
+import { openSos, closeSos, sosOpen, recordSosAttempt, recordSosSuccess } from './sos.js';
 import { routeCables, roundedPath } from './route.js';
 
 // Ícone ilustrado quando existe; senão, o ícone de traço.
@@ -73,6 +75,11 @@ const academyBenchKey = (id) => `onair-academia-bancada-${id}`;
 let SB = false;
 const SANDBOX_KEY = 'onair-sandbox-bancada-v1';
 
+// Modo SOS: chamado de emergência com falha reproduzível. Bancada e progresso próprios; nunca toca a carreira.
+// O estado da bancada é sempre o mesmo ao abrir o chamado (dados fixos em src/data/sos.js) e não é salvo:
+// reabrir um chamado devolve a mesma falha, que é o que torna o desafio reproduzível.
+let SO = null;
+
 // Bancada nova: equipamentos fixos do local (briefing.venue) em grade a partir do canto superior esquerdo,
 // para caberem na área visível da bancada mesmo com 4 fixos: 2 colunas quando a bancada visível comporta
 // (24 + 230 + 210 + margem), senão 1 coluna (celular). A altura da linha considera o número de portas do card.
@@ -94,7 +101,7 @@ const freshPhase = () => {
   return { seq: venue.length, mistakes: 0, mistakeLog: [], cables: [], devices };
 };
 // A bancada da Academia vem do exercício (equipamentos e cabos iniciais), nunca do briefing.
-const fresh = () => (SB ? freshSandboxState(CATALOG) : A ? freshAcademyState(A) : freshPhase());
+const fresh = () => (SO ? freshSosState(SO) : SB ? freshSandboxState(CATALOG) : A ? freshAcademyState(A) : freshPhase());
 let S = fresh(), seen = false;
 function loadBench() {
   S = fresh(); seen = false;
@@ -113,6 +120,8 @@ P = phaseNow();
 // Bancada da campanha e bancada do exercício têm chaves separadas: praticar na Academia
 // nunca sobrescreve o save da fase, e a fase da carreira nunca vira treino.
 const save = () => {
+  // Plantão SOS não grava bancada: misturar a correção do chamado com o save da fase destruiria a campanha.
+  if (SO) return;
   try {
     if (A) localStorage.setItem(academyBenchKey(A.id), JSON.stringify({ state: S }));
     else if (SB) localStorage.setItem(SANDBOX_KEY, JSON.stringify({ state: S }));
@@ -125,6 +134,8 @@ const save = () => {
 function enterAcademy(id) {
   const ex = exerciseById(id);
   if (!ex) return;
+  if (SO) exitSos({ quiet: true });
+  if (SB) exitSandbox({ quiet: true });
   save(); // guarda a bancada atual (da fase, ou do exercício anterior)
   A = ex;
   seen = true;
@@ -176,6 +187,7 @@ function loadSandbox() {
 }
 function enterSandbox() {
   if (SB) return;
+  if (SO) exitSos({ quiet: true });
   save(); // guarda a bancada atual antes de trocar de modo
   if (A) exitAcademy({ quiet: true });
   SB = true;
@@ -202,6 +214,46 @@ function exitSandbox({ quiet = false } = {}) {
   phaseHeader(); render(); stage.scrollTo(0, 0);
   if (!quiet) toast(`${F.title} na bancada.`);
 }
+
+/* ---------- Plantão SOS (chamados de emergência) ---------- */
+// Cada chamado abre sempre do mesmo estado (freshSosState), com a falha plantada no lugar.
+// A bancada do plantão não é salva: sair e voltar devolve o problema original para diagnosticar de novo.
+function loadSos(challenge) {
+  S = freshSosState(challenge);
+  if (!Number.isFinite(S.mistakes)) S.mistakes = 0;
+  if (!Array.isArray(S.mistakeLog)) S.mistakeLog = [];
+  // Pseudo-fase só para a bancada: sem requisitos, verba, estrelas nem tolerância de carreira.
+  P = { id: challenge.id, title: challenge.title, requirements: [], budget: null, stars: { mistakes: 0, efficiency: 1 } };
+}
+function enterSos(id) {
+  const ch = sosById(id);
+  if (!ch) return;
+  if (SB) exitSandbox({ quiet: true });
+  if (A) exitAcademy({ quiet: true });
+  save(); // guarda a bancada da campanha antes de trocar de modo (o save já ignora o próprio SOS)
+  SO = ch;
+  loadSos(ch);
+  pending = null; drag = null; wire = null; tempSvg.innerHTML = '';
+  hideToast(); clearHint(); clearTest();
+  document.documentElement.classList.add('sos');
+  $('sideLead').textContent = 'Chamado de emergência: a bancada chegou montada e com uma falha. Leia o sintoma, encontre o problema e teste o atendimento.';
+  $('bTest').querySelector('.full').textContent = 'Testar atendimento';
+  phaseHeader(); render(); stage.scrollTo(0, 0);
+  toast(`SOS: ${ch.title}`);
+}
+// Voltar à campanha devolve a fase, a dificuldade e a bancada salva, sem gravar nada do plantão.
+function exitSos({ quiet = false } = {}) {
+  if (!SO) return;
+  SO = null;
+  document.documentElement.classList.remove('sos');
+  $('sideLead').textContent = 'Atualiza enquanto você monta. Teste a transmissão quando achar que está pronto.';
+  $('bTest').querySelector('.full').textContent = 'Testar transmissão';
+  pending = null; drag = null; wire = null; tempSvg.innerHTML = '';
+  hideToast(); clearHint(); clearTest();
+  loadBench();
+  phaseHeader(); render(); stage.scrollTo(0, 0);
+  if (!quiet) toast(`${F.title} na bancada.`);
+}
 function careerBtn() {
   const lv = levelFor(C.xp).level;
   const n = cardsOf(C);
@@ -213,6 +265,14 @@ const starRow = (n, size, cls = 'stars') => `<div class="${cls}" role="img" aria
 
 /* ---------- catálogo ---------- */
 function phaseHeader() {
+  if (SO) {
+    $('phase').innerHTML = `${esc(SO.title)} <b class="dchip">SOS</b>`;
+    $('phaseNo').textContent = `S${sosIndex(SO.id) + 1}`;
+    if ($('bDiff')) $('bDiff').disabled = true;
+    $('bFases').setAttribute('aria-label', `Fases (Plantão SOS aberto: ${SO.title})`);
+    $('bFases').title = 'Sair do plantão e escolher uma fase';
+    return;
+  }
   if (SB) {
     $('phase').innerHTML = `${esc(SANDBOX.title)} <b class="dchip">Livre</b>`;
     $('phaseNo').textContent = 'SB';
@@ -247,7 +307,10 @@ $('bAcademy').querySelector('.ic').innerHTML = icon('academy', 18);
 $('bAcademy').onclick = () => openAcademy({ currentId: A?.id || null, onStart: enterAcademy, onExit: A ? exitAcademy : null });
 // Sandbox: bancada livre na mesma interface, com chave de save própria. Nunca toca XP, dinheiro, cartas ou fases.
 $('bSandbox').querySelector('.ic').innerHTML = icon('sandbox', 18);
-$('bSandbox').onclick = () => openSandbox({ active: SB, onStart: enterSandbox, onExit: exitSandbox });
+$('bSandbox').onclick = () => openSandbox({ active: SB, onStart: enterSandbox, onExit: SB ? exitSandbox : null });
+// Plantão SOS: chamados de emergência com falha plantada. Diagnóstico na mesma bancada, sem carreira.
+$('bSos').querySelector('.ic').innerHTML = icon('sos', 18);
+$('bSos').onclick = () => openSos({ currentId: SO?.id || null, onStart: enterSos, onExit: SO ? exitSos : null });
 // Busca local do catálogo: filtra por nome, descrição e categoria, sem acento e sem caixa.
 // O catálogo cresceu para 77 itens; a lista completa continua igual, só ganhou um filtro.
 const catAll = EQUIPMENT.filter((e) => !e.fixed);
@@ -353,7 +416,7 @@ function portHtml(d, p, conn) {
   return `<div class="port ${p.dir}${conn.has(p.id) ? ' on' : ''}" tabindex="0" data-uid="${esc(d.uid)}" data-port="${p.id}" data-type="${p.type}" data-dir="${p.dir}" style="--c:${t.color}" title="${esc(t.cable + ': ' + t.desc)}"><i></i><span>${esc(p.label)}${p.req ? '' : ''}</span></div>`;
 }
 function render() {
-  const ev = SB ? evaluateSandbox(CATALOG, S) : A ? evaluateAcademy(CATALOG, S, A) : evaluate(CATALOG, S, P); lastEval = ev;
+  const ev = SO ? evaluateSos(CATALOG, S, SO) : SB ? evaluateSandbox(CATALOG, S) : A ? evaluateAcademy(CATALOG, S, A) : evaluate(CATALOG, S, P); lastEval = ev;
   board.querySelectorAll('.dev').forEach((el) => el.remove());
   const frag = document.createDocumentFragment();
   for (const d of S.devices) {
@@ -807,6 +870,16 @@ $('bReset').onclick = () => {
 /* ---------- teste de transmissão ---------- */
 function clearTest() { if (flowing.size) { flowing = new Set(); } board.querySelectorAll('.dev.air').forEach((el) => el.classList.remove('air')); }
 $('bTest').onclick = () => {
+  if (SO) {
+    const ev = evaluateSos(CATALOG, S, SO);
+    recordSosAttempt(SO.id);
+    if (ev.allOk) recordSosSuccess(SO.id);
+    flowing = new Set(liveCables(S, ev.air).map((c) => c.id));
+    render();
+    board.querySelectorAll('.dev').forEach((el) => el.classList.toggle('air', ev.air.has(el.dataset.uid)));
+    setTimeout(() => showSosResult(ev), 600);
+    return;
+  }
   if (SB) {
     const ev = evaluateSandbox(CATALOG, S);
     flowing = new Set(liveCables(S, ev.air).map((c) => c.id));
@@ -872,6 +945,29 @@ function showSandboxResult(ev) {
   $('sCloseRes').onclick = () => $('result').classList.remove('show');
   $('sToCampaign').onclick = () => { $('result').classList.remove('show'); exitSandbox(); };
   $('sCloseRes').focus();
+}
+// Resultado do Plantão SOS: a bancada não é salva e nada vira carreira. Só o progresso dos chamados muda.
+function showSosResult(ev) {
+  const ok = ev.allOk, next = nextSos(SO.id), n = sosIndex(SO.id) + 1;
+  const rows = ev.reqs.map((r) => `<li class="${r.ok ? 'ok' : ''}">${r.ok ? icon('check', 20) : starIcon(false, 20)}<div><b>${esc(r.label)}</b>${r.hint && !r.ok ? `<span>${esc(r.hint)}</span>` : ''}</div></li>`).join('');
+  const steps = ev.reqs.filter((r) => !r.ok).length;
+  $('resBody').innerHTML = `<p class="cl">Plantão SOS · chamado ${n} de ${SOS.length} · ${esc(SO.client)}</p>
+  <h2 id="rT" class="big ${ok ? '' : 'no'}">${ok ? 'Chamado resolvido!' : 'Ainda tem falha no caminho'}</h2>
+  <p>${ok ? 'O sinal da fonte voltou a chegar na internet. O chamado fica marcado como resolvido no plantão.' : `Falta${steps === 1 ? '' : 'm'} ${steps} ${steps === 1 ? 'item' : 'itens'} do checklist. Use os sintomas abaixo para achar o cabo, a energia ou a porta errada.`}</p>
+  <ul class="why">${rows}</ul>
+  <p class="small muted">${esc(SOS_MODE.title)}: nada aqui gera XP, dinheiro, estrelas ou cartas. A campanha continua exatamente como estava, e o chamado abre sempre do mesmo jeito para repetir.</p>
+  <div class="acts">
+    ${ok && next ? '<button class="btn go" id="soNext">Próximo chamado</button>' : ''}
+    ${ok && !next ? '<button class="btn go" id="soBack">Voltar ao plantão</button>' : ''}
+    <button class="btn" id="soRetry">Continuar ajustando</button>
+    <button class="btn" id="soLeave">Sair para a campanha</button>
+  </div>`;
+  showModal('result');
+  if ($('soNext')) $('soNext').onclick = () => { $('result').classList.remove('show'); enterSos(next.id); };
+  if ($('soBack')) $('soBack').onclick = () => { $('result').classList.remove('show'); openSos({ currentId: SO.id, onStart: enterSos, onExit: exitSos }); };
+  $('soRetry').onclick = () => $('result').classList.remove('show');
+  $('soLeave').onclick = () => { $('result').classList.remove('show'); exitSos(); };
+  $('soRetry').focus();
 }
 // Bloco do resultado com os encaixes recusados (recolhível). Aberto quando passou da tolerância.
 function mistBlock(open) {
@@ -1044,6 +1140,7 @@ $('fasesBody').addEventListener('click', (e) => {
   const b = e.target.closest('[data-play]');
   if (!b) return;
   confirmWipe = false; $('fases').classList.remove('show');
+  if (SO) exitSos({ quiet: true });
   if (A) exitAcademy({ quiet: true });
   if (SB) exitSandbox({ quiet: true });
   if (chosen && b.dataset.play === F.id) { $('bFases').focus(); return; }
@@ -1056,6 +1153,7 @@ $('bFases').onclick = openFases;
 function loadPhase(id, { brief = true } = {}) {
   const b = BRIEFINGS.find((x) => x.id === id);
   if (!b || !unlocked(b)) return;
+  if (SO) exitSos({ quiet: true });
   if (A) exitAcademy({ quiet: true });
   if (SB) exitSandbox({ quiet: true });
   if (chosen) save();
@@ -1155,6 +1253,7 @@ $('report').addEventListener('click', (e) => { if (e.target === $('report')) clo
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (sandboxOpen()) { closeSandbox(); return; }
+  if (sosOpen()) { closeSos(); return; }
   if (academyOpen()) { closeAcademy(); return; }
   if (encyclopediaOpen()) { closeEncyclopedia(); return; }
   if ($('report').classList.contains('show')) { closeReport(); return; }

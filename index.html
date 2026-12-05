@@ -169,7 +169,7 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 <div class="wrap">
   <aside class="pane pane-l" id="paneCat" aria-label="Catálogo de equipamentos">
     <div class="phd"><h2>Catálogo</h2><button class="ptog" id="tCat" aria-controls="cat" aria-expanded="true"><span class="ic"></span><span class="lbl"></span></button></div>
-    <div class="catsearch"><input id="catQ" type="search" placeholder="Buscar equipamento…" aria-label="Buscar equipamento no catálogo" autocomplete="off"><span class="ccount" id="catCount" aria-live="polite"></span><div class="catlinks"><button class="catency" id="bAcademy" type="button" aria-haspopup="dialog" title="Academia: exercícios curtos de montagem na mesma bancada"><span class="ic"></span><span>Academia</span></button><button class="catency" id="bSandbox" type="button" aria-haspopup="dialog" title="Sandbox: bancada livre para testar o catálogo inteiro sem mexer na carreira"><span class="ic"></span><span>Sandbox</span></button><button class="catency" id="bEncy" type="button" aria-haspopup="dialog" title="Enciclopédia de equipamentos: portas, cabos e papéis (mesmo catálogo)"><span class="ic"></span><span>Enciclopédia</span></button></div></div>
+    <div class="catsearch"><input id="catQ" type="search" placeholder="Buscar equipamento…" aria-label="Buscar equipamento no catálogo" autocomplete="off"><span class="ccount" id="catCount" aria-live="polite"></span><div class="catlinks"><button class="catency" id="bAcademy" type="button" aria-haspopup="dialog" title="Academia: exercícios curtos de montagem na mesma bancada"><span class="ic"></span><span>Academia</span></button><button class="catency" id="bSandbox" type="button" aria-haspopup="dialog" title="Sandbox: bancada livre para testar o catálogo inteiro sem mexer na carreira"><span class="ic"></span><span>Sandbox</span></button><button class="catency" id="bSos" type="button" aria-haspopup="dialog" title="Plantão SOS: dez chamados de emergência com falha reproduzida na bancada"><span class="ic"></span><span>SOS</span></button><button class="catency" id="bEncy" type="button" aria-haspopup="dialog" title="Enciclopédia de equipamentos: portas, cabos e papéis (mesmo catálogo)"><span class="ic"></span><span>Enciclopédia</span></button></div></div>
     <div class="pbody cat" id="cat"></div>
     <div class="rail" id="railCat" aria-hidden="true"><span class="vt">Catálogo</span></div>
   </aside>
@@ -498,6 +498,16 @@ html.sandbox #bBrief,html.sandbox .diffsel,html.sandbox .hcard,html.sandbox #mis
 #sandbox .ac-steps{margin-bottom:4px}
 @media(max-width:640px){#sandbox .sheet{padding:14px;max-height:calc(100svh - 16px)}#sandbox .ac-head h2{font-size:26px}}
 </style>
+<style>
+/* Plantão SOS: chamados de emergência. A campanha (briefing, verba, dicas, verba e cartas) sai de cena. */
+html.sos #bBrief,html.sos .diffsel,html.sos .hcard,html.sos .money,html.sos #mist{display:none}
+#sos{z-index:28;background:#000d}
+#sos .sheet{max-width:820px;padding:20px;display:flex;flex-direction:column;max-height:calc(100vh - 32px);max-height:calc(100svh - 32px)}
+#sos .ac-steps{margin-bottom:4px}
+.so-symptom{color:#dfe5ec}
+.so-card.cur .ac-k span:first-child::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amb);margin-right:6px;vertical-align:middle}
+@media(max-width:640px){#sos .sheet{padding:14px;max-height:calc(100svh - 16px)}#sos .ac-head h2{font-size:26px}}
+</style>
 <div class="modal" id="brief" role="dialog" aria-modal="true" aria-labelledby="bT"><div class="sheet" id="briefBody"></div></div>
 <div class="modal" id="result" role="dialog" aria-modal="true" aria-labelledby="rT"><div class="sheet" id="resBody"></div></div>
 <div class="modal" id="career" role="dialog" aria-modal="true" aria-labelledby="cT"><div class="sheet" id="careerBody"></div></div>
@@ -506,6 +516,7 @@ html.sandbox #bBrief,html.sandbox .diffsel,html.sandbox .hcard,html.sandbox #mis
 <div class="modal" id="encyclopedia" role="dialog" aria-modal="true" aria-labelledby="eT"><div class="sheet" id="encyclopediaBody"></div></div>
 <div class="modal" id="academy" role="dialog" aria-modal="true" aria-labelledby="aT"><div class="sheet" id="academyBody"></div></div>
 <div class="modal" id="sandbox" role="dialog" aria-modal="true" aria-labelledby="sT"><div class="sheet" id="sandboxBody"></div></div>
+<div class="modal" id="sos" role="dialog" aria-modal="true" aria-labelledby="soT"><div class="sheet" id="sosBody"></div></div>
 <div id="toast" role="status"><span id="tMsg"></span><button id="tAct"></button></div>
 
 <script type="module" src="src/ui/app.js"></script>
