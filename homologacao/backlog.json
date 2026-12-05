@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-05T13:46:49.734Z",
+  "updatedAt": "2026-12-05T14:20:20.613Z",
   "tasks": [
     {
       "id": "AUTO-001",
@@ -433,7 +433,7 @@
         "tests/e2e/qa_carreira_inicial.py",
         "tests/career.test.mjs"
       ],
-      "updatedAt": "2026-12-05T13:46:49.733Z"
+      "updatedAt": "2026-12-05T14:20:20.612Z"
     },
     {
       "id": "P1-009",
@@ -453,7 +453,7 @@
       "evidence": [
         "tests/e2e/qa_operador.py"
       ],
-      "updatedAt": "2026-12-05T13:46:49.734Z"
+      "updatedAt": "2026-12-05T14:20:20.613Z"
     },
     {
       "id": "P1-010",
@@ -474,7 +474,7 @@
         "tests/catalog.test.mjs",
         "docs/planejamento/catalogo-taxonomia.md"
       ],
-      "updatedAt": "2026-12-05T13:46:49.734Z"
+      "updatedAt": "2026-12-05T14:20:20.613Z"
     },
     {
       "id": "P1-011",
@@ -494,7 +494,7 @@
       "evidence": [
         "tests/e2e/qa_catalogo.py"
       ],
-      "updatedAt": "2026-12-05T13:46:49.734Z"
+      "updatedAt": "2026-12-05T14:20:20.613Z"
     },
     {
       "id": "P1-012",
@@ -516,7 +516,7 @@
         "tests/catalog.test.mjs",
         "homologacao/data.json"
       ],
-      "updatedAt": "2026-12-05T13:46:49.734Z"
+      "updatedAt": "2026-12-05T14:20:20.613Z"
     },
     {
       "id": "P1-013",
@@ -536,7 +536,7 @@
       "evidence": [
         "tests/e2e/qa_academy.py"
       ],
-      "updatedAt": "2026-12-05T13:46:49.734Z"
+      "updatedAt": "2026-12-05T14:20:20.613Z"
     },
     {
       "id": "P1-014",
@@ -557,7 +557,7 @@
       "evidence": [
         "tests/e2e/qa_sos.py"
       ],
-      "updatedAt": "2026-12-05T13:46:49.734Z"
+      "updatedAt": "2026-12-05T14:20:20.613Z"
     },
     {
       "id": "P1-015",
@@ -579,7 +579,7 @@
       "evidence": [
         "tests/e2e/qa_campaign2.py"
       ],
-      "updatedAt": "2026-12-05T13:46:49.734Z"
+      "updatedAt": "2026-12-05T14:20:20.613Z"
     },
     {
       "id": "P2-003",
@@ -600,7 +600,7 @@
         "tests/e2e/qa_carreira_inicial.py",
         "tests/e2e/qa_catalogo.py"
       ],
-      "updatedAt": "2026-12-05T13:46:49.734Z"
+      "updatedAt": "2026-12-05T14:20:20.613Z"
     },
     {
       "id": "P2-004",
@@ -619,7 +619,7 @@
       ],
       "acceptance": "Novas fases com eixo próprio, sem duplicar assinaturas, referência/alternativa, 3 estrelas e QA.",
       "evidence": [],
-      "updatedAt": "2026-12-05T13:46:49.734Z"
+      "updatedAt": "2026-12-05T14:20:20.613Z"
     },
     {
       "id": "P2-005",
@@ -637,7 +637,7 @@
       ],
       "acceptance": "Novas famílias com capacidade real, sem cosméticos; registrar separadamente equipamentos, acessórios, cabos, consumíveis e profissionais.",
       "evidence": [],
-      "updatedAt": "2026-12-05T13:46:49.734Z"
+      "updatedAt": "2026-12-05T14:20:20.613Z"
     },
     {
       "id": "P2-006",
@@ -654,7 +654,7 @@
       ],
       "acceptance": "Corrigir gimbal/monopé/câmera/mesa/encoder/replay/profissionais e criar arte para variantes sem reutilização enganosa.",
       "evidence": [],
-      "updatedAt": "2026-12-05T13:46:49.734Z"
+      "updatedAt": "2026-12-05T14:20:20.613Z"
     },
     {
       "id": "P2-007",
@@ -672,7 +672,7 @@
       ],
       "acceptance": "Contratos incrementais, testes negativos e nenhuma conexão de controle tratada como programa.",
       "evidence": [],
-      "updatedAt": "2026-12-05T13:46:49.734Z"
+      "updatedAt": "2026-12-05T14:20:20.613Z"
     },
     {
       "id": "P2-008",
@@ -690,7 +690,7 @@
       ],
       "acceptance": "Entrevista/webinar/podcast em ordem pedagógica, capítulos coerentes e saves preservados.",
       "evidence": [],
-      "updatedAt": "2026-12-05T13:46:49.734Z"
+      "updatedAt": "2026-12-05T14:20:20.613Z"
     },
     {
       "id": "ONLINE-001",
@@ -708,7 +708,7 @@
       ],
       "acceptance": "Tabelas centrais, RLS, ranking público seguro, start-run/submit-run com validação e testes estáticos.",
       "evidence": [],
-      "updatedAt": "2026-12-05T13:46:49.734Z"
+      "updatedAt": "2026-12-05T14:20:20.613Z"
     },
     {
       "id": "ONLINE-002",
@@ -726,7 +726,7 @@
       ],
       "acceptance": "Modo visitante, OTP via SDK quando configurado, fila/debounce, conflito por revisão, migração explícita e rankings vazios sem backend.",
       "evidence": [],
-      "updatedAt": "2026-12-05T13:46:49.734Z"
+      "updatedAt": "2026-12-05T14:20:20.613Z"
     },
     {
       "id": "ONLINE-003",
@@ -745,7 +745,7 @@
       ],
       "acceptance": "Modal acessível, modo visitante, mensagem clara sem configuração, sem fake login; rankings com estado vazio.",
       "evidence": [],
-      "updatedAt": "2026-12-05T13:46:49.734Z"
+      "updatedAt": "2026-12-05T14:20:20.613Z"
     },
     {
       "id": "ONLINE-004",
@@ -761,7 +761,7 @@
       ],
       "acceptance": "Arquitetura, threat model, setup local, plano de QA e limites declarados.",
       "evidence": [],
-      "updatedAt": "2026-12-05T13:46:49.734Z"
+      "updatedAt": "2026-12-05T14:20:20.613Z"
     },
     {
       "id": "ONLINE-005",
@@ -779,7 +779,7 @@
       ],
       "acceptance": "Projeto sob controle da equipe, SMTP testado, dois navegadores sincronizados, RLS e ranking validados. Sem credenciais no repositório.",
       "evidence": [],
-      "updatedAt": "2026-12-05T13:46:49.734Z"
+      "updatedAt": "2026-12-05T14:20:20.613Z"
     },
     {
       "id": "P2-009",
@@ -796,7 +796,7 @@
       ],
       "acceptance": "Inspector derivado do modelo, planta 2D compartilhando IDs, ensaio e falhas reproduzíveis.",
       "evidence": [],
-      "updatedAt": "2026-12-05T13:46:49.734Z"
+      "updatedAt": "2026-12-05T14:20:20.613Z"
     },
     {
       "id": "P5-002",
@@ -815,7 +815,138 @@
       ],
       "acceptance": "Um único PR contra main, commits organizados, sem merge, com evidências e limitações.",
       "evidence": [],
-      "updatedAt": "2026-12-05T13:46:49.734Z"
+      "updatedAt": "2026-12-05T14:20:20.613Z"
+    },
+    {
+      "id": "P2-010",
+      "area": "campanha",
+      "priority": "P2",
+      "title": "Fases C7-C12 e campanha de 42 fases",
+      "status": "RUNNING",
+      "dependsOn": [
+        "P1-015"
+      ],
+      "files": [
+        "src/data/campaign3.js",
+        "src/data/briefings.js",
+        "src/data/solutions.js",
+        "tests/campaign3.test.mjs"
+      ],
+      "acceptance": "Seis fases novas com eixo próprio, ref/alt, 3 estrelas, verba, findProblem nulo e testes.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T14:20:20.613Z"
+    },
+    {
+      "id": "P2-011",
+      "area": "catalogo",
+      "priority": "P2",
+      "title": "Ampliar catálogo para ~152 itens com variantes reais",
+      "status": "RUNNING",
+      "dependsOn": [
+        "P1-012"
+      ],
+      "files": [
+        "src/data/equipment.js",
+        "src/data/taxonomy.js",
+        "src/data/roles.js",
+        "tests/catalog.test.mjs"
+      ],
+      "acceptance": "Cerca de 30 variantes funcionais, portas/capacidades reais, taxonomia válida e testes.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T14:20:20.613Z"
+    },
+    {
+      "id": "P2-012",
+      "area": "interface",
+      "priority": "P2",
+      "title": "Inspector de equipamento e painel de recordes",
+      "status": "RUNNING",
+      "dependsOn": [
+        "P1-010"
+      ],
+      "files": [
+        "src/ui/inspector.js",
+        "src/ui/records.js",
+        "tests/e2e/qa_inspector.py",
+        "tests/e2e/qa_records.py"
+      ],
+      "acceptance": "Inspector derivado do modelo, portas/estado/conexões, recordes e certificações sem dados inventados.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T14:20:20.613Z"
+    },
+    {
+      "id": "P2-013",
+      "area": "carreira",
+      "priority": "P2",
+      "title": "Certificações internas por competência",
+      "status": "VALIDATED",
+      "dependsOn": [
+        "P1-008"
+      ],
+      "files": [
+        "src/data/certifications.js",
+        "src/ui/app.js",
+        "tests/certifications.test.mjs",
+        "tests/e2e/qa_certifications.py"
+      ],
+      "acceptance": "Certificações com fases existentes, progresso, badges na carreira e QA.",
+      "evidence": [
+        "tests/certifications.test.mjs",
+        "tests/e2e/qa_certifications.py"
+      ],
+      "updatedAt": "2026-12-05T14:20:20.613Z"
+    },
+    {
+      "id": "P2-014",
+      "area": "campanha",
+      "priority": "P2",
+      "title": "Campanha de ~60 fases",
+      "status": "PENDING",
+      "dependsOn": [
+        "P2-010"
+      ],
+      "files": [
+        "src/data/campaign3.js",
+        "src/data/campaign4.js"
+      ],
+      "acceptance": "Completar as fases restantes com eixos próprios e QA.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T14:20:20.613Z"
+    },
+    {
+      "id": "P2-015",
+      "area": "catalogo",
+      "priority": "P2",
+      "title": "Biblioteca de ~400 itens",
+      "status": "PENDING",
+      "dependsOn": [
+        "P2-011"
+      ],
+      "files": [
+        "src/data/equipment.js",
+        "src/data/taxonomy.js"
+      ],
+      "acceptance": "Expandir famílias com capacidade real e registrar o que depende de motor novo.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T14:20:20.613Z"
+    },
+    {
+      "id": "P2-016",
+      "area": "operacao",
+      "priority": "P2",
+      "title": "Planta 2D, ensaio, imprevistos e operação integrada",
+      "status": "PENDING",
+      "dependsOn": [
+        "P2-012"
+      ],
+      "files": [
+        "src/ui/",
+        "src/engine/",
+        "simulador-corte/"
+      ],
+      "acceptance": "Planta compartilhando IDs, ensaio, falhas reproduzíveis e fontes reais no corte.",
+      "evidence": [],
+      "updatedAt": "2026-12-05T14:20:20.613Z"
     }
   ]
 }

@@ -16,21 +16,26 @@ Este PR consolida a homologação da branch `eddy/homologacao-expansao` em uma �
 - F1 só libera depois de B2.
 - IDs antigos e saves preservados; `f0-tutorial` continua válido como A1.
 - Dificuldade recomendada sobe com a campanha; treinamento fica travado.
+- **9 certificações internas** por competência, com progresso e badge na carreira.
+- Inspector técnico com portas, estado, conexões e ficha do modelo; painel de recordes com estrelas, fases, lucro, nível e certificações.
 
 ### 2. Campanha
 
-- **36 fases jogáveis**: 8 A + 2 B + 20 F + 6 C.
-- Novas C1–C6: e-sports, aula magna, feira de negócios, show acústico, podcast com plateia e treinamento com encoder separado.
+- **42 fases jogáveis**: 8 A + 2 B + 20 F + 12 C.
+- C1–C6: e-sports, aula magna, feira, show acústico, podcast com plateia e treinamento com encoder.
+- C7–C12: telejornal com GC, festival com LED, unidade móvel, externa 4G, formatura com telão e podcast com IFB.
 - Referência, alternativa, 3 estrelas, verba e `findProblem` nulo em todas.
 - Próxima missão destacada na tela de fases.
+- **Inspector técnico** e **painel de recordes** integrados.
 
 ### 3. Catálogo e Equipe
 
 - Taxonomia em 12 departamentos, com categorias e subcategorias (`src/data/taxonomy.js`).
-- **122 itens**: 117 selecionáveis, 100 no catálogo de equipamentos, 17 profissionais e 5 fixos.
+- **167 itens**: 162 selecionáveis, 145 no catálogo de equipamentos, 17 profissionais e 5 fixos.
 - Aba **Equipe** separada dos equipamentos físicos.
 - Catálogo **contextual** em A1–A8/B1–B2; completo em produção, Sandbox, Academia e SOS.
-- 20 variantes funcionais novas e 10 funções profissionais novas.
+- 65 variantes funcionais novas em três rodadas e 10 funções profissionais novas.
+- **24 tipos de porta**, com programa, controle, fibra, NDI, Dante, PoE, DMX, tally, intercom, genlock e timecode separados.
 - Enciclopédia com departamento, categoria, subcategoria, nível e capacidade.
 - Capacidades anunciadas são validadas por portas reais.
 
@@ -52,30 +57,31 @@ Este PR consolida a homologação da branch `eddy/homologacao-expansao` em uma �
 
 | Item | Quantidade |
 |---|---|
-| Itens | 122 |
-| Selecionáveis | 117 |
-| Catálogo de equipamentos | 100 |
+| Itens | 167 |
+| Selecionáveis | 162 |
+| Catálogo de equipamentos | 145 |
 | Profissionais | 17 |
 | Departamentos | 12 |
-| Fases | 36 |
+| Fases | 42 |
 | Academia | 20 |
 | SOS | 20 |
-| Testes Node | 195/195 |
-| QA navegador | 224/224 |
+| Certificações | 9 |
+| Testes Node | 214/214 |
+| QA navegador | 294/294 |
 
 A meta de ~60 fases e ~400 itens **não foi atingida**; o backlog contém as tarefas concretas para continuar.
 
 ## Testes
 
-- `npm test`: 195/195.
-- QAs de navegador: carreira 36/36, operador 18/18, catálogo 22/22, campanha2 19/19, jogo 18/18, portal 21/21, enciclopédia 28/28, academia 14/14, sandbox 12/12, SOS 14/14, esportes 8/8, online visitante 14/14.
+- `npm test`: 214/214.
+- QAs de navegador: carreira 36/36, operador 18/18, catálogo 22/22, campanha2 19/19, campanha3 18/18, jogo 18/18, portal 21/21, enciclopédia 28/28, academia 14/14, sandbox 12/12, SOS 14/14, esportes 8/8, certificações 7/7, inspector 20/20, recordes 24/24, online visitante 14/14.
 - QA estático da documentação online: 100/100 (não substitui teste com Supabase real).
 - Resoluções 1440×900 e 390×844; sem erros de console.
 
 ## O que NÃO está incluído
 
-- ~60 fases (existem 36).
-- ~400 itens (existem 122).
+- ~60 fases (existem 42).
+- ~420 itens (existem 167).
 - Inspector frontal/traseiro, planta 2D, ensaio, imprevistos operacionais e ciclo completo.
 - Integração real montagem × operação (corte, GC, replay, áudio, PTZ).
 - Editor de fases, contratos dinâmicos, patrimônio, turmas e multiplayer.
@@ -86,7 +92,7 @@ A meta de ~60 fases e ~400 itens **não foi atingida**; o backlog contém as tar
 
 1. Abra o jogo e jogue A1–A8; confira o instrutor, o erro e a promoção.
 2. Jogue B1 (local) e B2 (híbrida).
-3. Abra a tela de fases e confira as 36 fases, capítulos e próxima missão.
+3. Abra a tela de fases e confira as 42 fases, capítulos e próxima missão.
 4. Abra o catálogo, alterne Equipamentos/Equipe e veja o catálogo contextual em A1.
 5. Abra Academia (20), SOS (20), Sandbox e Enciclopédia.
 6. Abra o portal em `homologacao/index.html` e confira inventário, fases, testes e limites.

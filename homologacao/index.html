@@ -211,6 +211,7 @@ function renderOverview(d) {
     ['Equipamentos', d.counts.equipment, 'meta de biblioteca 400', Math.min(100, d.counts.equipment / 400 * 100)],
     ['Selecionáveis', d.counts.catalog ?? d.counts.selectable, `bancada + ${d.counts.professionals} profissionais`, Math.min(100, d.counts.selectable / 400 * 100)],
     ['Departamentos', d.counts.departments, `${d.counts.professionals} profissionais separados`, 100],
+    ['Certificações', (d.certifications || []).length, 'competências internas', 100],
     ['Fases', d.counts.phases, 'meta ~60', Math.min(100, d.counts.phases / 60 * 100)],
     ['Ícones', d.counts.icons, `${d.counts.missingIcons} sem arquivo`, 100],
     ['Testes Node', `${d.tests.pass}/${d.tests.pass + d.tests.fail}`, d.tests.fail === 0 ? 'verde' : 'falhando', d.tests.fail === 0 ? 100 : 30],
@@ -227,6 +228,7 @@ function renderOverview(d) {
       <li>Busca no catálogo, roles documentados e testes de integridade.</li>
       <li><b>Enciclopédia</b> integrada ao catálogo, com portas, cabos, papéis e glossário.</li>
       <li>Dificuldade recomendada sobe com a campanha; treinamento e fases guiadas ficam travados.</li>
+      <li><b>${(d.certifications || []).length}</b> certificações internas por competência, exibidas na carreira.</li>
       <li>Academia, Sandbox, SOS e portal de homologação funcionando.</li>
       <li>Supervisor de continuidade com lock, timeout e teste de duas sessões.</li>
       <li>Este portal gerado de <span class="mono">homologacao/data.json</span>.</li>

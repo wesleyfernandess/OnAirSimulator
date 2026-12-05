@@ -7,20 +7,20 @@
   "prUrl": "https://github.com/wesleyfernandess/OnAirSimulator/pull/30",
   "status": "READY_FOR_REVIEW",
   "done": false,
-  "session": 14,
+  "session": 15,
   "currentTask": "P5-002",
   "nextTask": "ONLINE-005",
   "lastCommit": "0c0d12b",
   "lastStableCommit": "9ffc33c",
   "tests": {
-    "node": "195/195",
-    "browser": "224/224 (36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 jogo; 21 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online)"
+    "node": "214/214",
+    "browser": "294/294 (36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 22 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online; 7 certificações; 20 inspector; 24 recordes)"
   },
   "blockers": [
     "Claude Code CLI sem autenticação válida neste ambiente (Invalid API key). Executor real: OpenCode.",
     "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
   ],
-  "notes": "Entrega consolidada pronta para revisão no PR #30: carreira A1-A8, B1-B2, taxonomia de 12 departamentos, Equipe, catálogo contextual, 36 fases, Academia 20, SOS 20, 122 itens e fundação online local. OTP público, SMTP, sync entre dois navegadores, ranking real, ~60 fases, ~400 itens, inspector/planta e operação integrada permanecem no backlog e/ou dependem de projeto Supabase autorizado.",
+  "notes": "Entrega de nível superior pronta para revisão no PR #30: carreira A1-A8 (A1 mais simples que A2), B1-B2, taxonomia de 12 departamentos, Equipe, catálogo contextual, 42 fases, 167 itens, 24 tipos de porta com programa/controle separados, Academia 20, SOS 20, inspector, recordes, 9 certificações e fundação online local. OTP público, SMTP, sync real, ranking server-side, ~60 fases, ~420 itens, planta e operação integrada permanecem no backlog e/ou dependem de projeto Supabase autorizado.",
   "updatedAt": "2026-12-05T20:00:00.000Z",
   "autonomy": {
     "supervisorTest": "PASS mock (2 sessões) + PASS real OpenCode (2 sessões)",
@@ -32,17 +32,17 @@
   },
   "package": "release-homologacao/OnAirSimulator-Homologacao.zip",
   "counts": {
-    "equipment": 122,
-    "selectable": 117,
-    "catalog": 100,
+    "equipment": 167,
+    "selectable": 162,
+    "catalog": 145,
     "professionals": 17,
     "fixed": 5,
     "departments": 12,
-    "phases": 36,
+    "phases": 42,
     "intro": 8,
     "operator": 2,
-    "production": 26,
-    "cards": 36,
+    "production": 32,
+    "cards": 42,
     "icons": 191
   },
   "difficulty": {
@@ -108,9 +108,9 @@
       "Esportes",
       "Televisão"
     ],
-    "newPhases": ["c1-esports", "c2-aula-magna", "c3-feira-negocios", "c4-show-acustico", "c5-podcast-plateia", "c6-treinamento-encoder"],
+    "newPhases": ["c1-esports", "c2-aula-magna", "c3-feira-negocios", "c4-show-acustico", "c5-podcast-plateia", "c6-treinamento-encoder", "c7-telejornal-gc", "c8-festival-led", "c9-movel-esportiva", "c10-externa-4g", "c11-formatura-telao", "c12-podcast-ifb"],
     "localRecording": ["b1-gravacao"],
-    "tests": "195/195 unitárias + 224/224 navegador"
+    "tests": "214/214 unitárias + 294/294 navegador"
   },
   "catalog": {
     "taxonomy": "src/data/taxonomy.js",

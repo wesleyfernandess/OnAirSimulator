@@ -22,11 +22,14 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 - **B1 · Gravando um podcast**: produção local sem internet; ensina distribuidor, monitor, gravador de vídeo e gravador de áudio.
 - **B2 · Reunião híbrida**: câmera e microfone no computador, TV da sala, monitor do operador e transmissão.
 - B1/B2 são fases guiadas, com dificuldade Fácil e instrutor.
+- **Certificações internas:** 9 competências (montagem básica, operador, fundamentos de live, áudio, vídeo broadcast, esportes, redundância, produções profissionais e broadcast avançado), com progresso e badge na carreira.
 
 ### Campanha maior e mais bem organizada
 
-- **36 fases jogáveis**: 8 do primeiro dia + 2 de operador + 20 de produção + 6 novas C1–C6.
-- Novas fases: e-sports com game feed/POV, aula magna com telão, feira de negócios, show acústico, podcast ao vivo com plateia e treinamento corporativo com encoder separado.
+- **42 fases jogáveis**: 8 do primeiro dia + 2 de operador + 20 de produção + 12 novas C1–C12.
+- Novas fases: e-sports, aula magna, feira, show acústico, podcast com plateia, treinamento com encoder, telejornal com GC, festival com LED, unidade móvel, externa 4G, formatura com telão e podcast com IFB.
+- **Inspector técnico** por equipamento: portas agrupadas, estado ativo/inativo, conexões e ficha do modelo.
+- **Recordes e certificações:** estrelas, fases, lucro, nível, certificações e próximos marcos.
 - Próxima missão destacada na tela de fases.
 - Dificuldade recomendada sobe com a campanha: treinamento travado, Fácil até nível 3, Normal até 16, Profissional a partir de 17.
 - F1–F20 preservadas; IDs antigos intactos.
@@ -34,11 +37,12 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 ### Catálogo profissional
 
 - Fonte única de taxonomia em `src/data/taxonomy.js`: **12 departamentos**, categorias e subcategorias.
-- **122 itens**: 117 selecionáveis, 100 no catálogo de equipamentos, 17 profissionais e 5 fixos do local.
+- **167 itens**: 162 selecionáveis, 145 no catálogo de equipamentos, 17 profissionais e 5 fixos do local.
 - Todos os itens recebem `department`, `category`, `subcategory`, `kind`, `tier`, `capacity`, `rank` e `tags`.
 - Aba **Equipe** separada da bancada física.
 - Catálogo **contextual** em A1–A8 e B1–B2: só mostra o que a fase pode usar. Sandbox, Academia, SOS e fases de produção mantêm o catálogo completo.
-- 20 variantes funcionais novas (switcher SDI 16, captura 8× HDMI/SDI, distribuidores, mesa 48 canais, switch 24 portas, nobreak, gerador, projetor, painel LED, processadora, slider, grua, truss, rack, cases etc.).
+- 65 variantes funcionais novas em três rodadas (switchers HDMI/SDI de 12/16/24, capturas 2/8, distribuidores 1×2/1×8/1×16, mesa 48/64 canais, switches 16/24/48, nobreak, gerador, projetor, LED, processadora, suportes etc.).
+- **24 tipos de porta**, separando programa de controle: P10, Speakon, fibra, NDI, Dante, PoE, DMX, tally, intercom, genlock, timecode, Thunderbolt e USB-C.
 - 10 funções profissionais novas na aba Equipe.
 - A enciclopédia exibe departamento, categoria, subcategoria, nível e capacidade.
 
@@ -62,20 +66,21 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 
 | Item | Quantidade |
 |---|---|
-| Equipamentos/itens | **122** |
-| Selecionáveis | **117** |
-| Catálogo de equipamentos (sem equipe) | **100** |
+| Equipamentos/itens | **167** |
+| Selecionáveis | **162** |
+| Catálogo de equipamentos (sem equipe) | **145** |
 | Profissionais | **17** |
 | Departamentos | **12** |
-| Fases jogáveis | **36** |
+| Fases jogáveis | **42** |
 | Fases do primeiro dia | **8** |
 | Fases de operador | **2** |
-| Fases de produção | **26** |
+| Fases de produção | **32** |
 | Exercícios da Academia | **20** |
 | Chamados SOS | **20** |
+| Certificações internas | **9** |
 | Ícones | **191** |
-| Testes Node | **195/195** |
-| Verificações de navegador | **224/224** |
+| Testes Node | **214/214** |
+| Verificações de navegador | **294/294** |
 
 A meta de ~60 fases e ~400 itens **não foi atingida**; o relatório não infla esses números. O backlog em `homologacao/backlog.json` contém as tarefas concretas para continuar.
 
@@ -83,7 +88,7 @@ A meta de ~60 fases e ~400 itens **não foi atingida**; o relatório não infla 
 
 | Teste | Resultado |
 |---|---|
-| `npm test` | **195/195** |
+| `npm test` | **214/214** |
 | QA carreira inicial (`qa_carreira_inicial.py`) | **36/36** |
 | QA operador (`qa_operador.py`) | **18/18** |
 | QA catálogo (`qa_catalogo.py`) | **22/22** |
@@ -95,6 +100,10 @@ A meta de ~60 fases e ~400 itens **não foi atingida**; o relatório não infla 
 | QA Sandbox (`qa_sandbox.py`) | **12/12** |
 | QA SOS (`qa_sos.py`) | **14/14** |
 | QA esportes (`qa_sports.py`) | **8/8** |
+| QA campanha C7–C12 (`qa_campaign3.py`) | **18/18** |
+| QA certificações (`qa_certifications.py`) | **7/7** |
+| QA inspector (`qa_inspector.py`) | **20/20** |
+| QA recordes (`qa_records.py`) | **24/24** |
 | QA online visitante (`qa_online.py`) | **14/14** |
 | QA documentos online (`qa_online_docs.py`) | **100/100** (estático, sem Supabase real) |
 
@@ -112,8 +121,8 @@ Resoluções verificadas: 1440×900 e 390×844. Sem erros de console.
 
 ## 5. O que ainda NÃO foi entregue
 
-- Campanha de ~60 fases (existem 36).
-- Biblioteca de ~400 itens (existem 122).
+- Campanha de ~60 fases (existem 42).
+- Biblioteca de ~420 itens (existem 167).
 - Inspector frontal/traseiro, planta física 2D, ensaio, imprevistos operacionais e ciclo completo de produção.
 - Integração real montagem × operação (corte, GC, replay, áudio, PTZ).
 - Editor de fases, contratos dinâmicos, patrimônio, turmas e multiplayer.

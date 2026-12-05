@@ -1,10 +1,10 @@
 {
   "project": "OnAirSimulator",
   "portal": "Homologacao",
-  "generatedAt": "2026-12-05T14:14:00.929Z",
+  "generatedAt": "2026-12-05T14:39:47.306Z",
   "branch": "eddy/homologacao-expansao",
-  "commit": "0c0d12b",
-  "commitDate": "2026-12-05T11:05:16-03:00",
+  "commit": "3a189ae",
+  "commitDate": "2026-12-05T11:14:29-03:00",
   "baseline": "a1bfbaa",
   "checkpoint": {
     "version": 1,
@@ -15,20 +15,20 @@
     "prUrl": "https://github.com/wesleyfernandess/OnAirSimulator/pull/30",
     "status": "READY_FOR_REVIEW",
     "done": false,
-    "session": 14,
+    "session": 15,
     "currentTask": "P5-002",
     "nextTask": "ONLINE-005",
     "lastCommit": "0c0d12b",
     "lastStableCommit": "9ffc33c",
     "tests": {
-      "node": "195/195",
-      "browser": "224/224 (36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 jogo; 21 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online)"
+      "node": "209/209",
+      "browser": "293/293 (36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 21 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online; 7 certificações; 20 inspector; 24 recordes)"
     },
     "blockers": [
       "Claude Code CLI sem autenticação válida neste ambiente (Invalid API key). Executor real: OpenCode.",
       "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
     ],
-    "notes": "Entrega consolidada pronta para revisão no PR #30: carreira A1-A8, B1-B2, taxonomia de 12 departamentos, Equipe, catálogo contextual, 36 fases, Academia 20, SOS 20, 122 itens e fundação online local. OTP público, SMTP, sync entre dois navegadores, ranking real, ~60 fases, ~400 itens, inspector/planta e operação integrada permanecem no backlog e/ou dependem de projeto Supabase autorizado.",
+    "notes": "Entrega de nível superior pronta para revisão no PR #30: carreira A1-A8, B1-B2, taxonomia de 12 departamentos, Equipe, catálogo contextual, 42 fases, 155 itens, Academia 20, SOS 20, inspector, recordes, 9 certificações e fundação online local. OTP público, SMTP, sync real, ranking, ~60 fases, ~400 itens, planta e operação integrada permanecem no backlog e/ou dependem de projeto Supabase autorizado.",
     "updatedAt": "2026-12-05T20:00:00.000Z",
     "autonomy": {
       "supervisorTest": "PASS mock (2 sessões) + PASS real OpenCode (2 sessões)",
@@ -40,17 +40,17 @@
     },
     "package": "release-homologacao/OnAirSimulator-Homologacao.zip",
     "counts": {
-      "equipment": 122,
-      "selectable": 117,
-      "catalog": 100,
+      "equipment": 155,
+      "selectable": 150,
+      "catalog": 133,
       "professionals": 17,
       "fixed": 5,
       "departments": 12,
-      "phases": 36,
+      "phases": 42,
       "intro": 8,
       "operator": 2,
-      "production": 26,
-      "cards": 36,
+      "production": 32,
+      "cards": 42,
       "icons": 191
     },
     "difficulty": {
@@ -126,12 +126,18 @@
         "c3-feira-negocios",
         "c4-show-acustico",
         "c5-podcast-plateia",
-        "c6-treinamento-encoder"
+        "c6-treinamento-encoder",
+        "c7-telejornal-gc",
+        "c8-festival-led",
+        "c9-movel-esportiva",
+        "c10-externa-4g",
+        "c11-formatura-telao",
+        "c12-podcast-ifb"
       ],
       "localRecording": [
         "b1-gravacao"
       ],
-      "tests": "195/195 unitárias + 224/224 navegador"
+      "tests": "209/209 unitárias + 293/293 navegador"
     },
     "catalog": {
       "taxonomy": "src/data/taxonomy.js",
@@ -175,7 +181,7 @@
   },
   "backlog": {
     "version": 1,
-    "updatedAt": "2026-12-05T13:46:49.734Z",
+    "updatedAt": "2026-12-05T14:20:20.613Z",
     "tasks": [
       {
         "id": "AUTO-001",
@@ -608,7 +614,7 @@
           "tests/e2e/qa_carreira_inicial.py",
           "tests/career.test.mjs"
         ],
-        "updatedAt": "2026-12-05T13:46:49.733Z"
+        "updatedAt": "2026-12-05T14:20:20.612Z"
       },
       {
         "id": "P1-009",
@@ -628,7 +634,7 @@
         "evidence": [
           "tests/e2e/qa_operador.py"
         ],
-        "updatedAt": "2026-12-05T13:46:49.734Z"
+        "updatedAt": "2026-12-05T14:20:20.613Z"
       },
       {
         "id": "P1-010",
@@ -649,7 +655,7 @@
           "tests/catalog.test.mjs",
           "docs/planejamento/catalogo-taxonomia.md"
         ],
-        "updatedAt": "2026-12-05T13:46:49.734Z"
+        "updatedAt": "2026-12-05T14:20:20.613Z"
       },
       {
         "id": "P1-011",
@@ -669,7 +675,7 @@
         "evidence": [
           "tests/e2e/qa_catalogo.py"
         ],
-        "updatedAt": "2026-12-05T13:46:49.734Z"
+        "updatedAt": "2026-12-05T14:20:20.613Z"
       },
       {
         "id": "P1-012",
@@ -691,7 +697,7 @@
           "tests/catalog.test.mjs",
           "homologacao/data.json"
         ],
-        "updatedAt": "2026-12-05T13:46:49.734Z"
+        "updatedAt": "2026-12-05T14:20:20.613Z"
       },
       {
         "id": "P1-013",
@@ -711,7 +717,7 @@
         "evidence": [
           "tests/e2e/qa_academy.py"
         ],
-        "updatedAt": "2026-12-05T13:46:49.734Z"
+        "updatedAt": "2026-12-05T14:20:20.613Z"
       },
       {
         "id": "P1-014",
@@ -732,7 +738,7 @@
         "evidence": [
           "tests/e2e/qa_sos.py"
         ],
-        "updatedAt": "2026-12-05T13:46:49.734Z"
+        "updatedAt": "2026-12-05T14:20:20.613Z"
       },
       {
         "id": "P1-015",
@@ -754,7 +760,7 @@
         "evidence": [
           "tests/e2e/qa_campaign2.py"
         ],
-        "updatedAt": "2026-12-05T13:46:49.734Z"
+        "updatedAt": "2026-12-05T14:20:20.613Z"
       },
       {
         "id": "P2-003",
@@ -775,7 +781,7 @@
           "tests/e2e/qa_carreira_inicial.py",
           "tests/e2e/qa_catalogo.py"
         ],
-        "updatedAt": "2026-12-05T13:46:49.734Z"
+        "updatedAt": "2026-12-05T14:20:20.613Z"
       },
       {
         "id": "P2-004",
@@ -794,7 +800,7 @@
         ],
         "acceptance": "Novas fases com eixo próprio, sem duplicar assinaturas, referência/alternativa, 3 estrelas e QA.",
         "evidence": [],
-        "updatedAt": "2026-12-05T13:46:49.734Z"
+        "updatedAt": "2026-12-05T14:20:20.613Z"
       },
       {
         "id": "P2-005",
@@ -812,7 +818,7 @@
         ],
         "acceptance": "Novas famílias com capacidade real, sem cosméticos; registrar separadamente equipamentos, acessórios, cabos, consumíveis e profissionais.",
         "evidence": [],
-        "updatedAt": "2026-12-05T13:46:49.734Z"
+        "updatedAt": "2026-12-05T14:20:20.613Z"
       },
       {
         "id": "P2-006",
@@ -829,7 +835,7 @@
         ],
         "acceptance": "Corrigir gimbal/monopé/câmera/mesa/encoder/replay/profissionais e criar arte para variantes sem reutilização enganosa.",
         "evidence": [],
-        "updatedAt": "2026-12-05T13:46:49.734Z"
+        "updatedAt": "2026-12-05T14:20:20.613Z"
       },
       {
         "id": "P2-007",
@@ -847,7 +853,7 @@
         ],
         "acceptance": "Contratos incrementais, testes negativos e nenhuma conexão de controle tratada como programa.",
         "evidence": [],
-        "updatedAt": "2026-12-05T13:46:49.734Z"
+        "updatedAt": "2026-12-05T14:20:20.613Z"
       },
       {
         "id": "P2-008",
@@ -865,7 +871,7 @@
         ],
         "acceptance": "Entrevista/webinar/podcast em ordem pedagógica, capítulos coerentes e saves preservados.",
         "evidence": [],
-        "updatedAt": "2026-12-05T13:46:49.734Z"
+        "updatedAt": "2026-12-05T14:20:20.613Z"
       },
       {
         "id": "ONLINE-001",
@@ -883,7 +889,7 @@
         ],
         "acceptance": "Tabelas centrais, RLS, ranking público seguro, start-run/submit-run com validação e testes estáticos.",
         "evidence": [],
-        "updatedAt": "2026-12-05T13:46:49.734Z"
+        "updatedAt": "2026-12-05T14:20:20.613Z"
       },
       {
         "id": "ONLINE-002",
@@ -901,7 +907,7 @@
         ],
         "acceptance": "Modo visitante, OTP via SDK quando configurado, fila/debounce, conflito por revisão, migração explícita e rankings vazios sem backend.",
         "evidence": [],
-        "updatedAt": "2026-12-05T13:46:49.734Z"
+        "updatedAt": "2026-12-05T14:20:20.613Z"
       },
       {
         "id": "ONLINE-003",
@@ -920,7 +926,7 @@
         ],
         "acceptance": "Modal acessível, modo visitante, mensagem clara sem configuração, sem fake login; rankings com estado vazio.",
         "evidence": [],
-        "updatedAt": "2026-12-05T13:46:49.734Z"
+        "updatedAt": "2026-12-05T14:20:20.613Z"
       },
       {
         "id": "ONLINE-004",
@@ -936,7 +942,7 @@
         ],
         "acceptance": "Arquitetura, threat model, setup local, plano de QA e limites declarados.",
         "evidence": [],
-        "updatedAt": "2026-12-05T13:46:49.734Z"
+        "updatedAt": "2026-12-05T14:20:20.613Z"
       },
       {
         "id": "ONLINE-005",
@@ -954,7 +960,7 @@
         ],
         "acceptance": "Projeto sob controle da equipe, SMTP testado, dois navegadores sincronizados, RLS e ranking validados. Sem credenciais no repositório.",
         "evidence": [],
-        "updatedAt": "2026-12-05T13:46:49.734Z"
+        "updatedAt": "2026-12-05T14:20:20.613Z"
       },
       {
         "id": "P2-009",
@@ -971,7 +977,7 @@
         ],
         "acceptance": "Inspector derivado do modelo, planta 2D compartilhando IDs, ensaio e falhas reproduzíveis.",
         "evidence": [],
-        "updatedAt": "2026-12-05T13:46:49.734Z"
+        "updatedAt": "2026-12-05T14:20:20.613Z"
       },
       {
         "id": "P5-002",
@@ -990,24 +996,155 @@
         ],
         "acceptance": "Um único PR contra main, commits organizados, sem merge, com evidências e limitações.",
         "evidence": [],
-        "updatedAt": "2026-12-05T13:46:49.734Z"
+        "updatedAt": "2026-12-05T14:20:20.613Z"
+      },
+      {
+        "id": "P2-010",
+        "area": "campanha",
+        "priority": "P2",
+        "title": "Fases C7-C12 e campanha de 42 fases",
+        "status": "RUNNING",
+        "dependsOn": [
+          "P1-015"
+        ],
+        "files": [
+          "src/data/campaign3.js",
+          "src/data/briefings.js",
+          "src/data/solutions.js",
+          "tests/campaign3.test.mjs"
+        ],
+        "acceptance": "Seis fases novas com eixo próprio, ref/alt, 3 estrelas, verba, findProblem nulo e testes.",
+        "evidence": [],
+        "updatedAt": "2026-12-05T14:20:20.613Z"
+      },
+      {
+        "id": "P2-011",
+        "area": "catalogo",
+        "priority": "P2",
+        "title": "Ampliar catálogo para ~152 itens com variantes reais",
+        "status": "RUNNING",
+        "dependsOn": [
+          "P1-012"
+        ],
+        "files": [
+          "src/data/equipment.js",
+          "src/data/taxonomy.js",
+          "src/data/roles.js",
+          "tests/catalog.test.mjs"
+        ],
+        "acceptance": "Cerca de 30 variantes funcionais, portas/capacidades reais, taxonomia válida e testes.",
+        "evidence": [],
+        "updatedAt": "2026-12-05T14:20:20.613Z"
+      },
+      {
+        "id": "P2-012",
+        "area": "interface",
+        "priority": "P2",
+        "title": "Inspector de equipamento e painel de recordes",
+        "status": "RUNNING",
+        "dependsOn": [
+          "P1-010"
+        ],
+        "files": [
+          "src/ui/inspector.js",
+          "src/ui/records.js",
+          "tests/e2e/qa_inspector.py",
+          "tests/e2e/qa_records.py"
+        ],
+        "acceptance": "Inspector derivado do modelo, portas/estado/conexões, recordes e certificações sem dados inventados.",
+        "evidence": [],
+        "updatedAt": "2026-12-05T14:20:20.613Z"
+      },
+      {
+        "id": "P2-013",
+        "area": "carreira",
+        "priority": "P2",
+        "title": "Certificações internas por competência",
+        "status": "VALIDATED",
+        "dependsOn": [
+          "P1-008"
+        ],
+        "files": [
+          "src/data/certifications.js",
+          "src/ui/app.js",
+          "tests/certifications.test.mjs",
+          "tests/e2e/qa_certifications.py"
+        ],
+        "acceptance": "Certificações com fases existentes, progresso, badges na carreira e QA.",
+        "evidence": [
+          "tests/certifications.test.mjs",
+          "tests/e2e/qa_certifications.py"
+        ],
+        "updatedAt": "2026-12-05T14:20:20.613Z"
+      },
+      {
+        "id": "P2-014",
+        "area": "campanha",
+        "priority": "P2",
+        "title": "Campanha de ~60 fases",
+        "status": "PENDING",
+        "dependsOn": [
+          "P2-010"
+        ],
+        "files": [
+          "src/data/campaign3.js",
+          "src/data/campaign4.js"
+        ],
+        "acceptance": "Completar as fases restantes com eixos próprios e QA.",
+        "evidence": [],
+        "updatedAt": "2026-12-05T14:20:20.613Z"
+      },
+      {
+        "id": "P2-015",
+        "area": "catalogo",
+        "priority": "P2",
+        "title": "Biblioteca de ~400 itens",
+        "status": "PENDING",
+        "dependsOn": [
+          "P2-011"
+        ],
+        "files": [
+          "src/data/equipment.js",
+          "src/data/taxonomy.js"
+        ],
+        "acceptance": "Expandir famílias com capacidade real e registrar o que depende de motor novo.",
+        "evidence": [],
+        "updatedAt": "2026-12-05T14:20:20.613Z"
+      },
+      {
+        "id": "P2-016",
+        "area": "operacao",
+        "priority": "P2",
+        "title": "Planta 2D, ensaio, imprevistos e operação integrada",
+        "status": "PENDING",
+        "dependsOn": [
+          "P2-012"
+        ],
+        "files": [
+          "src/ui/",
+          "src/engine/",
+          "simulador-corte/"
+        ],
+        "acceptance": "Planta compartilhando IDs, ensaio, falhas reproduzíveis e fontes reais no corte.",
+        "evidence": [],
+        "updatedAt": "2026-12-05T14:20:20.613Z"
       }
     ]
   },
   "counts": {
-    "equipment": 122,
-    "selectable": 117,
-    "catalog": 100,
+    "equipment": 167,
+    "selectable": 162,
+    "catalog": 145,
     "fixed": 5,
-    "categories": 6,
-    "phases": 36,
+    "categories": 7,
+    "phases": 42,
     "intro": 8,
     "operator": 2,
-    "production": 26,
-    "campaign": 28,
+    "production": 32,
+    "campaign": 34,
     "departments": 12,
     "professionals": 17,
-    "roles": 59,
+    "roles": 66,
     "icons": 191,
     "referencedIcons": 91,
     "missingIcons": 0
@@ -1018,7 +1155,8 @@
     "Áudio",
     "Rede",
     "Energia",
-    "Suporte e equipe"
+    "Suporte e equipe",
+    "Iluminação"
   ],
   "departments": [
     {
@@ -1067,7 +1205,8 @@
           "name": "Conversores",
           "subcategories": [
             "HDMI/SDI",
-            "SDI/HDMI"
+            "SDI/HDMI",
+            "Fibra"
           ]
         },
         {
@@ -1178,7 +1317,8 @@
           "subcategories": [
             "Stagebox",
             "Splitter",
-            "Distribuidor"
+            "Distribuidor",
+            "DI"
           ]
         },
         {
@@ -1200,7 +1340,9 @@
           "name": "Sonorização",
           "subcategories": [
             "Caixa ativa",
-            "Subwoofer"
+            "Caixa passiva",
+            "Subwoofer",
+            "Amplificador"
           ]
         },
         {
@@ -1317,7 +1459,8 @@
           "subcategories": [
             "Switch",
             "Roteador",
-            "Local"
+            "Local",
+            "PoE"
           ]
         },
         {
@@ -1355,6 +1498,7 @@
           "name": "Redundância",
           "subcategories": [
             "Modem",
+            "Bonding",
             "Nobreak de rede"
           ]
         }
@@ -1660,6 +1804,62 @@
       ]
     }
   ],
+  "certifications": [
+    {
+      "id": "montagem-basica",
+      "name": "Montagem básica",
+      "desc": "Câmera, monitor, energia, HDMI, áudio, conversor, captura e primeira transmissão.",
+      "phases": 8
+    },
+    {
+      "id": "operador-montagem",
+      "name": "Operador de montagem",
+      "desc": "Gravação local e reunião híbrida com tela, áudio e rede.",
+      "phases": 2
+    },
+    {
+      "id": "fundamentos-live",
+      "name": "Fundamentos de live",
+      "desc": "Fórum, podcast e webinar com corte, áudio e transmissão.",
+      "phases": 3
+    },
+    {
+      "id": "audio-ao-vivo",
+      "name": "Áudio ao vivo",
+      "desc": "Culto com PA, debate com retornos e podcast com quatro participantes.",
+      "phases": 3
+    },
+    {
+      "id": "video-broadcast",
+      "name": "Vídeo broadcast",
+      "desc": "Culto completo, Câmara Municipal e telejornal com SDI, gravação e GC.",
+      "phases": 3
+    },
+    {
+      "id": "esportes-ao-vivo",
+      "name": "Esportes ao vivo",
+      "desc": "Futsal, vôlei, basquete, futebol regional e kart com replay, GC e redundância.",
+      "phases": 5
+    },
+    {
+      "id": "redundancia-backup",
+      "name": "Redundância e backup",
+      "desc": "Encoder separado, modem 4G, gravação e caminhos alternativos.",
+      "phases": 3
+    },
+    {
+      "id": "producoes-profissionais",
+      "name": "Produções profissionais",
+      "desc": "E-sports, aula magna, feira, show acústico, podcast com plateia e treinamento com encoder.",
+      "phases": 6
+    },
+    {
+      "id": "broadcast-avancado",
+      "name": "Broadcast avançado",
+      "desc": "Telejornal com GC, festival com LED, unidade móvel, externa 4G, formatura e podcast com IFB.",
+      "phases": 6
+    }
+  ],
   "chapters": [
     "Assistente de montagem",
     "Operador de montagem",
@@ -1736,6 +1936,84 @@
       "color": "#5fd6c0",
       "cost": 6,
       "desc": "Leva o áudio de retorno até o fone de quem está falando."
+    },
+    "p10": {
+      "label": "P10",
+      "color": "#e8a24a",
+      "cost": 6,
+      "desc": "Áudio analógico de linha ou instrumento. Não é a mesma coisa que XLR de microfone."
+    },
+    "speakon": {
+      "label": "Speakon",
+      "color": "#ff8d4d",
+      "cost": 12,
+      "desc": "Áudio já amplificado para caixas passivas. Não ligue saída amplificada em entrada de microfone."
+    },
+    "fiber": {
+      "label": "Fibra",
+      "color": "#49d6ff",
+      "cost": 30,
+      "desc": "Vídeo e dados a longas distâncias, imune a interferência elétrica. Precisa de conversores nas pontas."
+    },
+    "ndi": {
+      "label": "NDI",
+      "color": "#7ee787",
+      "cost": 0,
+      "desc": "Vídeo por rede IP. Não é um cabo HDMI disfarçado: precisa de rede e equipamentos NDI."
+    },
+    "dante": {
+      "label": "Dante",
+      "color": "#c792ea",
+      "cost": 0,
+      "desc": "Áudio digital por rede IP. O relógio e a descoberta fazem parte do protocolo."
+    },
+    "poe": {
+      "label": "PoE",
+      "color": "#2fcf63",
+      "cost": 6,
+      "desc": "Ethernet com alimentação pelo cabo. Nem todo equipamento de rede aceita PoE."
+    },
+    "dmx": {
+      "label": "DMX",
+      "color": "#ffd166",
+      "cost": 5,
+      "desc": "Controle de iluminação. Não carrega vídeo nem áudio de programa."
+    },
+    "tally": {
+      "label": "Tally",
+      "color": "#ff5c5c",
+      "cost": 5,
+      "desc": "Sinal de controle que acende a luz vermelha da câmera. Não é programa."
+    },
+    "intercom": {
+      "label": "Intercom",
+      "color": "#9ad0ff",
+      "cost": 8,
+      "desc": "Comunicação da equipe. Não entra no programa nem no ranking de áudio."
+    },
+    "genlock": {
+      "label": "Genlock",
+      "color": "#b0b8c4",
+      "cost": 10,
+      "desc": "Sincroniza o relógio de vídeo entre equipamentos. Não carrega imagem."
+    },
+    "timecode": {
+      "label": "Timecode",
+      "color": "#c0a080",
+      "cost": 0,
+      "desc": "Referência de tempo para replay e edição. Não carrega programa."
+    },
+    "thunderbolt": {
+      "label": "Thunderbolt",
+      "color": "#8ab4f8",
+      "cost": 15,
+      "desc": "Dados e vídeo em alta velocidade entre computador e expansão."
+    },
+    "usbc": {
+      "label": "USB-C",
+      "color": "#a8c7fa",
+      "cost": 8,
+      "desc": "Dados, vídeo e energia em um conector. A capacidade depende do equipamento."
     }
   },
   "equipment": [
@@ -8970,6 +9248,4261 @@
       "iconOk": false
     },
     {
+      "id": "switcher-hdmi-12",
+      "name": "Mesa de corte 12× HDMI",
+      "cat": "Vídeo",
+      "price": 900,
+      "roles": [
+        "mixer"
+      ],
+      "desc": "Corta até 12 fontes HDMI de perto, com duas saídas de programa e áudio XLR. Para salas de aula, estúdios pequenos e eventos com muitas fontes de computador.",
+      "img": null,
+      "icon": "switcher",
+      "fixed": false,
+      "department": "video",
+      "category": "switchers",
+      "subcategory": "Intermediário",
+      "kind": "equipment",
+      "tier": "Avançado",
+      "capacity": "14 entradas · 3 saídas",
+      "tags": [
+        "mixer",
+        "Vídeo",
+        "video",
+        "switchers",
+        "Avançado"
+      ],
+      "rank": 4,
+      "ports": [
+        {
+          "id": "in-hdmi-1",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 1"
+        },
+        {
+          "id": "in-hdmi-2",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 2"
+        },
+        {
+          "id": "in-hdmi-3",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 3"
+        },
+        {
+          "id": "in-hdmi-4",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 4"
+        },
+        {
+          "id": "in-hdmi-5",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 5"
+        },
+        {
+          "id": "in-hdmi-6",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 6"
+        },
+        {
+          "id": "in-hdmi-7",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 7"
+        },
+        {
+          "id": "in-hdmi-8",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 8"
+        },
+        {
+          "id": "in-hdmi-9",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 9"
+        },
+        {
+          "id": "in-hdmi-10",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 10"
+        },
+        {
+          "id": "in-hdmi-11",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 11"
+        },
+        {
+          "id": "in-hdmi-12",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 12"
+        },
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "in-xlr-2",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 1"
+        },
+        {
+          "id": "out-hdmi-2",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 2"
+        },
+        {
+          "id": "out-rj45-1",
+          "dir": "out",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "switcher-sdi-24",
+      "name": "Mesa de corte 24× SDI",
+      "cat": "Vídeo",
+      "price": 2000,
+      "roles": [
+        "mixer"
+      ],
+      "desc": "Mesa de broadcast com 24 entradas SDI e quatro saídas de programa. Para arenas, emissoras e produções com câmeras, replay e GC em muitos canais.",
+      "img": null,
+      "icon": "switcher",
+      "fixed": false,
+      "department": "video",
+      "category": "switchers",
+      "subcategory": "Broadcast",
+      "kind": "equipment",
+      "tier": "Broadcast",
+      "capacity": "26 entradas · 5 saídas",
+      "tags": [
+        "mixer",
+        "Vídeo",
+        "video",
+        "switchers",
+        "Broadcast"
+      ],
+      "rank": 5,
+      "ports": [
+        {
+          "id": "in-sdi-1",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 1"
+        },
+        {
+          "id": "in-sdi-2",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 2"
+        },
+        {
+          "id": "in-sdi-3",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 3"
+        },
+        {
+          "id": "in-sdi-4",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 4"
+        },
+        {
+          "id": "in-sdi-5",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 5"
+        },
+        {
+          "id": "in-sdi-6",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 6"
+        },
+        {
+          "id": "in-sdi-7",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 7"
+        },
+        {
+          "id": "in-sdi-8",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 8"
+        },
+        {
+          "id": "in-sdi-9",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 9"
+        },
+        {
+          "id": "in-sdi-10",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 10"
+        },
+        {
+          "id": "in-sdi-11",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 11"
+        },
+        {
+          "id": "in-sdi-12",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 12"
+        },
+        {
+          "id": "in-sdi-13",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 13"
+        },
+        {
+          "id": "in-sdi-14",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 14"
+        },
+        {
+          "id": "in-sdi-15",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 15"
+        },
+        {
+          "id": "in-sdi-16",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 16"
+        },
+        {
+          "id": "in-sdi-17",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 17"
+        },
+        {
+          "id": "in-sdi-18",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 18"
+        },
+        {
+          "id": "in-sdi-19",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 19"
+        },
+        {
+          "id": "in-sdi-20",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 20"
+        },
+        {
+          "id": "in-sdi-21",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 21"
+        },
+        {
+          "id": "in-sdi-22",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 22"
+        },
+        {
+          "id": "in-sdi-23",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 23"
+        },
+        {
+          "id": "in-sdi-24",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 24"
+        },
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "in-xlr-2",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "out-sdi-1",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 1"
+        },
+        {
+          "id": "out-sdi-2",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 2"
+        },
+        {
+          "id": "out-sdi-3",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 3"
+        },
+        {
+          "id": "out-sdi-4",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 4"
+        },
+        {
+          "id": "out-rj45-1",
+          "dir": "out",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "cap-hdmi-2",
+      "name": "Placa de captura PCIe 2× HDMI",
+      "cat": "Vídeo",
+      "price": 120,
+      "roles": [
+        "capture"
+      ],
+      "desc": "Recebe duas fontes HDMI num slot PCIe. É a placa econômica para quem precisa de duas câmeras ou de computador + câmera no corte.",
+      "img": null,
+      "icon": "card",
+      "fixed": false,
+      "department": "video",
+      "category": "captura",
+      "subcategory": "PCIe",
+      "kind": "equipment",
+      "tier": "Intermediário",
+      "capacity": "2 entradas · 1 saída",
+      "tags": [
+        "capture",
+        "Vídeo",
+        "video",
+        "captura",
+        "Intermediário"
+      ],
+      "rank": 2,
+      "ports": [
+        {
+          "id": "in-hdmi-1",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 1"
+        },
+        {
+          "id": "in-hdmi-2",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 2"
+        },
+        {
+          "id": "out-pcie-1",
+          "dir": "out",
+          "type": "pcie",
+          "req": false,
+          "label": "PCIe"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "cap-sdi-2",
+      "name": "Placa de captura PCIe 2× SDI",
+      "cat": "Vídeo",
+      "price": 140,
+      "roles": [
+        "capture"
+      ],
+      "desc": "Recebe duas câmeras SDI num slot PCIe. Para transmissão com duas câmeras longe da régie, sem conversor na entrada.",
+      "img": null,
+      "icon": "card",
+      "fixed": false,
+      "department": "video",
+      "category": "captura",
+      "subcategory": "PCIe",
+      "kind": "equipment",
+      "tier": "Intermediário",
+      "capacity": "2 entradas · 1 saída",
+      "tags": [
+        "capture",
+        "Vídeo",
+        "video",
+        "captura",
+        "Intermediário"
+      ],
+      "rank": 2,
+      "ports": [
+        {
+          "id": "in-sdi-1",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 1"
+        },
+        {
+          "id": "in-sdi-2",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 2"
+        },
+        {
+          "id": "out-pcie-1",
+          "dir": "out",
+          "type": "pcie",
+          "req": false,
+          "label": "PCIe"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "dist-hdmi-2",
+      "name": "Distribuidor HDMI 1 → 2",
+      "cat": "Vídeo",
+      "price": 30,
+      "roles": [
+        "distributor"
+      ],
+      "desc": "Copia uma fonte HDMI para dois destinos, como o corte e um monitor. Versão compacta do distribuidor de quatro saídas.",
+      "img": null,
+      "icon": "conv",
+      "fixed": false,
+      "department": "video",
+      "category": "distribuicao",
+      "subcategory": "Distribuidor",
+      "kind": "equipment",
+      "tier": "Básico",
+      "capacity": "1 entrada · 2 saídas",
+      "tags": [
+        "distributor",
+        "Vídeo",
+        "video",
+        "distribuicao",
+        "Básico"
+      ],
+      "rank": 1,
+      "ports": [
+        {
+          "id": "in-hdmi-1",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 1"
+        },
+        {
+          "id": "out-hdmi-2",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 2"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "dist-sdi-16",
+      "name": "Distribuidor SDI 1 → 16",
+      "cat": "Vídeo",
+      "price": 300,
+      "roles": [
+        "distributor"
+      ],
+      "desc": "Copia uma saída SDI para dezesseis destinos: monitores, gravadores, retornos e outras régies. Para quando o mesmo sinal precisa chegar em muita gente.",
+      "img": null,
+      "icon": "conv",
+      "fixed": false,
+      "department": "video",
+      "category": "distribuicao",
+      "subcategory": "Distribuidor",
+      "kind": "equipment",
+      "tier": "Profissional",
+      "capacity": "1 entrada · 16 saídas",
+      "tags": [
+        "distributor",
+        "Vídeo",
+        "video",
+        "distribuicao",
+        "Profissional"
+      ],
+      "rank": 3,
+      "ports": [
+        {
+          "id": "in-sdi-1",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI"
+        },
+        {
+          "id": "out-sdi-1",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 1"
+        },
+        {
+          "id": "out-sdi-2",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 2"
+        },
+        {
+          "id": "out-sdi-3",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 3"
+        },
+        {
+          "id": "out-sdi-4",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 4"
+        },
+        {
+          "id": "out-sdi-5",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 5"
+        },
+        {
+          "id": "out-sdi-6",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 6"
+        },
+        {
+          "id": "out-sdi-7",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 7"
+        },
+        {
+          "id": "out-sdi-8",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 8"
+        },
+        {
+          "id": "out-sdi-9",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 9"
+        },
+        {
+          "id": "out-sdi-10",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 10"
+        },
+        {
+          "id": "out-sdi-11",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 11"
+        },
+        {
+          "id": "out-sdi-12",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 12"
+        },
+        {
+          "id": "out-sdi-13",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 13"
+        },
+        {
+          "id": "out-sdi-14",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 14"
+        },
+        {
+          "id": "out-sdi-15",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 15"
+        },
+        {
+          "id": "out-sdi-16",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 16"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "monitor-4k",
+      "name": "Monitor 4K 27\"",
+      "cat": "Vídeo",
+      "price": 240,
+      "roles": [
+        "monitor"
+      ],
+      "desc": "Monitor grande com duas entradas HDMI e uma SDI para conferir detalhe de foco e texto no programa em 4K. Escolha a entrada que combina com a saída do corte.",
+      "img": null,
+      "icon": "monitor",
+      "fixed": false,
+      "department": "video",
+      "category": "monitoracao",
+      "subcategory": "Estúdio",
+      "kind": "equipment",
+      "tier": "Intermediário",
+      "capacity": "3 entradas · 0 saídas",
+      "tags": [
+        "monitor",
+        "Vídeo",
+        "video",
+        "monitoracao",
+        "Intermediário"
+      ],
+      "rank": 2,
+      "ports": [
+        {
+          "id": "in-hdmi-1",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 1"
+        },
+        {
+          "id": "in-hdmi-2",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 2"
+        },
+        {
+          "id": "in-sdi-1",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "monitor-estudio",
+      "name": "Monitor de estúdio 17\"",
+      "cat": "Vídeo",
+      "price": 380,
+      "roles": [
+        "monitor"
+      ],
+      "desc": "Monitor de régie com duas entradas SDI e uma HDMI. Permite alternar entre programa, preview e uma fonte extra sem trocar cabo.",
+      "img": null,
+      "icon": "monitor",
+      "fixed": false,
+      "department": "video",
+      "category": "monitoracao",
+      "subcategory": "Estúdio",
+      "kind": "equipment",
+      "tier": "Profissional",
+      "capacity": "3 entradas · 0 saídas",
+      "tags": [
+        "monitor",
+        "Vídeo",
+        "video",
+        "monitoracao",
+        "Profissional"
+      ],
+      "rank": 3,
+      "ports": [
+        {
+          "id": "in-sdi-1",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 1"
+        },
+        {
+          "id": "in-sdi-2",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 2"
+        },
+        {
+          "id": "in-hdmi-1",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "gravador-2ch",
+      "name": "Gravador de programa 2 canais",
+      "cat": "Vídeo",
+      "price": 260,
+      "roles": [
+        "recorder"
+      ],
+      "desc": "Grava duas fontes SDI ou uma HDMI e devolve uma saída HDMI para monitoração. Grava fora do caminho da live para não perder o programa se a transmissão cair.",
+      "img": null,
+      "icon": "card",
+      "fixed": false,
+      "department": "video",
+      "category": "gravacao",
+      "subcategory": "Gravador",
+      "kind": "equipment",
+      "tier": "Profissional",
+      "capacity": "3 entradas · 1 saída",
+      "tags": [
+        "recorder",
+        "Vídeo",
+        "video",
+        "gravacao",
+        "Profissional"
+      ],
+      "rank": 3,
+      "ports": [
+        {
+          "id": "in-sdi-1",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 1"
+        },
+        {
+          "id": "in-sdi-2",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 2"
+        },
+        {
+          "id": "in-hdmi-1",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "servidor-replay-4",
+      "name": "Servidor de replay 4 câmeras",
+      "cat": "Vídeo",
+      "price": 900,
+      "roles": [
+        "replay"
+      ],
+      "desc": "Grava quatro câmeras SDI ao mesmo tempo e devolve dois canais de replay, em SDI e HDMI. Para esporte com mais de um ângulo de lance.",
+      "img": null,
+      "icon": "pc",
+      "fixed": false,
+      "department": "video",
+      "category": "replay",
+      "subcategory": "Servidor",
+      "kind": "equipment",
+      "tier": "Avançado",
+      "capacity": "4 entradas · 3 saídas",
+      "tags": [
+        "replay",
+        "Vídeo",
+        "video",
+        "Avançado"
+      ],
+      "rank": 4,
+      "ports": [
+        {
+          "id": "in-sdi-1",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 1"
+        },
+        {
+          "id": "in-sdi-2",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 2"
+        },
+        {
+          "id": "in-sdi-3",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 3"
+        },
+        {
+          "id": "in-sdi-4",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 4"
+        },
+        {
+          "id": "out-sdi-1",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 1"
+        },
+        {
+          "id": "out-sdi-2",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI 2"
+        },
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "gerador-caracteres-2",
+      "name": "Gerador de caracteres 2 canais",
+      "cat": "Vídeo",
+      "price": 420,
+      "roles": [
+        "graphics"
+      ],
+      "desc": "Recebe o vídeo base em HDMI e devolve duas saídas HDMI e uma SDI com as tarjas: uma para o corte, outra para o telão e uma para gravação. Para placar e nome de entrevistado ao mesmo tempo.",
+      "img": null,
+      "icon": "pc",
+      "fixed": false,
+      "department": "video",
+      "category": "graficos",
+      "subcategory": "Gerador de caracteres",
+      "kind": "equipment",
+      "tier": "Profissional",
+      "capacity": "1 entrada · 3 saídas",
+      "tags": [
+        "graphics",
+        "Vídeo",
+        "video",
+        "graficos",
+        "Profissional"
+      ],
+      "rank": 3,
+      "ports": [
+        {
+          "id": "in-hdmi-1",
+          "dir": "in",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 1"
+        },
+        {
+          "id": "out-hdmi-2",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 2"
+        },
+        {
+          "id": "out-sdi-1",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "servidor-playback-4",
+      "name": "Servidor de playback 4 saídas",
+      "cat": "Vídeo",
+      "price": 650,
+      "roles": [
+        "playback"
+      ],
+      "desc": "Roda vinhetas em quatro saídas HDMI independentes: corte, telão, retorno e gravação. Cada saída pode mostrar um material diferente.",
+      "img": null,
+      "icon": "pc",
+      "fixed": false,
+      "department": "video",
+      "category": "playback",
+      "subcategory": "Servidor",
+      "kind": "equipment",
+      "tier": "Profissional",
+      "capacity": "0 entradas · 4 saídas",
+      "tags": [
+        "playback",
+        "Vídeo",
+        "video",
+        "Profissional"
+      ],
+      "rank": 3,
+      "ports": [
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 1"
+        },
+        {
+          "id": "out-hdmi-2",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 2"
+        },
+        {
+          "id": "out-hdmi-3",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 3"
+        },
+        {
+          "id": "out-hdmi-4",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI 4"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "mesa-digital-12",
+      "name": "Mesa digital 12 canais",
+      "cat": "Áudio",
+      "price": 380,
+      "roles": [
+        "audio-mixer"
+      ],
+      "desc": "Mesa digital compacta com 12 entradas XLR, memória de cena e duas saídas master. Para podcast, sala de aula e culto com banda pequena.",
+      "img": null,
+      "icon": "mixer",
+      "fixed": false,
+      "department": "audio",
+      "category": "mesas",
+      "subcategory": "Digital",
+      "kind": "equipment",
+      "tier": "Profissional",
+      "capacity": "12 entradas · 3 saídas",
+      "tags": [
+        "audio-mixer",
+        "Áudio",
+        "audio",
+        "mesas",
+        "Profissional"
+      ],
+      "rank": 3,
+      "ports": [
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "in-xlr-2",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "in-xlr-3",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 3"
+        },
+        {
+          "id": "in-xlr-4",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 4"
+        },
+        {
+          "id": "in-xlr-5",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 5"
+        },
+        {
+          "id": "in-xlr-6",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 6"
+        },
+        {
+          "id": "in-xlr-7",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 7"
+        },
+        {
+          "id": "in-xlr-8",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 8"
+        },
+        {
+          "id": "in-xlr-9",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 9"
+        },
+        {
+          "id": "in-xlr-10",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 10"
+        },
+        {
+          "id": "in-xlr-11",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 11"
+        },
+        {
+          "id": "in-xlr-12",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 12"
+        },
+        {
+          "id": "out-xlr-1",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "out-xlr-2",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "out-usb-1",
+          "dir": "out",
+          "type": "usb",
+          "req": false,
+          "label": "USB"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "mesa-digital-24",
+      "name": "Mesa digital 24 canais",
+      "cat": "Áudio",
+      "price": 700,
+      "roles": [
+        "audio-mixer"
+      ],
+      "desc": "Mesa digital intermediária com 24 entradas e quatro saídas XLR. Dá conta de banda, debate e congresso com vários microfones e retornos.",
+      "img": null,
+      "icon": "mixer",
+      "fixed": false,
+      "department": "audio",
+      "category": "mesas",
+      "subcategory": "Digital",
+      "kind": "equipment",
+      "tier": "Profissional",
+      "capacity": "24 entradas · 5 saídas",
+      "tags": [
+        "audio-mixer",
+        "Áudio",
+        "audio",
+        "mesas",
+        "Profissional"
+      ],
+      "rank": 3,
+      "ports": [
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "in-xlr-2",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "in-xlr-3",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 3"
+        },
+        {
+          "id": "in-xlr-4",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 4"
+        },
+        {
+          "id": "in-xlr-5",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 5"
+        },
+        {
+          "id": "in-xlr-6",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 6"
+        },
+        {
+          "id": "in-xlr-7",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 7"
+        },
+        {
+          "id": "in-xlr-8",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 8"
+        },
+        {
+          "id": "in-xlr-9",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 9"
+        },
+        {
+          "id": "in-xlr-10",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 10"
+        },
+        {
+          "id": "in-xlr-11",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 11"
+        },
+        {
+          "id": "in-xlr-12",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 12"
+        },
+        {
+          "id": "in-xlr-13",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 13"
+        },
+        {
+          "id": "in-xlr-14",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 14"
+        },
+        {
+          "id": "in-xlr-15",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 15"
+        },
+        {
+          "id": "in-xlr-16",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 16"
+        },
+        {
+          "id": "in-xlr-17",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 17"
+        },
+        {
+          "id": "in-xlr-18",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 18"
+        },
+        {
+          "id": "in-xlr-19",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 19"
+        },
+        {
+          "id": "in-xlr-20",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 20"
+        },
+        {
+          "id": "in-xlr-21",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 21"
+        },
+        {
+          "id": "in-xlr-22",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 22"
+        },
+        {
+          "id": "in-xlr-23",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 23"
+        },
+        {
+          "id": "in-xlr-24",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 24"
+        },
+        {
+          "id": "out-xlr-1",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "out-xlr-2",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "out-xlr-3",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 3"
+        },
+        {
+          "id": "out-xlr-4",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 4"
+        },
+        {
+          "id": "out-usb-1",
+          "dir": "out",
+          "type": "usb",
+          "req": false,
+          "label": "USB"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "mesa-digital-64",
+      "name": "Mesa digital 64 canais",
+      "cat": "Áudio",
+      "price": 2200,
+      "roles": [
+        "audio-mixer"
+      ],
+      "desc": "Mesa de grande porte com 64 entradas e oito saídas XLR. Para festival, orquestra e produção com palco, PA e transmissão em canais separados.",
+      "img": null,
+      "icon": "mixer",
+      "fixed": false,
+      "department": "audio",
+      "category": "mesas",
+      "subcategory": "Digital",
+      "kind": "equipment",
+      "tier": "Broadcast",
+      "capacity": "64 entradas · 9 saídas",
+      "tags": [
+        "audio-mixer",
+        "Áudio",
+        "audio",
+        "mesas",
+        "Broadcast"
+      ],
+      "rank": 5,
+      "ports": [
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "in-xlr-2",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "in-xlr-3",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 3"
+        },
+        {
+          "id": "in-xlr-4",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 4"
+        },
+        {
+          "id": "in-xlr-5",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 5"
+        },
+        {
+          "id": "in-xlr-6",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 6"
+        },
+        {
+          "id": "in-xlr-7",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 7"
+        },
+        {
+          "id": "in-xlr-8",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 8"
+        },
+        {
+          "id": "in-xlr-9",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 9"
+        },
+        {
+          "id": "in-xlr-10",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 10"
+        },
+        {
+          "id": "in-xlr-11",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 11"
+        },
+        {
+          "id": "in-xlr-12",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 12"
+        },
+        {
+          "id": "in-xlr-13",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 13"
+        },
+        {
+          "id": "in-xlr-14",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 14"
+        },
+        {
+          "id": "in-xlr-15",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 15"
+        },
+        {
+          "id": "in-xlr-16",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 16"
+        },
+        {
+          "id": "in-xlr-17",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 17"
+        },
+        {
+          "id": "in-xlr-18",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 18"
+        },
+        {
+          "id": "in-xlr-19",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 19"
+        },
+        {
+          "id": "in-xlr-20",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 20"
+        },
+        {
+          "id": "in-xlr-21",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 21"
+        },
+        {
+          "id": "in-xlr-22",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 22"
+        },
+        {
+          "id": "in-xlr-23",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 23"
+        },
+        {
+          "id": "in-xlr-24",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 24"
+        },
+        {
+          "id": "in-xlr-25",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 25"
+        },
+        {
+          "id": "in-xlr-26",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 26"
+        },
+        {
+          "id": "in-xlr-27",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 27"
+        },
+        {
+          "id": "in-xlr-28",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 28"
+        },
+        {
+          "id": "in-xlr-29",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 29"
+        },
+        {
+          "id": "in-xlr-30",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 30"
+        },
+        {
+          "id": "in-xlr-31",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 31"
+        },
+        {
+          "id": "in-xlr-32",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 32"
+        },
+        {
+          "id": "in-xlr-33",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 33"
+        },
+        {
+          "id": "in-xlr-34",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 34"
+        },
+        {
+          "id": "in-xlr-35",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 35"
+        },
+        {
+          "id": "in-xlr-36",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 36"
+        },
+        {
+          "id": "in-xlr-37",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 37"
+        },
+        {
+          "id": "in-xlr-38",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 38"
+        },
+        {
+          "id": "in-xlr-39",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 39"
+        },
+        {
+          "id": "in-xlr-40",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 40"
+        },
+        {
+          "id": "in-xlr-41",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 41"
+        },
+        {
+          "id": "in-xlr-42",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 42"
+        },
+        {
+          "id": "in-xlr-43",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 43"
+        },
+        {
+          "id": "in-xlr-44",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 44"
+        },
+        {
+          "id": "in-xlr-45",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 45"
+        },
+        {
+          "id": "in-xlr-46",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 46"
+        },
+        {
+          "id": "in-xlr-47",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 47"
+        },
+        {
+          "id": "in-xlr-48",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 48"
+        },
+        {
+          "id": "in-xlr-49",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 49"
+        },
+        {
+          "id": "in-xlr-50",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 50"
+        },
+        {
+          "id": "in-xlr-51",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 51"
+        },
+        {
+          "id": "in-xlr-52",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 52"
+        },
+        {
+          "id": "in-xlr-53",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 53"
+        },
+        {
+          "id": "in-xlr-54",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 54"
+        },
+        {
+          "id": "in-xlr-55",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 55"
+        },
+        {
+          "id": "in-xlr-56",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 56"
+        },
+        {
+          "id": "in-xlr-57",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 57"
+        },
+        {
+          "id": "in-xlr-58",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 58"
+        },
+        {
+          "id": "in-xlr-59",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 59"
+        },
+        {
+          "id": "in-xlr-60",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 60"
+        },
+        {
+          "id": "in-xlr-61",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 61"
+        },
+        {
+          "id": "in-xlr-62",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 62"
+        },
+        {
+          "id": "in-xlr-63",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 63"
+        },
+        {
+          "id": "in-xlr-64",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 64"
+        },
+        {
+          "id": "out-xlr-1",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "out-xlr-2",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "out-xlr-3",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 3"
+        },
+        {
+          "id": "out-xlr-4",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 4"
+        },
+        {
+          "id": "out-xlr-5",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 5"
+        },
+        {
+          "id": "out-xlr-6",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 6"
+        },
+        {
+          "id": "out-xlr-7",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 7"
+        },
+        {
+          "id": "out-xlr-8",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 8"
+        },
+        {
+          "id": "out-usb-1",
+          "dir": "out",
+          "type": "usb",
+          "req": false,
+          "label": "USB"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "interface-2",
+      "name": "Interface de áudio 2 canais",
+      "cat": "Áudio",
+      "price": 70,
+      "roles": [],
+      "desc": "Digitaliza dois microfones e entrega no computador por USB. Boa para entrevista e podcast simples; não mixa, quem ajusta é o software.",
+      "img": null,
+      "icon": "iface",
+      "fixed": false,
+      "department": "audio",
+      "category": "interfaces",
+      "subcategory": "Interface",
+      "kind": "equipment",
+      "tier": "Básico",
+      "capacity": "2 entradas · 1 saída",
+      "tags": [
+        "Áudio",
+        "audio",
+        "interfaces",
+        "Básico"
+      ],
+      "rank": 1,
+      "ports": [
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "in-xlr-2",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "out-usb-1",
+          "dir": "out",
+          "type": "usb",
+          "req": false,
+          "label": "USB"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "interface-16",
+      "name": "Interface de áudio 16 canais",
+      "cat": "Áudio",
+      "price": 520,
+      "roles": [],
+      "desc": "Recebe 16 microfones em XLR e entrega todos os canais num único USB. Para gravação multitrack de banda e congresso sem mesa digital.",
+      "img": null,
+      "icon": "iface",
+      "fixed": false,
+      "department": "audio",
+      "category": "interfaces",
+      "subcategory": "Interface",
+      "kind": "equipment",
+      "tier": "Profissional",
+      "capacity": "16 entradas · 1 saída",
+      "tags": [
+        "Áudio",
+        "audio",
+        "interfaces",
+        "Profissional"
+      ],
+      "rank": 3,
+      "ports": [
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "in-xlr-2",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "in-xlr-3",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 3"
+        },
+        {
+          "id": "in-xlr-4",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 4"
+        },
+        {
+          "id": "in-xlr-5",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 5"
+        },
+        {
+          "id": "in-xlr-6",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 6"
+        },
+        {
+          "id": "in-xlr-7",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 7"
+        },
+        {
+          "id": "in-xlr-8",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 8"
+        },
+        {
+          "id": "in-xlr-9",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 9"
+        },
+        {
+          "id": "in-xlr-10",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 10"
+        },
+        {
+          "id": "in-xlr-11",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 11"
+        },
+        {
+          "id": "in-xlr-12",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 12"
+        },
+        {
+          "id": "in-xlr-13",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 13"
+        },
+        {
+          "id": "in-xlr-14",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 14"
+        },
+        {
+          "id": "in-xlr-15",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 15"
+        },
+        {
+          "id": "in-xlr-16",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 16"
+        },
+        {
+          "id": "out-usb-1",
+          "dir": "out",
+          "type": "usb",
+          "req": false,
+          "label": "USB"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "stagebox-16",
+      "name": "Stagebox analógico 16 canais",
+      "cat": "Áudio",
+      "price": 320,
+      "roles": [
+        "stagebox"
+      ],
+      "desc": "Recolhe 16 microfones no palco e leva os canais para a mesa em quatro grupos de snake. Reduz a quantidade de cabos atravessando o salão.",
+      "img": null,
+      "icon": "iface",
+      "fixed": false,
+      "department": "audio",
+      "category": "stageboxes",
+      "subcategory": "Stagebox",
+      "kind": "equipment",
+      "tier": "Profissional",
+      "capacity": "16 entradas · 4 saídas",
+      "tags": [
+        "stagebox",
+        "Áudio",
+        "audio",
+        "stageboxes",
+        "Profissional"
+      ],
+      "rank": 3,
+      "ports": [
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "in-xlr-2",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "in-xlr-3",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 3"
+        },
+        {
+          "id": "in-xlr-4",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 4"
+        },
+        {
+          "id": "in-xlr-5",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 5"
+        },
+        {
+          "id": "in-xlr-6",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 6"
+        },
+        {
+          "id": "in-xlr-7",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 7"
+        },
+        {
+          "id": "in-xlr-8",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 8"
+        },
+        {
+          "id": "in-xlr-9",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 9"
+        },
+        {
+          "id": "in-xlr-10",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 10"
+        },
+        {
+          "id": "in-xlr-11",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 11"
+        },
+        {
+          "id": "in-xlr-12",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 12"
+        },
+        {
+          "id": "in-xlr-13",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 13"
+        },
+        {
+          "id": "in-xlr-14",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 14"
+        },
+        {
+          "id": "in-xlr-15",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 15"
+        },
+        {
+          "id": "in-xlr-16",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 16"
+        },
+        {
+          "id": "out-xlr-1",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "out-xlr-2",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "out-xlr-3",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 3"
+        },
+        {
+          "id": "out-xlr-4",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 4"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "splitter-mic-3",
+      "name": "Splitter de microfone passivo (1 → 3)",
+      "cat": "Áudio",
+      "price": 55,
+      "roles": [],
+      "desc": "Divide um microfone em três caminhos iguais, por exemplo mesa do PA, transmissão e gravação. É passivo: não precisa de energia e não altera o som.",
+      "img": null,
+      "icon": "conv",
+      "fixed": false,
+      "department": "audio",
+      "category": "stageboxes",
+      "subcategory": "Splitter",
+      "kind": "equipment",
+      "tier": "Básico",
+      "capacity": "1 entrada · 3 saídas",
+      "tags": [
+        "Áudio",
+        "audio",
+        "stageboxes",
+        "Básico"
+      ],
+      "rank": 1,
+      "ports": [
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR"
+        },
+        {
+          "id": "out-xlr-1",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "out-xlr-2",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "out-xlr-3",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 3"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "di-passivo",
+      "name": "Caixa DI passiva 2 canais",
+      "cat": "Áudio",
+      "price": 60,
+      "roles": [],
+      "desc": "Isola dois sinais de linha em XLR, sem energia, para evitar ruído e loop de terra entre palco e régie. Passa o áudio sem colorir.",
+      "img": null,
+      "icon": "conv",
+      "fixed": false,
+      "department": "audio",
+      "category": "stageboxes",
+      "subcategory": "DI",
+      "kind": "equipment",
+      "tier": "Básico",
+      "capacity": "2 entradas · 2 saídas",
+      "tags": [
+        "Áudio",
+        "audio",
+        "stageboxes",
+        "Básico"
+      ],
+      "rank": 1,
+      "ports": [
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "in-xlr-2",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "out-xlr-1",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "out-xlr-2",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "amp-palco",
+      "name": "Amplificador de potência 2 canais",
+      "cat": "Áudio",
+      "price": 450,
+      "roles": [
+        "pa-amp"
+      ],
+      "desc": "Recebe a linha da mesa em XLR, amplifica e entrega dois canais para as caixas. No jogo, a saída amplificada é representada em XLR; o motor valida o caminho, não a potência.",
+      "img": null,
+      "icon": "speaker",
+      "fixed": false,
+      "department": "audio",
+      "category": "sonorizacao",
+      "subcategory": "Amplificador",
+      "kind": "equipment",
+      "tier": "Profissional",
+      "capacity": "2 entradas · 2 saídas",
+      "tags": [
+        "pa-amp",
+        "Áudio",
+        "audio",
+        "sonorizacao",
+        "Profissional"
+      ],
+      "rank": 3,
+      "ports": [
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "in-xlr-2",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "out-xlr-1",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "out-xlr-2",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "caixa-ativa-12",
+      "name": "Caixa ativa 12\" com link",
+      "cat": "Áudio",
+      "price": 420,
+      "roles": [
+        "pa-speaker"
+      ],
+      "desc": "Caixa amplificada de 12 polegadas com saída de link XLR. Recebe a linha da mesa e repassa o mesmo áudio para uma segunda caixa, sem distribuidor.",
+      "img": null,
+      "icon": "speaker",
+      "fixed": false,
+      "department": "audio",
+      "category": "sonorizacao",
+      "subcategory": "Caixa ativa",
+      "kind": "equipment",
+      "tier": "Profissional",
+      "capacity": "1 entrada · 1 saída",
+      "tags": [
+        "pa-speaker",
+        "Áudio",
+        "audio",
+        "sonorizacao",
+        "Profissional"
+      ],
+      "rank": 3,
+      "ports": [
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR"
+        },
+        {
+          "id": "out-xlr-1",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "sistema-in-ear-2",
+      "name": "Transmissor in-ear 2 canais",
+      "cat": "Áudio",
+      "price": 600,
+      "roles": [
+        "iem-tx"
+      ],
+      "desc": "Manda dois mixes de retorno diferentes por RF, um para cada artista. Para banda em que cada músico precisa ouvir uma mixagem própria.",
+      "img": null,
+      "icon": "iface",
+      "fixed": false,
+      "department": "audio",
+      "category": "retorno",
+      "subcategory": "In-ear",
+      "kind": "equipment",
+      "tier": "Profissional",
+      "capacity": "2 entradas · 2 saídas",
+      "tags": [
+        "iem-tx",
+        "Áudio",
+        "audio",
+        "retorno",
+        "Profissional"
+      ],
+      "rank": 3,
+      "ports": [
+        {
+          "id": "in-xlr-1",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "in-xlr-2",
+          "dir": "in",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        },
+        {
+          "id": "out-rf-1",
+          "dir": "out",
+          "type": "rf",
+          "req": false,
+          "label": "RF 1"
+        },
+        {
+          "id": "out-rf-2",
+          "dir": "out",
+          "type": "rf",
+          "req": false,
+          "label": "RF 2"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "switch-rede-48",
+      "name": "Switch de rede 48 portas",
+      "cat": "Rede",
+      "price": 650,
+      "roles": [],
+      "desc": "Rede cabeada para 48 equipamentos, com quatro uplinks. Para emissora, arena e régie com muitas câmeras IP, computadores e encoders.",
+      "img": null,
+      "icon": "router",
+      "fixed": false,
+      "department": "rede",
+      "category": "switches",
+      "subcategory": "Switch",
+      "kind": "equipment",
+      "tier": "Profissional",
+      "capacity": "48 entradas · 4 saídas",
+      "tags": [
+        "Rede",
+        "rede",
+        "switches",
+        "Profissional"
+      ],
+      "rank": 3,
+      "ports": [
+        {
+          "id": "in-rj45-1",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 1"
+        },
+        {
+          "id": "in-rj45-2",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 2"
+        },
+        {
+          "id": "in-rj45-3",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 3"
+        },
+        {
+          "id": "in-rj45-4",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 4"
+        },
+        {
+          "id": "in-rj45-5",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 5"
+        },
+        {
+          "id": "in-rj45-6",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 6"
+        },
+        {
+          "id": "in-rj45-7",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 7"
+        },
+        {
+          "id": "in-rj45-8",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 8"
+        },
+        {
+          "id": "in-rj45-9",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 9"
+        },
+        {
+          "id": "in-rj45-10",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 10"
+        },
+        {
+          "id": "in-rj45-11",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 11"
+        },
+        {
+          "id": "in-rj45-12",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 12"
+        },
+        {
+          "id": "in-rj45-13",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 13"
+        },
+        {
+          "id": "in-rj45-14",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 14"
+        },
+        {
+          "id": "in-rj45-15",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 15"
+        },
+        {
+          "id": "in-rj45-16",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 16"
+        },
+        {
+          "id": "in-rj45-17",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 17"
+        },
+        {
+          "id": "in-rj45-18",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 18"
+        },
+        {
+          "id": "in-rj45-19",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 19"
+        },
+        {
+          "id": "in-rj45-20",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 20"
+        },
+        {
+          "id": "in-rj45-21",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 21"
+        },
+        {
+          "id": "in-rj45-22",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 22"
+        },
+        {
+          "id": "in-rj45-23",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 23"
+        },
+        {
+          "id": "in-rj45-24",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 24"
+        },
+        {
+          "id": "in-rj45-25",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 25"
+        },
+        {
+          "id": "in-rj45-26",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 26"
+        },
+        {
+          "id": "in-rj45-27",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 27"
+        },
+        {
+          "id": "in-rj45-28",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 28"
+        },
+        {
+          "id": "in-rj45-29",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 29"
+        },
+        {
+          "id": "in-rj45-30",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 30"
+        },
+        {
+          "id": "in-rj45-31",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 31"
+        },
+        {
+          "id": "in-rj45-32",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 32"
+        },
+        {
+          "id": "in-rj45-33",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 33"
+        },
+        {
+          "id": "in-rj45-34",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 34"
+        },
+        {
+          "id": "in-rj45-35",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 35"
+        },
+        {
+          "id": "in-rj45-36",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 36"
+        },
+        {
+          "id": "in-rj45-37",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 37"
+        },
+        {
+          "id": "in-rj45-38",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 38"
+        },
+        {
+          "id": "in-rj45-39",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 39"
+        },
+        {
+          "id": "in-rj45-40",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 40"
+        },
+        {
+          "id": "in-rj45-41",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 41"
+        },
+        {
+          "id": "in-rj45-42",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 42"
+        },
+        {
+          "id": "in-rj45-43",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 43"
+        },
+        {
+          "id": "in-rj45-44",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 44"
+        },
+        {
+          "id": "in-rj45-45",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 45"
+        },
+        {
+          "id": "in-rj45-46",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 46"
+        },
+        {
+          "id": "in-rj45-47",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 47"
+        },
+        {
+          "id": "in-rj45-48",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 48"
+        },
+        {
+          "id": "out-rj45-1",
+          "dir": "out",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 1"
+        },
+        {
+          "id": "out-rj45-2",
+          "dir": "out",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 2"
+        },
+        {
+          "id": "out-rj45-3",
+          "dir": "out",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 3"
+        },
+        {
+          "id": "out-rj45-4",
+          "dir": "out",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 4"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "decoder-hdmi",
+      "name": "Decoder de rede HDMI",
+      "cat": "Rede",
+      "price": 280,
+      "roles": [
+        "decoder"
+      ],
+      "desc": "Recebe um stream pela rede e devolve vídeo em HDMI para um monitor ou telão. É o caminho inverso do encoder, sem depender de computador no destino.",
+      "img": null,
+      "icon": "conv",
+      "fixed": false,
+      "department": "rede",
+      "category": "encoders",
+      "subcategory": "Decoder",
+      "kind": "equipment",
+      "tier": "Profissional",
+      "capacity": "1 entrada · 1 saída",
+      "tags": [
+        "decoder",
+        "Rede",
+        "rede",
+        "encoders",
+        "Profissional"
+      ],
+      "rank": 3,
+      "ports": [
+        {
+          "id": "in-rj45-1",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede"
+        },
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "decoder-sdi",
+      "name": "Decoder de rede SDI",
+      "cat": "Rede",
+      "price": 320,
+      "roles": [
+        "decoder"
+      ],
+      "desc": "Recebe o stream pela rede e devolve SDI para equipamentos broadcast. Útil para levar o programa a uma régie ou a um monitor SDI distante.",
+      "img": null,
+      "icon": "conv",
+      "fixed": false,
+      "department": "rede",
+      "category": "encoders",
+      "subcategory": "Decoder",
+      "kind": "equipment",
+      "tier": "Profissional",
+      "capacity": "1 entrada · 1 saída",
+      "tags": [
+        "decoder",
+        "Rede",
+        "rede",
+        "encoders",
+        "Profissional"
+      ],
+      "rank": 3,
+      "ports": [
+        {
+          "id": "in-rj45-1",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede"
+        },
+        {
+          "id": "out-sdi-1",
+          "dir": "out",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "modem-bonding",
+      "name": "Roteador de bonding 2 links",
+      "cat": "Rede",
+      "price": 320,
+      "roles": [
+        "internet"
+      ],
+      "desc": "Soma dois links de internet num único caminho para a live. O motor valida o caminho até o ponto de internet; a soma real de banda ainda não é simulada.",
+      "img": null,
+      "icon": "router",
+      "fixed": false,
+      "department": "rede",
+      "category": "redundancia",
+      "subcategory": "Bonding",
+      "kind": "equipment",
+      "tier": "Profissional",
+      "capacity": "2 entradas · 1 saída",
+      "tags": [
+        "internet",
+        "Rede",
+        "rede",
+        "redundancia",
+        "Profissional"
+      ],
+      "rank": 3,
+      "ports": [
+        {
+          "id": "in-rj45-1",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 1"
+        },
+        {
+          "id": "in-rj45-2",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede 2"
+        },
+        {
+          "id": "out-rj45-1",
+          "dir": "out",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "regua-8",
+      "name": "Régua de energia (8 tomadas)",
+      "cat": "Energia",
+      "price": 25,
+      "roles": [],
+      "desc": "Multiplica uma tomada em oito. Para ligar racks, monitores e carregadores no mesmo ponto, sem várias extensões soltas.",
+      "img": null,
+      "icon": "strip",
+      "fixed": false,
+      "department": "energia",
+      "category": "distribuicao-eletrica",
+      "subcategory": "Régua",
+      "kind": "equipment",
+      "tier": "Básico",
+      "capacity": "8 tomadas",
+      "tags": [
+        "Energia",
+        "energia",
+        "distribuicao-eletrica",
+        "Básico"
+      ],
+      "rank": 1,
+      "ports": [
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        },
+        {
+          "id": "out-ac-1",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 1"
+        },
+        {
+          "id": "out-ac-2",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 2"
+        },
+        {
+          "id": "out-ac-3",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 3"
+        },
+        {
+          "id": "out-ac-4",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 4"
+        },
+        {
+          "id": "out-ac-5",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 5"
+        },
+        {
+          "id": "out-ac-6",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 6"
+        },
+        {
+          "id": "out-ac-7",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 7"
+        },
+        {
+          "id": "out-ac-8",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 8"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "nobreak-2kva",
+      "name": "Nobreak 2 kVA",
+      "cat": "Energia",
+      "price": 320,
+      "roles": [],
+      "desc": "Passa a energia e distribui seis tomadas com bateria para segurar quedas curtas. O motor valida o caminho elétrico; a autonomia real ainda não é simulada.",
+      "img": null,
+      "icon": "battery",
+      "fixed": false,
+      "department": "energia",
+      "category": "nobreaks",
+      "subcategory": "Nobreak",
+      "kind": "equipment",
+      "tier": "Profissional",
+      "capacity": "6 tomadas",
+      "tags": [
+        "Energia",
+        "energia",
+        "nobreaks",
+        "Profissional"
+      ],
+      "rank": 3,
+      "ports": [
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        },
+        {
+          "id": "out-ac-1",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 1"
+        },
+        {
+          "id": "out-ac-2",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 2"
+        },
+        {
+          "id": "out-ac-3",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 3"
+        },
+        {
+          "id": "out-ac-4",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 4"
+        },
+        {
+          "id": "out-ac-5",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 5"
+        },
+        {
+          "id": "out-ac-6",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 6"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "gerador-8",
+      "name": "Gerador 8 tomadas",
+      "cat": "Energia",
+      "price": 750,
+      "roles": [],
+      "desc": "Fonte de energia para locais sem tomada suficiente, com oito saídas. O motor valida a alimentação, não o consumo de combustível.",
+      "img": null,
+      "icon": "battery",
+      "fixed": false,
+      "department": "energia",
+      "category": "geradores",
+      "subcategory": "Gerador",
+      "kind": "equipment",
+      "tier": "Avançado",
+      "capacity": "8 tomadas",
+      "tags": [
+        "Energia",
+        "energia",
+        "geradores",
+        "Avançado"
+      ],
+      "rank": 4,
+      "ports": [
+        {
+          "id": "out-ac-1",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 1"
+        },
+        {
+          "id": "out-ac-2",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 2"
+        },
+        {
+          "id": "out-ac-3",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 3"
+        },
+        {
+          "id": "out-ac-4",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 4"
+        },
+        {
+          "id": "out-ac-5",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 5"
+        },
+        {
+          "id": "out-ac-6",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 6"
+        },
+        {
+          "id": "out-ac-7",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 7"
+        },
+        {
+          "id": "out-ac-8",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 8"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "tripe-pesado",
+      "name": "Tripé pesado para cinema",
+      "cat": "Suporte e equipe",
+      "price": 180,
+      "roles": [
+        "tripod"
+      ],
+      "desc": "Tripé de cabeça fluida para câmera grande e lente longa. Conta como suporte de câmera no checklist; o peso suportado não é simulado.",
+      "img": null,
+      "icon": "tripod",
+      "fixed": false,
+      "department": "suportes",
+      "category": "cameras",
+      "subcategory": "Tripé",
+      "kind": "support",
+      "tier": "Intermediário",
+      "capacity": "Suporte",
+      "tags": [
+        "tripod",
+        "Suporte e equipe",
+        "suportes",
+        "cameras",
+        "Intermediário"
+      ],
+      "rank": 2,
+      "ports": [],
+      "iconOk": false
+    },
+    {
+      "id": "rack-24u",
+      "name": "Rack 24U",
+      "cat": "Suporte e equipe",
+      "price": 220,
+      "roles": [],
+      "desc": "Organiza 24 unidades de equipamento de régie em altura padrão. Não carrega sinal; é estrutura de montagem e transporte.",
+      "img": null,
+      "icon": "sandbox",
+      "fixed": false,
+      "department": "estrutura",
+      "category": "racks",
+      "subcategory": "Rack",
+      "kind": "support",
+      "tier": "Intermediário",
+      "capacity": "Suporte",
+      "tags": [
+        "Suporte e equipe",
+        "estrutura",
+        "racks",
+        "Intermediário"
+      ],
+      "rank": 2,
+      "ports": [],
+      "iconOk": false
+    },
+    {
+      "id": "truss-3m",
+      "name": "Truss 3 m",
+      "cat": "Suporte e equipe",
+      "price": 180,
+      "roles": [],
+      "desc": "Estrutura de três metros para pendurar luzes, painéis e suportes. Não carrega sinal; é estrutura de palco.",
+      "img": null,
+      "icon": "sandbox",
+      "fixed": false,
+      "department": "estrutura",
+      "category": "truss",
+      "subcategory": "Truss",
+      "kind": "support",
+      "tier": "Intermediário",
+      "capacity": "Suporte",
+      "tags": [
+        "Suporte e equipe",
+        "estrutura",
+        "truss",
+        "Intermediário"
+      ],
+      "rank": 2,
+      "ports": [],
+      "iconOk": false
+    },
+    {
+      "id": "di-box",
+      "name": "DI box passiva 2 canais",
+      "cat": "Áudio",
+      "price": 70,
+      "roles": [
+        "di-box"
+      ],
+      "desc": "Recebe dois sinais P10 de linha/instrumento e entrega XLR balanceado para a mesa. Não precisa de energia.",
+      "img": null,
+      "icon": "conv",
+      "fixed": false,
+      "department": "audio",
+      "category": "stageboxes",
+      "subcategory": "DI",
+      "kind": "equipment",
+      "tier": "Básico",
+      "capacity": "2 entradas · 2 saídas",
+      "tags": [
+        "di-box",
+        "Áudio",
+        "audio",
+        "stageboxes",
+        "Básico"
+      ],
+      "rank": 1,
+      "ports": [
+        {
+          "id": "in-p10-1",
+          "dir": "in",
+          "type": "p10",
+          "req": false,
+          "label": "P10 1"
+        },
+        {
+          "id": "in-p10-2",
+          "dir": "in",
+          "type": "p10",
+          "req": false,
+          "label": "P10 2"
+        },
+        {
+          "id": "out-xlr-1",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 1"
+        },
+        {
+          "id": "out-xlr-2",
+          "dir": "out",
+          "type": "xlr",
+          "req": false,
+          "label": "XLR 2"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "caixa-passiva",
+      "name": "Caixa passiva 12\"",
+      "cat": "Áudio",
+      "price": 180,
+      "roles": [
+        "pa-speaker"
+      ],
+      "desc": "Caixa sem amplificador: recebe áudio já amplificado por Speakon. Diferente da caixa ativa, não tem entrada de linha XLR.",
+      "img": null,
+      "icon": "speaker",
+      "fixed": false,
+      "department": "audio",
+      "category": "sonorizacao",
+      "subcategory": "Caixa passiva",
+      "kind": "equipment",
+      "tier": "Intermediário",
+      "capacity": "1 entrada · 0 saídas",
+      "tags": [
+        "pa-speaker",
+        "Áudio",
+        "audio",
+        "sonorizacao",
+        "Intermediário"
+      ],
+      "rank": 2,
+      "ports": [
+        {
+          "id": "in-speakon-1",
+          "dir": "in",
+          "type": "speakon",
+          "req": false,
+          "label": "Speakon"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "conversor-fibra-sdi",
+      "name": "Conversor SDI → fibra",
+      "cat": "Vídeo",
+      "price": 220,
+      "roles": [
+        "converter"
+      ],
+      "desc": "Leva SDI por fibra óptica em longas distâncias. Precisa do conversor inverso na outra ponta.",
+      "img": null,
+      "icon": "conv",
+      "fixed": false,
+      "department": "video",
+      "category": "conversores",
+      "subcategory": "Fibra",
+      "kind": "equipment",
+      "tier": "Intermediário",
+      "capacity": "1 entrada · 1 saída",
+      "tags": [
+        "converter",
+        "Vídeo",
+        "video",
+        "conversores",
+        "Intermediário"
+      ],
+      "rank": 2,
+      "ports": [
+        {
+          "id": "in-sdi-1",
+          "dir": "in",
+          "type": "sdi",
+          "req": false,
+          "label": "SDI"
+        },
+        {
+          "id": "out-fiber-1",
+          "dir": "out",
+          "type": "fiber",
+          "req": false,
+          "label": "Fibra"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "conversor-fibra-hdmi",
+      "name": "Conversor fibra → HDMI",
+      "cat": "Vídeo",
+      "price": 220,
+      "roles": [
+        "converter"
+      ],
+      "desc": "Recebe fibra óptica e entrega HDMI para monitor ou switcher. Par do conversor SDI → fibra.",
+      "img": null,
+      "icon": "conv",
+      "fixed": false,
+      "department": "video",
+      "category": "conversores",
+      "subcategory": "Fibra",
+      "kind": "equipment",
+      "tier": "Intermediário",
+      "capacity": "1 entrada · 1 saída",
+      "tags": [
+        "converter",
+        "Vídeo",
+        "video",
+        "conversores",
+        "Intermediário"
+      ],
+      "rank": 2,
+      "ports": [
+        {
+          "id": "in-fiber-1",
+          "dir": "in",
+          "type": "fiber",
+          "req": false,
+          "label": "Fibra"
+        },
+        {
+          "id": "out-hdmi-1",
+          "dir": "out",
+          "type": "hdmi",
+          "req": false,
+          "label": "HDMI"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "controlador-dmx",
+      "name": "Controlador DMX 2 universos",
+      "cat": "Iluminação",
+      "price": 180,
+      "roles": [
+        "lighting-controller"
+      ],
+      "desc": "Gera controle DMX para dimmers, moving heads e barras de LED. Controle não é vídeo: não entra no programa.",
+      "img": null,
+      "icon": "switcher",
+      "fixed": false,
+      "department": "iluminacao",
+      "category": "controle-dmx",
+      "subcategory": "Controlador",
+      "kind": "equipment",
+      "tier": "Intermediário",
+      "capacity": "0 entradas · 2 saídas",
+      "tags": [
+        "lighting-controller",
+        "Iluminação",
+        "iluminacao",
+        "controle-dmx",
+        "Intermediário"
+      ],
+      "rank": 2,
+      "ports": [
+        {
+          "id": "out-dmx-1",
+          "dir": "out",
+          "type": "dmx",
+          "req": false,
+          "label": "DMX 1"
+        },
+        {
+          "id": "out-dmx-2",
+          "dir": "out",
+          "type": "dmx",
+          "req": false,
+          "label": "DMX 2"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "tally-controller",
+      "name": "Central de tally 4 câmeras",
+      "cat": "Vídeo",
+      "price": 120,
+      "roles": [
+        "tally"
+      ],
+      "desc": "Acende a luz vermelha da câmera que está no ar. É comunicação de controle, separada do vídeo.",
+      "img": null,
+      "icon": "conv",
+      "fixed": false,
+      "department": "comunicacao",
+      "category": "tally",
+      "subcategory": "Tally",
+      "kind": "equipment",
+      "tier": "Intermediário",
+      "capacity": "0 entradas · 4 saídas",
+      "tags": [
+        "tally",
+        "Vídeo",
+        "comunicacao",
+        "Intermediário"
+      ],
+      "rank": 2,
+      "ports": [
+        {
+          "id": "out-tally-1",
+          "dir": "out",
+          "type": "tally",
+          "req": false,
+          "label": "Tally 1"
+        },
+        {
+          "id": "out-tally-2",
+          "dir": "out",
+          "type": "tally",
+          "req": false,
+          "label": "Tally 2"
+        },
+        {
+          "id": "out-tally-3",
+          "dir": "out",
+          "type": "tally",
+          "req": false,
+          "label": "Tally 3"
+        },
+        {
+          "id": "out-tally-4",
+          "dir": "out",
+          "type": "tally",
+          "req": false,
+          "label": "Tally 4"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "intercom-central",
+      "name": "Central de intercom 4 posições",
+      "cat": "Áudio",
+      "price": 300,
+      "roles": [
+        "intercom"
+      ],
+      "desc": "Conecta a equipe de régie e câmera em um canal de comunicação. Não carrega áudio de programa.",
+      "img": null,
+      "icon": "receiver",
+      "fixed": false,
+      "department": "comunicacao",
+      "category": "intercom",
+      "subcategory": "Central",
+      "kind": "equipment",
+      "tier": "Profissional",
+      "capacity": "0 entradas · 4 saídas",
+      "tags": [
+        "intercom",
+        "Áudio",
+        "comunicacao",
+        "Profissional"
+      ],
+      "rank": 3,
+      "ports": [
+        {
+          "id": "out-intercom-1",
+          "dir": "out",
+          "type": "intercom",
+          "req": false,
+          "label": "Intercom 1"
+        },
+        {
+          "id": "out-intercom-2",
+          "dir": "out",
+          "type": "intercom",
+          "req": false,
+          "label": "Intercom 2"
+        },
+        {
+          "id": "out-intercom-3",
+          "dir": "out",
+          "type": "intercom",
+          "req": false,
+          "label": "Intercom 3"
+        },
+        {
+          "id": "out-intercom-4",
+          "dir": "out",
+          "type": "intercom",
+          "req": false,
+          "label": "Intercom 4"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "genlock",
+      "name": "Gerador de genlock",
+      "cat": "Vídeo",
+      "price": 150,
+      "roles": [
+        "sync"
+      ],
+      "desc": "Distribui referência de sincronismo para câmeras e switchers. Sem genlock, cortes entre fontes podem piscar.",
+      "img": null,
+      "icon": "conv",
+      "fixed": false,
+      "department": "video",
+      "category": "engenharia",
+      "subcategory": "Sincronismo",
+      "kind": "equipment",
+      "tier": "Intermediário",
+      "capacity": "0 entradas · 4 saídas",
+      "tags": [
+        "sync",
+        "Vídeo",
+        "video",
+        "engenharia",
+        "Intermediário"
+      ],
+      "rank": 2,
+      "ports": [
+        {
+          "id": "out-genlock-1",
+          "dir": "out",
+          "type": "genlock",
+          "req": false,
+          "label": "Genlock 1"
+        },
+        {
+          "id": "out-genlock-2",
+          "dir": "out",
+          "type": "genlock",
+          "req": false,
+          "label": "Genlock 2"
+        },
+        {
+          "id": "out-genlock-3",
+          "dir": "out",
+          "type": "genlock",
+          "req": false,
+          "label": "Genlock 3"
+        },
+        {
+          "id": "out-genlock-4",
+          "dir": "out",
+          "type": "genlock",
+          "req": false,
+          "label": "Genlock 4"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "poe-injector",
+      "name": "Injetor PoE 1 porta",
+      "cat": "Rede",
+      "price": 60,
+      "roles": [],
+      "desc": "Manda dados e alimentação pelo mesmo cabo de rede para uma câmera ou access point PoE. Nem todo equipamento aceita.",
+      "img": null,
+      "icon": "router",
+      "fixed": false,
+      "department": "rede",
+      "category": "switches",
+      "subcategory": "PoE",
+      "kind": "equipment",
+      "tier": "Básico",
+      "capacity": "1 entrada · 1 saída",
+      "tags": [
+        "Rede",
+        "rede",
+        "switches",
+        "Básico"
+      ],
+      "rank": 1,
+      "ports": [
+        {
+          "id": "in-rj45-1",
+          "dir": "in",
+          "type": "rj45",
+          "req": false,
+          "label": "Rede"
+        },
+        {
+          "id": "out-poe-1",
+          "dir": "out",
+          "type": "poe",
+          "req": false,
+          "label": "PoE"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "dock-thunderbolt",
+      "name": "Dock Thunderbolt",
+      "cat": "Computadores",
+      "price": 200,
+      "roles": [],
+      "desc": "Expande o computador com Thunderbolt e USB-C para captura, armazenamento e monitores. A capacidade depende do host.",
+      "img": null,
+      "icon": "card",
+      "fixed": false,
+      "department": "informatica",
+      "category": "expansao",
+      "subcategory": "Thunderbolt",
+      "kind": "equipment",
+      "tier": "Intermediário",
+      "capacity": "1 entrada · 2 saídas",
+      "tags": [
+        "Computadores",
+        "informatica",
+        "expansao",
+        "Intermediário"
+      ],
+      "rank": 2,
+      "ports": [
+        {
+          "id": "in-thunderbolt-1",
+          "dir": "in",
+          "type": "thunderbolt",
+          "req": false,
+          "label": "Thunderbolt"
+        },
+        {
+          "id": "out-usbc-1",
+          "dir": "out",
+          "type": "usbc",
+          "req": false,
+          "label": "USB-C 1"
+        },
+        {
+          "id": "out-usbc-2",
+          "dir": "out",
+          "type": "usbc",
+          "req": false,
+          "label": "USB-C 2"
+        },
+        {
+          "id": "in-ac-1",
+          "dir": "in",
+          "type": "ac",
+          "req": true,
+          "label": "Energia"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "dimmer-dmx",
+      "name": "Dimmer DMX 4 canais",
+      "cat": "Iluminação",
+      "price": 160,
+      "roles": [],
+      "desc": "Recebe controle DMX e dimeriza quatro circuitos de luz. Controle não é programa: não entra no vídeo nem no áudio da live.",
+      "img": null,
+      "icon": "strip",
+      "fixed": false,
+      "department": "iluminacao",
+      "category": "controle-dmx",
+      "subcategory": "Dimmer",
+      "kind": "equipment",
+      "tier": "Intermediário",
+      "capacity": "1 entrada · 0 saídas",
+      "tags": [
+        "Iluminação",
+        "iluminacao",
+        "controle-dmx",
+        "Intermediário"
+      ],
+      "rank": 2,
+      "ports": [
+        {
+          "id": "in-dmx-1",
+          "dir": "in",
+          "type": "dmx",
+          "req": false,
+          "label": "DMX"
+        },
+        {
+          "id": "out-ac-1",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 1"
+        },
+        {
+          "id": "out-ac-2",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 2"
+        },
+        {
+          "id": "out-ac-3",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 3"
+        },
+        {
+          "id": "out-ac-4",
+          "dir": "out",
+          "type": "ac",
+          "req": false,
+          "label": "Energia 4"
+        }
+      ],
+      "iconOk": false
+    },
+    {
+      "id": "tally-lamp",
+      "name": "Luz de tally",
+      "cat": "Vídeo",
+      "price": 30,
+      "roles": [],
+      "desc": "Acende quando a câmera está no ar. Recebe tally da central; é sinal de controle, não de imagem.",
+      "img": null,
+      "icon": "monitor",
+      "fixed": false,
+      "department": "comunicacao",
+      "category": "tally",
+      "subcategory": "Tally",
+      "kind": "equipment",
+      "tier": "Básico",
+      "capacity": "1 entrada · 0 saídas",
+      "tags": [
+        "Vídeo",
+        "comunicacao",
+        "tally",
+        "Básico"
+      ],
+      "rank": 1,
+      "ports": [
+        {
+          "id": "in-tally-1",
+          "dir": "in",
+          "type": "tally",
+          "req": false,
+          "label": "Tally"
+        }
+      ],
+      "iconOk": false
+    },
+    {
       "id": "assistente-montagem",
       "name": "Assistente de montagem (diária)",
       "cat": "Suporte e equipe",
@@ -9496,9 +14029,9 @@
       "intro": true,
       "requires": [],
       "recommended": "treinamento",
-      "summary": "Seu primeiro dia. O instrutor pede uma bancada mínima para conhecer o equipamento: uma câmera no tripé, um monitor e as duas coisas ligadas na tomada. Ainda não há transmissão nem internet para conferir.",
-      "reqCount": 4,
-      "referenceCost": 410,
+      "summary": "Seu primeiro dia. O instrutor pede só o começo: escolher uma câmera e um tripé no catálogo e colocar os dois na bancada. Ainda não há energia, cabo, monitor, transmissão nem internet.",
+      "reqCount": 2,
+      "referenceCost": 350,
       "referenceOk": true,
       "stars": 3,
       "requirements": [
@@ -9507,18 +14040,6 @@
           "label": "Câmera na bancada",
           "type": "count",
           "hint": "Abra o catálogo e adicione uma câmera."
-        },
-        {
-          "id": "mon",
-          "label": "Monitor na bancada",
-          "type": "count",
-          "hint": "Adicione um monitor profissional para conferir a imagem."
-        },
-        {
-          "id": "power",
-          "label": "Câmera e monitor ligados",
-          "type": "allActive",
-          "hint": "Ligue a câmera e o monitor na tomada do local."
         },
         {
           "id": "tripe",
@@ -12613,19 +17134,697 @@
           "hint": "O encoder separado e a câmera broadcast pesam; a mesa analógica de 8 canais já cobre os três microfones."
         }
       ]
+    },
+    {
+      "id": "c7-telejornal-gc",
+      "title": "C7 · Telejornal com GC, playback e teleprompter",
+      "client": "Emissora regional · telejornal do meio-dia",
+      "chapter": "Televisão",
+      "minLevel": 10,
+      "budget": 5200,
+      "intro": false,
+      "requires": [
+        "c6-treinamento-encoder"
+      ],
+      "recommended": "normal",
+      "summary": "Telejornal de 1 hora ao vivo, com âncora no estúdio e um convidado no sofá. Duas câmeras, GC com nome e cargo, servidor de playback para as matérias e teleprompter na lente. O programa sai do switcher para um encoder separado.",
+      "reqCount": 15,
+      "referenceCost": 4624,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "cams",
+          "label": "2 câmeras chegando no ar",
+          "type": "reach",
+          "hint": "Uma câmera de ombro no plano de dois e uma fixa no close do convidado; as duas entram no switcher."
+        },
+        {
+          "id": "broadcast",
+          "label": "Câmera broadcast no estúdio",
+          "type": "reach",
+          "hint": "A câmera de ombro tem duas saídas SDI e aguenta o programa inteiro."
+        },
+        {
+          "id": "sdi",
+          "label": "Câmera chegando por SDI",
+          "type": "via",
+          "hint": "A câmera broadcast sai em SDI. Leve esse cabo até uma entrada SDI do switcher."
+        },
+        {
+          "id": "playback",
+          "label": "Playback no ar",
+          "type": "reach",
+          "hint": "A saída HDMI do servidor de playback entra numa entrada do switcher."
+        },
+        {
+          "id": "gc",
+          "label": "GC no ar",
+          "type": "reach",
+          "hint": "O gerador de caracteres é uma fonte HDMI: ligue a saída dele no switcher."
+        },
+        {
+          "id": "prompter",
+          "label": "Teleprompter recebendo o corte",
+          "type": "shows",
+          "hint": "O teleprompter precisa receber uma saída do switcher para mostrar o texto. Não ligue uma câmera nele."
+        },
+        {
+          "id": "encoder",
+          "label": "Programa indo pelo encoder separado",
+          "type": "through",
+          "hint": "O switcher manda o programa em HDMI para o encoder, e só o encoder vai para a internet. Nada de cabo de rede saindo do switcher."
+        },
+        {
+          "id": "mics",
+          "label": "2 microfones no ar",
+          "type": "reach",
+          "hint": "Uma lapela na âncora e um microfone com fio para o convidado, cada um num canal da mesa."
+        },
+        {
+          "id": "mixer",
+          "label": "Corte no switcher",
+          "type": "reach",
+          "hint": "O switcher junta câmeras, playback, GC e áudio e entrega o programa ao encoder."
+        },
+        {
+          "id": "mv",
+          "label": "Multiview para o operador",
+          "type": "monitor",
+          "hint": "Ligue um monitor numa saída do switcher para acompanhar as fontes."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "Switcher, encoder, 2 câmeras, playback, GC, teleprompter, monitor e mesa pedem energia."
+        },
+        {
+          "id": "tripe",
+          "label": "Um tripé por câmera",
+          "type": "perRole",
+          "hint": "Duas câmeras, dois tripés."
+        },
+        {
+          "id": "op",
+          "label": "Operador de corte contratado",
+          "type": "count",
+          "hint": "Alguém precisa cortar entre âncora, convidado, playback e GC."
+        },
+        {
+          "id": "gc-op",
+          "label": "Operador de GC contratado",
+          "type": "count",
+          "hint": "Nome e cargo do convidado precisam ser digitados ao vivo."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "A mesa analógica de 8 canais cobre dois microfones; o dinheiro extra vai para o encoder e o playback."
+        }
+      ]
+    },
+    {
+      "id": "c8-festival-led",
+      "title": "C8 · Festival com painel LED, PA e retorno",
+      "client": "Produtora do Festival Verão · palco principal",
+      "chapter": "Música e entretenimento",
+      "minLevel": 12,
+      "budget": 7800,
+      "intro": false,
+      "requires": [
+        "c7-telejornal-gc"
+      ],
+      "recommended": "normal",
+      "summary": "Noite de festival com 3 horas de banda no palco principal. O programa vai para a internet e para um painel de LED atrás do palco, a plateia ouve por duas caixas ativas e um subwoofer, e os músicos têm dois monitores de retorno. As câmeras ficam longe e vão de SDI.",
+      "reqCount": 17,
+      "referenceCost": 7258,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "cams",
+          "label": "2 câmeras chegando no ar",
+          "type": "reach",
+          "hint": "Uma câmera cinema no detalhe do palco e uma fixa no plano geral; as duas entram no switcher."
+        },
+        {
+          "id": "cine",
+          "label": "Câmera cinema no palco",
+          "type": "reach",
+          "hint": "A câmera cinematográfica tem duas saídas SDI e fundo desfocado para o show. Não esqueça a lente."
+        },
+        {
+          "id": "sdi",
+          "label": "Câmera longe chegando por SDI",
+          "type": "via",
+          "hint": "A câmera cinema fica longe da régie: use a saída SDI direto no switcher híbrido."
+        },
+        {
+          "id": "led",
+          "label": "Programa no painel de LED",
+          "type": "shows",
+          "hint": "O painel de LED mostra o programa do corte. Ligue uma saída HDMI do switcher nele."
+        },
+        {
+          "id": "pa",
+          "label": "PA com caixas e subwoofer no ar",
+          "type": "fed",
+          "hint": "A mesa manda o áudio para um distribuidor, que alimenta as duas caixas ativas e o subwoofer. Os três precisam receber som de microfone."
+        },
+        {
+          "id": "returns",
+          "label": "2 monitores de retorno no palco",
+          "type": "fed",
+          "hint": "Outra saída da mesa passa por um distribuidor e alimenta os dois monitores virados para os músicos."
+        },
+        {
+          "id": "wireless",
+          "label": "2 microfones sem fio no ar",
+          "type": "reach",
+          "hint": "Cada transmissor precisa de pilha e de um canal no receptor de 4 canais."
+        },
+        {
+          "id": "amb",
+          "label": "Público no ar",
+          "type": "reach",
+          "hint": "Microfone ambiente apontado para a plateia: o festival sem reação soa vazio."
+        },
+        {
+          "id": "mixer",
+          "label": "Corte no switcher",
+          "type": "reach",
+          "hint": "O switcher junta câmeras e áudio e manda o programa para o LED e para o encoder."
+        },
+        {
+          "id": "encoder",
+          "label": "Programa indo pelo encoder separado",
+          "type": "through",
+          "hint": "O switcher manda o programa em HDMI para o encoder; só o encoder vai para a internet."
+        },
+        {
+          "id": "mv",
+          "label": "Multiview para o operador",
+          "type": "monitor",
+          "hint": "Ligue um monitor numa saída SDI do switcher para acompanhar as câmeras."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "Régie: switcher, encoder, playback, mesa, receptor, distribuidores, monitor e monitor de LED. Palco: 2 câmeras, LED, PA e retornos."
+        },
+        {
+          "id": "tripe",
+          "label": "Um tripé por câmera",
+          "type": "perRole",
+          "hint": "A noite é longa: nenhuma câmera fica na mão."
+        },
+        {
+          "id": "op",
+          "label": "Operador de corte contratado",
+          "type": "count",
+          "hint": "Alguém precisa alternar os planos durante as bandas."
+        },
+        {
+          "id": "audio",
+          "label": "Técnico de áudio contratado",
+          "type": "count",
+          "hint": "Dois sem fio, ambiente, PA, sub e retorno: o áudio precisa de alguém dedicado."
+        },
+        {
+          "id": "video",
+          "label": "Técnico de vídeo contratado",
+          "type": "count",
+          "hint": "SDI, LED, encoder e monitoração: alguém precisa cuidar da infraestrutura de vídeo."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "O painel de LED e o PA pesam; o retorno usa a mesa digital, sem mesa extra."
+        }
+      ]
+    },
+    {
+      "id": "c9-movel-esportiva",
+      "title": "C9 · Unidade móvel esportiva com replay e GC",
+      "client": "Emissora esportiva · jogo transmitido da unidade móvel",
+      "chapter": "Esportes",
+      "minLevel": 14,
+      "budget": 8000,
+      "intro": false,
+      "requires": [
+        "c8-festival-led"
+      ],
+      "recommended": "normal",
+      "summary": "Transmissão de um jogo de 2 horas a partir de uma unidade móvel no estádio. Três câmeras SDI, narração sem fio, som da torcida, replay dos lances e GC de placar. O programa vai para a internet por um encoder separado.",
+      "reqCount": 18,
+      "referenceCost": 7369,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "cams",
+          "label": "3 câmeras chegando no ar",
+          "type": "reach",
+          "hint": "Plano geral, acompanhamento e câmera do gol: três fontes de vídeo no switcher."
+        },
+        {
+          "id": "sdi",
+          "label": "3 câmeras longe chegando por SDI",
+          "type": "via",
+          "hint": "Todas as câmeras estão longe da unidade móvel. Leve SDI do gramado até o switcher."
+        },
+        {
+          "id": "replay",
+          "label": "Replay no ar",
+          "type": "reach",
+          "hint": "A saída SDI do servidor de replay entra numa entrada do switcher."
+        },
+        {
+          "id": "replay-in",
+          "label": "Replay recebendo sinal de câmera",
+          "type": "shows",
+          "hint": "Não basta ter replay na bancada: uma câmera precisa entrar nele para gravar o lance. Use a segunda saída SDI de uma câmera."
+        },
+        {
+          "id": "gc",
+          "label": "GC de placar no ar",
+          "type": "reach",
+          "hint": "O gerador de caracteres é uma fonte HDMI: ligue a saída dele no switcher."
+        },
+        {
+          "id": "encoder",
+          "label": "Programa indo pelo encoder separado",
+          "type": "through",
+          "hint": "O switcher manda o programa em HDMI para o encoder; só o encoder vai para a internet. Sem caminho direto do switcher para a rede."
+        },
+        {
+          "id": "mics",
+          "label": "Narração e torcida no ar",
+          "type": "reach",
+          "hint": "Narração sem fio e microfone ambiente da arquibancada precisam chegar na transmissão."
+        },
+        {
+          "id": "narra",
+          "label": "Narração sem fio no ar",
+          "type": "reach",
+          "hint": "Microfone sem fio + pilha + receptor + uma entrada de áudio no switcher."
+        },
+        {
+          "id": "torcida",
+          "label": "Som da torcida no ar",
+          "type": "reach",
+          "hint": "Microfone ambiente apontado para a arquibancada."
+        },
+        {
+          "id": "mixer",
+          "label": "Corte no switcher",
+          "type": "reach",
+          "hint": "O switcher junta as três câmeras, o replay, o GC e o áudio."
+        },
+        {
+          "id": "mv",
+          "label": "Multiview para o operador",
+          "type": "monitor",
+          "hint": "Ligue um monitor numa saída do switcher para acompanhar as câmeras e o replay."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "Switcher, encoder, 3 câmeras, replay, GC, monitor, mesa e receptor pedem energia."
+        },
+        {
+          "id": "tripe",
+          "label": "Um tripé por câmera",
+          "type": "perRole",
+          "hint": "Três câmeras, três tripés ou pedestais."
+        },
+        {
+          "id": "op",
+          "label": "Operador de corte contratado",
+          "type": "count",
+          "hint": "Alguém precisa cortar o jogo no dia."
+        },
+        {
+          "id": "replay-op",
+          "label": "Operador de replay contratado",
+          "type": "count",
+          "hint": "O servidor de replay precisa de alguém escolhendo e executando o lance."
+        },
+        {
+          "id": "gc-op",
+          "label": "Operador de GC contratado",
+          "type": "count",
+          "hint": "Placar e nome dos jogadores mudam ao vivo: alguém precisa digitar."
+        },
+        {
+          "id": "crew",
+          "label": "2 cinegrafistas nas câmeras",
+          "type": "count",
+          "hint": "Com três câmeras e jogo corrido, duas pessoas acompanhando a ação fazem diferença."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "Replay, GC e equipe pesam. Não superdimensione o switcher: 8 entradas SDI bastam."
+        }
+      ]
+    },
+    {
+      "id": "c10-externa-4g",
+      "title": "C10 · Live externa com transmissão por 4G",
+      "client": "Marca esportiva · ativação ao ar livre",
+      "chapter": "Pequenas produções",
+      "minLevel": 16,
+      "budget": 4200,
+      "intro": false,
+      "requires": [
+        "c9-movel-esportiva"
+      ],
+      "recommended": "normal",
+      "summary": "Ativação de 2 horas numa praça, sem ponto de rede do local. A produção leva um gerador para a energia e transmite só pelo modem 4G. Duas câmeras, um notebook com a cartela da marca, apresentadora de lapela e o público no ambiente.",
+      "reqCount": 14,
+      "referenceCost": 3774,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "cams",
+          "label": "2 câmeras chegando no ar",
+          "type": "reach",
+          "hint": "Uma PTZ no plano da ativação e uma POV no detalhe do produto."
+        },
+        {
+          "id": "ptz",
+          "label": "Câmera PTZ na ativação",
+          "type": "reach",
+          "hint": "A PTZ reposiciona o enquadramento sem ninguém trocar a câmera de lugar."
+        },
+        {
+          "id": "playback",
+          "label": "Cartela da marca no ar",
+          "type": "reach",
+          "hint": "O notebook é uma fonte HDMI do switcher."
+        },
+        {
+          "id": "mics",
+          "label": "Apresentadora e público no ar",
+          "type": "reach",
+          "hint": "Lapela da apresentadora e microfone ambiente do público, cada um num canal da mesa."
+        },
+        {
+          "id": "amb",
+          "label": "Reação do público no ar",
+          "type": "reach",
+          "hint": "Microfone ambiente apontado para quem assiste à ativação."
+        },
+        {
+          "id": "mixer",
+          "label": "Corte no switcher",
+          "type": "reach",
+          "hint": "O switcher junta as câmeras, a cartela e o áudio e entrega o programa ao encoder."
+        },
+        {
+          "id": "encoder",
+          "label": "Programa indo pelo encoder separado",
+          "type": "through",
+          "hint": "O switcher manda o programa em HDMI para o encoder; ele sai em RJ45 para o modem 4G. Nada de rede saindo do switcher."
+        },
+        {
+          "id": "net4g",
+          "label": "Transmissão saindo pelo modem 4G",
+          "type": "reach",
+          "hint": "A praça não tem rede do local: o modem 4G precisa estar ligado e recebendo o cabo do encoder."
+        },
+        {
+          "id": "mv",
+          "label": "Multiview para o operador",
+          "type": "monitor",
+          "hint": "Ligue um monitor numa saída do switcher."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "O gerador é a única fonte de energia: switcher, encoder, modem, 2 câmeras, notebook, monitor e mesa precisam estar ligados nele."
+        },
+        {
+          "id": "tripe",
+          "label": "Um tripé por câmera",
+          "type": "perRole",
+          "hint": "Duas câmeras, dois tripés."
+        },
+        {
+          "id": "op",
+          "label": "Operador de corte contratado",
+          "type": "count",
+          "hint": "Alguém precisa cortar entre PTZ, POV e cartela durante a ativação."
+        },
+        {
+          "id": "stream",
+          "label": "Operador de streaming contratado",
+          "type": "count",
+          "hint": "Com 4G e link instável, alguém precisa acompanhar o encoder e o bitrate."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "O gerador e o modem 4G pesam; o resto da produção é pequeno. Corte o que não entra no checklist."
+        }
+      ]
+    },
+    {
+      "id": "c11-formatura-telao",
+      "title": "C11 · Formatura com telão e câmera longe",
+      "client": "Faculdade São Rafael · colação de grau no teatro",
+      "chapter": "Eventos sociais e corporativos",
+      "minLevel": 18,
+      "budget": 5400,
+      "intro": false,
+      "requires": [
+        "c10-externa-4g"
+      ],
+      "recommended": "profissional",
+      "summary": "Colação de grau de 2h30 no teatro, com a família na plateia. O cerimonial do teatro já mixa as falas na mesa do PA; a produtora leva três câmeras, sendo uma longe por SDI, um projetor para o telão com o programa e uma gravação em áudio separada da live.",
+      "reqCount": 15,
+      "referenceCost": 4382,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "cams",
+          "label": "3 câmeras chegando no ar",
+          "type": "reach",
+          "hint": "Uma câmera no fundo do teatro, uma fixa no palco e uma POV na plateia."
+        },
+        {
+          "id": "sdi",
+          "label": "Câmera longe chegando por SDI",
+          "type": "via",
+          "hint": "A câmera do fundo está longe da régie: use a saída SDI da mirrorless profissional direto no switcher híbrido."
+        },
+        {
+          "id": "pov",
+          "label": "Câmera POV no corredor",
+          "type": "reach",
+          "hint": "A POV compacta pega a entrada dos formandos pelo corredor da plateia."
+        },
+        {
+          "id": "telao",
+          "label": "Programa no telão do teatro",
+          "type": "shows",
+          "hint": "O projetor mostra o programa do corte. Ligue uma saída HDMI do switcher nele."
+        },
+        {
+          "id": "pa",
+          "label": "Áudio do PA do teatro no ar",
+          "type": "reach",
+          "hint": "A mesa do PA já está na bancada. Leve a saída auxiliar XLR dela até a sua mesa de som."
+        },
+        {
+          "id": "amb",
+          "label": "Aplausos da plateia no ar",
+          "type": "reach",
+          "hint": "Microfone condensador apontado para a plateia, entrando na sua mesa de som."
+        },
+        {
+          "id": "rec-audio",
+          "label": "Gravação em áudio da cerimônia",
+          "type": "fed",
+          "hint": "O gravador recebe som que saiu de um microfone passando pela sua mesa. Grave a mixagem, não uma entrada isolada."
+        },
+        {
+          "id": "mixer",
+          "label": "Corte no switcher",
+          "type": "reach",
+          "hint": "O switcher junta as três câmeras e o áudio da mesa e manda o programa para o telão e o encoder."
+        },
+        {
+          "id": "encoder",
+          "label": "Programa indo pelo encoder separado",
+          "type": "through",
+          "hint": "O switcher manda o programa em HDMI para o encoder; só o encoder vai para a internet."
+        },
+        {
+          "id": "mv",
+          "label": "Multiview para o operador",
+          "type": "monitor",
+          "hint": "Ligue um monitor numa saída do switcher para acompanhar palco, plateia e fundo."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "Régie: switcher, encoder, monitor, mesa e gravador. Palco: 3 câmeras e o projetor."
+        },
+        {
+          "id": "tripe",
+          "label": "Um tripé por câmera",
+          "type": "perRole",
+          "hint": "A cerimônia é longa: um apoio por câmera."
+        },
+        {
+          "id": "op",
+          "label": "Operador de corte contratado",
+          "type": "count",
+          "hint": "Alguém precisa alternar palco, plateia e fundo durante a chamada dos nomes."
+        },
+        {
+          "id": "audio",
+          "label": "Técnico de áudio contratado",
+          "type": "count",
+          "hint": "PA, ambiente, gravação e retorno: alguém precisa cuidar do áudio e conferir se a gravação está rodando."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "Você não paga pelos microfones do palco (o PA do teatro entrega). Gaste em câmeras, telão e gravação."
+        }
+      ]
+    },
+    {
+      "id": "c12-podcast-ifb",
+      "title": "C12 · Podcast de estúdio com IFB e gravação",
+      "client": "Canal PodCasters · episódio com convidado",
+      "chapter": "Pequenas produções",
+      "minLevel": 20,
+      "budget": 4400,
+      "intro": false,
+      "requires": [
+        "c11-formatura-telao"
+      ],
+      "recommended": "profissional",
+      "summary": "Episódio de podcast de 1h30 com apresentador, convidado e um produtor na mesa. Duas câmeras, três microfones, retorno IFB no ouvido do apresentador, fones para os outros dois e gravação em áudio separada da live.",
+      "reqCount": 14,
+      "referenceCost": 3739,
+      "referenceOk": true,
+      "stars": 3,
+      "requirements": [
+        {
+          "id": "cams",
+          "label": "2 câmeras chegando no ar",
+          "type": "reach",
+          "hint": "Uma PTZ no close de quem fala e uma POV no plano da mesa; as duas entram no switcher."
+        },
+        {
+          "id": "ptz",
+          "label": "Câmera PTZ na mesa",
+          "type": "reach",
+          "hint": "A PTZ cobre o close sem ocupar um cinegrafista."
+        },
+        {
+          "id": "mics",
+          "label": "3 microfones no ar",
+          "type": "reach",
+          "hint": "Apresentador, convidado e produtor: três microfones chegando na transmissão."
+        },
+        {
+          "id": "lapel",
+          "label": "2 lapelas no ar",
+          "type": "reach",
+          "hint": "Uma lapela no apresentador e outra no convidado, cada uma num canal da mesa."
+        },
+        {
+          "id": "mic-headset",
+          "label": "Headset do produtor no ar",
+          "type": "reach",
+          "hint": "O produtor digita e fala ao mesmo tempo: headset deixa as mãos livres."
+        },
+        {
+          "id": "returns",
+          "label": "Retorno nos 3 fones",
+          "type": "fed",
+          "hint": "O IFB leva o programa ao ouvido do apresentador; o amplificador de rack alimenta os outros dois fones. Todos precisam receber som de microfone."
+        },
+        {
+          "id": "rec-audio",
+          "label": "Gravação em áudio do episódio",
+          "type": "fed",
+          "hint": "O gravador recebe uma saída da mesa, fora do caminho da live. Gravar a mixagem, não uma câmera isolada."
+        },
+        {
+          "id": "mixer",
+          "label": "Corte no switcher",
+          "type": "reach",
+          "hint": "O switcher com encoder integrado junta as câmeras e o áudio e transmite pela rede."
+        },
+        {
+          "id": "mv",
+          "label": "Monitor para o operador",
+          "type": "monitor",
+          "hint": "Ligue um monitor na saída HDMI do switcher."
+        },
+        {
+          "id": "power",
+          "label": "Tudo ligado e funcionando",
+          "type": "allActive",
+          "hint": "Switcher, 2 câmeras, monitor, mesa, IFB, amplificador e gravador pedem energia."
+        },
+        {
+          "id": "tripe",
+          "label": "Um tripé por câmera",
+          "type": "perRole",
+          "hint": "Duas câmeras, dois tripés."
+        },
+        {
+          "id": "op",
+          "label": "Operador de corte contratado",
+          "type": "count",
+          "hint": "Alguém precisa escolher quem está no ar durante a conversa."
+        },
+        {
+          "id": "audio",
+          "label": "Técnico de áudio contratado",
+          "type": "count",
+          "hint": "Três microfones, IFB, dois fones e gravação: o áudio precisa de alguém dedicado."
+        },
+        {
+          "id": "budget",
+          "label": "Custo dentro da verba",
+          "type": "budget",
+          "hint": "A mesa digital de 16 canais resolve os três microfones e as quatro saídas sem distribuidor extra."
+        }
+      ]
     }
   ],
   "tests": {
     "ok": true,
-    "pass": 195,
+    "pass": 214,
     "fail": 0,
     "command": "npm test",
-    "logTail": "  type: 'test'\n  ...\n1..195\n# tests 195\n# suites 0\n# pass 195\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 276.0298\n"
+    "logTail": "  type: 'test'\n  ...\n1..214\n# tests 214\n# suites 0\n# pass 214\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 325.4319\n"
   },
   "browser": {
-    "pass": 224,
+    "pass": 293,
     "fail": 0,
-    "note": "12 QAs: 36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 jogo; 21 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online visitante.",
+    "note": "16 QAs: 36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 21 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online visitante; 7 certificações; 20 inspector; 24 recordes.",
     "portal": {
       "pass": 21,
       "fail": 0
@@ -12648,6 +17847,10 @@
     },
     "campaign2": {
       "pass": 19,
+      "fail": 0
+    },
+    "campaign3": {
+      "pass": 18,
       "fail": 0
     },
     "encyclopedia": {
@@ -12674,6 +17877,18 @@
       "pass": 14,
       "fail": 0
     },
-    "date": "2026-12-05T19:00:00.000Z"
+    "certifications": {
+      "pass": 7,
+      "fail": 0
+    },
+    "inspector": {
+      "pass": 20,
+      "fail": 0
+    },
+    "records": {
+      "pass": 24,
+      "fail": 0
+    },
+    "date": "2026-12-05T21:00:00.000Z"
   }
 }
