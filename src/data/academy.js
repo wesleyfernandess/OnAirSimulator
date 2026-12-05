@@ -563,6 +563,42 @@ export const ACADEMY = [
       wire('pilhas#1', 'out-pilha-1', 'monitor#1', 'in-pilha-1'),
       wire('cam#1', 'out-hdmi-1', 'monitor#1', 'in-hdmi-1')
     ]
+  },
+  {
+    id: 'ptz-poe-ndi',
+    title: 'PTZ por PoE e NDI',
+    goal: 'Alimente a câmera PTZ pelo switch PoE e leve o NDI até a internet.',
+    minutes: 4,
+    steps: [
+      'Ligue o switch PoE na tomada.',
+      'Leve uma saída PoE do switch à entrada PoE da câmera.',
+      'Leve o NDI da câmera ao conversor NDI → HDMI.',
+      'Leve o HDMI do conversor ao encoder e o RJ45 do encoder à internet.'
+    ],
+    hint: 'PoE alimenta a câmera, mas não é vídeo. O NDI é o transporte; o controle PTZ fica numa porta separada e não entra no programa.',
+    devices: [
+      at('tomada#1', 'local-tomada', 0, 0),
+      at('switch#1', 'switch-rede-poe-8', 1, 0),
+      at('ptz#1', 'cam-ptz-ndi', 2, 0),
+      at('conv#1', 'conv-ndi-hdmi', 1, 1),
+      at('enc#1', 'encoder-hdmi', 2, 1),
+      at('internet#1', 'local-internet', 3, 1)
+    ],
+    cables: [
+      cable(at('tomada#1', 'local-tomada', 0, 0), 'out-ac-1', at('switch#1', 'switch-rede-poe-8', 1, 0), 'in-ac-1'),
+      cable(at('tomada#1', 'local-tomada', 0, 0), 'out-ac-2', at('conv#1', 'conv-ndi-hdmi', 1, 1), 'in-ac-1'),
+      cable(at('tomada#1', 'local-tomada', 0, 0), 'out-ac-3', at('enc#1', 'encoder-hdmi', 2, 1), 'in-ac-1')
+    ],
+    success: [
+      { id: 'ptz-power', label: 'Câmera PTZ alimentada por PoE', hint: 'A entrada PoE da câmera precisa receber uma saída PoE do switch.', test: ({ active }) => active.get('ptz#1') },
+      { id: 'ndi-air', label: 'NDI da PTZ chegando à internet', hint: 'O caminho é câmera → conversor NDI → encoder → internet.', test: ({ air }) => air.has('ptz#1') }
+    ],
+    solution: [
+      wire('switch#1', 'out-poe-1', 'ptz#1', 'in-poe-1'),
+      wire('ptz#1', 'out-ndi-1', 'conv#1', 'in-ndi-1'),
+      wire('conv#1', 'out-hdmi-1', 'enc#1', 'in-hdmi-1'),
+      wire('enc#1', 'out-rj45-1', 'internet#1', 'in-rj45-1')
+    ]
   }
 ];
 

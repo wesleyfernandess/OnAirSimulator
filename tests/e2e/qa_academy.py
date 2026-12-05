@@ -48,9 +48,9 @@ with sync_playwright() as p:
     page.evaluate("document.getElementById('bAcademy').click()")
     page.wait_for_selector('#academy.show')
     check('modal da Academia abre', page.locator('#academy.show').count() == 1)
-    check('Academia lista os 20 exercícios', page.locator('[data-start]').count() == 20,
+    check('Academia lista os 21 exercícios', page.locator('[data-start]').count() == 21,
           f"{page.locator('[data-start]').count()} exercícios")
-    check('contador começa em 0/20', '0/20 concluídos' in page.inner_text('#academyBody'))
+    check('contador começa em 0/21', '0/21 concluídos' in page.inner_text('#academyBody'))
     page.screenshot(path=os.path.join(OUT, 'academia-lista.png'), full_page=True)
 
     page.evaluate("document.querySelector('[data-start=\"energia-camera\"]').click()")
@@ -80,7 +80,7 @@ with sync_playwright() as p:
 
     page.evaluate("document.getElementById('bAcademy').click()")
     page.wait_for_selector('#academy.show')
-    check('contador avança para 1/20', '1/20 concluídos' in page.inner_text('#academyBody'))
+    check('contador avança para 1/21', '1/21 concluídos' in page.inner_text('#academyBody'))
     check('modal oferece sair da Academia', page.locator('#aExit').count() == 1)
     page.evaluate("document.querySelector('#aExit').click()")
     page.wait_for_timeout(300)
