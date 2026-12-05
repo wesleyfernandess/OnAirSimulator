@@ -274,7 +274,35 @@ function drawPlayers(ctx, state, snapshot) {
       }
     }
 
-    // Corpo com gradiente (volume) e contorno.
+    // Pernas animadas: alternância determinística pelo tick do mundo.
+    const tick = readMeta(snapshot).tick;
+    const phase = (Math.floor(tick / 3) + i) % 2 === 0 ? 1 : -1;
+    ctx.strokeStyle = '#101215';
+    ctx.lineWidth = Math.max(1, w * 0.14);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(torso.x - w * 0.16, torso.y + h * 0.28);
+    ctx.lineTo(torso.x - w * 0.2 + phase * w * 0.16, feet.y);
+    ctx.moveTo(torso.x + w * 0.16, torso.y + h * 0.28);
+    ctx.lineTo(torso.x + w * 0.2 - phase * w * 0.16, feet.y);
+    ctx.stroke();
+    ctx.lineCap = 'butt';
+
+    // Short e braços.
+    ctx.fillStyle = shade(colour, -70);
+    ctx.beginPath();
+    ctx.ellipse(torso.x, torso.y + h * 0.2, w * 0.42, h * 0.16, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = shade(colour, -34);
+    ctx.lineWidth = Math.max(1, w * 0.12);
+    ctx.beginPath();
+    ctx.moveTo(torso.x - w * 0.4, torso.y);
+    ctx.lineTo(torso.x - w * 0.54 - phase * w * 0.1, torso.y + h * 0.12);
+    ctx.moveTo(torso.x + w * 0.4, torso.y);
+    ctx.lineTo(torso.x + w * 0.54 + phase * w * 0.1, torso.y + h * 0.12);
+    ctx.stroke();
+
+    // Camisa com volume e contorno.
     ctx.fillStyle = shade(colour, -8);
     ctx.beginPath();
     ctx.ellipse(torso.x, torso.y, w / 2, h / 2, 0, 0, Math.PI * 2);
@@ -289,10 +317,14 @@ function drawPlayers(ctx, state, snapshot) {
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    // Cabeça e número.
+    // Cabeça com cabelo e número na camisa.
     const headR = Math.max(1.5, w * 0.24);
     ctx.fillStyle = '#d9b08c';
     ctx.beginPath(); ctx.arc(head.x, head.y, headR, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = keeper ? '#3a2a1b' : '#1d1a17';
+    ctx.beginPath();
+    ctx.arc(head.x, head.y - headR * 0.18, headR * 0.94, Math.PI, Math.PI * 2);
+    ctx.fill();
     if (h > 16) {
       ctx.fillStyle = '#0c1210';
       ctx.font = `700 ${Math.max(7, Math.min(13, h * 0.34))}px "Barlow Condensed", Barlow, sans-serif`;
@@ -408,10 +440,36 @@ export function renderCamera(ctx, camera, snapshot, options = {}) {
     ctx.arc(width - 8 - ctx.measureText(tc).width - 10, barHeight / 2, 4, 0, Math.PI * 2);
     ctx.fill();
   }
+  if (options.score) {
+    const bugW = Math.min(170, width * 0.42);
+    const bugH = 24;
+    const bx = width - bugW - 8;
+    const by = barHeight + 6;
+    ctx.fillStyle = '#171a1ff0';
+    ctx.fillRect(bx, by, bugW, bugH);
+    ctx.fillStyle = '#3aa9ff';
+    ctx.fillRect(bx, by, 3, bugH);
+    ctx.font = '700 11px "Barlow Condensed", Barlow, sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#e9ecf1';
+    ctx.fillText('AZUL', bx + 8, by + bugH / 2);
+    ctx.fillStyle = '#ffb21e';
+    ctx.fillText(String(options.score.blue), bx + 46, by + bugH / 2);
+    ctx.fillStyle = '#e9ecf1';
+    ctx.fillText('LARANJA', bx + bugW - 60, by + bugH / 2);
+    ctx.fillStyle = '#ffb21e';
+    ctx.fillText(String(options.score.orange), bx + bugW - 12, by + bugH / 2);
+  }
   if (options.mode && options.mode !== 'LIVE') {
     ctx.fillStyle = '#ffb21e';
     ctx.font = `700 ${Math.max(9, Math.round(height * 0.05))}px "Barlow Condensed", Barlow, sans-serif`;
     ctx.textAlign = 'left';
     ctx.fillText(options.mode, 8, height - 12);
+    const pulse = 0.55 + 0.45 * Math.sin((meta?.clockMs || 0) / 260);
+    ctx.globalAlpha = pulse;
+    ctx.fillStyle = '#ffb21e';
+    ctx.fillRect(width - 10, height - 24, 4, 16);
+    ctx.globalAlpha = 1;
   }
 }

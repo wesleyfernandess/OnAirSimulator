@@ -76,7 +76,11 @@ export function cameraState(camera, snapshot, width, height) {
     z: axis.z - forward.z * projection
   });
   const up = normalize(cross(right, forward));
-  const fov = (camera.fov * Math.PI) / 180 / (camera.zoom || 1);
+  // Telecâmera: açusta o enquadramento quando a bola entra na zona de finalização.
+  let fovDeg = camera.fov;
+  if (camera.id === 'cam-2' && ball.x > 22) fovDeg = Math.max(38, camera.fov - (ball.x - 22) * 0.55);
+  if (camera.id === 'cam-3' && ball.x < -22) fovDeg = Math.max(38, camera.fov - (-ball.x - 22) * 0.55);
+  const fov = (fovDeg * Math.PI) / 180 / (camera.zoom || 1);
   const focal = (height / 2) / Math.tan(fov / 2);
   return {
     id: camera.id, label: camera.label, pos, target, forward, right, up,

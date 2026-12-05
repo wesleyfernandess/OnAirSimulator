@@ -128,7 +128,7 @@
       "stats": {
         "framesSent": 24,
         "droppedFrames": 0,
-        "secondsLive": 0.6333
+        "secondsLive": 0.6333000000000002
       },
       "actions": {
         "starts": 1,

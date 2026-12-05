@@ -15,6 +15,10 @@ Data: 2026-12-05. Dados obtidos da API oficial do GitHub e por execução real d
 
 As fontes são hospedadas localmente para que as páginas funcionem sem rede externa e não gerem requisições a terceiros — requisito de segurança e de identidade visual. O logotipo e ícones são os assets oficiais do próprio repositório (`assets/brand/`), portanto não são terceiros.
 
+### Referências visuais consultadas na segunda passada
+
+Busca por uma apresentação mais próxima de transmissão real encontrou `haeretici/soccer-js` (cache offscreen do gramado, ordenação por profundidade), `modelence/open-soccer` (telecâmera broadcast com suavização e paralaxe) e `acherm/fifacher` (apresentação broadcast procedural, estádio e multidão gerados em código). Foram aproveitados **apenas os princípios** — cache mental de cena, eixo de câmera estável, enquadramento por ação e estádio procedural. Nenhum arquivo, sprite, shader ou trecho de código desses projetos foi incorporado; portanto nenhuma obrigação de licença adicional é assumida.
+
 ## Evidência da POC (executada em `C:/Users/eddyr/AppData/Local/Temp/opencode/onair-poc`)
 
 ### soccer-js @ `38970e0`

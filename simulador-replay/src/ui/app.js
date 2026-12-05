@@ -80,6 +80,8 @@ function currentOutput() {
 function renderAll() {
   const output = currentOutput();
   const activePlayer = engine.get();
+  const outputMeta = readMeta(output.snapshot);
+  const score = { blue: outputMeta.scoreBlue, orange: outputMeta.scoreOrange };
   const previewSnapshot = engine.snapshotFor(activePlayer.id);
   const previewCamera = getCamera(activePlayer.cameraId);
 
@@ -90,16 +92,17 @@ function renderAll() {
       recording: true,
       selected: camera.id === engine.outputCamera,
       mode: output.label,
-      clockMs: readMeta(output.snapshot).clockMs
+      score,
+      clockMs: outputMeta.clockMs
     });
     tile.classList.toggle('sel', camera.id === engine.outputCamera);
   }
   const previewCtx = fit($('previewCanvas'));
   renderCamera(previewCtx, previewCamera, previewSnapshot, {
-    selected: true, mode: activePlayer.mode === 'event' ? `PLAYER ${activePlayer.id}` : 'LIVE'
+    selected: true, mode: activePlayer.mode === 'event' ? `PLAYER ${activePlayer.id}` : 'LIVE', score
   });
   const programCtx = fit($('programCanvas'));
-  renderCamera(programCtx, getCamera(engine.outputCamera), output.snapshot, { selected: true, mode: output.label });
+  renderCamera(programCtx, getCamera(engine.outputCamera), output.snapshot, { selected: true, mode: output.label, score });
   drawTimeline();
 }
 

@@ -59,13 +59,13 @@
       "selected": "A",
       "outputSource": "A",
       "outputCamera": "cam-1",
-      "liveTick": 139,
+      "liveTick": 138,
       "buffer": {
         "capacity": 1800,
-        "count": 140,
+        "count": 139,
         "oldestTick": 0,
-        "newestTick": 139,
-        "seconds": 4.666666666666667,
+        "newestTick": 138,
+        "seconds": 4.633333333333334,
         "pinnedEvents": 1,
         "bytes": 1058400
       },
@@ -75,7 +75,7 @@
           "name": "Gol",
           "eventId": "event-003",
           "inTick": 35,
-          "outTick": 96,
+          "outTick": 95,
           "playhead": 51,
           "cameraId": "cam-1",
           "speed": 0.5,
@@ -112,11 +112,11 @@
     {
       "antes": {
         "tick": 53,
-        "playhead": 53.248999999999846
+        "playhead": 53.25049999999986
       },
       "depois": {
         "tick": 53,
-        "playhead": 53.248999999999846
+        "playhead": 53.25049999999986
       }
     }
   ],
@@ -126,7 +126,7 @@
       "1": {
         "score": 100,
         "passed": true,
-        "at": "2026-12-05T16:42:45.243Z"
+        "at": "2026-12-05T16:48:22.731Z"
       }
     },
     "unlocked": [
@@ -134,19 +134,19 @@
       2
     ],
     "playlists": [],
-    "updatedAt": "2026-12-05T16:42:45.243Z"
+    "updatedAt": "2026-12-05T16:48:22.731Z"
   },
   "status_final": {
     "selected": "B",
     "outputSource": "live",
     "outputCamera": "cam-2",
-    "liveTick": 274,
+    "liveTick": 251,
     "buffer": {
       "capacity": 1800,
-      "count": 275,
+      "count": 252,
       "oldestTick": 0,
-      "newestTick": 274,
-      "seconds": 9.166666666666666,
+      "newestTick": 251,
+      "seconds": 8.4,
       "pinnedEvents": 2,
       "bytes": 1058400
     },
@@ -156,7 +156,7 @@
         "name": "Últimos 10s",
         "eventId": "event-005",
         "inTick": 0,
-        "outTick": 175,
+        "outTick": 169,
         "playhead": 0,
         "cameraId": "cam-3",
         "speed": 0.5,
@@ -168,7 +168,7 @@
         "eventId": null,
         "inTick": 35,
         "outTick": 110,
-        "playhead": 239,
+        "playhead": 218,
         "cameraId": "cam-2",
         "speed": 0.25,
         "playing": false
@@ -181,7 +181,7 @@
       "slowMotion": true,
       "speedChanged": true,
       "inTick": 0,
-      "outTick": 175,
+      "outTick": 169,
       "cameraSwitches": 2,
       "returnedLive": true,
       "preparedPlayers": 3,
@@ -190,7 +190,7 @@
       "eventsCreated": 1
     }
   },
-  "fps": "60 fps · 1034 KB buffer · 7 eventos",
-  "download": "onair-replay-1796488967409.webm",
+  "fps": "60 fps · 1034 KB buffer · 6 eventos",
+  "download": "onair-replay-1796489304872.webm",
   "playlists_salvas": 1
 }
