@@ -299,6 +299,7 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
    <div class="rail" id="railSide" aria-hidden="true"></div>
    <div class="pbody side" id="sideBody">
     <p class="lead">Atualiza enquanto você monta. Teste a transmissão quando achar que está pronto.</p>
+    <button class="dbtn" id="bDiff" aria-haspopup="dialog"></button>
     <div class="prog"><div class="bar" id="reqBar" role="progressbar" aria-label="Checklist cumprido" aria-valuemin="0"><i></i></div><b id="reqCount">0/0</b></div>
     <ul class="reqs" id="reqs"></ul>
     <div class="hcard"><button class="btn cardbtn" id="bCard" aria-describedby="cardNote"><span class="ic"></span><span id="bCardLbl">Usar carta de ajuda</span></button><p id="cardNote"></p></div>
@@ -424,6 +425,31 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 .rp-raw summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--mute);font-size:14px}
 .rp-raw textarea{width:100%;min-height:180px;border-radius:8px;border:1px solid var(--line);background:#101215;color:#c3cad4;font:13px/1.4 ui-monospace,monospace;padding:8px;resize:vertical}
 @media(max-width:600px){.rp-opts{grid-template-columns:1fr}}
+/* dificuldade: selo discreto, botão no checklist e seletor no briefing */
+.dtag{display:inline-block;padding:0 6px;border:1px solid #47505c;border-radius:5px;font:600 12px/1.5 Barlow,sans-serif;color:#c3cad4;letter-spacing:.02em;vertical-align:1px;white-space:nowrap}
+.dtag[data-d="facil"]{border-color:#2f7a4a;color:#8fe0a9}
+.dtag[data-d="profissional"]{border-color:#6b5520;color:var(--amb)}
+.top h1 small .dtag{font-size:11px;margin-left:4px}
+.dbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:-4px 0 12px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:none;font:500 14px Barlow,sans-serif;color:var(--mute);text-align:left}
+.dbtn em{margin-left:auto;font:600 15px "Barlow Condensed",sans-serif;font-style:normal;color:var(--amb)}
+.dbtn:hover{border-color:#47505c;color:var(--ink)}
+.verba .vd{margin-top:6px;font-size:13px;color:#c3cad4}
+.verba .vd .dtag{display:inline-block;margin:0 2px}
+.verba b+span+.vd{padding-top:6px;border-top:1px solid #6b552066}
+.diff{margin:16px 0 0;padding:12px 14px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.diff legend{padding:0 6px;font:700 20px "Barlow Condensed",sans-serif}
+.diff .dnote{margin:0 0 10px;font-size:13px;color:var(--mute)}
+.dopts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dopt{display:flex;align-items:flex-start;gap:8px;min-height:44px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}
+.dopt input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:var(--amb);cursor:pointer}
+.dopt b{display:block;font:700 18px/1.1 "Barlow Condensed",sans-serif}
+.dopt small{display:block;margin-top:3px;font-size:13px;line-height:1.35;color:var(--mute)}
+.dopt:hover{border-color:#47505c}
+.dopt:has(input:checked){border-color:var(--amb);background:#2a2213}
+.dopt:has(input:checked) b{color:var(--amb)}
+.dopt:has(input:focus-visible){outline:3px solid var(--amb);outline-offset:2px}
+@media(max-width:700px){.dopts{grid-template-columns:1fr}}
+.nohint{font-size:14px;color:var(--mute)}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;background:#2a2f37;border:1px solid #3a414b;border-radius:10px;padding:10px 14px;display:none;gap:12px;align-items:center;max-width:calc(100% - 24px);box-shadow:0 10px 30px #000a}
 #toast{width:max-content}#toast.show{display:flex}#toast.err{border-color:var(--red)}
 #toast button{flex:none;min-height:44px;border:0;background:none;color:var(--amb);font-size:16px;font-weight:700}

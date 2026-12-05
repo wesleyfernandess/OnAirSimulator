@@ -35,6 +35,51 @@
 //
 // Roles novos da Fase 4: encoder (PC encoder), projection (PC de projeção), return-tv (TV de retorno do palco),
 // mic-wired (microfone com fio), mic-stand (pedestal de microfone).
+//
+// Dificuldades: a mesma fase jogada com regras de pontuação diferentes, sem duplicar briefings.
+// O motor aplica o perfil com applyDifficulty(briefing, perfil) (engine/graph.js). A escolha fica salva junto
+// com a bancada da fase (`onair-bancada-<id>`, campo `difficulty`); save antigo sem o campo continua Normal
+// (savedDifficulty). Os requisitos e a montagem não mudam: só verba, 3ª estrela e dicas.
+// Campos de cada perfil:
+//  id              -> identificador salvo no save ('facil' | 'normal' | 'profissional')
+//  name            -> nome mostrado no seletor
+//  summary         -> uma frase didática dizendo o que muda em relação à fase Normal
+//  budgetFactor    -> multiplica a verba da fase (resultado arredondado a $ 10)
+//  efficiencyDelta -> soma ao stars.efficiency da fase (3ª estrela: custo <= referência × fator)
+//  mistakesDelta   -> soma à tolerância de encaixes recusados da fase (stars.mistakes)
+//  zeroMistakes    -> ignora a tolerância da fase: nenhum encaixe recusado para a 3ª estrela
+//  hints           -> true mostra a dica de cada requisito que falha no teste de transmissão
+export const DEFAULT_DIFFICULTY = 'normal';
+export const DIFFICULTIES = [
+  {
+    id: 'facil',
+    name: 'Fácil',
+    summary: 'Para aprender sem pressão: verba 5% maior, 3ª estrela com 10% a mais de folga no custo e 2 encaixes errados a mais tolerados. Dicas ligadas.',
+    budgetFactor: 1.05,
+    efficiencyDelta: 0.10,
+    mistakesDelta: 2,
+    hints: true
+  },
+  {
+    id: 'normal',
+    name: 'Normal',
+    summary: 'A fase como o cliente pediu: verba, folga de custo e encaixes errados tolerados do próprio briefing. Dicas ligadas.',
+    budgetFactor: 1,
+    efficiencyDelta: 0,
+    mistakesDelta: 0,
+    hints: true
+  },
+  {
+    id: 'profissional',
+    name: 'Profissional',
+    summary: 'Como num evento de verdade: verba 3% menor, 3ª estrela só com custo até o do setup enxuto de referência e nenhum encaixe errado. Sem dicas no teste de transmissão.',
+    budgetFactor: 0.97,
+    efficiencyDelta: -0.05,
+    zeroMistakes: true,
+    hints: false
+  }
+];
+
 export const BRIEFINGS = [
   {
     id: 'f1-forum',
@@ -55,7 +100,7 @@ export const BRIEFINGS = [
     notes: [
       'Áudio ambiente da plateia (palmas, perguntas) tem que estar na transmissão.',
       'O local só tem 3 tomadas e um ponto de internet cabeada perto da house mix.',
-      'O cliente paga $ 4.000 fechados pelo evento. O custo do setup soma equipamentos, cabos e equipe; o que sobrar é o lucro da produtora.'
+      'O cliente paga um valor fechado pelo evento (a verba do briefing). O custo do setup soma equipamentos, cabos e equipe; o que sobrar é o lucro da produtora.'
     ],
     requirements: [
       { id: 'cams', label: '3 câmeras chegando no ar', check: { type: 'reach', role: 'camera', min: 3 }, hint: 'Câmera → (conversor) → captura ou mesa de corte → computador → internet.' },
@@ -93,7 +138,7 @@ export const BRIEFINGS = [
       'Cada participante precisa ouvir os outros no fone (retorno). Sem isso, um fala por cima do outro.',
       'Sem microfone sem fio e sem slides: todo mundo fica sentado.',
       'O estúdio tem só 3 tomadas e um ponto de internet cabeada.',
-      'O cliente paga $ 2.700 fechados pelo episódio. O que sobrar depois de equipamentos, cabos e equipe é o lucro da produtora.'
+      'O cliente paga um valor fechado pelo episódio (a verba do briefing). O que sobrar depois de equipamentos, cabos e equipe é o lucro da produtora.'
     ],
     requirements: [
       { id: 'cams', label: '2 câmeras chegando no ar', check: { type: 'reach', role: 'camera', min: 2 }, hint: 'Estúdio pequeno: câmera → cabo HDMI → mesa de corte ou captura → internet.' },
@@ -132,7 +177,7 @@ export const BRIEFINGS = [
       'O programa (o corte) também vai para o telão do templo, que tem entrada HDMI e fica perto da house mix.',
       'A house mix fica no fundo do templo: a câmera do plano geral está ao lado dela, mas as câmeras do palco e do púlpito ficam a uns 25 m dela. Cabo HDMI não chega com sinal a essa distância.',
       'O local libera só 3 tomadas perto da house mix e um ponto de internet cabeada.',
-      'A igreja paga $ 3.000 fechados pelo culto. O que sobrar depois de equipamentos, cabos e equipe é o lucro da produtora.'
+      'A igreja paga um valor fechado pelo culto (a verba do briefing). O que sobrar depois de equipamentos, cabos e equipe é o lucro da produtora.'
     ],
     requirements: [
       { id: 'cams', label: '3 câmeras chegando no ar', check: { type: 'reach', role: 'camera', min: 3 }, hint: 'Palco e púlpito ficam longe da house mix. Que tipo de cabo aguenta essa distância?' },
@@ -174,7 +219,7 @@ export const BRIEFINGS = [
       'A transmissão tem mixagem própria: uma mesa de som da mídia recebe o microfone sem fio do pastor, os 2 microfones com fio das vozes (cada um no seu pedestal) e um microfone ambiente para a congregação.',
       'A house mix fica no fundo do templo, perto do telão. As 4 câmeras ficam a mais de 25 m dela: HDMI não chega com sinal a essa distância.',
       'Energia: 3 tomadas perto da house mix e 4 tomadas na frente do palco, além de um ponto de internet cabeada. Ligue cada equipamento na tomada mais perto dele: o que fica no palco ou no templo (câmeras, TVs de retorno) pega energia no palco, sem puxar extensão de 25 m. Muita coisa pede energia: conte antes de montar.',
-      'A igreja reservou $ 4.750 para o culto. O que sobrar depois de equipamentos, cabos e equipe é a economia da equipe de mídia.'
+      'A igreja reservou uma verba para o culto (a verba do briefing). O que sobrar depois de equipamentos, cabos e equipe é a economia da equipe de mídia.'
     ],
     requirements: [
       { id: 'cams', label: '4 câmeras chegando no ar', check: { type: 'reach', role: 'camera', min: 4 }, hint: 'Quantas entradas de vídeo o computador de corte precisa só para as câmeras? Uma placa com 4 entradas resolve.' },

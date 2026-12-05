@@ -9,7 +9,7 @@ de quem já está jogando. Fonte: branch `eddy/homologacao-expansao`. Cada commi
 | # | PR | Áreas | Status |
 |---|---|---|---|
 | 1 | Catálogo novo: portas, taxonomia, roles, equipamentos e aba Equipe | catálogo → motor (se precisar) → interface → QA | próximo |
-| 2 | Regras novas do motor que as fases usam | motor | |
+| 2 | Dificuldades (Fácil, Normal, Profissional): motor, dados e seletor | motor → fases → interface → QA | em andamento |
 | 3 | Fases C1–C3 | fases → QA | |
 | 4 | Fases C4–C6 | fases → QA | |
 | 5 | Fases F5–F20 e esportes, em lotes de 3 | fases → QA | |
@@ -18,6 +18,7 @@ de quem já está jogando. Fonte: branch `eddy/homologacao-expansao`. Cada commi
 | 8 | Academia | fases → interface → QA | |
 | 9 | SOS | fases → interface → QA | |
 | 10 | Sandbox | interface → QA | |
+| 11 | Simulador de replay esportivo (PR #33 do Eddy): partida, 4 câmeras, replay, produção | módulo próprio (`simulador-replay/`) → QA | depois do 10; sem zip, vídeos e evidências no repo |
 | — | Online (Supabase: login, sincronização, ranking) | fica na branch do Eddy | **conversa à parte: segurança e LGPD** |
 
 ## Regras para cada PR
