@@ -7,21 +7,21 @@
   "prUrl": "https://github.com/wesleyfernandess/OnAirSimulator/pull/30",
   "status": "READY_FOR_REVIEW",
   "done": false,
-  "session": 24,
+  "session": 25,
   "currentTask": null,
   "nextTask": null,
   "lastCommit": "5bf3898",
   "lastStableCommit": "9ffc33c",
   "tests": {
-    "node": "726/726",
-    "browser": "820/820 (36 QAs)"
+    "node": "732/732",
+    "browser": "830/830 (37 QAs)"
   },
   "blockers": [
     "Claude Code CLI sem autenticação válida neste ambiente (Invalid API key). Executor real: OpenCode.",
     "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
   ],
-  "notes": "Entrega consolidada no PR #30. Supervisor real executou em 16:52 e encontrou backlog duplicado, portal desatualizado e checkpoint obsoleto; itens corrigidos na sequência. Escopo local autorizado fechado; dependências externas (Supabase hospedado, vMix/OBS reais, demais esportes, playtest humano e merge) permanecem bloqueadas/documentadas.",
-  "updatedAt": "2026-12-05T19:57:31.252Z",
+  "notes": "Homologação consolidada com marco P1: produção integrada de futebol/futsal com 17 etapas executáveis, sem declarar integração externa real. 61 fases, 420 itens, 732 testes e 830 verificações. Dependências externas permanecem bloqueadas.",
+  "updatedAt": "2026-12-05T20:35:15.585Z",
   "autonomy": {
     "supervisorTest": "PASS real OpenCode em 2026-12-05 12:21 (P2-006; limite de passos, trabalho concluído manualmente)",
     "executor": "OpenCode real; Claude Code com auth inválida",

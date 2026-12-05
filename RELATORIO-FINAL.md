@@ -69,6 +69,7 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 - **Monitor visual:** painel de sinal com PGM/PVW, energia e problema real do motor.
 - **Ciclo do evento:** 17 etapas integráveis, do briefing ao fechamento financeiro; supervisor com config pronta.
 - **i18n contratual:** `strings.js` com pt/en/es lado a lado, `t()`/`tx()` e testes de chave, placeholder e vocabulário.
+- **Produção integrada:** demonstração real de futebol/futsal com 17 etapas, contrato → visita → patrimônio/equipe → transporte → montagem → ensaio → operação → replay → falhas → fechamento → avaliação; 10/10 no QA, sem declarar vMix/OBS reais.
 - **House mix:** terminologia padronizada em toda a interface e nos dados editados.
 - **Planejamento:** planta 2D, visita técnica com consequências, documentação automática (SVG/JSON/CSV/HTML), 8 presets e comparador de soluções.
 - **Editor:** cenários declarativos validados, import/export JSON e treinamentos personalizados sem código arbitrário.
@@ -101,8 +102,8 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 | Chamados SOS | **20** |
 | Certificações internas | **10** |
 | Ícones | **191** |
-| Testes Node | **726/726** |
-| Verificações de navegador | **820/820** |
+| Testes Node | **732/732** |
+| Verificações de navegador | **830/830** |
 
 As metas de **61 fases** e **420 itens** foram atingidas com referências, alternativas, testes de integridade e QA de navegador. O backlog em `homologacao/backlog.json` mantém o que ainda falta em operação integrada, avaliações de capítulo, online hospedado e conteúdo avançado.
 
@@ -110,7 +111,7 @@ As metas de **61 fases** e **420 itens** foram atingidas com referências, alter
 
 | Teste | Resultado |
 |---|---|
-| `npm test` | **726/726** |
+| `npm test` | **732/732** |
 | QA carreira inicial (`qa_carreira_inicial.py`) | **36/36** |
 | QA operador (`qa_operador.py`) | **18/18** |
 | QA catálogo (`qa_catalogo.py`) | **23/23** |

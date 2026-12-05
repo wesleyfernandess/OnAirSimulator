@@ -3,12 +3,12 @@
     [
       true,
       "jogo: mediu quadros",
-      "181"
+      "182"
     ],
     [
       true,
       "jogo: FPS médio >= 30",
-      "60"
+      "61"
     ],
     [
       true,
@@ -28,7 +28,7 @@
     [
       true,
       "estações: FPS médio >= 30",
-      "60"
+      "61"
     ],
     [
       true,
@@ -39,8 +39,8 @@
   "console": [],
   "measurements": {
     "jogo": {
-      "frames": 181,
-      "fps": 60,
+      "frames": 182,
+      "fps": 61,
       "p95": 16.7,
       "heapMb": 10,
       "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
@@ -49,15 +49,15 @@
     "operação": {
       "frames": 182,
       "fps": 60,
-      "p95": 16.7,
+      "p95": 16.8,
       "heapMb": 10,
       "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
       "size": "1440x900"
     },
     "estações": {
       "frames": 182,
-      "fps": 60,
-      "p95": 16.7,
+      "fps": 61,
+      "p95": 16.8,
       "heapMb": 10,
       "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
       "size": "1440x900"

@@ -65,6 +65,7 @@ Este PR consolida a homologação da branch `eddy/homologacao-expansao` em uma �
 - Monitor visual de sinal: PGM/PVW, energia e diagnóstico — `qa_sinal_visual.py` 19/19.
 - Ciclo do evento: 17 etapas com evidências e supervisor configurado — `qa_ciclo.py` 30/30.
 - i18n contratual: chaves `pt/en/es` em `strings.js`, `t()`/`tx()` e teste de vocabulário — `i18n-contract.test.mjs`.
+- Produção integrada: 17 etapas de futebol/futsal executáveis em uma sessão local, com técnico/financeiro/competência — `qa_producao_integrada.py` 10/10; vMix/OBS reais continuam fora de escopo.
 
 ### 6. Fundação online (Supabase)
 
@@ -88,14 +89,14 @@ Este PR consolida a homologação da branch `eddy/homologacao-expansao` em uma �
 | Academia | 20 |
 | SOS | 20 |
 | Certificações | 10 |
-| Testes Node | 726/726 |
-| QA navegador | 820/820 |
+| Testes Node | 732/732 |
+| QA navegador | 830/830 |
 
 As metas de 61 fases e 420 itens foram atingidas e cobertas por testes de integridade, referências, alternativas e QA de navegador.
 
 ## Testes
 
-- `npm test`: 726/726.
+- `npm test`: 732/732.
 - QAs de navegador: carreira 36/36, operador 18/18, catálogo 23/23, campanha2 19/19, campanha3 18/18, jogo 18/18, portal 27/27, enciclopédia 28/28, academia 14/14, sandbox 12/12, SOS 14/14, esportes 8/8, certificações 7/7, inspector 20/20, recordes 24/24, monitoração 3/3, corte 6/6, bancada 40/40, operação 47/47, cronômetro/idioma 12/12, dia/loja 49/49, financeiro 8/8, online visitante 14/14.
 - Supabase local: RLS_OK com dois usuários/anon; OTP por código no Mailpit; `submit-run` validou a referência (3 estrelas) e rejeitou a bancada adulterada.
 - QA estático da documentação online: 100/100 (não substitui teste com Supabase real).

@@ -13,6 +13,7 @@ import { mountAssessments } from './assessments.js';
 import { mountEventCycle } from './event-cycle.js';
 import { CATALOG } from '../data/equipment.js';
 import { coverFor } from '../data/covers.js';
+import { mountIntegratedProduction } from './production-flow.js';
 
 function phaseId() {
   try { return localStorage.getItem('onair-fase-atual') || 'f1-forum'; } catch { return 'f1-forum'; }
@@ -115,6 +116,7 @@ function boot() {
     addButton('bSinal', 'Sinal', 'Monitor visual de sinal da bancada', () => openModule('sinal', (host) => mountSignalMonitor({ host, catalog: CATALOG, getState: currentBench, getPhase: () => phaseId() })));
     addButton('bCompetencias', 'Competências', 'Avaliações por capítulo e competências', () => openModule('competencias', (host) => mountAssessments({ host })));
     addButton('bCiclo', 'Ciclo', 'Ciclo completo do evento', () => openModule('ciclo', (host) => mountEventCycle({ host, phaseId: phaseId() })));
+    addButton('bProducao', 'Produção', 'Demonstração integrada de futebol/futsal', () => openModule('producao', (host) => mountIntegratedProduction({ host })));
     addButton('bCapa', 'Capa', 'Capa da fase atual', () => openModule('capa', (host) => {
       const src = coverFor(phaseId());
       if (!src) { host.textContent = 'Sem capa para esta fase.'; return { destroy: () => {} }; }
