@@ -99,8 +99,24 @@ function phaseHeader() {
 }
 $('bFases').querySelector('.ic').innerHTML = icon('phases', 22);
 phaseHeader();
-$('cat').innerHTML = CATEGORIES.map((c) => `<h3>${c}</h3>` + EQUIPMENT.filter((e) => e.cat === c).map((e) =>
-  `<button class="item" data-add="${e.id}">${art(e, 56)}<b>${esc(e.name)} <em>${money(e.price)}</em></b><span>${esc(e.desc)}</span></button>`).join('')).join('');
+// Busca local do catálogo: filtra por nome, descrição e categoria, sem acento e sem caixa.
+// O catálogo cresceu para 77 itens; a lista completa continua igual, só ganhou um filtro.
+const catAll = EQUIPMENT.filter((e) => !e.fixed);
+const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+let catQ = '';
+function renderCat() {
+  const q = norm(catQ.trim());
+  const list = catAll.filter((e) => !q || norm(`${e.name} ${e.desc} ${e.cat}`).includes(q));
+  const html = CATEGORIES.map((c) => {
+    const items = list.filter((e) => e.cat === c);
+    return items.length ? `<h3>${c}</h3>` + items.map((e) =>
+      `<button class="item" data-add="${e.id}">${art(e, 56)}<b>${esc(e.name)} <em>${money(e.price)}</em></b><span>${esc(e.desc)}</span></button>`).join('') : '';
+  }).join('');
+  $('cat').innerHTML = html || '<p class="catEmpty">Nenhum equipamento encontrado.</p>';
+  $('catCount').textContent = q ? `${list.length} de ${catAll.length} equipamentos` : `${catAll.length} equipamentos`;
+}
+renderCat();
+$('catQ').addEventListener('input', (e) => { catQ = e.target.value; renderCat(); });
 $('cat').addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (b && !eatClick) addDevice(b.dataset.add); });
 $('legend').innerHTML = Object.entries(PORTS).map(([k, p]) => `<span style="--c:${p.color}"><i></i>${p.label}</span>`).join('');
 
