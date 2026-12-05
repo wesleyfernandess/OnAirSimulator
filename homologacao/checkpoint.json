@@ -7,13 +7,13 @@
   "prUrl": "https://github.com/wesleyfernandess/OnAirSimulator/pull/30",
   "status": "READY_FOR_REVIEW",
   "done": false,
-  "session": 16,
+  "session": 17,
   "currentTask": "P2-006",
-  "nextTask": "P2-006",
-  "lastCommit": "e54f9c2",
+  "nextTask": "P2-007",
+  "lastCommit": "e21daaa",
   "lastStableCommit": "9ffc33c",
   "tests": {
-    "node": "246/246",
+    "node": "252/252",
     "browser": "304/304 (36 carreira inicial; 18 operador; 22 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 23 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte)"
   },
   "blockers": [
@@ -21,13 +21,13 @@
     "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
   ],
   "notes": "Entrega grande no PR #30: carreira A1-A8 (A1 mais simples que A2), B1-B2, taxonomia de 12 departamentos, Equipe, catálogo contextual, 60 fases, 420 itens, 24 tipos de porta com programa/controle separados, Academia 20, SOS 20, inspector, recordes, 10 certificações, teste prático de corte e fundação online local validada. OTP público, SMTP, sync real, ranking server-side, planta e operação integrada permanecem no backlog e/ou dependem de projeto Supabase autorizado.",
-  "updatedAt": "2026-12-05T15:20:24.429Z",
+  "updatedAt": "2026-12-05T15:25:08.527Z",
   "autonomy": {
-    "supervisorTest": "PASS mock (2 sessões) + PASS real OpenCode (2 sessões)",
+    "supervisorTest": "PASS real OpenCode em 2026-12-05 12:21 (P2-006; limite de passos, trabalho concluído manualmente)",
     "executor": "OpenCode real; Claude Code com auth inválida",
     "supervisorActive": false,
     "portal": "http://127.0.0.1:61951/homologacao/index.html",
-    "evidence": "homologacao/evidencias/autonomy-test.json",
+    "evidence": "tools/autonomy/logs/supervisor-20261205-122113.log; homologacao/evidencias/assets-audit.md",
     "nextTask": "ONLINE-002"
   },
   "package": "release-homologacao/OnAirSimulator-Homologacao.zip",
