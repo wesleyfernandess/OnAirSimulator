@@ -6,9 +6,9 @@
     "status":  "RUNNING",
     "done":  false,
     "session":  0,
-    "currentTask":  "HOM-004",
-    "nextTask":  "P1-001",
-    "lastCommit":  "a1bfbaa",
+    "currentTask":  "P1-001",
+    "nextTask":  "P1-002",
+    "lastCommit":  "eeb088a",
     "lastStableCommit":  "a1bfbaa",
     "tests":  {
                   "node":  "95/95",
@@ -18,7 +18,7 @@
                      "Claude Code CLI sem autenticacao valida neste ambiente (Invalid API key). Usar perfil OpenCode."
                  ],
     "notes":  "Supervisor, continuidade mock e real, portal, launcher e pacote ZIP local validados. Proxima frente: conteudo (P1-001), sem tocar no PR #27.",
-    "updatedAt":  "2026-12-05T01:03:43.2367200-03:00",
+    "updatedAt":  "2026-12-05T01:04:53.3165605-03:00",
     "autonomy":  {
                      "supervisorTest":  "PASS mock (2 sessoes) + PASS real OpenCode (2 sessoes)",
                      "executor":  "OpenCode real; Claude Code com auth invalida",
