@@ -1,10 +1,10 @@
 {
   "project": "OnAirSimulator",
   "portal": "Homologacao",
-  "generatedAt": "2026-12-05T04:02:47.787Z",
+  "generatedAt": "2026-12-05T04:03:43.900Z",
   "branch": "eddy/homologacao-expansao",
-  "commit": "1bbaecc",
-  "commitDate": "2026-12-05T00:58:37-03:00",
+  "commit": "54c4e03",
+  "commitDate": "2026-12-05T01:03:02-03:00",
   "baseline": "a1bfbaa",
   "checkpoint": {
     "version": 1,
@@ -25,15 +25,16 @@
     "blockers": [
       "Claude Code CLI sem autenticacao valida neste ambiente (Invalid API key). Usar perfil OpenCode."
     ],
-    "notes": "Supervisor, continuidade mock e real, portal e launcher validados. Proxima frente: conteudo (P1-001), sem tocar no PR #27.",
-    "updatedAt": "2026-12-05T01:02:41.5260558-03:00",
+    "notes": "Supervisor, continuidade mock e real, portal, launcher e pacote ZIP local validados. Proxima frente: conteudo (P1-001), sem tocar no PR #27.",
+    "updatedAt": "2026-12-05T01:03:43.2367200-03:00",
     "autonomy": {
       "supervisorTest": "PASS mock (2 sessoes) + PASS real OpenCode (2 sessoes)",
       "executor": "OpenCode real; Claude Code com auth invalida",
       "supervisorActive": false,
       "portal": "http://127.0.0.1:61951/homologacao/index.html",
       "evidence": "homologacao/evidencias/autonomy-test.json"
-    }
+    },
+    "package": "release-homologacao/OnAirSimulator-Homologacao.zip"
   },
   "backlog": {
     "version": 1,
@@ -5149,7 +5150,7 @@
     "pass": 95,
     "fail": 0,
     "command": "npm test",
-    "logTail": "  type: 'test'\n  ...\n1..95\n# tests 95\n# suites 0\n# pass 95\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 156.4825\n"
+    "logTail": "  type: 'test'\n  ...\n1..95\n# tests 95\n# suites 0\n# pass 95\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 154.8694\n"
   },
   "browser": {
     "pass": 17,

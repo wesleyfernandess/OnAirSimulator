@@ -36,6 +36,7 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 - Launcher local: `ABRIR-ONAIR-HOMOLOGACAO.bat` / `INICIAR-ONAIR-HOMOLOGACAO.ps1`.
 - Parada: `PARAR-ONAIR-HOMOLOGACAO.bat`.
 - Servidor em `127.0.0.1`, porta livre, sem tocar no site oficial.
+- Pacote local: `release-homologacao/OnAirSimulator-Homologacao.zip` (4,3 MB, não versionado).
 
 ### Evidências
 
@@ -61,7 +62,7 @@ Resoluções verificadas: 1440×900 e 390×844. Sem erros de console.
 
 ## 3. O que ainda NÃO foi entregue
 
-A meta de 150–200 equipamentos, 40–50 fases, Academia, Sandbox, SOS, dificuldades, enciclopédia completa, capas, vídeos, integração montagem×operação e pacote ZIP **não foi concluída**. O portal mostra o estado real (82 equipamentos / 10 fases), não a meta.
+A meta de 150–200 equipamentos, 40–50 fases, Academia, Sandbox, SOS, dificuldades, enciclopédia completa, capas, vídeos e integração montagem×operação **não foi concluída**. O portal mostra o estado real (82 equipamentos / 10 fases), não a meta. O pacote ZIP local foi gerado, mas não é uma publicação oficial.
 
 O backlog em `homologacao/backlog.json` organiza o restante:
 
@@ -79,7 +80,7 @@ O backlog em `homologacao/backlog.json` organiza o restante:
 - O motor ainda não modela P10, alto-falante, Dante, NDI, PoE, phantom, distância de cabo ou redundância automática.
 - GC, replay, PTZ, matriz e in-ear usam abstrações documentadas.
 - O portal é uma visão de homologação; não é a versão oficial.
-- Não há vídeos nem ZIP nesta entrega.
+- Não há vídeos nesta entrega. O ZIP local existe, mas não foi publicado.
 - O PR #27 continua aberto, intacto e sem merge.
 
 ## 5. Como abrir
@@ -99,6 +100,12 @@ Para parar:
 
 ```powershell
 .\PARAR-ONAIR-HOMOLOGACAO.bat
+```
+
+Pacote local para avaliação:
+
+```text
+release-homologacao/OnAirSimulator-Homologacao.zip
 ```
 
 ## 6. Próximo passo

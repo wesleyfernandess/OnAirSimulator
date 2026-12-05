@@ -17,13 +17,14 @@
     "blockers":  [
                      "Claude Code CLI sem autenticacao valida neste ambiente (Invalid API key). Usar perfil OpenCode."
                  ],
-    "notes":  "Supervisor, continuidade mock e real, portal e launcher validados. Proxima frente: conteudo (P1-001), sem tocar no PR #27.",
-    "updatedAt":  "2026-12-05T01:02:41.5260558-03:00",
+    "notes":  "Supervisor, continuidade mock e real, portal, launcher e pacote ZIP local validados. Proxima frente: conteudo (P1-001), sem tocar no PR #27.",
+    "updatedAt":  "2026-12-05T01:03:43.2367200-03:00",
     "autonomy":  {
                      "supervisorTest":  "PASS mock (2 sessoes) + PASS real OpenCode (2 sessoes)",
                      "executor":  "OpenCode real; Claude Code com auth invalida",
                      "supervisorActive":  false,
                      "portal":  "http://127.0.0.1:61951/homologacao/index.html",
                      "evidence":  "homologacao/evidencias/autonomy-test.json"
-                 }
+                 },
+    "package":  "release-homologacao/OnAirSimulator-Homologacao.zip"
 }
