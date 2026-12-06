@@ -7,6 +7,7 @@ import { REFERENCES } from '../data/solutions.js';
 import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
 import { icon, starIcon } from './icons.js';
 import { routeCables, roundedPath } from './route.js';
+import { mountBoardSelection } from './board-selection.js';
 import { t, tn, tx, num, lang, langDef, applyI18n, langSelect, BASE_LANG } from '../i18n/i18n.js';
 import { engText, dataText } from './engmsg.js';
 
@@ -102,6 +103,12 @@ function loadBench() {
   if (!Array.isArray(S.mistakeLog)) S.mistakeLog = [];
 }
 loadBench();
+const boardSelection = mountBoardSelection({
+  board,
+  getDevices: () => S.devices,
+  onChange: () => { drawWires(); render(); save(); },
+  onRemove: (uid) => removeDevice(uid),
+});
 const save = () => { try { localStorage.setItem(benchKey(F.id), JSON.stringify({ state: S, seen, difficulty: D })); } catch {} };
 function careerBtn() {
   const lv = levelFor(C.xp).level;
@@ -642,7 +649,7 @@ board.addEventListener('pointerdown', (e) => {
 });
 addEventListener('pointermove', (e) => {
   if (drag) {
-    drag.d.x = Math.max(0, Math.min(2000, e.clientX - drag.ox)); drag.d.y = Math.max(0, Math.min(board.offsetHeight - 80, e.clientY - drag.oy));
+    drag.d.x = Math.max(0, Math.min(2000, Math.round((e.clientX - drag.ox) / 20) * 20)); drag.d.y = Math.max(0, Math.min(board.offsetHeight - 80, Math.round((e.clientY - drag.oy) / 20) * 20));
     drag.el.style.left = drag.d.x + 'px'; drag.el.style.top = drag.d.y + 'px'; drawWires(drag.d.uid);
   } else if (wire) {
     if (Math.hypot(e.clientX - wire.sx, e.clientY - wire.sy) > 6) wire.moved = true;
