@@ -73,7 +73,7 @@
     {
       "name": "retorno ao vivo restaura câmera 1 sem interromper a partida",
       "ok": true,
-      "info": "{'program': 'cam-1', 'output': 'live', 'score': {'blue': 1, 'orange': 0}} tick 109->110"
+      "info": "{'program': 'cam-1', 'output': 'live', 'score': {'blue': 1, 'orange': 0}} tick 108->109"
     },
     {
       "name": "multiview alterna exibição",
