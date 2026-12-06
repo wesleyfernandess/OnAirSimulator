@@ -18,6 +18,7 @@ import { REFERENCES } from '../data/solutions.js';
 import { renderReplayHost } from './replay-host.js';
 import { mountIntegratedProduction } from './production-flow.js';
 import { mountProductionPlay } from './production-play.js';
+import { mountHome } from './home.js';
 
 function phaseId() {
   try { return localStorage.getItem('onair-fase-atual') || 'f1-forum'; } catch { return 'f1-forum'; }
@@ -147,6 +148,49 @@ function mountStationsLauncher() {
   host.appendChild(link);
 }
 
+// A home é uma entrada explícita (?home=1 ou botão Início). Não abrimos
+// automaticamente na primeira visita para não quebrar a jornada existente.
+function closeExtraModule() {
+  const host = document.getElementById('onair-extra-module');
+  host?.querySelector(':scope > button')?.click();
+}
+
+function routeHomeAction(id) {
+  const targets = {
+    'career-continue': 'bFases',
+    'career-new': 'bFases',
+    free: 'bSandbox',
+    academy: 'bAcademy',
+    operation: 'bEstacoes',
+    sandbox: 'bSandbox',
+    sos: 'bSos',
+    encyclopedia: 'bEncy',
+    profile: 'bCareer',
+    settings: 'bOnline',
+  };
+  closeExtraModule();
+  const target = document.getElementById(targets[id]);
+  if (target) target.click();
+  return Boolean(target);
+}
+
+function openHome() {
+  return openModule('home', (host) => mountHome({
+    host,
+    storage: localStorage,
+    onStart: () => { closeExtraModule(); document.getElementById('bFases')?.click(); },
+    onDemo: () => {
+      // A ponte com o Sports Engine é ligada pelo orquestrador na integração local.
+      closeExtraModule();
+      const notice = document.createElement('section');
+      notice.textContent = 'Demonstração do Sports Engine: integração local em homologação.';
+      document.body.appendChild(notice);
+      setTimeout(() => notice.remove(), 4000);
+    },
+    onModule: routeHomeAction,
+  }));
+}
+
 function boot() {
   mountDay();
   try { mountShop(); } catch (err) { console.warn('Loja indisponível', err); }
@@ -155,6 +199,7 @@ function boot() {
   try { mountStationsLauncher(); } catch (err) { console.warn('Estações indisponíveis', err); }
   try { addLink('bFontes', 'Fontes', 'Saídas de browser para OBS/vMix (sessão local)', 'operacao/fontes.html'); } catch {}
   try {
+    addButton('bHome', 'Início', 'Tela inicial do OnAirSimulator', openHome);
     addButton('bPlanta', 'Planta', 'Planta 2D, visita técnica, documentação e presets', () => openModule('planta', (host) => mountPlan({ host, phase: phaseId(), getBench: currentBench })));
     addButton('bComparador', 'Comparar', 'Comparar duas soluções de montagem', () => openModule('comparador', (host) => mountComparator({ host, getBench: currentBench, getSolutions: comparableSolutions, briefing: currentPhase() })));
     addButton('bEditor', 'Editor', 'Editor declarativo de cenários e treinamento', () => openModule('editor', (host) => mountEditor({ host, onTest: applyEditorScenario })));
@@ -195,6 +240,7 @@ function boot() {
       return { destroy: () => {} };
     }));
   } catch (err) { console.warn('Módulos avançados indisponíveis', err); }
+  if (new URLSearchParams(window.location.search).get('home') === '1') openHome();
   document.addEventListener('onair:phase', (e) => {
     const id = e.detail?.id || phaseId();
     mountDay(id);

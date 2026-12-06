@@ -1,0 +1,178 @@
+{
+  "suite": "home",
+  "base": "http://127.0.0.1:61951",
+  "pass": 33,
+  "fail": 0,
+  "checks": [
+    {
+      "ok": true,
+      "name": "módulo importa e expõe exatamente root/destroy/setLanguage",
+      "info": "['destroy', 'root', 'setLanguage']"
+    },
+    {
+      "ok": true,
+      "name": "root é montado dentro do host, sem substituí-lo",
+      "info": ""
+    },
+    {
+      "ok": true,
+      "name": "stylesheet home.css é injetado e aplicado",
+      "info": ""
+    },
+    {
+      "ok": true,
+      "name": "wordmark usa assets/brand/logo.svg e carrega",
+      "info": "http://127.0.0.1:61951/assets/brand/logo.svg"
+    },
+    {
+      "ok": true,
+      "name": "tagline visível em PT",
+      "info": "Da primeira conexão ao vivo."
+    },
+    {
+      "ok": true,
+      "name": "creed visível em PT",
+      "info": "Aprenda. Monte. Opere. Evolua."
+    },
+    {
+      "ok": true,
+      "name": "11 ações públicas presentes e sem duplicatas",
+      "info": "['academy', 'career-continue', 'career-new', 'encyclopedia', 'free', 'language', 'operation', 'profile', 'sandbox', 'settings', 'sos']"
+    },
+    {
+      "ok": true,
+      "name": "export ACTION_IDS bate com o DOM",
+      "info": ""
+    },
+    {
+      "ok": true,
+      "name": "ações avançadas agrupadas em Ferramentas recolhível",
+      "info": "['operation', 'sandbox', 'sos', 'encyclopedia', 'profile', 'settings']"
+    },
+    {
+      "ok": true,
+      "name": "CTA principal \"Começar treinamento\" visível",
+      "info": ""
+    },
+    {
+      "ok": true,
+      "name": "clique no CTA chama onStart uma vez, sem demo nem módulo",
+      "info": "start=1 demo=0 mods=0"
+    },
+    {
+      "ok": true,
+      "name": "cartão traz rótulo explícito \"Demonstração\"",
+      "info": ""
+    },
+    {
+      "ok": true,
+      "name": "clique na demonstração chama onDemo, sem login/recompensa",
+      "info": "demo=1 start=1"
+    },
+    {
+      "ok": true,
+      "name": "sem formulário ou campo de login na home",
+      "info": ""
+    },
+    {
+      "ok": true,
+      "name": "nota declara sem login e sem recompensa",
+      "info": "demonstração aberta: sem login, sem recompensa. nada é salvo na sua carreira."
+    },
+    {
+      "ok": true,
+      "name": "métricas mostram 61 fases, 420 itens, 7 estações",
+      "info": "['61', '420', '7'] / ['fases', 'itens', 'estações']"
+    },
+    {
+      "ok": true,
+      "name": "métricas batem com data.json e STATIONS reais",
+      "info": "data={'phases': 61, 'items': 420} stations=7"
+    },
+    {
+      "ok": true,
+      "name": "Ferramentas abre ao clicar",
+      "info": ""
+    },
+    {
+      "ok": true,
+      "name": "cada uma das 11 ações chama onModule com seu id",
+      "info": "11/11"
+    },
+    {
+      "ok": true,
+      "name": "botão Idioma abre seletor com PT/EN/ES",
+      "info": ""
+    },
+    {
+      "ok": true,
+      "name": "escolher EN traduz tagline e persiste idioma",
+      "info": "From the first connection to live. / en"
+    },
+    {
+      "ok": true,
+      "name": "escolher ES traduz tagline",
+      "info": "De la primera conexión al directo."
+    },
+    {
+      "ok": true,
+      "name": "setLanguage() restaura PT e mantém API pública",
+      "info": ""
+    },
+    {
+      "ok": true,
+      "name": "320px sem overflow horizontal",
+      "info": "doc=0px root=0px"
+    },
+    {
+      "ok": true,
+      "name": "390px sem overflow horizontal",
+      "info": "doc=0px root=0px"
+    },
+    {
+      "ok": true,
+      "name": "768px sem overflow horizontal",
+      "info": "doc=0px root=0px"
+    },
+    {
+      "ok": true,
+      "name": "1440px sem overflow horizontal",
+      "info": "doc=0px root=0px"
+    },
+    {
+      "ok": true,
+      "name": "2560px sem overflow horizontal",
+      "info": "doc=0px root=0px"
+    },
+    {
+      "ok": true,
+      "name": "mobile: todos os alvos têm no mínimo 44px",
+      "info": "min=44px"
+    },
+    {
+      "ok": true,
+      "name": "mobile: wordmark compacto (logo-mark)",
+      "info": ""
+    },
+    {
+      "ok": true,
+      "name": "destroy limpa conteúdo e stylesheet e preserva o host",
+      "info": "{'empty': True, 'hostKept': True, 'css': True}"
+    },
+    {
+      "ok": true,
+      "name": "console do navegador limpo",
+      "info": ""
+    },
+    {
+      "ok": true,
+      "name": "capturas de evidência salvas",
+      "info": "home-desktop.png, home-mobile-390.png, home-mobile-320.png"
+    }
+  ],
+  "evidence": [
+    "homologacao/evidencias/home-desktop.png",
+    "homologacao/evidencias/home-mobile-390.png",
+    "homologacao/evidencias/home-mobile-320.png"
+  ]
+}
