@@ -676,6 +676,9 @@ function buildRoomMesh(layout) {
   for (const z of [a, b]) box(m, -w / 2 + 0.005, door.height / 2, z, 0.07, door.height, 0.09, M.wallTrim, 'moldura');
   box(m, -w / 2 + 0.005, door.height, door.center.z, 0.07, 0.07, door.width, M.wallTrim, 'moldura');
   for (const sz of [-1, 1]) box(m, 0, 0.08, sz * (d / 2 - 0.02), w, 0.16, 0.04, M.wallTrim, 'rodape');
+  // Caixa luminosa "ON AIR" na parede de fundo à esquerda do difusor (emissão dirigida por graph.js via uOnAir)
+  box(m, -1.95, 2.42, -d / 2 + 0.05, 0.72, 0.22, 0.07, M.black, 'onair-caixa');
+  box(m, -1.95, 2.42, -d / 2 + 0.09, 0.64, 0.14, 0.015, M.ledRed, 'onair-placa');
   return m;
 }
 function buildZoneMesh(zone) {
@@ -1265,7 +1268,14 @@ export function mountStudio3d({ doc, win, host, state, catalog = CATALOG, layout
         xn: eye[0] < -layout.room.width / 2 - 0.05
       };
       const inspect = Boolean(vm.inspection);
-      const calls = glr.draw({ cam, w, h, dpr, room: layout.room, inspect, cut, key: KEY_DIR, fill: FILL_DIR });
+      const kd = vm.byUid.get('light-key-01');
+      const fd = vm.byUid.get('light-fill-01');
+      const keyLight = kd ? { pos: [kd.pose.x, kd.pose.y + 0.45, kd.pose.z], on: kd.active } : null;
+      const fillLight = fd ? { pos: [fd.pose.x, fd.pose.y + 0.45, fd.pose.z], on: fd.active } : null;
+      const calls = glr.draw({
+        cam, w, h, dpr, room: layout.room, inspect, cut, key: KEY_DIR, fill: FILL_DIR,
+        keyLight, fillLight, onAir: Boolean(vm.signals.onAir)
+      });
       gpu = { canvas: glCanvas, calls, triangles: (inspect ? 0 : glStaticTriangles) + glDynTriangles };
     }
     hit = drawScene(ctx, { w, h }, cam, scene, vm, bench, layout, metrics, performanceNow(), gpu);

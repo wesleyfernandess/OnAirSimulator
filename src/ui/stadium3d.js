@@ -459,6 +459,7 @@ uniform vec3 uLight;
 uniform float uIsCrowd;
 uniform float uTick;
 varying vec4 vColor;
+varying float vFog;
 void main() {
   vec3 p = aPos;
   float wave = uIsCrowd * sin(uTick * 0.11 + p.x * 0.13 + p.z * 0.07) * 0.24;
@@ -470,12 +471,17 @@ void main() {
   vColor = vec4(clamp(aColor.rgb * shade, 0.0, 1.0), aColor.a);
   gl_Position = uVP * vec4(p, 1.0);
   gl_PointSize = uIsCrowd > 0.5 ? clamp(aSize * 46.0 / max(gl_Position.w, 12.0), 1.4, 3.8) : aSize;
+  vFog = clamp((gl_Position.w - 95.0) / 180.0, 0.0, 0.42);
 }`;
 
 const FRAGMENT_SHADER = `
 precision mediump float;
 varying vec4 vColor;
-void main() { gl_FragColor = vColor; }`;
+varying float vFog;
+void main() {
+  vec3 sky = vec3(0.04, 0.07, 0.11);
+  gl_FragColor = vec4(mix(vColor.rgb, sky, vFog), vColor.a);
+}`;
 
 function compile(gl, type, source) {
   const shader = gl.createShader(type);
@@ -529,9 +535,22 @@ function createRenderer(doc, engine = null) {
     crowd: gl.createBuffer(),
     dynamic: gl.createBuffer()
   };
-  const upload = (buffer, data, usage) => {
+  let dynamicScratch = new Float32Array(2048);
+  const upload = (buffer, data, usage, reuseScratch = false) => {
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), usage);
+    let typed;
+    if (reuseScratch) {
+      if (dynamicScratch.length < data.length) {
+        let next = dynamicScratch.length * 2;
+        while (next < data.length) next *= 2;
+        dynamicScratch = new Float32Array(next);
+      }
+      dynamicScratch.set(data);
+      typed = dynamicScratch.subarray(0, data.length);
+    } else {
+      typed = new Float32Array(data);
+    }
+    gl.bufferData(gl.ARRAY_BUFFER, typed, usage);
     return Math.floor(data.length / VERTEX_FLOATS);
   };
   const staticB = createBuilder();
@@ -564,7 +583,7 @@ function createRenderer(doc, engine = null) {
     gl,
     counts,
     uploadDynamic(data) {
-      counts.dynamic = upload(buffers.dynamic, data, gl.DYNAMIC_DRAW);
+      counts.dynamic = upload(buffers.dynamic, data, gl.DYNAMIC_DRAW, true);
     },
     rebuildStatic(nextEngine) {
       const rebuilt = createBuilder();
@@ -679,7 +698,10 @@ export function mountStadium3d({
     tally.append(doc.createTextNode(kind === 'program' ? 'PROGRAM · ' : 'PREVIEW · '), name);
     wrap.append(screenCanvas, tally);
     let gc = null;
+    let scorebug = null;
     if (kind === 'program') {
+      scorebug = el(doc, 'div', { class: 'st3d-scorebug', 'data-st3d': 'scorebug' }, 'AZUL 0 × 0 LARANJA · 00:00 · LIVE');
+      wrap.appendChild(scorebug);
       gc = el(doc, 'div', { class: 'st3d-gc', 'data-st3d': 'gc-text' });
       gc.hidden = true;
       wrap.appendChild(gc);
@@ -691,6 +713,7 @@ export function mountStadium3d({
       ctx: context2d(screenCanvas),
       name,
       gc,
+      scorebug,
       cameraId: kind === 'program' ? 'cam-1' : matchBridge.switcher.preview,
       size: settings[kind]
     };
@@ -861,7 +884,8 @@ export function mountStadium3d({
     if (sceneTick != null) target.canvas.setAttribute('data-tick', String(sceneTick));
   }
 
-  function render() {
+  let tileHalf = 0;
+  function render({ staggerTiles = false } = {}) {
     const selection = cameraSelection(matchBridge);
     const current = activeScene();
     const scene = current.scene;
@@ -891,9 +915,14 @@ export function mountStadium3d({
       drawTarget(previewTarget, previewPose, scene, dynamic, scene.tick);
 
       const liveScene = isReplay ? snapshotToScene(matchBridge) : scene;
-      renderer.uploadDynamic(buildDynamic(liveScene, externalEngine));
+      if (isReplay) renderer.uploadDynamic(buildDynamic(liveScene, externalEngine));
+      const half = tileHalf;
+      tileHalf = (tileHalf + 1) & 1;
+      let tileIdx = 0;
       for (const target of targets) {
         if (target.id === 'program' || target.id === 'preview') continue;
+        const idx = tileIdx++;
+        if (staggerTiles && (idx & 1) !== half) continue;
         const pose = cameraPose(matchBridge, target.cameraId, {
           width: target.canvas.width,
           height: target.canvas.height
@@ -929,6 +958,10 @@ export function mountStadium3d({
       : `LIVE · ${selection.onAirCamera}`;
     const lowerThird = matchBridge.graphics.lowerThird;
     const gcVisible = Boolean(lowerThird?.visible);
+    if (programTarget.scorebug) {
+      programTarget.scorebug.textContent = `${scene.scoreboard.label} · ${scene.timecode.slice(0, 8)} · ${isReplay ? 'REPLAY' : 'LIVE'}`;
+      programTarget.scorebug.setAttribute('data-replay', String(isReplay));
+    }
     if (programTarget.gc) {
       programTarget.gc.hidden = !gcVisible;
       if (gcVisible) programTarget.gc.textContent = `${lowerThird.title} · ${lowerThird.subtitle || ''}`.trim();
@@ -969,7 +1002,7 @@ export function mountStadium3d({
     const dt = lastFrameTime == null ? TICK_MS : Math.max(0, Math.min(100, now - lastFrameTime));
     lastFrameTime = now;
     tickBridge(matchBridge, dt);
-    render();
+    render({ staggerTiles: true });
     frameCount += 1;
     if (!fpsWindowStart) fpsWindowStart = now;
     if (now - fpsWindowStart >= 1000) {

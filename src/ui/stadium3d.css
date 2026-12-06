@@ -67,6 +67,21 @@
 }
 .st3d-screen--program .st3d-tally { color: #ff6b60; }
 .st3d-screen--preview .st3d-tally { color: var(--st-amber); }
+.st3d-scorebug {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  padding: 3px 8px;
+  background: rgba(12, 18, 24, 0.88);
+  border-left: 3px solid var(--st-red);
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--st-ink);
+}
+.st3d-scorebug[data-replay="true"] { border-left-color: var(--st-amber); color: var(--st-amber); }
 .st3d-gc {
   position: absolute;
   left: 8px;
