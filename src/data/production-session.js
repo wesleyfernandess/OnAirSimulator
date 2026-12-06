@@ -187,6 +187,22 @@ export function configure(session) {
   });
 }
 
+// Sessão restaurada do storage: o progresso volta, mas o runtime não.
+function ensureRuntime(session) {
+  if (session.station && session.bridge) return;
+  if (!session.bench) return;
+  if (!session.station) session.station = createStationSession({
+    bench: session.bench, phase: session.phase, phaseId: session.phase.id,
+    level: 6, station: 'cortar', catalog: session.catalog,
+  });
+  if (!session.bridge) {
+    session.bridge = createMatchBridge({
+      seed: session.seed, phaseId: session.phaseId, sport: session.sport,
+    });
+    session.match = session.match || { events: [], source: 'sports-engine/bridge' };
+  }
+}
+
 export function rehearse(session) {
   const bench = session.bench;
   if (!bench) return { ok: false, reason: 'sem-bancada' };
@@ -196,6 +212,7 @@ export function rehearse(session) {
 }
 
 export function operate(session, command = 'cut') {
+  ensureRuntime(session);
   if (!session.station) return { ok: false, reason: 'sem-sessao' };
   const sourceId = session.station.sources?.[0]?.id || null;
   const result = dispatch(session.station, { type: command, sourceId });
@@ -216,6 +233,7 @@ export function operate(session, command = 'cut') {
 }
 
 export function handleFault(session, fault = 'dropped', action = 'lower-bitrate') {
+  ensureRuntime(session);
   if (!session.station) return { ok: false, reason: 'sem-sessao' };
   const injected = dispatch(session.station, { type: 'stream:fault', fault });
   const recovered = dispatch(session.station, { type: 'stream:recover', action });

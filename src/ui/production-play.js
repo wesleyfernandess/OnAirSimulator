@@ -58,17 +58,43 @@ export function mountProductionPlay({
     doc.head.appendChild(style);
   }
 
+  // Persistência compacta: catálogo (420 itens), fase e ponte de partida não
+  // podem ser serializados a cada mount — isso causava +11 MB de heap em 20
+  // aberturas (G03). Guardamos apenas progresso e respostas; o runtime é
+  // reconstruído sob demanda.
+  const compact = (s) => ({
+    version: 1, sport: s.sport, seed: s.seed, phaseId: s.phaseId,
+    visitAnswers: s.visitAnswers || {}, transportCost: s.transportCost || 0,
+    failures: s.failures, finance: s.finance, assessment: s.assessment,
+    steps: s.steps.filter((step) => step.status !== 'pending')
+      .map((step) => ({ id: step.id, status: step.status,
+        evidence: step.evidence ? {
+          stepId: step.evidence.stepId, source: step.evidence.source,
+          label: step.evidence.label, at: step.evidence.at, demo: step.evidence.demo === false ? false : true,
+        } : null })),
+  });
+  const restore = (raw, base) => {
+    if (!raw || raw.version !== 1 || raw.phaseId !== base.phaseId) return base;
+    base.visitAnswers = raw.visitAnswers || {};
+    base.transportCost = raw.transportCost || 0;
+    base.failures = raw.failures || [];
+    base.finance = raw.finance || null;
+    base.assessment = raw.assessment || null;
+    for (const saved of raw.steps || []) {
+      const step = base.steps.find((s) => s.id === saved.id);
+      if (step) { step.status = saved.status; step.evidence = saved.evidence || null; }
+    }
+    return base;
+  };
   const load = () => {
-    try {
-      const raw = JSON.parse(store?.getItem(PLAY_STORAGE_KEY) || 'null');
-      if (raw?.version === 1 && raw.phaseId) return raw;
-    } catch {}
-    return createProductionSession({ sport, seed });
+    let raw = null;
+    try { raw = JSON.parse(store?.getItem(PLAY_STORAGE_KEY) || 'null'); } catch {}
+    return restore(raw, createProductionSession({ sport, seed }));
   };
   let session = load();
   let notice = null;
 
-  const save = () => { try { store?.setItem(PLAY_STORAGE_KEY, JSON.stringify(session)); } catch {} };
+  const save = () => { try { store?.setItem(PLAY_STORAGE_KEY, JSON.stringify(compact(session))); } catch {} };
   const act = (fn, args = []) => {
     const result = fn(session, ...args);
     notice = result?.ok
@@ -205,7 +231,6 @@ export function mountProductionPlay({
     root.appendChild(list);
   }
 
-  save();
   render();
   return {
     root,
