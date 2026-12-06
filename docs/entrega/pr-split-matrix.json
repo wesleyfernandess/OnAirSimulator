@@ -71,20 +71,21 @@
       "ref": "C08",
       "name": "Inspector técnico 2D",
       "area": "UI",
-      "status": "READY_TO_EXTRACT",
+      "status": "READY_FOR_REVIEW",
       "dependencies": "nenhuma",
       "origin": "eddy/homologacao-expansao",
       "sourceCommit": "ecf17a2 (tag cc6ffe5)",
       "base": "origin/main@8523b0b",
-      "targetBranch": null,
-      "pr": null,
+      "targetBranch": "eddy/pr-inspector-2d",
+      "pr": 43,
       "files": [],
       "sharedHunks": [],
       "tests": [],
       "maturity": "READY_TO_EXTRACT",
       "limitations": [],
       "recommendation": "Avaliar após auditoria detalhada",
-      "order": null
+      "order": "Rodada 2",
+      "publishedSha": "b36c992"
     },
     {
       "id": "U05",
@@ -748,11 +749,12 @@
       "order": null
     }
   ],
-  "updatedAt": "2026-12-06T13:26:14.286Z",
+  "updatedAt": "2026-12-06T13:40:33.296Z",
   "prs": [
     39,
     40,
     41,
-    42
+    42,
+    43
   ]
 }

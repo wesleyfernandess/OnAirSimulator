@@ -19,6 +19,7 @@ Base: `main@8523b0b`. Laboratório preservado: `eddy/lab-3d-v2` / tag `preservac
 | #40 | `main@8523b0b` | `ce8db3a` | `68c895e` | Migração de saves v1→v3 no bootstrap | 165/165 Node | nenhuma |
 | #41 | `main@8523b0b` | `51454f9` | `a69cb0a` | PoE/phantom fora de sinal de programa | 163/163 Node | nenhuma |
 | #42 | `main@8523b0b` | `29981e7` | `b79b3f5` | Foco em modais, Escape, alvos 44px | 162/162 Node; 6/6 QA | nenhuma |
+| #43 | `main@8523b0b` | `b36c992` | `1fc9aa3` | Inspector técnico 2D com traduções oficiais | 162/162 Node; 5/5 QA | nenhuma |
 
 Todos os SHAs publicados foram testados materializando a árvore exata do commit em diretório temporário, sem worktree adicional e sem alterar o laboratório 3D. Nenhum diff contém arquivo 3D, `homologacao/`, `tools/autonomy/`, ZIP ou evidência interna.
 
