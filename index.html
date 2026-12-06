@@ -292,10 +292,18 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
         <button type="button" data-cable-filter="rede" aria-pressed="false" aria-label="Mostrar somente cabos de rede">Rede</button>
         <button type="button" data-cable-filter="energia" aria-pressed="false" aria-label="Mostrar somente cabos de energia">Energia</button>
       </div>
+      <div class="zoomtools" role="group" aria-label="Zoom da bancada">
+        <button class="btool" id="bZoomOut" type="button" aria-label="Reduzir zoom da bancada">−</button>
+        <span class="zoomlevel" id="zoomLevel" aria-live="polite">100%</span>
+        <button class="btool" id="bZoomIn" type="button" aria-label="Aumentar zoom da bancada">+</button>
+        <button class="btool" id="bFitAll" type="button" aria-label="Enquadrar toda a bancada">Tudo</button>
+        <button class="btool" id="bFitSelection" type="button" aria-label="Enquadrar equipamentos selecionados">Seleção</button>
+        <button class="btool" id="bZoomReset" type="button" aria-label="Restaurar zoom para 100%">100%</button>
+      </div>
       <button class="btool" id="bFerramentas" type="button" aria-haspopup="dialog" aria-controls="onair-nav-drawer" aria-expanded="false" aria-label="Abrir navegação e ferramentas">Ferramentas</button>
       <span class="finish" id="finishBadge" aria-label="Acabamento informativo da bancada">Acabamento: —</span>
     </div>
-    <div id="board"><div id="zones" aria-hidden="true"><div class="zone"><span>Palco</span></div><div class="zone"><span>House mix</span></div><div class="zone"><span>Saída</span></div></div><svg id="wires"></svg><svg id="temp"></svg></div>
+    <div id="boardWrap"><div id="board"><div id="zones" aria-hidden="true"><div class="zone"><span>Palco</span></div><div class="zone"><span>House mix</span></div><div class="zone"><span>Saída</span></div></div><svg id="wires"></svg><svg id="temp"></svg></div></div>
   </section>
 
 <style>

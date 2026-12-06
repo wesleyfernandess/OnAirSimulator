@@ -34,6 +34,7 @@ import { openSos, closeSos, sosOpen, recordSosAttempt, recordSosSuccess } from '
 import { routeCables, roundedPath } from './route.js';
 import { organizeLayout, layoutStats, snapPosition, filterCables, cableBendPoints, addBend, moveBend, clearBend } from './board.js';
 import { applySupabaseBoot } from '../config/supabase-boot.js';
+import { initBoardZoom, getBoardZoom } from './board-zoom.js';
 import { migrateSave, SAVE_VERSION } from '../data/saves.js';
 import { equipmentUnlockedFor, unlockReport, accessTierFor } from '../data/unlocks.js';
 
@@ -129,6 +130,15 @@ try {
 } catch {}
 
 const board = $('board'), stage = $('stage'), wiresSvg = $('wires'), tempSvg = $('temp');
+
+// Zoom independente do navegador: a bancada mantém suas coordenadas lógicas.
+const boardZoom = initBoardZoom({
+  stage, board, wrap: $('boardWrap'),
+  phaseId: 'bancada',
+  onChange: (z) => { const el = $('zoomLevel'); if (el) el.textContent = `${Math.round(z * 100)}%`; },
+});
+boardZoom.devices = () => S.devices;
+boardZoom.selected = () => S.devices.filter((d) => selected.has(d.uid));
 
 /* ---------- carreira (nível, XP, dinheiro da produtora) ---------- */
 // version 2: promoção por competência (primeiro dia + fases de cargo). Saves version 1 mantêm a regra antiga.
@@ -703,7 +713,8 @@ function dotPos(uid, port) {
   const el = board.querySelector(`.port[data-uid="${CSS.escape(uid)}"][data-port="${port}"] i`);
   if (!el) return null;
   const r = el.getBoundingClientRect(), b = board.getBoundingClientRect();
-  return [r.left - b.left + r.width / 2, r.top - b.top + r.height / 2];
+  const z = getBoardZoom()?.zoom() || 1;
+  return [(r.left - b.left + r.width / 2) / z, (r.top - b.top + r.height / 2) / z];
 }
 const curve = ([x1, y1], [x2, y2]) => { const dx = Math.max(50, Math.abs(x2 - x1) / 2); return `M${x1} ${y1}C${x1 + dx} ${y1},${x2 - dx} ${y2},${x2} ${y2}`; };
 let flowing = new Set();
@@ -752,6 +763,8 @@ function drawWires(dragUid) {
 
 /* ---------- ponto de dobra ajustável (#23) ---------- */
 const boardPoint = (e) => {
+  const zoom = getBoardZoom();
+  if (zoom) return zoom.toWorld(e.clientX, e.clientY);
   const b = board.getBoundingClientRect();
   return [e.clientX - b.left, e.clientY - b.top];
 };
@@ -1345,7 +1358,8 @@ board.addEventListener('pointerdown', (e) => {
   if (hd) {
     e.preventDefault();
     const el = hd.parentElement, d = S.devices.find((d) => d.uid === el.dataset.uid);
-    drag = { el, d, ox: e.clientX - d.x, oy: e.clientY - d.y };
+    const [wx, wy] = boardPoint(e);
+    drag = { el, d, ox: wx - d.x, oy: wy - d.y };
     el.style.zIndex = 3; hd.style.cursor = 'grabbing';
     return;
   }
@@ -1354,15 +1368,16 @@ board.addEventListener('pointerdown', (e) => {
 addEventListener('pointermove', (e) => {
   if (drag) {
     const maxX = BOARD_W - CARD_W, maxY = Math.max(0, board.offsetHeight - 80);
+    const [wx, wy] = boardPoint(e);
     const p = snapPosition(
-      Math.max(0, Math.min(maxX, e.clientX - drag.ox)),
-      Math.max(0, Math.min(maxY, e.clientY - drag.oy))
+      Math.max(0, Math.min(maxX, wx - drag.ox)),
+      Math.max(0, Math.min(maxY, wy - drag.oy))
     );
     drag.d.x = Math.max(0, Math.min(maxX, p.x)); drag.d.y = Math.max(0, Math.min(maxY, p.y));
     drag.el.style.left = drag.d.x + 'px'; drag.el.style.top = drag.d.y + 'px'; drawWires(drag.d.uid);
   } else if (wire) {
     if (Math.hypot(e.clientX - wire.sx, e.clientY - wire.sy) > 6) wire.moved = true;
-    const b = board.getBoundingClientRect(), end = [e.clientX - b.left, e.clientY - b.top];
+    const end = boardPoint(e);
     const [a, z] = wire.ref.dir === 'out' ? [wire.start, end] : [end, wire.start];
     tempSvg.innerHTML = `<path d="${curve(a, z)}" fill="none" stroke="${PORTS[wire.ref.type].color}" stroke-width="4" stroke-dasharray="8 6" stroke-linecap="round"/>`;
   }
@@ -1474,7 +1489,8 @@ function moveCatDrag(x, y) {
   c.ghost.style.transform = `translate(${x}px,${y}px)`;
   if (!overStage(x, y)) { c.spot = null; c.outline.hidden = true; return; }
   const b = board.getBoundingClientRect();
-  c.spot = nearSpot(x - b.left, y - b.top, estH(c.type));
+  const [wx, wy] = boardPoint({ clientX: x, clientY: y });
+  c.spot = nearSpot(wx, wy, estH(c.type));
   c.outline.hidden = false;
   c.outline.style.left = c.spot[0] + 'px'; c.outline.style.top = c.spot[1] + 'px';
 }
@@ -1488,8 +1504,8 @@ function endCatDrag(drop) {
   // O clique que vem logo depois do arrasto não adiciona outro item.
   eatClick = true; setTimeout(() => { eatClick = false; }, 0);
   if (drop && c.spot) {
-    const b = board.getBoundingClientRect();
-    addDevice(c.type, [clampX(c.x - b.left), Math.max(0, c.y - b.top)]);
+    const [wx, wy] = boardPoint({ clientX: c.x, clientY: c.y });
+    addDevice(c.type, [clampX(wx), Math.max(0, wy)]);
   }
 }
 addEventListener('pointermove', (e) => {

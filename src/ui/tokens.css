@@ -49,6 +49,12 @@
 /* Estado não cromático (C05/C10): símbolo e texto acompanham a cor. */
 .reqs li.ok .s::after { content: "✓"; color: var(--success); font-weight: 700; }
 .reqs li:not(.ok) .s::after { content: "○"; color: var(--text-contrast); }
+#boardWrap { position: relative; width: 2200px; height: 1500px; }
+.zoomtools { display: inline-flex; align-items: center; gap: 4px; }
+.zoomtools .btool { min-width: 44px; padding: 0 8px; }
+.zoomlevel { min-width: 48px; text-align: center; font: 700 12px var(--font-cond); color: var(--accent); }
+@media (max-width: 640px) { .zoomtools #bFitSelection { display: none; } }
+
 /* Navegação centralizada: o catálogo volta a conter só equipamentos. */
 .catlinks { display: none; }
 .onair-nav[hidden] { display: none; }
