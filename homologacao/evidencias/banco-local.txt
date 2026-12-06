@@ -1,0 +1,90 @@
+Evidências local — AGENTE 4 (banco/concorrência 0006 e segurança local)
+Data: 2026-12-06. Sem chaves, sem projeto hospedado, sem credenciais externas.
+HEAD informado: b6eeaae. HEAD observado no fim: 52d4436 (mudanças concorrentes de
+outros agentes; este agente NÃO commitou nem editou src/**, index.html ou worktrees).
+
+[1] Stack local já ativa
+- docker version --format '{{.Server.Version}}'  ->  29.9.2
+- docker ps -> supabase_db_OnAirSimulator Up 11 hours (0.0.0.0:54322->5432/tcp),
+  supabase_kong (54321), supabase_studio (54323), auth/realtime/storage/analytics.
+- npx supabase --version -> 3.5.0
+- npx supabase status -> DB_URL local 127.0.0.1:54322, API_URL 127.0.0.1:54321.
+- npx supabase start (stack já ativo) -> exit 0, JSON de status local, nenhum init.
+  (Chaves de demo omitidas de propósito.)
+
+[2] Migrations pendentes
+- Antes: select version from supabase_migrations.schema_migrations order by version;
+  -> 0001 0002 0003
+- Comando: npx supabase migration up
+  Target: local stack (127.0.0.1:54322)
+  Applying migration 0004_rewards.sql...
+  Applying migration 0005_rewards_serialization.sql...
+  Applying migration 0006_competitive_integrity.sql...
+  {"message":"Migrations applied", ...}
+- Depois: 0001 0002 0003 0004 0005 0006
+- information_schema.columns de leaderboard_entries passou a incluir:
+  mode|text, difficulty|text, game_version_id|text
+
+[3] Concorrência real (duas sessões psql, barreira interna)
+- Comando: node supabase/tests/security-0006-run.mjs
+- SETUP_OK|0|4   (zero linhas de career_progress antes da RPC; quatro runs verificados)
+- PIDs distintos: A=32210 B=32211 (rodada final de confirmação: A=32542 B=32543)
+- Barreira p1: A 2026-12-06 02:26:18.799244+00 / B 02:26:18.794618+00
+- Barreira p2: A 02:26:18.805492+00 / B 02:26:18.813036+00
+- Cliente A (campaign/facil):
+  {"ok":true,"applied":true,"rewards":{"xp":100,"cards":1,"money":0,
+   "score":3002000,"stars":3,"season":"s1","bestStars":3,"bestProfit":2000}}
+- Cliente B (campaign/profissional):
+  {"ok":true,"applied":true,"rewards":{"xp":200,"cards":0,"money":2000,
+   "score":2002000,"stars":2,"season":"s1","bestStars":2,"bestProfit":2000}}
+- Mesmo run_id nas duas sessões:
+  A -> {"ok":true,"applied":true,...,"xp":200,"money":500,...}
+  B -> {"ok":true,"reason":"already_applied","applied":false,"rewards":{...mesmo payload...}}
+- Sandbox: {"ok":false,"mode":"sandbox","reason":"non_competitive_mode"}
+- Verificação:
+  NOTICE: CONCURRENCY_0006_OK xp=500 money=2500 cards=2 plays=2 ranking_f1=2
+  VERIFY_AND_CLEANUP_OK (DELETE 1, DELETE 1, DROP TABLE)
+- Saída final: CONCURRENCY_0006_E2E_OK
+- Resultado: sem duplicação de XP/dinheiro/cartas; duas linhas de ranking separadas
+  (facil/profissional, mesma fase e mesma temporada); nenhuma apply_failed/deadlock.
+
+[4] Teste SQL pronto (sequencial, transação revertida)
+- Comando: Get-Content supabase/tests/security-0006.sql | docker exec -i
+  supabase_db_OnAirSimulator psql -U postgres -d postgres -v ON_ERROR_STOP=1
+- NOTICE: SECURITY_0006_SQL_OK xp=300 money=2000 cards=2 ranking=2
+- ROLLBACK
+
+[5] Compatibilidade pós-0006 dos testes antigos
+- Comando: Get-Content supabase/tests/security.sql | docker exec -i ... psql ...
+- Erro reproduzido antes do ajuste:
+  ERROR: new row for relation "game_versions" violates check constraint
+  "game_versions_competitive_hashes"
+  DETAIL: Failing row contains (v1.0.0, 1.0.0, null, null, null, t, null, ..., f).
+- Mesmo erro em supabase/tests/rewards.sql.
+- Ajuste permitido: inserir v1.0.0 com legacy=true nos dois fixtures de teste SQL.
+- Depois:
+  NOTICE: SECURITY_OK xp=600 money=3000 cards=3 plays=2 score=3001000 / SECURITY_OK
+  NOTICE: REWARDS_OK xp=300 money=1000 stars=3 plays=1
+
+[6] CSP e segurança local (Playwright real)
+- Comando: $env:ONAIR_SECURITY_PLAYWRIGHT='1'; node --test tests/security-local.test.mjs
+- 6 tests, 6 pass, 0 fail.
+- PLAYWRIGHT_RESULTS: allowed=true, inlineRan=false, handlerRan=false,
+  probe=local-ok, blocked=3 mensagens (script inline, script externo evil.js,
+  event handler inline), frameAccessible=true, pwned=false, appBoard=true.
+- Conclusão: meta CSP funciona e bloqueia o que promete; frame-ancestors em meta é
+  ignorado pelo navegador (prova direta). Trecho recomendado entregue em
+  tests/security-local.test.mjs e docs/auditoria/seguranca-local.md; index.html
+  NÃO foi alterado.
+- Lacunas documentadas (não corrigidas, fora do escopo): applyResult com Infinity/NaN
+  e bill() com referências de equipamento fantasma.
+
+[7] Validação Node
+- node --test tests/security-local.test.mjs -> 5 pass, 1 skip (sem navegador).
+- Com ONAIR_SECURITY_PLAYWRIGHT=1 -> 6 pass.
+- npm test -> 829 testes; 827 pass; 1 fail; 1 skip. A única falha restante é
+  "bundle gerado existe e o manifest confere com os arquivos de origem"
+  (edge-engine --check), de outro agente que ainda editava src/engine/graph.js.
+  Na rodada anterior, durante a edição concorrente, houve 7 falhas transitórias
+  em tests/engine-routing.test.mjs e no mesmo manifest. Os testes deste agente
+  passaram em todas as rodadas.

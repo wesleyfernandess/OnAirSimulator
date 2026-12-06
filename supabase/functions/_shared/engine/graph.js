@@ -1,6 +1,6 @@
 // Motor de sinal: funções puras, sem DOM. Testado em tests/engine.test.mjs.
 // state = { devices: [{ uid, type, x, y }], cables: [{ id, from:{uid,port}, to:{uid,port}, type }] }
-import { PORTS, PHYSICAL_CABLES, carriesSignal } from '../data/ports.js';
+import { PORTS, PHYSICAL_CABLES, CONTROL, UTILITY, carriesProgram, carriesSignal } from '../data/ports.js';
 
 export const def = (cat, state, uid) => defOf(cat, state.devices.find(d => d.uid === uid)?.type);
 export const portOf = (cat, state, ref) => def(cat, state, ref.uid)?.ports.find(p => p.id === ref.port);
@@ -163,7 +163,8 @@ function busOutput(state, uid, cat, bus) {
   if (declared && routeEndpoint(args.state, declared)) return declared;
   const active = args.cat ? computeActive(args.cat, args.state) : args.state.active;
   const first = signalIn(args.state, args.uid)
-    .find((c) => activeUid(args.state, args.cat, active, c.from.uid));
+    .find((c) => activeUid(args.state, args.cat, active, c.from.uid)
+      && matrixCableAllowed(args.state, c, args.cat, active));
   return first ? { uid: first.from.uid, port: first.from.port } : null;
 }
 
@@ -201,7 +202,7 @@ export function matrixRoute(state, uid, cat) {
     for (const key of keys) if (x?.[key] != null) return portIndex(x[key]);
     return null;
   };
-  const declared = s.routes?.[u]?.matrix ?? s.crosspoints?.[u];
+  const declared = s.routes?.[u]?.matrix ?? s.crosspoints?.[u] ?? s.matrix?.[u];
   const wanted = [];
   if (Array.isArray(declared)) {
     for (const x of declared) {
@@ -273,8 +274,225 @@ export function encoderOutput(state, uid, cat) {
   const outPort = def?.ports?.find((p) => p.dir === 'out' && NETWORK_TYPES.has(p.type))?.id
     ?? netCable?.from.port ?? 'out-rj45-1';
   const active = args.cat ? computeActive(args.cat, s) : s.active;
-  const fed = signalIn(s, u).some((c) => carriesSignal(c.type) && activeUid(s, args.cat, active, c.from.uid));
+  const fed = signalIn(s, u).some((c) => carriesSignal(c.type) && activeUid(s, args.cat, active, c.from.uid)
+    && matrixCableAllowed(s, c, args.cat, active));
   return fed ? { uid: u, port: outPort } : null;
+}
+
+// ---------------------------------------------------------------------------
+// C01 — crosspoint REAL de matriz.
+// `matrixRoute` descreve o pareamento; aqui ele passa a FILTRAR o grafo. Só uma
+// declaração explícita (`state.routes[uid].matrix`, `state.crosspoints[uid]` ou
+// `state.matrix[uid]`) cria restrição: sem declaração, vale o contrato histórico
+// (toda entrada ativa repassa para toda saída). Um crosspoint só é válido se
+// apontar para uma entrada e uma saída com cabo real e a entrada estiver viva.
+// Rota inválida NÃO cria sinal: ela simplesmente não habilita nenhuma saída.
+// ---------------------------------------------------------------------------
+const matrixDeclaration = (s, u) => s?.routes?.[u]?.matrix ?? s?.crosspoints?.[u] ?? s?.matrix?.[u];
+
+// Plano normalizado: índices reais das portas (in-sdi-3 -> 3), nunca renumeração.
+// `null` significa "sem declaração" (não restringir); um plano com conjuntos
+// vazios significa "declaração inválida" (bloquear tudo).
+export function matrixPlan(state, uid, cat, active, cache) {
+  const args = routeArgs(state, uid, cat);
+  if (!args.state || !args.uid) return null;
+  const key = args.uid;
+  if (cache?.has(key)) return cache.get(key);
+  const s = args.state, u = args.uid;
+  const declared = matrixDeclaration(s, u);
+  if (declared == null) { cache?.set(key, null); return null; }
+  const ins = signalIn(s, u), outs = signalOut(s, u);
+  const inBy = new Map(ins.map((c) => [portIndex(c.to.port), c]));
+  const outBy = new Map(outs.map((c) => [portIndex(c.from.port), c]));
+  const inIds = new Set(ins.map((c) => c.to.port)), outIds = new Set(outs.map((c) => c.from.port));
+  // Um uid fantasma ("cam-fantasma") não tem dígitos e NÃO pode virar índice 1.
+  const resolveIndex = (value, known) => {
+    if (typeof value === 'number') return Number.isInteger(value) ? value : null;
+    if (typeof value !== 'string') return null;
+    if (known.has(value)) return portIndex(value);
+    return /^\d+$/.test(value) ? Number(value) : null;
+  };
+  const power = args.cat ? computeActive(args.cat, s) : s.active;
+  const live = (c) => activeUid(s, args.cat, active || power, c.from.uid);
+  const pairs = [];
+  if (Array.isArray(declared)) {
+    for (const x of declared) {
+      if (!x || typeof x !== 'object') continue;
+      let from = null, to = null;
+      for (const k of ['from', 'input', 'in', 'source']) if (x[k] != null) { from = resolveIndex(x[k], inIds); break; }
+      for (const k of ['to', 'output', 'out', 'target']) if (x[k] != null) { to = resolveIndex(x[k], outIds); break; }
+      if (!Number.isInteger(from) || !Number.isInteger(to)) continue;
+      const inc = inBy.get(from), outc = outBy.get(to);
+      if (!inc || !outc || !live(inc)) continue;
+      pairs.push({ from, to, input: inc.to.port, output: outc.from.port, sourceUid: inc.from.uid, targetUid: outc.to.uid });
+    }
+  }
+  const inputs = new Set(pairs.map((p) => p.from));
+  const outputs = new Map();
+  for (const p of pairs) {
+    if (!outputs.has(p.to)) outputs.set(p.to, new Set());
+    outputs.get(p.to).add(p.from);
+  }
+  const plan = { uid: u, declared, pairs, inputs, outputs };
+  cache?.set(key, plan);
+  return plan;
+}
+
+// Um cabo só participa do grafo se as duas pontas permitirem: na saída da
+// matriz, o índice precisa estar habilitado por algum crosspoint válido; na
+// entrada, o índice precisa ser usado por algum crosspoint válido.
+export function matrixCableAllowed(state, cable, cat, active, cache) {
+  if (!cable?.from || !cable?.to) return false;
+  const from = matrixPlan(state, cable.from.uid, cat, active, cache);
+  if (from && !from.outputs.has(portIndex(cable.from.port))) return false;
+  const to = matrixPlan(state, cable.to.uid, cat, active, cache);
+  if (to && !to.inputs.has(portIndex(cable.to.port))) return false;
+  return true;
+}
+
+// ---------------------------------------------------------------------------
+// C02 — redundância de internet com estado de link observável.
+// `state.links[uid]` (ou `device.link`) é opcional. Sem declaração, o motor
+// mantém o comportamento histórico: qualquer role `internet` ativo é caminho.
+// Com declaração: 'up' = caminho atual, 'standby' = reserva pronta, 'down' =
+// falha (o equipamento sai de computeActive). A troca é pura e registrada com
+// failedAt/switchedAt/outages, permitindo medir o tempo de interrupção.
+// ---------------------------------------------------------------------------
+const BACKUP_LINK_TYPES = new Set(['modem-4g', 'modem-bonding']);
+const LINK_STATUSES = new Set(['up', 'standby', 'down']);
+const linkRef = (state, uid) => {
+  if (!isState(state) || !uid) return null;
+  const device = state.devices.find((d) => d.uid === uid);
+  if (!device) return null;
+  const raw = state.links?.[uid] ?? state.linkStates?.[uid] ?? device.link ?? null;
+  return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : null;
+};
+
+export function linkState(state, uid, cat) {
+  if (!isState(state) || !uid) return null;
+  const device = state.devices.find((d) => d.uid === uid);
+  if (!device) return null;
+  const raw = linkRef(state, uid);
+  const isBackup = BACKUP_LINK_TYPES.has(device.type) || raw?.role === 'backup';
+  const role = raw?.role === 'primary' || raw?.role === 'backup' ? raw.role : (isBackup ? 'backup' : 'primary');
+  const status = LINK_STATUSES.has(raw?.status) ? raw.status
+    : raw?.failed === true ? 'down' : raw?.active === false ? 'standby' : 'up';
+  return {
+    uid, role, status, declared: Boolean(raw), active: status === 'up', failed: status === 'down',
+    failedAt: Number.isFinite(raw?.failedAt) ? raw.failedAt : null,
+    switchedAt: Number.isFinite(raw?.switchedAt) ? raw.switchedAt : null,
+    outages: Array.isArray(raw?.outages) ? raw.outages.map((o) => ({ ...o })) : [],
+  };
+}
+
+// Sem declaração, nada muda. 'standby' é reserva pronta: não entra no ar até
+// virar 'up' pela comutação; 'down' desliga o equipamento.
+export const linkUsable = (state, uid, cat) => {
+  const link = linkState(state, uid, cat);
+  return !link || link.status === 'up';
+};
+
+// API pura: nunca muta a bancada recebida.
+// switchLink(state, { failedUid, backupUid, at, interruptionMs }) -> falha + comuta.
+// switchLink(state, { restoreUid, at }) -> recuperação do link.
+// switchLink(state, uid, 'down'|'standby'|'up'|'restore', at) -> forma curta.
+export function switchLink(state, input, status, at = 0) {
+  if (!isState(state)) return state;
+  const o = typeof input === 'string'
+    ? (status === 'restore' || status === 'up' ? { restoreUid: input, at } : { failedUid: input, at, status })
+    : (input && typeof input === 'object' ? input : {});
+  const instant = Number.isFinite(o.at) ? o.at : 0;
+  const gap = Math.max(0, Number(o.interruptionMs) || 0);
+  const next = {
+    ...state,
+    devices: state.devices.map((d) => ({ ...d })),
+    cables: [...state.cables],
+    links: { ...(state.links || {}) },
+  };
+  const patch = (uid, values) => {
+    const device = next.devices.find((d) => d.uid === uid);
+    if (!device) return;
+    const prev = linkState(next, uid, null);
+    next.links[uid] = {
+      ...(next.links[uid] || {}),
+      role: values.role ?? prev?.role ?? (BACKUP_LINK_TYPES.has(device.type) ? 'backup' : 'primary'),
+      status: values.status,
+      ...(values.failedAt !== undefined ? { failedAt: values.failedAt } : {}),
+      ...(values.switchedAt !== undefined ? { switchedAt: values.switchedAt } : {}),
+      ...(values.outages !== undefined ? { outages: values.outages } : {}),
+    };
+    // Um link declarado no próprio device é espelhado para não contradizer a leitura.
+    if (device.link && typeof device.link === 'object') device.link = { ...device.link, ...next.links[uid] };
+  };
+  if (o.restoreUid) {
+    patch(o.restoreUid, { status: 'up', switchedAt: instant });
+    for (const d of next.devices) {
+      if (d.uid !== o.restoreUid && linkState(next, d.uid, o.cat || null)?.declared) {
+        patch(d.uid, { status: 'standby' });
+      }
+    }
+    return next;
+  }
+  if (o.failedUid) {
+    patch(o.failedUid, { status: o.status && LINK_STATUSES.has(o.status) ? o.status : 'down', failedAt: instant });
+    const backupUid = o.backupUid || next.devices.find((d) => d.uid !== o.failedUid
+      && linkState(next, d.uid, null)?.role === 'backup')?.uid
+      || next.devices.find((d) => d.uid !== o.failedUid
+        && (defOf(null, d.type).roles || []).includes('internet'))?.uid;
+    if (backupUid) {
+      const prev = linkState(next, backupUid, null);
+      const outage = { failedUid: o.failedUid, backupUid, startedAt: instant, endedAt: instant + gap, ms: gap };
+      patch(backupUid, {
+        status: 'up', switchedAt: instant,
+        outages: [...(prev?.outages || []), outage],
+      });
+    }
+    return next;
+  }
+  return next;
+}
+
+// Relatório puro de saúde do link. `declared:false` => 'redundância não declarada':
+// bancadas antigas continuam valendo pelo role, mas o relatório não afirma
+// redundância que não foi declarada.
+export function internetHealth(cat, state, options = {}) {
+  const base = {
+    declared: false, status: 'undeclared', warning: 'redundância não declarada',
+    primary: null, backup: null, activeUid: null, interruptionMs: 0, outageCount: 0,
+    outages: [], healthy: false, resilient: false, internetUids: [],
+  };
+  if (!isState(state)) return base;
+  const net = state.devices.filter((d) => (defOf(cat, d.type).roles || []).includes('internet'));
+  const active = computeActive(cat, state);
+  const links = net.map((d) => linkState(state, d.uid, cat));
+  const declared = links.some((l) => l.declared);
+  const primary = links.find((l) => l.role === 'primary') || null;
+  const backup = links.find((l) => l.role === 'backup') || null;
+  const current = links.find((l) => l.status === 'up' && active.get(l.uid)) || null;
+  const outages = links.flatMap((l) => l.outages || []);
+  const activeUid = current?.uid || (options.activeUid ?? null);
+  return {
+    ...base,
+    declared,
+    status: !declared ? 'undeclared' : !current ? 'down'
+      : backup && current.uid === backup.uid ? 'switched' : 'healthy',
+    warning: declared ? null : 'redundância não declarada',
+    primary, backup, activeUid,
+    interruptionMs: outages.reduce((sum, o) => sum + Math.max(0, Number(o.ms) || 0), 0),
+    outageCount: outages.length,
+    outages,
+    healthy: Boolean(current),
+    resilient: declared && Boolean(backup) && (backup.status === 'up' || backup.status === 'standby'),
+    internetUids: net.map((d) => d.uid),
+  };
+}
+
+// Ponte com o ensaio (src/data/rehearsal.js não é editável aqui): basta repassar
+// este mapa como `contingencies` de injectFailure. simulateRehearsal ainda não
+// aceita contingências externas para `internet-oscila`.
+export function linkContingencies(cat, state) {
+  const h = internetHealth(cat, state);
+  return { 'internet-oscila': h.healthy && h.resilient };
 }
 
 // Entrada alimentada por cabo vindo de um equipamento ativo.
@@ -294,6 +512,10 @@ export function computeActive(cat, state) {
     changed = false;
     for (const d of state.devices) {
       if (active.get(d.uid)) continue;
+      // C02: link explicitamente em falha desenergiza o equipamento. Sem
+      // declaração, nada muda (modem 4G antigo continua contando por role).
+      const link = linkState(state, d.uid, cat);
+      if (link?.declared && link.status === 'down') continue;
       const def = defOf(cat, d.type);
       const reqOk = def.ports.filter(p => p.dir === 'in' && p.req)
         .every(p => powered(state, active, d.uid, p.id));
@@ -338,7 +560,9 @@ export function onAir(cat, state, active = computeActive(cat, state)) {
   }
   // Rotas declaradas filtram o caminho de programa; sem elas, nada muda.
   const filters = programFilters(state);
+  const matrixCache = new Map();
   const allowedFrom = (c) => {
+    if (!matrixCableAllowed(state, c, cat, active, matrixCache)) return false;
     const f = filters.get(c.from.uid);
     if (f?.outputPort && c.from.port !== f.outputPort) return false;
     // Encoder só gera saída de rede se houver PROGRAMA chegando na entrada:
@@ -351,13 +575,14 @@ export function onAir(cat, state, active = computeActive(cat, state)) {
     return true;
   };
   const allowedInto = (c) => {
+    if (!matrixCableAllowed(state, c, cat, active, matrixCache)) return false;
     const f = filters.get(c.to.uid);
     if (!f) return true;
     if (f.inputPort) return c.to.port === f.inputPort;
     if (f.sourceUid) return c.from.uid === f.sourceUid && (!f.sourcePort || c.from.port === f.sourcePort);
     return true;
   };
-  const air = new Set(), queue = state.devices.filter(d => defOf(cat, d.type).roles.includes('internet') && active.get(d.uid)).map(d => d.uid);
+  const air = new Set(), queue = state.devices.filter(d => defOf(cat, d.type).roles.includes('internet') && active.get(d.uid) && linkUsable(state, d.uid, cat)).map(d => d.uid);
   queue.forEach(u => air.add(u));
   while (queue.length) {
     const u = queue.shift();
@@ -377,8 +602,9 @@ const withRole = (cat, state, role) => state.devices.filter(d => defOf(cat, d.ty
 // outras origens de áudio, como um instrumento P10 que entra na DI.
 export function fedFromRoles(cat, state, roles, active = computeActive(cat, state)) {
   const fwd = new Map();
+  const matrixCache = new Map();
   for (const c of state.cables) {
-    if (!carriesSignal(c.type)) continue;
+    if (!carriesSignal(c.type) || !matrixCableAllowed(state, c, cat, active, matrixCache)) continue;
     if (!fwd.has(c.from.uid)) fwd.set(c.from.uid, []);
     fwd.get(c.from.uid).push(c.to.uid);
   }
@@ -400,8 +626,9 @@ export const fedFromMics = (cat, state, active = computeActive(cat, state)) =>
 // (cabos não utilitários, só equipamentos ativos) com estado (equipamento, já passou pelo cabo?).
 export function reachedVia(cat, state, role, cable, active = computeActive(cat, state)) {
   const fwd = new Map();
+  const matrixCache = new Map();
   for (const c of state.cables) {
-    if (!carriesSignal(c.type)) continue;
+    if (!carriesSignal(c.type) || !matrixCableAllowed(state, c, cat, active, matrixCache)) continue;
     if (!fwd.has(c.from.uid)) fwd.set(c.from.uid, []);
     fwd.get(c.from.uid).push(c);
   }
@@ -434,10 +661,13 @@ export function sourcesOf(cat, state, uid, active = computeActive(cat, state), o
   const rawOnly = options.onlySource ?? options.only;
   const only = refOf(rawOnly) ?? (typeof rawOnly === 'string' ? { uid: rawOnly, port: null } : null);
   const found = new Set(), seen = new Set([uid]), queue = [uid];
+  const matrixCache = new Map();
   while (queue.length) {
     const u = queue.shift();
     for (const c of state.cables) {
       if (c.to.uid !== u || !carriesSignal(c.type) || seen.has(c.from.uid)) continue;
+      // C01: um crosspoint declarado restringe o que a matriz repassa.
+      if (!matrixCableAllowed(state, c, cat, active, matrixCache)) continue;
       if (only && u === uid && (c.from.uid !== only.uid || (only.port && c.from.port !== only.port))) continue;
       const up = c.from.uid; seen.add(up);
       if (!active.get(up)) continue;
@@ -467,12 +697,155 @@ export function reachedThrough(cat, state, role, via, active = computeActive(cat
   return new Set(withRole(cat, state, role).filter(d => air.has(d.uid) && !airWithout.has(d.uid)).map(d => d.uid));
 }
 
+// ---------------------------------------------------------------------------
+// C03 — comprimento de cabo a partir de posições, com limites DO CENÁRIO.
+// `options.venue` traz placements em metros (planta); sem planta, usamos x/y do
+// device multiplicados por `scale` (padrão 1 — quem chama deve converter os
+// pixels do editor). `options.limits`/`phase.cableLimits` sobrepõem o perfil
+// didático universal. Nenhum limite é inventado quando a fase não declara.
+// ---------------------------------------------------------------------------
+export function cableLengthCheck(cat, state, options = {}) {
+  if (!isState(state)) return [];
+  const venue = options.venue;
+  const byUid = new Map((venue?.placements || []).map((p) => [p.uid, p]));
+  const limits = options.limits || {};
+  const scale = Number.isFinite(options.scale) ? options.scale : 1;
+  const bonus = Number.isFinite(options.bonus) ? options.bonus
+    : (Number.isFinite(venue?.visit?.cableLengthBonus) ? venue.visit.cableLengthBonus : 0);
+  const limitFor = (type) => {
+    if (Number.isFinite(limits[type])) return limits[type];
+    const m = venue?.measurements || {};
+    if (type === 'hdmi' && Number.isFinite(m.hdmiMax)) return m.hdmiMax;
+    if (type === 'hdmi' && Number.isFinite(venue?.visit?.minSdiDistance)) return venue.visit.minSdiDistance;
+    return cableLimit(type);
+  };
+  const pointOf = (uid) => {
+    const p = byUid.get(uid);
+    if (p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y))) {
+      return { x: Number(p.x), y: Number(p.y), fromVenue: true };
+    }
+    const d = state.devices.find((x) => x.uid === uid);
+    if (d && Number.isFinite(Number(d.x)) && Number.isFinite(Number(d.y))) {
+      return { x: Number(d.x) * scale, y: Number(d.y) * scale, fromVenue: false };
+    }
+    return null;
+  };
+  const problems = [];
+  for (const c of state.cables) {
+    const a = pointOf(c.from?.uid), b = pointOf(c.to?.uid);
+    let length = null;
+    if (a && b) length = Math.round((Math.hypot(b.x - a.x, b.y - a.y) + (a.fromVenue && b.fromVenue ? bonus : 0)) * 100) / 100;
+    else if (isNumber(c.length)) length = c.length;
+    else if (isNumber(c.lengthM)) length = c.lengthM;
+    const limit = limitFor(c.type);
+    if (length == null || limit == null || length <= limit) continue;
+    problems.push({
+      kind: 'length', id: c.id ?? null, type: c.type, from: c.from?.uid ?? null, to: c.to?.uid ?? null,
+      length, limit, msg: `Cabo ${PORTS[c.type]?.label ?? c.type} com ${length} m passa do limite do cenário (${limit} m).`,
+    });
+  }
+  return problems;
+}
+
+// ---------------------------------------------------------------------------
+// C04–C07 — perfis SIMPLIFICADOS e verificáveis. Não há fabricante, modelo nem
+// especificação inventada: o que não foi declarado fica `null`/`false`. Estes
+// perfis organizam o catálogo existente; não substituem o contrato de portas.
+// ---------------------------------------------------------------------------
+export const VIDEO_FAMILY = Object.freeze({
+  hdmi: 'baseband', sdi: 'baseband', fiber: 'baseband',
+  ndi: 'ip', usb: 'capture', usbc: 'capture', thunderbolt: 'capture',
+});
+export const conversionNeeded = (a, b) => Boolean(a && b && VIDEO_FAMILY[a] !== VIDEO_FAMILY[b]);
+
+export function videoProfile(def) {
+  const d = def && typeof def === 'object' ? def : {};
+  const families = [...new Set((d.ports || []).map((p) => VIDEO_FAMILY[p.type]).filter(Boolean))];
+  return {
+    families,
+    resolution: d.resolution ?? d.video?.resolution ?? null,
+    frameRate: d.frameRate ?? d.video?.frameRate ?? null,
+    conversionNeeded: families.length > 1,
+    note: 'Perfil didático: resolução/frame rate só quando declarados; conversão por família de transporte.',
+  };
+}
+
+export function audioProfile(def) {
+  const d = def && typeof def === 'object' ? def : {};
+  const ports = d.ports || [];
+  const roles = d.roles || [];
+  const level = d.level ?? d.audio?.level ?? (roles.some((r) => String(r).startsWith('mic')) ? 'mic' : null);
+  return {
+    level,
+    phantom: Boolean(d.phantom ?? d.audio?.phantom ?? ports.some((p) => p.dir === 'out' && p.type === 'phantom')),
+    gainDb: d.gainDb ?? d.audio?.gainDb ?? null,
+    clipping: d.clipping ?? d.audio?.clipping ?? null,
+    fader: Boolean(d.fader ?? d.audio?.fader ?? ports.some((p) => /fader/i.test(p.id || ''))),
+    aux: d.aux ?? d.audio?.aux ?? (ports.filter((p) => p.dir === 'out' && /aux/i.test(`${p.id || ''} ${p.label || ''}`)).length || 0),
+    note: 'Perfil didático: mic/line, phantom, ganho, clipping, fader e aux derivados de declaração/portas reais.',
+  };
+}
+
+export function powerProfile(def) {
+  const d = def && typeof def === 'object' ? def : {};
+  const ports = d.ports || [];
+  const label = `${d.id ?? d.type ?? ''} ${d.name ?? ''}`;
+  const source = ports.some((p) => p.dir === 'out' && p.type === 'ac') || Number.isFinite(d.capacityVa);
+  return {
+    consumptionVa: Number.isFinite(d.consumption) ? d.consumption : Number.isFinite(d.power) ? d.power : null,
+    capacityVa: Number.isFinite(d.capacityVa) ? d.capacityVa : null,
+    battery: Boolean(d.battery || /nobreak|gerador|pilha/i.test(label)),
+    poe: ports.some((p) => p.type === 'poe'),
+    nobreak: /nobreak/i.test(label),
+    source,
+    note: 'Estimativas didáticas em VA; sem valor declarado não há consumo inventado.',
+  };
+}
+
+// Separação rígida: programa ≠ controle/tally/sincronismo ≠ alimentação.
+export function transportClass(type) {
+  if (type === 'genlock' || type === 'timecode') return 'sync';
+  if (CONTROL.has(type)) return type === 'tally' ? 'tally' : 'control';
+  if (type === 'poe' || type === 'phantom' || UTILITY.has(type)) return 'power';
+  if (type === 'dante') return 'audio-network';
+  if (type === 'ndi') return 'video-network';
+  if (type === 'fiber') return 'fiber';
+  if (type === 'rj45') return 'data';
+  return carriesProgram(type) ? 'program' : null;
+}
+
+export function separationWarnings(state, cat) {
+  const warnings = [];
+  if (!isState(state)) return warnings;
+  const refs = [];
+  for (const [uid, route] of Object.entries(state.routes || {})) {
+    for (const bus of ['program', 'preview', 'matrix']) {
+      const list = Array.isArray(route?.[bus]) ? route[bus] : [route?.[bus]];
+      for (const ref of list) { const r = refOf(ref); if (r) refs.push({ uid, bus, ref: r }); }
+    }
+  }
+  for (const [uid, sel] of Object.entries(state.selected || {})) {
+    const r = refOf(sel); if (r) refs.push({ uid, bus: 'monitor', ref: r });
+  }
+  for (const { uid, bus, ref } of refs) {
+    const c = state.cables.find((x) =>
+      (x.from.uid === ref.uid && x.from.port === ref.port) || (x.to.uid === ref.uid && x.to.port === ref.port));
+    if (!c) continue;
+    const cls = transportClass(c.type);
+    if (cls !== 'program' && cls !== 'video-network' && cls !== 'audio-network' && cls !== 'fiber' && cls !== 'data') {
+      warnings.push({ kind: 'separation', uid, bus, type: c.type, class: cls,
+        msg: `${PORTS[c.type]?.label ?? c.type} é ${cls}, não transporta programa (${bus} de ${uid}).` });
+    }
+  }
+  return warnings;
+}
+
 // Avalia os requisitos de um briefing. Devolve { reqs:[{...req, ok, detail}], allOk, active, air }.
 // `options.owned` (Set/array de uids ou ids de equipamentos próprios) é repassado ao bill no
 // check de verba; sem ele, o custo é 100% locado como sempre.
 export function evaluate(cat, state, briefing, options = {}) {
   const active = computeActive(cat, state), air = onAir(cat, state, active);
-  let fed = null;
+  let fed = null, link = null;
   const reqs = briefing.requirements.map(r => {
     const k = r.check;
     let ok = false, detail = '';
@@ -484,6 +857,15 @@ export function evaluate(cat, state, briefing, options = {}) {
     else if (k.type === 'shows') { const n = showing(cat, state, k.role, k.source, active).size; ok = n >= k.min; detail = `${Math.min(n, k.min)}/${k.min}`; }
     else if (k.type === 'through') { const n = reachedThrough(cat, state, k.role, k.via, active, air).size; ok = n >= k.min; detail = `${Math.min(n, k.min)}/${k.min}`; }
     else if (k.type === 'channel') { ok = channelOk(cat, state, k, active, air); detail = ok ? `${k.from}→${k.to}` : 'sem rota de canal'; }
+    else if (k.type === 'cableLength' || k.type === 'length') {
+      const bad = cableLengthCheck(cat, state, { ...options, limits: k.limits ?? options.limits })
+        .filter((p) => (k.cable == null || p.type === k.cable) && (k.maxM == null || p.length > k.maxM));
+      ok = bad.length === 0; detail = ok ? '0 acima do limite' : `${bad.length} acima do limite`;
+    }
+    else if (k.type === 'redundancy') {
+      const h = link ?? (link = internetHealth(cat, state, options));
+      ok = h.declared && h.healthy && h.resilient; detail = h.status;
+    }
     else if (k.type === 'allActive') { const off = state.devices.filter(d => !active.get(d.uid)); ok = state.devices.length > 2 && off.length === 0; detail = off.length ? `${off.length} desligado(s)` : ''; }
     else if (k.type === 'monitor') {
       // role opcional (padrão 'monitor'): ex. 'screen' para o telão fixo do local (sem energia = já ativo).
@@ -496,7 +878,14 @@ export function evaluate(cat, state, briefing, options = {}) {
     }
     return { ...r, ok, detail };
   });
-  return { reqs, allOk: reqs.every(r => r.ok), active, air };
+  // Campos novos são informativos: nenhuma fase antiga declara estes checks,
+  // logo `allOk`/reqs continuam byte a byte iguais aos da versão anterior.
+  const length = options.venue || options.limits || options.useDeviceXY
+    ? cableLengthCheck(cat, state, options) : [];
+  return {
+    reqs, allOk: reqs.every(r => r.ok), active, air,
+    link: link ?? internetHealth(cat, state, options), length,
+  };
 }
 
 // Cabos que carregam sinal até o ar (para a animação do teste).
@@ -747,20 +1136,34 @@ export function useCard(career) {
 // Aplica o resultado de uma fase na carreira sem mutar a entrada.
 // Só ganha o que melhorou: XP por estrela nova (100 cada) e dinheiro pelo lucro acima do melhor anterior (se no ar).
 // +1 carta de ajuda ao fechar a fase com 3 estrelas pela primeira vez (até MAX_CARDS).
+// S-08: saves/resultados importados podem conter Infinity/NaN. Nenhum valor
+// não finito pode entrar na carreira: ele viraria `null` ao serializar e
+// quebraria a progressão. O comportamento para números válidos é idêntico.
+const finiteNumber = (value, fallback = 0) => {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+};
+
 export function applyResult(career, phaseId, result) {
   const base = career && typeof career === 'object' ? career : {};
   const prev = base.phases?.[phaseId] || { bestStars: 0, bestProfit: 0, plays: 0 };
-  const xp = Math.max(0, (result.stars || 0) - prev.bestStars) * 100;
-  const money = result.onAir ? Math.max(0, result.profit - prev.bestProfit) : 0;
+  const stars = finiteNumber(result?.stars);
+  const profit = finiteNumber(result?.profit);
+  const prevStars = finiteNumber(prev.bestStars);
+  const prevProfit = finiteNumber(prev.bestProfit);
+  const xp = Math.max(0, stars - prevStars) * 100;
+  const money = result?.onAir ? Math.max(0, profit - prevProfit) : 0;
   const had = cardsOf(base);
-  const cards = (result.stars || 0) >= 3 && (prev.bestStars || 0) < 3 && had < MAX_CARDS ? 1 : 0;
+  const cards = stars >= 3 && prevStars < 3 && had < MAX_CARDS ? 1 : 0;
   const phase = {
-    bestStars: Math.max(prev.bestStars, result.stars || 0),
-    bestProfit: result.onAir ? Math.max(prev.bestProfit, result.profit) : prev.bestProfit,
-    plays: (prev.plays || 0) + 1,
+    bestStars: Math.max(prevStars, stars),
+    bestProfit: result?.onAir ? Math.max(prevProfit, profit) : prevProfit,
+    plays: finiteNumber(prev.plays) + 1,
   };
   return {
-    career: { version: 1, ...base, xp: (base.xp || 0) + xp, money: (base.money || 0) + money, cards: had + cards, phases: { ...(base.phases || {}), [phaseId]: phase } },
+    career: { version: 1, ...base,
+      xp: finiteNumber(base.xp) + xp, money: finiteNumber(base.money) + money,
+      cards: had + cards, phases: { ...(base.phases || {}), [phaseId]: phase } },
     gained: { xp, money, cards },
   };
 }

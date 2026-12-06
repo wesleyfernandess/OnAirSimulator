@@ -5,7 +5,7 @@
 import { CATALOG } from './equipment.js';
 import { PORTS } from './ports.js';
 import { BRIEFINGS } from './briefings.js';
-import { cableLimit, bill } from '../engine/graph.js';
+import { cableLimit, CABLE_LIMITS, bill } from '../engine/graph.js';
 
 export const VENUE_VERSION = 1;
 export const FLOOR = Object.freeze({ width: 60, depth: 42 }); // metros
@@ -320,14 +320,44 @@ export function distanceBetween(a, b) {
   return round(Math.hypot(x2 - x1, y2 - y1), 2);
 }
 
+// C03: limites POR CENÁRIO. A fase pode declarar `cableLimits` (ex.: uma planta
+// com HDMI curto); se não declarar, usamos o que a visita técnica derivou
+// (`measurements.hdmiMax`, `visit.minSdiDistance`) e só então o perfil didático
+// universal. Nada é inventado: fases antigas mantêm exatamente o limite antigo.
+export function phaseCableLimits(phase, seed = 1) {
+  const p = resolvePhase(phase);
+  const m = deriveMeasurements(p, seedOf(seed));
+  const declared = p.cableLimits || p.venueLimits || {};
+  const limits = {};
+  for (const type of Object.keys(CABLE_LIMITS)) {
+    limits[type] = Number.isFinite(Number(declared[type])) ? Number(declared[type])
+      : type === 'hdmi' && Number.isFinite(m.hdmiMax) ? m.hdmiMax
+        : cableLimit(type);
+  }
+  return limits;
+}
+
+export function cableLimitsFor(venue) {
+  const declared = venue?.limits || venue?.measurements?.cableLimits || {};
+  const limits = {};
+  for (const type of Object.keys(CABLE_LIMITS)) {
+    limits[type] = Number.isFinite(Number(declared[type])) ? Number(declared[type])
+      : type === 'hdmi' && Number.isFinite(venue?.measurements?.hdmiMax) ? venue.measurements.hdmiMax
+        : type === 'hdmi' && Number.isFinite(venue?.visit?.minSdiDistance) ? venue.visit.minSdiDistance
+          : cableLimit(type);
+  }
+  return limits;
+}
+
 export function cableLengths(venue, catalog = CATALOG) {
   const byUid = new Map((venue?.placements || []).map((p) => [p.uid, p]));
   const bonus = num(venue?.visit?.cableLengthBonus);
+  const limits = cableLimitsFor(venue);
   return (venue?.cables || []).map((c) => {
     const a = byUid.get(c?.from?.uid), b = byUid.get(c?.to?.uid);
     const base = a && b ? distanceBetween(a, b) : num(c?.length);
     const length = round(base + (a && b ? bonus : 0), 2);
-    const limit = cableLimit(c?.type);
+    const limit = limits[c?.type] ?? cableLimit(c?.type);
     return {
       id: c?.id ?? null, type: c?.type ?? null,
       from: c?.from?.uid ?? null, to: c?.to?.uid ?? null,

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { selectedInput, selectedPort, programOutput, computeActive, onAir, evaluate, bill } from '../src/engine/graph.js';
+import { selectedInput, selectedPort, programOutput, computeActive, onAir, evaluate, bill, applyResult } from '../src/engine/graph.js';
 import { carriesProgram, carriesSignal, POWER, CONTROL, UTILITY } from '../src/data/ports.js';
 import { REFERENCES, ALTERNATIVES } from '../src/data/solutions.js';
 
@@ -61,6 +61,17 @@ test('tipo de equipamento inexistente não derruba o motor (B06)', () => {
   assert.doesNotThrow(() => onAir(catalog, broken));
   assert.doesNotThrow(() => bill(catalog, broken));
   assert.doesNotThrow(() => evaluate(catalog, broken, { requirements: [] }));
+});
+
+test('carreira não aceita valores não finitos vindos de save/import (S-08)', () => {
+  const r = applyResult({ xp: 0, money: 0, cards: 1, phases: {} }, 'f', {
+    stars: Infinity, onAir: true, profit: NaN,
+  });
+  const json = JSON.stringify(r.career);
+  assert.ok(!json.includes('null'));
+  assert.ok(Number.isFinite(r.career.xp));
+  assert.ok(Number.isFinite(r.career.money));
+  assert.equal(typeof r.career.phases.f.bestProfit, 'number');
 });
 
 test('PoE e phantom não carregam programa; controle continua fora (B07)', () => {

@@ -19,6 +19,7 @@ import { renderReplayHost } from './replay-host.js';
 import { mountIntegratedProduction } from './production-flow.js';
 import { mountProductionPlay } from './production-play.js';
 import { mountHome } from './home.js';
+import { mountSportsDemo } from './sports-demo.js';
 
 function phaseId() {
   try { return localStorage.getItem('onair-fase-atual') || 'f1-forum'; } catch { return 'f1-forum'; }
@@ -174,19 +175,16 @@ function routeHomeAction(id) {
   return Boolean(target);
 }
 
+function openSportsDemo() {
+  return openModule('sports-demo', (host) => mountSportsDemo({ host, seed: 'demo-local' }));
+}
+
 function openHome() {
   return openModule('home', (host) => mountHome({
     host,
     storage: localStorage,
     onStart: () => { closeExtraModule(); document.getElementById('bFases')?.click(); },
-    onDemo: () => {
-      // A ponte com o Sports Engine é ligada pelo orquestrador na integração local.
-      closeExtraModule();
-      const notice = document.createElement('section');
-      notice.textContent = 'Demonstração do Sports Engine: integração local em homologação.';
-      document.body.appendChild(notice);
-      setTimeout(() => notice.remove(), 4000);
-    },
+    onDemo: () => openSportsDemo(),
     onModule: routeHomeAction,
   }));
 }
@@ -200,6 +198,7 @@ function boot() {
   try { addLink('bFontes', 'Fontes', 'Saídas de browser para OBS/vMix (sessão local)', 'operacao/fontes.html'); } catch {}
   try {
     addButton('bHome', 'Início', 'Tela inicial do OnAirSimulator', openHome);
+    addButton('bSportsDemo', 'Demo esportiva', 'Partida local do Sports Engine com câmeras e replay', openSportsDemo);
     addButton('bPlanta', 'Planta', 'Planta 2D, visita técnica, documentação e presets', () => openModule('planta', (host) => mountPlan({ host, phase: phaseId(), getBench: currentBench })));
     addButton('bComparador', 'Comparar', 'Comparar duas soluções de montagem', () => openModule('comparador', (host) => mountComparator({ host, getBench: currentBench, getSolutions: comparableSolutions, briefing: currentPhase() })));
     addButton('bEditor', 'Editor', 'Editor declarativo de cenários e treinamento', () => openModule('editor', (host) => mountEditor({ host, onTest: applyEditorScenario })));
@@ -240,7 +239,9 @@ function boot() {
       return { destroy: () => {} };
     }));
   } catch (err) { console.warn('Módulos avançados indisponíveis', err); }
-  if (new URLSearchParams(window.location.search).get('home') === '1') openHome();
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('home') === '1') openHome();
+  if (params.get('demo') === 'production') openSportsDemo();
   document.addEventListener('onair:phase', (e) => {
     const id = e.detail?.id || phaseId();
     mountDay(id);

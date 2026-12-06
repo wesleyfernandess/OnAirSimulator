@@ -24,8 +24,9 @@ values
   ('22222222-2222-4222-8222-222222222222', 'security_b', 'Jogador B')
 on conflict (id) do nothing;
 
-insert into public.game_versions (id, engine_version, is_active)
-values ('v1.0.0', '1.0.0', true)
+-- A partir da 0006, versões novas sem hashes só existem se marcadas como legadas.
+insert into public.game_versions (id, engine_version, is_active, legacy)
+values ('v1.0.0', '1.0.0', true, true)
 on conflict (id) do nothing;
 
 insert into public.career_progress (user_id, xp, money, cards)

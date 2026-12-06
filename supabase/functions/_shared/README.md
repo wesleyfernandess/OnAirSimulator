@@ -10,4 +10,4 @@ Arquivos:
 - `data/` e `engine/`: cópias byte a byte dos módulos puros do jogo.
 
 Versão do bundle: 1.0.0
-Hash do bundle: ef09b2e0d8ba97bf3af071b55477b1de8cceed64ba881baf1fa56211fe7a5491
+Hash do bundle: fc64e3b0c7fd36fc270b5d1782682a61c4f3b537b2c320986282167f8e07f194

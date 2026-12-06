@@ -1,0 +1,100 @@
+{
+  "checks": [
+    {
+      "name": "módulos da demo e da ponte carregam no navegador",
+      "ok": true,
+      "info": "onair.sports.demo/1 / onair.replay.integration/2"
+    },
+    {
+      "name": "demo monta com rótulo de não mesclado e sem login/carreira",
+      "ok": true,
+      "info": "Demonstração · partida local do Sports Engine (PR #33, não mesclado)"
+    },
+    {
+      "name": "demo monta canvas de programa e preview",
+      "ok": true,
+      "info": "{'root': 1, 'program': 1, 'preview': 1, 'tiles': 8, 'tileCanvases': 8, 'ids': ['cam-1', 'cam-2', 'ca"
+    },
+    {
+      "name": "oito câmeras aparecem com imagens próprias",
+      "ok": true,
+      "info": "8 tiles, 8 imagens distintas"
+    },
+    {
+      "name": "trocar câmera muda a imagem do preview",
+      "ok": true,
+      "info": "selected=true"
+    },
+    {
+      "name": "corte muda a imagem do programa",
+      "ok": true,
+      "info": "cam-4"
+    },
+    {
+      "name": "gol gera marcador, evento único e GC",
+      "ok": true,
+      "info": "AZUL 1 × 0 LARANJA · tick 80"
+    },
+    {
+      "name": "marcação IN/OUT aparece no jogador e no status",
+      "ok": true,
+      "info": "IN 80 / OUT 82"
+    },
+    {
+      "name": "replay preparado em outro ângulo (cam-3)",
+      "ok": true,
+      "info": "{'cameraId': 'cam-3', 'mode': 'event', 'inTick': 80, 'outTick': 82}"
+    },
+    {
+      "name": "replay no ar troca fonte e imagem do programa",
+      "ok": true,
+      "info": "{'program': 'replay-a', 'output': 'A', 'tally': 'CAM-4'}"
+    },
+    {
+      "name": "slow motion a 50% avança o playhead mais devagar que o relógio",
+      "ok": true,
+      "info": "playhead +10.50 / tick +21"
+    },
+    {
+      "name": "playlist salva evento e fixa quadros no buffer",
+      "ok": true,
+      "info": "{'items': 1, 'pins': 3, 'manual': 1}"
+    },
+    {
+      "name": "botão de GC alterna lower third",
+      "ok": true,
+      "info": "True -> {'visible': False, 'hidden': True}"
+    },
+    {
+      "name": "falha de streaming é injetada e recuperada",
+      "ok": true,
+      "info": "{'state': 'error', 'delivering': False, 'chip': 'error'} -> {'state': 'live', 'delivering': True, 'recovered': 1}"
+    },
+    {
+      "name": "retorno ao vivo restaura câmera 1 sem interromper a partida",
+      "ok": true,
+      "info": "{'program': 'cam-1', 'output': 'live', 'score': {'blue': 1, 'orange': 0}} tick 109->110"
+    },
+    {
+      "name": "multiview alterna exibição",
+      "ok": true,
+      "info": "True -> False"
+    },
+    {
+      "name": "sem erro de console ou exceção de página",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "name": "390 px sem rolagem horizontal",
+      "ok": true,
+      "info": "0px"
+    },
+    {
+      "name": "sem erro de console após redimensionar",
+      "ok": true,
+      "info": ""
+    }
+  ],
+  "consoleErrors": []
+}

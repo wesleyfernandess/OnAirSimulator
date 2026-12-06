@@ -11,7 +11,8 @@ declare
   stars1 int;
   plays1 int;
 begin
-  insert into public.game_versions (id, engine_version, is_active) values ('v1.0.0','1.0.0',true) on conflict (id) do nothing;
+  -- 0006: fixture legada precisa ser marcada explicitamente como legacy.
+  insert into public.game_versions (id, engine_version, is_active, legacy) values ('v1.0.0','1.0.0',true,true) on conflict (id) do nothing;
   insert into public.profiles (id, handle, display_name) values (uid, 'otp_code', 'OTP Code') on conflict (id) do nothing;
   -- Isola o teste de qualquer partida/progresso deixado por QAs anteriores.
   delete from public.leaderboard_entries where user_id = uid and phase_id = 'f1-forum';
