@@ -9,40 +9,42 @@
       "ref": "C01",
       "name": "Responsividade eOverflow e painéis",
       "area": "UI",
-      "status": "READY_TO_EXTRACT",
+      "status": "READY_FOR_REVIEW",
       "dependencies": "nenhuma",
       "origin": "eddy/homologacao-expansao",
       "sourceCommit": "ecf17a2 (tag cc6ffe5)",
       "base": "origin/main@8523b0b",
-      "targetBranch": null,
-      "pr": null,
+      "targetBranch": "eddy/pr-board-zoom",
+      "pr": 39,
       "files": [],
       "sharedHunks": [],
       "tests": [],
       "maturity": "READY_TO_EXTRACT",
       "limitations": [],
       "recommendation": "Avaliar após auditoria detalhada",
-      "order": null
+      "order": "Rodada 1",
+      "publishedSha": "a5516f1"
     },
     {
       "id": "U02",
       "ref": "C02",
       "name": "Acessibilidade: foco, Escape, alvos 44px",
       "area": "UI",
-      "status": "READY_TO_EXTRACT",
+      "status": "READY_FOR_REVIEW",
       "dependencies": "nenhuma",
       "origin": "eddy/homologacao-expansao",
       "sourceCommit": "ecf17a2 (tag cc6ffe5)",
       "base": "origin/main@8523b0b",
-      "targetBranch": null,
-      "pr": null,
+      "targetBranch": "eddy/pr-a11y-focus",
+      "pr": 42,
       "files": [],
       "sharedHunks": [],
       "tests": [],
       "maturity": "READY_TO_EXTRACT",
       "limitations": [],
       "recommendation": "Avaliar após auditoria detalhada",
-      "order": null
+      "order": "Rodada 1",
+      "publishedSha": "29981e7"
     },
     {
       "id": "U03",
@@ -189,20 +191,21 @@
       "ref": "J02",
       "name": "Migração versionada de saves",
       "area": "Segurança",
-      "status": "READY_TO_EXTRACT",
+      "status": "READY_FOR_REVIEW",
       "dependencies": "nenhuma",
       "origin": "eddy/homologacao-expansao",
       "sourceCommit": "ecf17a2 (tag cc6ffe5)",
       "base": "origin/main@8523b0b",
-      "targetBranch": null,
-      "pr": null,
+      "targetBranch": "eddy/pr-saves-migration",
+      "pr": 40,
       "files": [],
       "sharedHunks": [],
       "tests": [],
       "maturity": "READY_TO_EXTRACT",
       "limitations": [],
       "recommendation": "Avaliar após auditoria detalhada",
-      "order": null
+      "order": "Rodada 1",
+      "publishedSha": "ce8db3a"
     },
     {
       "id": "U11",
@@ -744,5 +747,12 @@
       "recommendation": "Avaliar após auditoria detalhada",
       "order": null
     }
+  ],
+  "updatedAt": "2026-12-06T13:26:14.286Z",
+  "prs": [
+    39,
+    40,
+    41,
+    42
   ]
 }
