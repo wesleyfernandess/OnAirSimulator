@@ -17,22 +17,30 @@
       <span class="lab-badge">LABORATÓRIO 3D · EXPERIMENTAL</span>
     </div>
     <nav class="lab-tabs" role="tablist" aria-label="Ambientes do Laboratório 3D">
-      <button type="button" role="tab" aria-selected="true" data-lab-tab="studio" class="active">Estúdio de Podcast 3D</button>
-      <button type="button" role="tab" aria-selected="false" data-lab-tab="stadium">Estádio 3D · Sports Engine</button>
-      <button type="button" role="tab" aria-selected="false" data-lab-tab="kit">Kit &amp; Manifesto</button>
+      <button type="button" role="tab" aria-selected="true" data-lab-tab="studio" class="active" data-i18n="tabStudio">Estúdio de Podcast 3D</button>
+      <button type="button" role="tab" aria-selected="false" data-lab-tab="stadium" data-i18n="tabStadium">Estádio 3D · Sports Engine</button>
+      <button type="button" role="tab" aria-selected="false" data-lab-tab="kit" data-i18n="tabKit">Kit &amp; Manifesto</button>
+      <select class="lab-lang" data-lab-lang aria-label="Idioma">
+        <option value="pt">PT</option>
+        <option value="en">EN</option>
+        <option value="es">ES</option>
+      </select>
     </nav>
   </header>
 
   <main class="lab-main">
     <section id="panel-studio" class="lab-panel active" role="tabpanel" aria-label="Estúdio de Podcast 3D">
       <div class="lab-quickbar" aria-label="Ações rápidas de sincronização 2D/3D">
-        <span class="lab-qtitle">SINCRONIA 2D↔3D:</span>
+        <span class="lab-qtitle" data-i18n="syncLabel">SINCRONIA 2D↔3D:</span>
         <button type="button" data-lab-action="pgm-cam1" class="active">PGM: CAM 1</button>
         <button type="button" data-lab-action="pgm-cam2">PGM: CAM 2</button>
-        <button type="button" data-lab-action="toggle-strip2">Cortar/Religar Régua B</button>
-        <button type="button" data-lab-action="toggle-switcher">Cortar/Religar Switcher</button>
+        <button type="button" data-lab-action="toggle-strip2" data-i18n="btnStrip2">Cortar/Religar Régua B</button>
+        <button type="button" data-lab-action="toggle-switcher" data-i18n="btnSwitcher">Cortar/Religar Switcher</button>
+        <button type="button" data-lab-action="incident" class="lab-btn-warn" data-i18n="btnIncident">Simular Imprevisto</button>
+        <button type="button" data-lab-action="recover" class="lab-btn-ok" data-i18n="btnRecover">Recuperar Tudo</button>
         <span class="lab-qstats" data-lab-stats>Carregando estado canônico...</span>
       </div>
+      <div class="lab-chain" data-lab-chain aria-live="polite"></div>
       <div id="studio-host" class="lab-host-studio"></div>
     </section>
 

@@ -57,6 +57,22 @@ try:
         pg.click('[data-lab-action="toggle-strip2"]')
         pg.wait_for_timeout(200)
 
+        # Simular imprevisto, verificar rastreador de sinal e recuperar
+        pg.click('[data-lab-action="incident"]')
+        pg.wait_for_timeout(200)
+        chain_err = pg.locator('[data-lab-chain] .lab-hop.err').count()
+        check('03b · simulador de imprevisto sinaliza falha na cadeia de sinal', chain_err >= 1, f'erros={chain_err}')
+        pg.click('[data-lab-action="recover"]')
+        pg.wait_for_timeout(200)
+        chain_ok = pg.locator('[data-lab-chain] .lab-hop.ok').count()
+        check('03c · recuperar tudo restaura os 5 elos da cadeia de sinal', chain_ok == 5, f'ok={chain_ok}')
+
+        # Seletor de idioma PT -> EN -> PT
+        pg.select_option('[data-lab-lang]', 'en')
+        en_lbl = pg.locator('[data-lab-tab="studio"]').text_content()
+        pg.select_option('[data-lab-lang]', 'pt')
+        check('03d · seletor de idioma traduz interface (PT/EN/ES)', en_lbl == '3D Podcast Studio', en_lbl)
+
         # Aba Estádio 3D
         pg.click('[data-lab-tab="stadium"]')
         pg.wait_for_selector('#stadium-host [data-st3d="program"]')

@@ -12,6 +12,50 @@ const studioHost = document.getElementById('studio-host');
 const stadiumHost = document.getElementById('stadium-host');
 const kitHost = document.getElementById('kit-host');
 const statsEl = document.querySelector('[data-lab-stats]');
+const chainEl = document.querySelector('[data-lab-chain]');
+
+const I18N = {
+  pt: {
+    tabStudio: 'Estúdio de Podcast 3D',
+    tabStadium: 'Estádio 3D · Sports Engine',
+    tabKit: 'Kit & Manifesto',
+    syncLabel: 'SINCRONIA 2D↔3D:',
+    btnStrip2: 'Cortar/Religar Régua B',
+    btnSwitcher: 'Cortar/Religar Switcher',
+    btnIncident: 'Simular Imprevisto',
+    btnRecover: 'Recuperar Tudo'
+  },
+  en: {
+    tabStudio: '3D Podcast Studio',
+    tabStadium: '3D Stadium · Sports Engine',
+    tabKit: 'Venue Kit & Manifest',
+    syncLabel: '2D↔3D SYNC:',
+    btnStrip2: 'Toggle Power Strip B',
+    btnSwitcher: 'Toggle Switcher',
+    btnIncident: 'Simulate Incident',
+    btnRecover: 'Recover All'
+  },
+  es: {
+    tabStudio: 'Estudio Podcast 3D',
+    tabStadium: 'Estadio 3D · Sports Engine',
+    tabKit: 'Kit y Manifiesto',
+    syncLabel: 'SINCRONÍA 2D↔3D:',
+    btnStrip2: 'Cortar/Activar Regleta B',
+    btnSwitcher: 'Cortar/Activar Switcher',
+    btnIncident: 'Simular Imprevisto',
+    btnRecover: 'Recuperar Todo'
+  }
+};
+
+function applyLang(code) {
+  const dict = I18N[code] || I18N.pt;
+  document.documentElement.lang = code === 'pt' ? 'pt-BR' : code;
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key]) el.textContent = dict[key];
+  });
+}
+document.querySelector('[data-lab-lang]')?.addEventListener('change', (e) => applyLang(e.target.value));
 
 function createCanonicalStudioState() {
   const bench = studioBenchState(CATALOG);
@@ -34,16 +78,65 @@ const studioCtrl = mountStudio3d({
   autoload: false
 });
 
+let incidentNote = '';
+let incidentStep = 0;
+
 function updateQuickStats() {
   const snap = studioCtrl.getSnapshot();
-  const totalLen = snap.cables.reduce((s, c) => s + (c.length || 0), 0).toFixed(1);
+  const byUid = new Map(snap.devices.map((d) => [d.uid, d]));
+  const totalLen = snap.cables.reduce((s, c) => s + (c.length || 0), 0);
+  const totalCost = snap.cables.reduce((s, c) => s + (sceneState.cableCost(canonicalState, c.id) || 0), 0);
   const onAirTxt = snap.signals.onAir ? 'NO AR' : 'FORA DO AR';
   if (statsEl) {
-    statsEl.textContent = `${onAirTxt} · ${snap.power.on} ligados · ${snap.cables.length} cabos (${totalLen} m) · PGM: ${snap.monitorSource.label}`;
+    statsEl.textContent = `${onAirTxt} · ${snap.power.on} ligados · ${snap.cables.length} cabos (${totalLen.toFixed(1)} m · $${totalCost}) · PGM: ${snap.monitorSource.label}`;
+  }
+  if (chainEl) {
+    const pgmUid = snap.monitorSource.uid || 'cam-01';
+    const hops = [
+      { label: 'Energia A/B', ok: byUid.get('regua-01')?.active && byUid.get('regua-02')?.active, warn: byUid.get('regua-01')?.active || byUid.get('regua-02')?.active },
+      { label: `Fonte (${pgmUid})`, ok: Boolean(byUid.get(pgmUid)?.active) },
+      { label: 'Switcher', ok: Boolean(byUid.get('switcher-01')?.active) },
+      { label: 'Monitor PGM', ok: Boolean(byUid.get('monitor-01')?.active && snap.monitorSource.live) },
+      { label: 'Roteador → Internet', ok: Boolean(byUid.get('router-01')?.active && snap.signals.onAir) }
+    ];
+    const parts = hops.map((h) => {
+      const cls = h.ok ? 'ok' : (h.warn ? 'warn' : 'err');
+      return `<span class="lab-hop ${cls}">${h.label}</span>`;
+    }).join('<span class="lab-arrow">→</span>');
+    const diag = incidentNote
+      ? `<span class="lab-diag">${incidentNote}</span>`
+      : (snap.signals.onAir ? '<span class="lab-diag" style="color:#67e6a8">Cadeia íntegra até a internet</span>' : '<span class="lab-diag" style="color:#ff7b72">Sinal interrompido — verifique energia/cabos</span>');
+    chainEl.innerHTML = `${parts}${diag}`;
   }
 }
 updateQuickStats();
 studioHost.addEventListener('onair:studio3d', updateQuickStats);
+
+function simulateIncident() {
+  const kind = incidentStep % 3;
+  incidentStep += 1;
+  if (kind === 0) {
+    studioCtrl.setPower('regua-02', false);
+    incidentNote = 'IMPREVISTO 1/3: Queda da Régua B — luz key, monitor e PC sem energia!';
+  } else if (kind === 1) {
+    studioCtrl.setPower('regua-02', true);
+    studioCtrl.setPower('router-01', false);
+    incidentNote = 'IMPREVISTO 2/3: Roteador caiu — transmissão fora do ar (placa ON AIR apagada)!';
+  } else {
+    studioCtrl.setPower('router-01', true);
+    studioCtrl.setPower('switcher-01', false);
+    incidentNote = 'IMPREVISTO 3/3: Falha no Switcher — monitor sem fonte de programa!';
+  }
+  updateQuickStats();
+}
+
+function recoverAll() {
+  for (const uid of ['regua-01', 'regua-02', 'switcher-01', 'router-01', 'light-key-01', 'monitor-01']) {
+    studioCtrl.setPower(uid, true);
+  }
+  incidentNote = '';
+  updateQuickStats();
+}
 
 function setProgramSource(camUid) {
   canonicalState.bench.routes = { 'switcher-01': { program: { uid: camUid, port: 'out-hdmi-1' } } };
@@ -63,6 +156,8 @@ document.querySelector('[data-lab-action="pgm-cam1"]')?.addEventListener('click'
 document.querySelector('[data-lab-action="pgm-cam2"]')?.addEventListener('click', () => setProgramSource('cam-02'));
 document.querySelector('[data-lab-action="toggle-strip2"]')?.addEventListener('click', () => toggleDevice('regua-02'));
 document.querySelector('[data-lab-action="toggle-switcher"]')?.addEventListener('click', () => toggleDevice('switcher-01'));
+document.querySelector('[data-lab-action="incident"]')?.addEventListener('click', simulateIncident);
+document.querySelector('[data-lab-action="recover"]')?.addEventListener('click', recoverAll);
 
 // Estádio 3D montado sob demanda para economizar CPU/GPU quando a aba está oculta.
 let stadiumCtrl = null;
