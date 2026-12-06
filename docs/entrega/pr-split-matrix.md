@@ -22,6 +22,7 @@ Base: `main@8523b0b`. Laboratório preservado: `eddy/lab-3d-v2` / tag `preservac
 | #43 | `main@8523b0b` | `b36c992` | `1fc9aa3` | Inspector técnico 2D com traduções oficiais | 162/162 Node; 5/5 QA | nenhuma |
 | #44 | `main@8523b0b` | `35f1eeb` | `da95aab` | Cronômetro e recorde local por fase | 162/162 Node; 4/4 QA | nenhuma |
 | #45 | `main@8523b0b` | `42f755f` | `15d9154` | Seleção múltipla, alinhamento e snap | 162/162 Node; 5/5 QA | nenhuma |
+| #46 | `main@8523b0b` | `673c2a6` | `2387403` | Dobras, chicote e etiquetas visuais de cabos | 162/162 Node; 6/6 QA | nenhuma |
 
 Todos os SHAs publicados foram testados materializando a árvore exata do commit em diretório temporário, sem worktree adicional e sem alterar o laboratório 3D. Nenhum diff contém arquivo 3D, `homologacao/`, `tools/autonomy/`, ZIP ou evidência interna.
 
