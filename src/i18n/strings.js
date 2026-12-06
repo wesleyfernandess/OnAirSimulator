@@ -56,6 +56,8 @@ export const STRINGS = {
   'cat.expand': { pt: 'Abrir tudo', en: 'Expand all', es: 'Abrir todo' },
 
   /* ---------- bancada ---------- */
+  'timer.assembly': { pt: 'Montagem', en: 'Assembly', es: 'Montaje' },
+  'timer.best': { pt: 'Melhor tempo desta fase:', en: 'Best time for this phase:', es: 'Mejor tiempo de esta fase:' },
   'bench.aria': { pt: 'Bancada de montagem', en: 'Setup bench', es: 'Mesa de trabajo' },
   'bench.added': { pt: '{name} na bancada.', en: '{name} is on the bench.', es: '{name} en la mesa de trabajo.' },
   'bench.removed': { pt: '{name} removido.', en: '{name} removed.', es: '{name} retirado.' },
