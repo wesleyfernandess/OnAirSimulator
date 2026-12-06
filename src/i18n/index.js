@@ -7,6 +7,7 @@ import es from './es.js';
 import REQUIREMENTS_EN from './requirements-en.js';
 import REQUIREMENTS_ES from './requirements-es.js';
 import STRINGS from './strings.js';
+import { resolveKey } from './aliases.js';
 
 export const SUPPORTED = Object.freeze(['pt', 'en', 'es']);
 export const DEFAULT_LANGUAGE = 'en';
@@ -166,7 +167,7 @@ const LANGUAGE_ARG = /^[a-zA-Z][a-zA-Z_-]{0,8}$/;
 export function t(langOrKey, keyOrVars, vars = {}) {
   const explicitLanguage = typeof keyOrVars === 'string' && LANGUAGE_ARG.test(String(langOrKey));
   const language = explicitLanguage ? normalizeLanguage(langOrKey) : currentLanguage;
-  const key = explicitLanguage ? keyOrVars : String(langOrKey);
+  const key = resolveKey(explicitLanguage ? keyOrVars : String(langOrKey));
   const values = explicitLanguage ? vars : (keyOrVars && typeof keyOrVars === 'object' ? keyOrVars : {});
   const entry = STRINGS[key];
   if (entry) {

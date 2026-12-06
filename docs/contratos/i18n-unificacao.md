@@ -17,6 +17,17 @@ São dois sistemas concorrentes. A auditoria classificou isso como decisão de p
 
 Isso permite que componentes escritos para qualquer uma das duas API funcionem na homologação sem duplicar traduções. Teste de regressão: `tests/i18n-contract.test.mjs`.
 
+## Equivalência de chaves (medida, não estimada)
+
+Comparação feita com `git show origin/main:src/i18n/strings.js` contra `src/i18n/strings.js`; dados em `docs/auditoria/i18n-equivalencias.json`.
+
+- Homologação: **152 chaves**. Main: **336 chaves**.
+- Interseção literal de nomes: **0**.
+- Equivalências por tradução idêntica em PT/EN/ES: **15 pares** (11 mapeamentos unívocos).
+- Exemplos: `app.brief → ui.actions.briefing`, `cat.title → ui.nav.catalog`, `lang.label → ui.language.label`, `eng.busy → erro.ocupada`, `act.close → ui.actions.close`.
+
+`src/i18n/aliases.js` implementa esses 11 aliases como redirecionamento puro — nenhuma string é duplicada. `t()` resolve o alias antes de consultar o dicionário.
+
 ## Proposta de etapas complementares (PRs menores, sem decidir por Wesley)
 
 1. Adotar `t(chave, vars)` como assinatura pública canônica; manter `t(lang, chave, vars)` como aliases depreciado por uma versão.

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import STRINGS from '../src/i18n/strings.js';
 import { t, tx, translator, setCurrentLanguage, getCurrentLanguage, loadLanguage, saveLanguage, LEGACY_STORAGE_KEY } from '../src/i18n/index.js';
+import { MAIN_TO_LOCAL } from '../src/i18n/aliases.js';
 
 const placeholders = (s) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
 
@@ -54,6 +55,15 @@ test('compatibilidade: t(chave, vars) do PR #38 e storage legado', () => {
   const onlyLegacy = { getItem: (k) => (k === LEGACY_STORAGE_KEY ? 'pt' : null), setItem: () => {} };
   assert.equal(loadLanguage(onlyLegacy), 'pt');
   setCurrentLanguage('pt');
+});
+
+test('aliases: chaves da main traduzem para entradas canônicas locais', () => {
+  setCurrentLanguage('pt');
+  assert.ok(Object.keys(MAIN_TO_LOCAL).length >= 10);
+  assert.equal(t('lang.label'), t('ui.language.label'));
+  assert.equal(t('app.brief'), 'Briefing');
+  assert.equal(t('cat.title'), t('ui.nav.catalog'));
+  assert.equal(t('app.test.short'), 'Testar');
 });
 
 test('tx(): campo multilíngue com fallback en→pt e string legada', () => {
