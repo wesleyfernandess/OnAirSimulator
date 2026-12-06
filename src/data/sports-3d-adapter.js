@@ -272,8 +272,13 @@ export function cameraPose(bridge, cameraId = 'cam-1', options = {}) {
   const engine = cameraState(camera, resolved.snapshot, width, height);
   const pos = toRenderSpace(engine.pos);
   const forward = toRenderSpace(engine.forward);
-  const up = toRenderSpace(engine.up);
-  const right = toRenderSpace(engine.right);
+  const rawUp = toRenderSpace(engine.up);
+  // Câmeras não-aéreas mantêm horizonte nivelado (+Y para cima no WebGL),
+  // evitando inversão vertical em ângulos voltados para +X/+Z (cam-3, cam-7).
+  const up = Math.abs(forward[1]) < 0.98
+    ? [0, 1, 0]
+    : rawUp;
+  const right = norm3(cross3(forward, up));
   const center = [pos[0] + forward[0], pos[1] + forward[1], pos[2] + forward[2]];
   const fovRad = 2 * Math.atan(height / (2 * engine.focal));
   return {

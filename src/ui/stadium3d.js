@@ -62,14 +62,19 @@ const COLOR = Object.freeze({
   skin: [0.84, 0.64, 0.49, 1],
   blue: [0.22, 0.66, 1.00, 1],
   blueDark: [0.10, 0.31, 0.55, 1],
+  gkBlue: [0.18, 0.86, 0.56, 1],
   orange: [1.00, 0.55, 0.24, 1],
   orangeDark: [0.55, 0.25, 0.09, 1],
+  gkOrange: [0.94, 0.86, 0.22, 1],
   referee: [1.00, 0.82, 0.25, 1],
   refereeDark: [0.10, 0.11, 0.13, 1],
   boot: [0.07, 0.08, 0.09, 1],
+  sock: [0.92, 0.94, 0.96, 1],
   ball: [0.98, 0.98, 0.96, 1],
   ballPatch: [0.14, 0.16, 0.18, 1],
-  shadow: [0.02, 0.05, 0.02, 0.30],
+  shadow: [0.02, 0.05, 0.02, 0.38],
+  roof: [0.16, 0.22, 0.28, 1],
+  flag: [0.98, 0.36, 0.18, 1],
   adA: [0.18, 0.36, 0.58, 1],
   adB: [0.58, 0.24, 0.22, 1]
 });
@@ -233,6 +238,29 @@ function buildStadium(b) {
     b.groundLine(areaX, -FIELD.goalAreaWidth / 2, outerX, -FIELD.goalAreaWidth / 2, w, COLOR.line);
     b.groundLine(areaX, FIELD.goalAreaWidth / 2, outerX, FIELD.goalAreaWidth / 2, w, COLOR.line);
     b.groundCircle(sign * (halfL - 11), 0, 0.35, 0.35, COLOR.line, 0.026, 16);
+    // Meia-lua da área de pênalti (arco voltado ao centro)
+    const arcCx = sign * (halfL - 11);
+    const arcR = FIELD.centerRadius;
+    const arcSegs = 20;
+    for (let s = 0; s < arcSegs; s += 1) {
+      const t0 = -0.92 + (1.84 * s) / arcSegs;
+      const t1 = -0.92 + (1.84 * (s + 1)) / arcSegs;
+      const ax0 = arcCx - sign * Math.cos(t0) * arcR;
+      const az0 = Math.sin(t0) * arcR;
+      const ax1 = arcCx - sign * Math.cos(t1) * arcR;
+      const az1 = Math.sin(t1) * arcR;
+      if (Math.abs(ax0) <= Math.abs(boxX) && Math.abs(ax1) <= Math.abs(boxX)) {
+        b.groundLine(ax0, az0, ax1, az1, w, COLOR.line);
+      }
+    }
+  }
+  // Bandeirinhas de escanteio nos 4 cantos do gramado.
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      const cx = sx * halfL, cz = sz * halfW;
+      b.box(cx, 0.78, cz, 0.06, 1.56, 0.06, COLOR.post);
+      b.box(cx - sx * 0.24, 1.40, cz, 0.44, 0.28, 0.04, COLOR.flag);
+    }
   }
 
   // Gols e redes (malha de linhas finas, sem textura).
@@ -287,8 +315,13 @@ function buildStadium(b) {
   for (const lx of [-66, 66]) {
     for (const lz of [-46, 46]) {
       b.box(lx, 12, lz, 0.55, 24, 0.55, COLOR.pole);
-      b.box(lx, 24.4, lz, 3.4, 1.3, 5.2, COLOR.lamp);
+      b.box(lx, 24.4, lz, 3.8, 1.5, 5.6, COLOR.lamp);
     }
+  }
+  // Marquise/cobertura das arquibancadas laterais (silhueta de estádio real)
+  for (const sz of [-1, 1]) {
+    b.box(0, 12.6, sz * 50, 134, 0.45, 9.5, COLOR.roof);
+    b.box(0, 12.2, sz * 45.2, 134, 0.32, 0.35, COLOR.standEdge);
   }
   for (let i = -8; i <= 8; i += 1) {
     const color = i % 2 === 0 ? COLOR.adA : COLOR.adB;
@@ -359,33 +392,39 @@ function addHuman(b, entity, kit, kitDark) {
   const bob = celebrate ? 0.05 + Math.sin(phase * 0.4) * 0.03 : 0;
   idle.base = [base[0], base[1] + bob, base[2]];
 
-  addTransformedBox(b, [0, 1.24, 0], [0.34, 0.62, 0.46], kit, idle);
-  addTransformedBox(b, [0, 0.9, 0], [0.38, 0.26, 0.48], kitDark, idle);
+  // Sombra de contato no gramado sob cada jogador/árbitro
+  b.box(base[0], 0.022, base[2], 0.72, 0.015, 0.72, COLOR.shadow);
+
+  // Tronco, faixa dorsal e calção com proporção humana (1,80 m)
+  addTransformedBox(b, [0, 1.24, 0], [0.34, 0.58, 0.46], kit, idle);
+  addTransformedBox(b, [-0.175, 1.26, 0], [0.02, 0.20, 0.16], COLOR.sock, idle);
+  addTransformedBox(b, [0, 0.88, 0], [0.37, 0.26, 0.48], kitDark, idle);
   const headCfg = { ...idle };
   // Cabeça/esfera é gerada em torno da origem do corpo e transformada vértice a vértice.
   const head = createBuilder();
-  head.sphere(0, 1.73, 0, 0.13, COLOR.skin, null, 8, 5);
+  head.sphere(0, 1.71, 0, 0.13, COLOR.skin, null, 8, 5);
   for (let i = 0; i < head.data.length; i += VERTEX_FLOATS) {
     const p = transformPoint([head.data[i], head.data[i + 1], head.data[i + 2]], headCfg);
     head.data[i] = p[0]; head.data[i + 1] = p[1]; head.data[i + 2] = p[2];
   }
   b.data.push(...head.data);
 
-  const swing = pose === 'run' ? Math.sin(phase) * 0.5 : 0;
+  const swing = pose === 'run' ? Math.sin(phase) * 0.52 : 0;
   const kick = pose === 'kick' ? 1.05 : 0;
   for (const sign of [-1, 1]) {
     const legPitch = sign * swing + (sign > 0 ? kick : 0);
-    const leg = cfg([0, 0.9, sign * 0.13], legPitch);
-    addTransformedBox(b, [0, 0.46, 0], [0.15, 0.88, 0.16], kitDark, leg);
-    addTransformedBox(b, [0.08, 0.02, 0], [0.26, 0.11, 0.17], COLOR.boot, leg);
+    const leg = cfg([0, 0.88, sign * 0.13], legPitch);
+    addTransformedBox(b, [0, 0.62, 0], [0.16, 0.42, 0.16], COLOR.skin, leg);
+    addTransformedBox(b, [0, 0.25, 0], [0.15, 0.36, 0.15], COLOR.sock, leg);
+    addTransformedBox(b, [0.08, 0.04, 0], [0.27, 0.11, 0.17], COLOR.boot, leg);
   }
   for (const sign of [-1, 1]) {
     const armPitch = celebrate
       ? -2.3
-      : (pose === 'run' ? -sign * swing * 0.75 : (pose === 'kick' ? -0.7 : 0.06));
-    const arm = cfg([0, 1.46, sign * 0.26], armPitch);
-    addTransformedBox(b, [0, -0.31, 0], [0.12, 0.62, 0.12], kit, arm);
-    addTransformedBox(b, [0, -0.66, 0], [0.12, 0.14, 0.12], COLOR.skin, arm);
+      : (pose === 'run' ? -sign * swing * 0.78 : (pose === 'kick' ? -0.7 : 0.06));
+    const arm = cfg([0, 1.46, sign * 0.27], armPitch);
+    addTransformedBox(b, [0, -0.22, 0], [0.13, 0.34, 0.13], kit, arm);
+    addTransformedBox(b, [0, -0.52, 0], [0.11, 0.32, 0.11], COLOR.skin, arm);
   }
 }
 
@@ -400,7 +439,9 @@ function buildDynamic(scene, engine) {
   b.sphere(ball.x, ball.z + 0.11, -ball.y, 0.11, COLOR.ball, COLOR.ballPatch, 10, 6);
   for (const player of scene.players) {
     const blue = player.team === 'blue';
-    addHuman(b, player, blue ? COLOR.blue : COLOR.orange, blue ? COLOR.blueDark : COLOR.orangeDark);
+    const isGk = player.role === 'GK';
+    const kit = isGk ? (blue ? COLOR.gkBlue : COLOR.gkOrange) : (blue ? COLOR.blue : COLOR.orange);
+    addHuman(b, player, kit, blue ? COLOR.blueDark : COLOR.orangeDark);
   }
   addHuman(b, scene.referee, COLOR.referee, COLOR.refereeDark);
   return b.data;
@@ -420,12 +461,15 @@ uniform float uTick;
 varying vec4 vColor;
 void main() {
   vec3 p = aPos;
-  float wave = uIsCrowd * sin(uTick * 0.11 + p.x * 0.13 + p.z * 0.07) * 0.32;
+  float wave = uIsCrowd * sin(uTick * 0.11 + p.x * 0.13 + p.z * 0.07) * 0.24;
   p.y += wave;
-  float d = max(dot(normalize(aNormal), uLight), 0.0);
-  vColor = vec4(aColor.rgb * (0.58 + 0.42 * d), aColor.a);
+  vec3 n = normalize(aNormal);
+  float key = max(dot(n, uLight), 0.0);
+  float fill = max(dot(n, normalize(vec3(-0.45, 0.55, -0.65))), 0.0);
+  vec3 shade = vec3(0.46, 0.49, 0.54) + key * vec3(0.56, 0.54, 0.50) + fill * vec3(0.18, 0.22, 0.28);
+  vColor = vec4(clamp(aColor.rgb * shade, 0.0, 1.0), aColor.a);
   gl_Position = uVP * vec4(p, 1.0);
-  gl_PointSize = aSize;
+  gl_PointSize = uIsCrowd > 0.5 ? clamp(aSize * 46.0 / max(gl_Position.w, 12.0), 1.4, 3.8) : aSize;
 }`;
 
 const FRAGMENT_SHADER = `
@@ -700,6 +744,21 @@ export function mountStadium3d({
   replayGroup.appendChild(airGroup);
   controls.appendChild(replayGroup);
 
+  const telemetryGroup = el(doc, 'fieldset', { class: 'st3d-fieldset', 'data-st3d': 'telemetry' });
+  telemetryGroup.appendChild(el(doc, 'legend', {}, 'ÁUDIO PGM & STREAMING'));
+  const vuRow = el(doc, 'div', { class: 'st3d-vu-row' });
+  const vuLFill = el(doc, 'span', { class: 'st3d-vu-fill', 'data-st3d': 'vu-l' });
+  const vuRFill = el(doc, 'span', { class: 'st3d-vu-fill', 'data-st3d': 'vu-r' });
+  const vuLBar = el(doc, 'div', { class: 'st3d-vu-bar', 'aria-label': 'Áudio canal esquerdo' });
+  const vuRBar = el(doc, 'div', { class: 'st3d-vu-bar', 'aria-label': 'Áudio canal direito' });
+  vuLBar.appendChild(vuLFill);
+  vuRBar.appendChild(vuRFill);
+  const vuDb = el(doc, 'span', { class: 'st3d-vu-db', 'data-st3d': 'audio-db' }, '-18 dBFS');
+  vuRow.append(el(doc, 'span', { class: 'st3d-vu-lbl' }, 'L/R'), vuLBar, vuRBar, vuDb);
+  const streamLine = el(doc, 'div', { class: 'st3d-stream', 'data-st3d': 'stream-status' }, 'STREAM · NO AR · 1080p60 · 6,2 Mbps');
+  telemetryGroup.append(vuRow, streamLine);
+  controls.appendChild(telemetryGroup);
+
   const status = el(doc, 'div', { class: 'st3d-status', 'data-st3d': 'status' });
   controls.appendChild(status);
   main.appendChild(controls);
@@ -875,6 +934,23 @@ export function mountStadium3d({
       if (gcVisible) programTarget.gc.textContent = `${lowerThird.title} · ${lowerThird.subtitle || ''}`.trim();
     }
     const statusSelection = cameraSelection(matchBridge);
+    // Telemetria determinística de áudio e streaming derivada da sessão real.
+    const ballSpeed = Math.hypot(scene.ball.vx || 0, scene.ball.vy || 0, scene.ball.vz || 0);
+    const goalBoost = scene.state === 'goal' ? 14 : (scene.events.length ? 6 : 0);
+    const baseDb = -22 + Math.min(10, ballSpeed * 0.55) + goalBoost;
+    const waveL = Math.sin(scene.tick * 0.37) * 2.5;
+    const waveR = Math.cos(scene.tick * 0.41) * 2.5;
+    const dbL = Math.max(-42, Math.min(-1, Math.round(baseDb + waveL)));
+    const dbR = Math.max(-42, Math.min(-1, Math.round(baseDb + waveR)));
+    const pct = (db) => Math.max(8, Math.min(100, Math.round(((db + 42) / 41) * 100)));
+    vuLFill.style.width = `${pct(dbL)}%`;
+    vuRFill.style.width = `${pct(dbR)}%`;
+    vuLFill.setAttribute('data-peak', String(dbL >= -6));
+    vuRFill.setAttribute('data-peak', String(dbR >= -6));
+    vuDb.textContent = `${Math.max(dbL, dbR)} dBFS`;
+    const streamBitrate = isReplay ? '5,4 Mbps' : (scene.state === 'goal' ? '6,8 Mbps' : '6,2 Mbps');
+    const streamState = running ? (isReplay ? 'REPLAY NO AR' : 'NO AR') : 'PAUSADO';
+    streamLine.textContent = `STREAM · ${streamState} · ${sizeOf(settings.program).width}x${sizeOf(settings.program).height} · ${streamBitrate}`;
     status.innerHTML = '';
     status.append(doc.createTextNode(
       `TICK ${scene.tick} · ${scene.source} · ${sceneSignature(scene)} · PREVIEW ${statusSelection.preview} · ` +
@@ -996,8 +1072,30 @@ export function mountStadium3d({
     };
   }
 
+  function onKeyDown(ev) {
+    if (!root.contains(doc.activeElement) && doc.activeElement !== doc.body) return;
+    if (ev.target && /^(INPUT|SELECT|TEXTAREA)$/.test(ev.target.tagName)) return;
+    if (ev.key >= '1' && ev.key <= '8') {
+      matchBridge.switcher.preview = `cam-${ev.key}`;
+      render();
+    } else if (ev.code === 'Space') {
+      ev.preventDefault?.();
+      cut();
+    } else if (ev.key === 'g' || ev.key === 'G') {
+      toggleGc();
+    } else if (ev.key === 'r' || ev.key === 'R') {
+      putReplayOnAir(matchBridge);
+      render();
+    } else if (ev.key === 'l' || ev.key === 'L') {
+      returnLive(matchBridge);
+      render();
+    }
+  }
+  win?.addEventListener?.('keydown', onKeyDown);
+
   function destroy() {
     pause();
+    win?.removeEventListener?.('keydown', onKeyDown);
     if (renderer) renderer.dispose();
     if (root.parentNode) root.parentNode.removeChild(root);
   }

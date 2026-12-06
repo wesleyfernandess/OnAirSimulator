@@ -103,6 +103,12 @@
 .st3d button[data-on="true"] { background: #5a4310; border-color: var(--st-amber); color: #fff; }
 .st3d button[data-st3d="put-air"] { background: #4a1f1d; border-color: #7a302b; }
 .st3d button[data-st3d="return-live"] { background: #173a2c; border-color: #2a6a50; }
+.st3d-vu-row { display: grid; grid-template-columns: auto 1fr 1fr auto; gap: 5px; align-items: center; }
+.st3d-vu-lbl, .st3d-vu-db { font-size: 10px; color: var(--st-dim); font-variant-numeric: tabular-nums; }
+.st3d-vu-bar { height: 6px; background: #0c1216; border: 1px solid var(--st-line); border-radius: 3px; overflow: hidden; }
+.st3d-vu-fill { display: block; height: 100%; width: 40%; background: linear-gradient(90deg, #2fcf63, #ffb21e); transition: width .08s linear; }
+.st3d-vu-fill[data-peak="true"] { background: linear-gradient(90deg, #2fcf63, #ffb21e 65%, #ee3d33); }
+.st3d-stream { margin-top: 4px; font-size: 10px; color: #5fd6c0; font-variant-numeric: tabular-nums; letter-spacing: .03em; }
 .st3d-status {
   font-size: 11px;
   color: var(--st-dim);

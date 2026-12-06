@@ -1157,7 +1157,7 @@ export function mountStudio3d({ doc, win, host, state, catalog = CATALOG, layout
   onAction = null, sceneState = null, autoload = true, renderer = 'auto' } = {}) {
   const D = doc || (typeof document !== 'undefined' ? document : null);
   const W = win || (typeof window !== 'undefined' ? window : null);
-  const mountStarted = performanceNow();
+  const mountStarted = W?.performance?.now ? W.performance.now() : Date.now();
   if (!D || !W || !host) throw new Error('mountStudio3d: doc, win e host são obrigatórios.');
   const rootHost = typeof host === 'string' ? D.querySelector(host) : host;
   if (!rootHost) throw new Error('mountStudio3d: host não encontrado.');
