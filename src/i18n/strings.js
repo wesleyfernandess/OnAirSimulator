@@ -56,6 +56,12 @@ export const STRINGS = {
   'cat.expand': { pt: 'Abrir tudo', en: 'Expand all', es: 'Abrir todo' },
 
   /* ---------- bancada ---------- */
+  'bench.zoom.toolbar': { pt: 'Zoom da bancada', en: 'Bench zoom', es: 'Zoom de la mesa' },
+  'bench.zoom.in': { pt: 'Aumentar zoom da bancada', en: 'Zoom in on the bench', es: 'Acercar la mesa' },
+  'bench.zoom.out': { pt: 'Reduzir zoom da bancada', en: 'Zoom out of the bench', es: 'Alejar la mesa' },
+  'bench.zoom.fitAll': { pt: 'Enquadrar toda a bancada', en: 'Fit all', es: 'Ver todo' },
+  'bench.zoom.fitSelection': { pt: 'Enquadrar seleção', en: 'Fit selection', es: 'Ver selección' },
+  'bench.zoom.reset': { pt: 'Restaurar zoom', en: 'Reset zoom', es: 'Restablecer zoom' },
   'bench.aria': { pt: 'Bancada de montagem', en: 'Setup bench', es: 'Mesa de trabajo' },
   'bench.added': { pt: '{name} na bancada.', en: '{name} is on the bench.', es: '{name} en la mesa de trabajo.' },
   'bench.removed': { pt: '{name} removido.', en: '{name} removed.', es: '{name} retirado.' },
