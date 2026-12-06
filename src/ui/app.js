@@ -7,6 +7,7 @@ import { REFERENCES } from '../data/solutions.js';
 import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
 import { icon, starIcon } from './icons.js';
 import { routeCables, roundedPath } from './route.js';
+import { mountCableTools } from './cable-tools.js';
 import { t, tn, tx, num, lang, langDef, applyI18n, langSelect, BASE_LANG } from '../i18n/i18n.js';
 import { engText, dataText } from './engmsg.js';
 
@@ -102,6 +103,12 @@ function loadBench() {
   if (!Array.isArray(S.mistakeLog)) S.mistakeLog = [];
 }
 loadBench();
+const cableTools = mountCableTools({
+  host: board,
+  getDevices: () => S.devices,
+  getCables: () => S.cables,
+  onChange: () => { drawWires(); save(); },
+});
 const save = () => { try { localStorage.setItem(benchKey(F.id), JSON.stringify({ state: S, seen, difficulty: D })); } catch {} };
 function careerBtn() {
   const lv = levelFor(C.xp).level;

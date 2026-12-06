@@ -56,6 +56,10 @@ export const STRINGS = {
   'cat.expand': { pt: 'Abrir tudo', en: 'Expand all', es: 'Abrir todo' },
 
   /* ---------- bancada ---------- */
+  'cable.tools': { pt: 'Ferramentas de cabos', en: 'Cable tools', es: 'Herramientas de cables' },
+  'cable.folds': { pt: 'Dobras', en: 'Folds', es: 'Pliegues' },
+  'cable.harness': { pt: 'Chicote', en: 'Harness', es: 'Arnés' },
+  'cable.labels': { pt: 'Etiquetas', en: 'Labels', es: 'Etiquetas' },
   'bench.aria': { pt: 'Bancada de montagem', en: 'Setup bench', es: 'Mesa de trabajo' },
   'bench.added': { pt: '{name} na bancada.', en: '{name} is on the bench.', es: '{name} en la mesa de trabajo.' },
   'bench.removed': { pt: '{name} removido.', en: '{name} removed.', es: '{name} retirado.' },
