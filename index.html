@@ -87,6 +87,7 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
   <h1><picture><source media="(max-width:640px)" srcset="assets/brand/logo-mark.svg"><img class="logo" src="assets/brand/logo.svg" alt="OnAirSimulator"></picture><small id="phase"></small></h1>
   <span class="sp"></span>
   <label class="btn langsel" id="langBox"><span class="ic" aria-hidden="true"></span><span class="code" id="langCode" aria-hidden="true"></span><select id="lang" data-i18n-attr="aria-label:lang.aria"></select></label>
+  <button class="btn" id="bSandbox" data-i18n-attr="title:sandbox.start" title="Sandbox">Livre</button>
   <button class="btn" id="bFases" aria-haspopup="dialog"><span class="ic"></span><span class="lbl" data-i18n="app.phases"></span><span class="fn" id="phaseNo" aria-hidden="true"></span></button>
   <button class="btn" id="bBrief" data-i18n-attr="aria-label:app.brief"><span class="ic" aria-hidden="true"></span><span class="lbl" data-i18n="app.brief"></span></button>
   <button class="btn" id="bCareer" aria-haspopup="dialog"></button>
@@ -479,6 +480,7 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 <div class="modal" id="career" role="dialog" aria-modal="true" aria-labelledby="cT"><div class="sheet" id="careerBody"></div></div>
 <div class="modal" id="fases" role="dialog" aria-modal="true" aria-labelledby="fT"><div class="sheet" id="fasesBody"></div></div>
 <div class="modal" id="report" role="dialog" aria-modal="true" aria-labelledby="rpT"><div class="sheet" id="reportBody" tabindex="-1"></div></div>
+<div class="modal" id="sandbox" role="dialog" aria-modal="true" aria-labelledby="sT"><div class="sheet" id="sandboxBody"></div></div>
 <div id="toast" role="status"><span id="tMsg"></span><button id="tAct"></button></div>
 
 <script type="module" src="src/ui/app.js"></script>
