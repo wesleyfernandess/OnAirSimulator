@@ -7,6 +7,8 @@ import { REFERENCES } from '../data/solutions.js';
 import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
 import { icon, starIcon } from './icons.js';
 import { routeCables, roundedPath } from './route.js';
+import { SANDBOX, freshSandboxState, evaluateSandbox } from '../data/sandbox.js';
+import { openSandbox } from './sandbox.js';
 import { t, tn, tx, num, lang, langDef, applyI18n, langSelect, BASE_LANG } from '../i18n/i18n.js';
 import { engText, dataText } from './engmsg.js';
 
@@ -89,6 +91,7 @@ const DIFF_IDS = DIFFICULTIES.map((d) => d.id);
 const diffDef = (id) => DIFFICULTIES.find((d) => d.id === id) || DIFFICULTIES.find((d) => d.id === DEFAULT_DIFFICULTY);
 const readBench = (id) => { try { return JSON.parse(localStorage.getItem(benchKey(id))); } catch { return null; } };
 let S = fresh(), seen = false, D = DEFAULT_DIFFICULTY, P = F;
+let sandboxMode = false, sandboxBackup = null;
 const applyD = () => { P = applyDifficulty(F, diffDef(D)); };
 function loadBench() {
   S = fresh(); seen = false;
@@ -102,7 +105,7 @@ function loadBench() {
   if (!Array.isArray(S.mistakeLog)) S.mistakeLog = [];
 }
 loadBench();
-const save = () => { try { localStorage.setItem(benchKey(F.id), JSON.stringify({ state: S, seen, difficulty: D })); } catch {} };
+const save = () => { try { localStorage.setItem(sandboxMode ? 'onair-sandbox-bancada-v1' : benchKey(F.id), JSON.stringify({ state: S, seen, difficulty: D })); } catch {} };
 function careerBtn() {
   const lv = levelFor(C.xp).level;
   const n = cardsOf(C);
@@ -330,7 +333,7 @@ function portHtml(d, p, conn) {
   return `<div class="port ${p.dir}${conn.has(p.id) ? ' on' : ''}" tabindex="0" data-uid="${esc(d.uid)}" data-port="${p.id}" data-type="${p.type}" data-dir="${p.dir}" style="--c:${pt.color}" title="${esc(tx(pt.cable) + ': ' + tx(pt.desc))}"><i></i><span>${esc(tx(p.label))}</span></div>`;
 }
 function render() {
-  const ev = evaluate(CATALOG, S, P); lastEval = ev;
+  const ev = (sandboxMode ? evaluateSandbox(CATALOG, S) : evaluate(CATALOG, S, P)); lastEval = ev;
   board.querySelectorAll('.dev').forEach((el) => el.remove());
   const frag = document.createDocumentFragment();
   for (const d of S.devices) {
@@ -505,7 +508,7 @@ function useHelpCard() {
     : p.kind === 'budget' && P.budget != null && cost > P.budget ? t('card.overBudget', { cost: money(cost), budget: money(P.budget) })
     : engMsg(p.msg));
   const behavior = reduceMotion() ? 'auto' : 'smooth';
-  const ev = evaluate(CATALOG, S, P);
+  const ev = (sandboxMode ? evaluateSandbox(CATALOG, S) : evaluate(CATALOG, S, P));
   const reqIdx = ev.reqs.findIndex((q) => !q.ok && p.msg?.startsWith(`${q.label ?? q.id}:`));
   if (p.kind === 'inactive' || p.kind === 'signal') {
     setHint({ uid: p.uid, port: p.port, req: reqIdx >= 0 ? reqIdx : null }); applyHint();
@@ -830,7 +833,7 @@ $('bReset').onclick = () => {
 /* ---------- teste de transmissão ---------- */
 function clearTest() { if (flowing.size) { flowing = new Set(); } board.querySelectorAll('.dev.air').forEach((el) => el.classList.remove('air')); }
 $('bTest').onclick = () => {
-  const ev = evaluate(CATALOG, S, P);
+  const ev = (sandboxMode ? evaluateSandbox(CATALOG, S) : evaluate(CATALOG, S, P));
   flowing = new Set(liveCables(S, ev.air).map((c) => c.id));
   render();
   board.querySelectorAll('.dev').forEach((el) => el.classList.toggle('air', ev.air.has(el.dataset.uid)));
@@ -1042,6 +1045,19 @@ $('fasesBody').addEventListener('click', (e) => {
   loadPhase(b.dataset.play);
 });
 $('fases').addEventListener('click', (e) => { if (e.target === $('fases')) closeFases(); });
+$('bSandbox').onclick = () => openSandbox({
+  active: sandboxMode,
+  onStart: () => {
+    sandboxBackup = JSON.parse(JSON.stringify({ state: S, seen, difficulty: D }));
+    sandboxMode = true; S = freshSandboxState(CATALOG); seen = true;
+    render(); save();
+  },
+  onExit: () => {
+    sandboxMode = false;
+    if (sandboxBackup) { S = sandboxBackup.state; seen = sandboxBackup.seen; D = sandboxBackup.difficulty; applyD(); }
+    sandboxBackup = null; loadBench(); render(); save();
+  },
+});
 $('bFases').onclick = openFases;
 
 // Troca de fase: salva a bancada atual e carrega a da fase escolhida (briefing, verba, checklist, referência).
@@ -1065,7 +1081,7 @@ const REPORT_MAIL = document.querySelector('meta[name="onair-report-mail"]')?.co
 const ISSUE_URL = document.querySelector('meta[name="onair-report-issue"]')?.content.trim() || '';
 // Relatório técnico, sem nada pessoal: fase, nível, bancada, requisitos falhando, erros, idioma, navegador, tela, data.
 function reportText() {
-  const ev = evaluate(CATALOG, S, P), fails = ev.reqs.filter((r) => !r.ok).map((r) => tx(r.label ?? r.id));
+  const ev = (sandboxMode ? evaluateSandbox(CATALOG, S) : evaluate(CATALOG, S, P)), fails = ev.reqs.filter((r) => !r.ok).map((r) => tx(r.label ?? r.id));
   return [t('rep.t.what'), '', '', '', '---', t('rep.t.data'),
     t('rep.t.phase', { v: `${tx(F.title)} (${F.id})` }),
     t('rep.t.level', { v: level() }),
