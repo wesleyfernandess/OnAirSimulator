@@ -133,20 +133,21 @@
       "ref": "D01",
       "name": "Academia: exercícios de treinamento",
       "area": "Formação",
-      "status": "READY_TO_EXTRACT",
+      "status": "READY_FOR_REVIEW",
       "dependencies": "nenhuma",
       "origin": "eddy/homologacao-expansao",
       "sourceCommit": "ecf17a2 (tag cc6ffe5)",
       "base": "origin/main@8523b0b",
-      "targetBranch": null,
-      "pr": null,
+      "targetBranch": "eddy/pr-sandbox",
+      "pr": 48,
       "files": [],
       "sharedHunks": [],
       "tests": [],
       "maturity": "READY_TO_EXTRACT",
       "limitations": [],
       "recommendation": "Avaliar após auditoria detalhada",
-      "order": null
+      "order": "Rodada 4",
+      "publishedSha": "ba0e62c"
     },
     {
       "id": "U08",
@@ -774,7 +775,7 @@
       "order": "Rodada 3"
     }
   ],
-  "updatedAt": "2026-12-06T13:59:15.447Z",
+  "updatedAt": "2026-12-06T17:46:53.414Z",
   "prs": [
     39,
     40,
@@ -784,6 +785,7 @@
     44,
     45,
     46,
-    47
+    47,
+    48
   ]
 }
