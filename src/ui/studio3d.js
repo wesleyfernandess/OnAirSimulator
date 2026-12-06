@@ -477,6 +477,15 @@ function buildTableMesh(m, e) {
   box(m, 0, 0.34, -d / 2 + 0.08, w - 0.24, 0.42, 0.025, M.fabric, 'painel');
   for (const sx of [-1, 1]) cyl(m, [sx * 0.42, h, -0.12], 0.045, 0.006, 10, M.black, 'passa-cabo');
   box(m, 0, h - 0.06, -d / 2 + 0.02, w - 0.10, 0.025, 0.02, M.metal, 'calha');
+  // Fones de monitoramento de estúdio apoiados na mesa de podcast (somente mesa principal)
+  if (e.kind === 'table' && w > 1.8) {
+    for (const sx of [-0.62, 0.62]) {
+      cyl(m, [sx - 0.045, h + 0.026, 0.18], 0.042, 0.028, 12, M.black, 'fone', 'x');
+      cyl(m, [sx + 0.045, h + 0.026, 0.18], 0.042, 0.028, 12, M.black, 'fone', 'x');
+      tube(m, [sx - 0.045, h + 0.042, 0.18], [sx, h + 0.088, 0.22], 0.008, 6, M.darkMetal, 'fone');
+      tube(m, [sx, h + 0.088, 0.22], [sx + 0.045, h + 0.042, 0.18], 0.008, 6, M.darkMetal, 'fone');
+    }
+  }
   return m;
 }
 function buildChairMesh(m) {
@@ -676,6 +685,8 @@ function buildRoomMesh(layout) {
   for (const z of [a, b]) box(m, -w / 2 + 0.005, door.height / 2, z, 0.07, door.height, 0.09, M.wallTrim, 'moldura');
   box(m, -w / 2 + 0.005, door.height, door.center.z, 0.07, 0.07, door.width, M.wallTrim, 'moldura');
   for (const sz of [-1, 1]) box(m, 0, 0.08, sz * (d / 2 - 0.02), w, 0.16, 0.04, M.wallTrim, 'rodape');
+  // Tapete acústico escuro sob a área da mesa de podcast (ancoragem visual no piso)
+  box(m, 0, 0.004, -0.58, 3.15, 0.008, 2.05, M.acoustic, 'tapete');
   // Caixa luminosa "ON AIR" na parede de fundo à esquerda do difusor (emissão dirigida por graph.js via uOnAir)
   box(m, -1.95, 2.42, -d / 2 + 0.05, 0.72, 0.22, 0.07, M.black, 'onair-caixa');
   box(m, -1.95, 2.42, -d / 2 + 0.09, 0.64, 0.14, 0.015, M.ledRed, 'onair-placa');
@@ -694,11 +705,16 @@ function buildZoneMesh(zone) {
  */
 export function cableCurve(a, b, segments = 14) {
   const span = Math.hypot(a.x - b.x, a.z - b.z);
-  const sag = Math.min(0.55, 0.06 + span * 0.07);
-  const low = (y) => Math.max(0.012, y - sag * 1.6);
-  const c1 = [a.x + (b.x - a.x) * 0.22, low(a.y), a.z + (b.z - a.z) * 0.22];
-  const c2 = [a.x + (b.x - a.x) * 0.78, low(b.y), a.z + (b.z - a.z) * 0.78];
   const p0 = [a.x, a.y, a.z], p3 = [b.x, b.y, b.z];
+  // Cabos longos (cruzando o estúdio) descem até o piso/canaleta em vez de atravessar no ar.
+  const floorRun = span > 1.35 && Math.max(a.y, b.y) > 0.45;
+  const sag = Math.min(0.55, 0.06 + span * 0.07);
+  const c1 = floorRun
+    ? [a.x + (b.x - a.x) * 0.14, 0.022, a.z + (b.z - a.z) * 0.14]
+    : [a.x + (b.x - a.x) * 0.22, Math.max(0.012, a.y - sag * 1.6), a.z + (b.z - a.z) * 0.22];
+  const c2 = floorRun
+    ? [a.x + (b.x - a.x) * 0.86, 0.022, a.z + (b.z - a.z) * 0.86]
+    : [a.x + (b.x - a.x) * 0.78, Math.max(0.012, b.y - sag * 1.6), a.z + (b.z - a.z) * 0.78];
   const pts = [];
   for (let i = 0; i <= segments; i++) {
     const t = i / segments, u = 1 - t;
@@ -1246,7 +1262,7 @@ export function mountStudio3d({ doc, win, host, state, catalog = CATALOG, layout
     const started = performanceNow();
     const w = Math.max(1, root.querySelector('.s3d-stage').clientWidth);
     const h = Math.max(1, root.querySelector('.s3d-stage').clientHeight);
-    const dpr = Math.min(2, W.devicePixelRatio || 1);
+    const dpr = w <= 720 ? Math.min(1.25, W.devicePixelRatio || 1) : Math.min(2, W.devicePixelRatio || 1);
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
       canvas.style.width = w + 'px'; canvas.style.height = h + 'px';

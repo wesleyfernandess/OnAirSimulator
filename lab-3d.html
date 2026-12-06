@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <title>OnAirSimulator · Laboratório 3D Experimental</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="src/ui/studio3d.css">
+  <link rel="stylesheet" href="src/ui/stadium3d.css">
+  <link rel="stylesheet" href="src/ui/lab3d-portal.css">
+</head>
+<body>
+  <header class="lab-header">
+    <div class="lab-brand">
+      <strong>ONAIRSIMULATOR</strong>
+      <span class="lab-badge">LABORATÓRIO 3D · EXPERIMENTAL</span>
+    </div>
+    <nav class="lab-tabs" role="tablist" aria-label="Ambientes do Laboratório 3D">
+      <button type="button" role="tab" aria-selected="true" data-lab-tab="studio" class="active">Estúdio de Podcast 3D</button>
+      <button type="button" role="tab" aria-selected="false" data-lab-tab="stadium">Estádio 3D · Sports Engine</button>
+      <button type="button" role="tab" aria-selected="false" data-lab-tab="kit">Kit &amp; Manifesto</button>
+    </nav>
+  </header>
+
+  <main class="lab-main">
+    <section id="panel-studio" class="lab-panel active" role="tabpanel" aria-label="Estúdio de Podcast 3D">
+      <div class="lab-quickbar" aria-label="Ações rápidas de sincronização 2D/3D">
+        <span class="lab-qtitle">SINCRONIA 2D↔3D:</span>
+        <button type="button" data-lab-action="pgm-cam1" class="active">PGM: CAM 1</button>
+        <button type="button" data-lab-action="pgm-cam2">PGM: CAM 2</button>
+        <button type="button" data-lab-action="toggle-strip2">Cortar/Religar Régua B</button>
+        <button type="button" data-lab-action="toggle-switcher">Cortar/Religar Switcher</button>
+        <span class="lab-qstats" data-lab-stats>Carregando estado canônico...</span>
+      </div>
+      <div id="studio-host" class="lab-host-studio"></div>
+    </section>
+
+    <section id="panel-stadium" class="lab-panel" role="tabpanel" aria-label="Estádio 3D" hidden>
+      <div id="stadium-host" class="lab-host-stadium"></div>
+    </section>
+
+    <section id="panel-kit" class="lab-panel" role="tabpanel" aria-label="Kit de Ambientes e Manifesto" hidden>
+      <div id="kit-host" class="lab-kit"></div>
+    </section>
+  </main>
+
+  <script type="module" src="src/ui/lab3d-portal.js"></script>
+</body>
+</html>
