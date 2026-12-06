@@ -56,6 +56,12 @@ export const STRINGS = {
   'cat.expand': { pt: 'Abrir tudo', en: 'Expand all', es: 'Abrir todo' },
 
   /* ---------- bancada ---------- */
+  'bench.selectAll': { pt: 'Selecionar todos', en: 'Select all', es: 'Seleccionar todo' },
+  'bench.alignLeft': { pt: 'Alinhar à esquerda', en: 'Align left', es: 'Alinear a la izquierda' },
+  'bench.alignCenter': { pt: 'Centralizar seleção', en: 'Center selection', es: 'Centrar selección' },
+  'bench.alignRight': { pt: 'Alinhar à direita', en: 'Align right', es: 'Alinear a la derecha' },
+  'bench.distribute': { pt: 'Distribuir horizontamente', en: 'Distribute horizontally', es: 'Distribuir horizontalmente' },
+  'bench.selectionToolbar': { pt: 'Ferramentas de seleção', en: 'Selection tools', es: 'Herramientas de selección' },
   'bench.aria': { pt: 'Bancada de montagem', en: 'Setup bench', es: 'Mesa de trabajo' },
   'bench.added': { pt: '{name} na bancada.', en: '{name} is on the bench.', es: '{name} en la mesa de trabajo.' },
   'bench.removed': { pt: '{name} removido.', en: '{name} removed.', es: '{name} retirado.' },
