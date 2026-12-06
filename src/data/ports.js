@@ -160,7 +160,11 @@ for (const p of Object.values(PORTS)) { ptText(p.label); ptText(p.cable); ptText
 export const UTILITY = new Set(['ac', 'pilha', 'lente']);
 // Controle/comunicação/sincronismo: não são programa, mesmo sendo cabo de sinal.
 export const CONTROL = new Set(['dmx', 'tally', 'intercom', 'genlock', 'timecode']);
-export const carriesProgram = (type) => !UTILITY.has(type) && !CONTROL.has(type);
+// Alimentação não é programa: PoE e phantom habilitam o equipamento,
+// mas não transportam imagem/som. carriesSignal mantém a regra explícita.
+export const POWER = new Set(['poe', 'phantom']);
+export const carriesProgram = (type) => !UTILITY.has(type) && !CONTROL.has(type) && !POWER.has(type);
+export const carriesSignal = (type) => carriesProgram(type);
 // Tipos que viram item na lista de cabos para levar.
 // NDI e Dante não são cabos: são sinais que passam pelo cabo de rede (rj45). Ver docs/contratos/rede-ndi-dante.md.
 export const PHYSICAL_CABLES = ['sdi', 'hdmi', 'xlr', 'usb', 'rj45', 'ac', 'fone', 'p10', 'speakon', 'fiber', 'poe', 'dmx', 'tally', 'intercom', 'genlock', 'timecode', 'thunderbolt', 'usbc'];
