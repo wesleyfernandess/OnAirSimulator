@@ -176,8 +176,12 @@ with sync_playwright() as p:
     }""")
     check('04 · cena realmente desenhada (muitas cores)', painted > 40, f'{painted} cores amostradas')
     metrics = snap(page)['metrics']
-    check('05 · malha e draw calls mensuráveis', metrics['triangles'] > 6000 and metrics['drawCalls'] > 100,
-          f"{metrics['triangles']} tri / {metrics['drawCalls']} draw calls")
+    # WebGL2 agrupa a geometria em lotes (poucas draw calls reais); o caminho
+    # Canvas2D pinta triângulo a triângulo (centenas de "draw calls").
+    gl_ok = metrics.get('renderer') == 'webgl2' and 1 <= metrics['drawCalls'] <= 16
+    sw_ok = metrics.get('renderer') != 'webgl2' and metrics['drawCalls'] > 100
+    check('05 · malha e draw calls mensuráveis', metrics['triangles'] > 6000 and (gl_ok or sw_ok),
+          f"{metrics.get('renderer')}: {metrics['triangles']} tri / {metrics['drawCalls']} draw calls")
     check('06 · scene-state por nome quando disponível', snap(page)['sceneState']['available'] == HAS_SCENE_STATE,
           f"arquivo presente={HAS_SCENE_STATE}")
 
