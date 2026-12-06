@@ -28,9 +28,11 @@ Cena: campo completo com faixas, meia-lua, bandeirinhas, arquibancadas com cober
 
 | Cenário | Viewport | Renderizador | FPS real (wall) | Render médio (10 telas) | Render p95 | Carga total | Heap JS |
 |---|---|---|---:|---:|---:|---:|---:|
-| Desktop WebGL (10 telas) | 1440×900 | `webgl` | **27,8 FPS** (31 FPS no laço contínuo) | 32,93 ms | 36,20 ms | 191,4 ms | 73,05 MB |
-| Mobile WebGL (10 telas) | 390×844 | `webgl` | **37,0 FPS** | 24,86 ms | 27,90 ms | 116,6 ms | 40,15 MB |
-| Desktop Fallback 2D | 1440×900 | `2d` (`cameraFrame`) | **36,1 FPS** | 4,12 ms | 6,30 ms | 76,3 ms | 9,54 MB |
+| Desktop WebGL (10 telas) | 1440×900 | `webgl` | **30,8 FPS** (**42–43 FPS** no laço ao vivo) | 29,38 ms | 33,10 ms | 171,5 ms | **28,04 MB** |
+| Mobile WebGL (10 telas) | 390×844 | `webgl` | **46,0 FPS** | 19,79 ms | 22,40 ms | 115,7 ms | 48,07 MB |
+| Desktop Fallback 2D | 1440×900 | `2d` (`cameraFrame`) | **36,0 FPS** | 4,43 ms | 6,50 ms | 73,0 ms | 9,54 MB |
+
+> **Ganho medido após otimização de buffer reutilizável + upload único em modo live + escalonamento de tiles no laço ao vivo:** Heap JS em desktop caiu de **73,05 MB para 28,04 MB (-61,6%)**, FPS em laço ao vivo subiu de **31 para 42–43 FPS** (+39%) e mobile 390 px subiu de **37,0 para 46,0 FPS** (+24%).
 
 ## 4. Acessibilidade, segurança e arquitetura reutilizável
 
@@ -59,7 +61,7 @@ Cena: campo completo com faixas, meia-lua, bandeirinhas, arquibancadas com cober
 - Fallback 2D (`cameraFrame` original): [stadium3d-fallback-2d.png](evidencias/stadium3d-fallback-2d.png)
 
 ### Vídeo demonstrativo real (Chromium headless)
-- Fluxo completo (Estúdio: seleção → vista → corte de energia/falha → recuperação; Estádio: 8 câmeras → corte → replay 0,5x → troca de ângulo → retorno ao vivo): [lab3d-demo-fluxo.webm](evidencias/lab3d-demo-fluxo.webm) (~2,71 MiB)
+- Fluxo completo (Estúdio: piso madeira/luzes/ON AIR → seleção → perspectiva → corte de energia/falha → recuperação; Estádio: 8 câmeras corrigidas → scorebug → corte → replay 0,5x → troca de ângulo → retorno ao vivo): [lab3d-demo-fluxo.webm](evidencias/lab3d-demo-fluxo.webm) (~3,14 MiB)
 
 ## 6. Limitações honestas (rótulo experimental mantido)
 
