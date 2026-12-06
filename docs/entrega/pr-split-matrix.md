@@ -1,0 +1,74 @@
+# Matriz de desmembramento do PR #30
+
+Base: `main@8523b0b`. Laboratório preservado: `eddy/lab-3d-v2` / tag `preservacao-laboratorio-3d-cc6ffe5`. Nenhum merge, deploy ou push na main.
+
+## Auditorias consolidadas
+
+- `pr-split-audit.md` — Git, PRs, issues, 144 commits, grafo de dependências, 8 arquivos que o head do #30 apagaria da main.
+- `pr-split-content.md` — 253 itens novos, 44 fases novas, 43/44 compatíveis com a main; C31 depende de portas novas.
+- `pr-split-ui.md` — 14 candidatos UI/formação, 42 chaves `home.*` pt/en/es, imports 3D a limpar.
+- `pr-split-operation.md` — PR #33 como unidade coerente; ponte `/2` elegível; 12 candidatos 2D.
+- `pr-split-security.md` — CSP e saves como PRs normais; Supabase indivisível em Draft; licenças de assets exigem decisão.
+- `assets-visual.md` — 420 itens com arte, 68 grupos de reutilização; 61 capas 1280×720.
+
+## PRs já publicados
+
+| PR | Branch base | SHA publicado | Árvore testada | Escopo | Testes | Dependências |
+|---|---|---|---|---|---|---|
+| #39 | `main@8523b0b` | `a5516f1` | `463524a` | Zoom/pan da bancada, fit e atalhos | 162/162 Node; 15/15 QA | nenhuma |
+| #40 | `main@8523b0b` | `ce8db3a` | `68c895e` | Migração de saves v1→v3 no bootstrap | 165/165 Node | nenhuma |
+| #41 | `main@8523b0b` | `51454f9` | `a69cb0a` | PoE/phantom fora de sinal de programa | 163/163 Node | nenhuma |
+| #42 | `main@8523b0b` | `29981e7` | `b79b3f5` | Foco em modais, Escape, alvos 44px | 162/162 Node; 6/6 QA | nenhuma |
+| #43 | `main@8523b0b` | `b36c992` | `1fc9aa3` | Inspector técnico 2D com traduções oficiais | 162/162 Node; 5/5 QA | nenhuma |
+| #44 | `main@8523b0b` | `35f1eeb` | `da95aab` | Cronômetro e recorde local por fase | 162/162 Node; 4/4 QA | nenhuma |
+| #45 | `main@8523b0b` | `42f755f` | `15d9154` | Seleção múltipla, alinhamento e snap | 162/162 Node; 5/5 QA | nenhuma |
+| #46 | `main@8523b0b` | `673c2a6` | `2387403` | Dobras, chicote e etiquetas visuais de cabos | 162/162 Node; 6/6 QA | nenhuma |
+| #47 | `main@8523b0b` | `c074c6c` | `8f56ebd` | Rastreador de sinal até a internet | 162/162 Node; 5/5 QA | nenhuma |
+
+Todos os SHAs publicados foram testados materializando a árvore exata do commit em diretório temporário, sem worktree adicional e sem alterar o laboratório 3D. Nenhum diff contém arquivo 3D, `homologacao/`, `tools/autonomy/`, ZIP ou evidência interna.
+
+## Unidades elegíveis ainda não publicadas
+
+| ID | Unidade | Estado | Dependência / observação |
+|---|---|---|---|
+| U03b | Seleção múltipla, alinhar, distribuir, snap | READY_TO_EXTRACT | shared `app.js`, `route.js`; portar em camadas |
+| U03c | Chicote, dobras, organizar, filtro de cabos | READY_TO_EXTRACT | conflito real com `route.js` da main |
+| U04 | Inspector técnico 2D | READY_TO_EXTRACT | precisa de ponto de acesso contextual |
+| U05 | Enciclopédia 2D | READY_TO_EXTRACT | precisa de ponto de acesso contextual |
+| U06 | Cronômetro e recordes | READY_TO_EXTRACT | depende de saves (#40) |
+| U07 | Academia | READY_TO_EXTRACT | hunks profundos em `app.js` |
+| U08 | SOS | READY_TO_EXTRACT | idem |
+| U09 | Sandbox | READY_TO_EXTRACT | idem |
+| U10–U11 | Validação de importação/XSS | DRAFT | depende de editor/organizações ausentes na main |
+| U12–U17 | Catálogo e fases | NEEDS_FIX | 253 itens/44 fases; só C31 depende de portas novas |
+| U18–U20 | Tutorial, slides, quizzes, carreira | READY/DRAFT | carreira depende de avaliações |
+| U21–U24 | Motor avançado | DRAFT | crosspoint, redundância, distância, perfis |
+| U25–U28 | Planta 2D, visita, presets, comparador, ciclo | READY/DRAFT | ciclo depende de produção |
+| U29 | Produtora | DRAFT | agrupar mínimo necessário |
+| U30–U33 | Operação e produção jogável | DRAFT | production-session exige bridge injetável |
+| U34 | Integrações externas | DRAFT | mocks/gateway contratual |
+| U35 | Supabase/online | DRAFT | **bloqueio técnico**: view da `0002` sem `mode/difficulty/version` quebra PK da `0006` |
+
+## Exclusões
+
+- **3D**: `scene3d.js`, `studio3d.*`, `stadium3d.*`, `scene-state.js`, `studio-layout.js`, `sports-3d-adapter.js`, QAs/testes/docs correspondentes, botões e mapas `ambiente3d`/`estudio3d`.
+- **Internos**: `tools/autonomy/`, `homologacao/`, `RELATORIO-FINAL.md`, checkpoints, backlogs, evidências, ZIPs, logs, `.env`.
+- **Já na main**: PRs #31/#34/#35/#36/#37/#38; não reenviar. `esc()`/XSS básico já existe.
+
+## Atenção especial
+
+1. **PR #30 é índice, não pacote**: base obsoleta `a0fd8cf`, `CONFLICTING/DIRTY`; o head apagaria 8 arquivos oficiais. Não recomendar merge integral.
+2. **PR #33**: 284 arquivos, +8.905/−46.399 contra sua base; não é aditivo. Preservar como unidade; não duplicar. Não replicar `supabase/functions/_shared`.
+3. **Licenças**: vozes ElevenLabs e 4 categorias de ícones são de plano gratuito com uso não comercial. Requer decisão do Wesley antes de portar `assets/**`.
+4. **CSP da homologação** bloqueia o `import()` dinâmico do SDK Supabase via CDN; se CSP for portada sozinha, ajustar `src/services/client.js` ou manter carregamento local.
+5. **i18n**: usar somente `src/i18n/i18n.js`/`strings.js` da main; aliases internos são aceitáveis, segundo sistema concorrente não.
+
+## Ordem recomendada de revisão
+
+1. #39, #40, #41, #42 (independentes, já publicados).
+2. Seleção/alinhamento/snap; depois chicote/dobras; inspector; enciclopédia; cronômetro.
+3. Academia, SOS, Sandbox, tutorial/slides/quizzes.
+4. Fases e catálogo compatíveis com o motor oficial.
+5. Motor avançado e planejamento (com dependências explícitas).
+6. Operação, Sports Engine/replay e produção integrada (Draft quando depender do #33).
+7. Online/Supabase (Draft único, após corrigir a view da `0002`).
