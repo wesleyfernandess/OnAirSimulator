@@ -2,6 +2,7 @@
 Uso: python tests/e2e/qa_sos.py (lê homologacao/server.port) ou QA_PORT=<porta>."""
 import os, sys
 from playwright.sync_api import sync_playwright
+from _nav import open_nav
 from _seed import seed_intro
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -44,6 +45,7 @@ with sync_playwright() as p:
     enter_bench(page)
     career_before = page.evaluate("localStorage.getItem('onair-carreira-v1')")
 
+    open_nav(page)
     check('botão SOS visível', page.is_visible('#bSos'))
     page.evaluate("document.getElementById('bSos').click()")
     page.wait_for_selector('#sos.show')

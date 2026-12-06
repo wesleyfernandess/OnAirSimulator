@@ -3,6 +3,7 @@ Uso: python tests/e2e/qa_academy.py (lê homologacao/server.port) ou QA_PORT=<po
 Screenshots em homologacao/evidencias/."""
 import os, sys
 from playwright.sync_api import sync_playwright
+from _nav import open_nav
 from _seed import seed_intro
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -44,6 +45,7 @@ with sync_playwright() as p:
     page.goto(f'{BASE}/index.html')
     enter_bench(page)
 
+    open_nav(page)
     check('botão Academia visível', page.is_visible('#bAcademy'))
     page.evaluate("document.getElementById('bAcademy').click()")
     page.wait_for_selector('#academy.show')

@@ -292,6 +292,7 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
         <button type="button" data-cable-filter="rede" aria-pressed="false" aria-label="Mostrar somente cabos de rede">Rede</button>
         <button type="button" data-cable-filter="energia" aria-pressed="false" aria-label="Mostrar somente cabos de energia">Energia</button>
       </div>
+      <button class="btool" id="bFerramentas" type="button" aria-haspopup="dialog" aria-controls="onair-nav-drawer" aria-expanded="false" aria-label="Abrir navegação e ferramentas">Ferramentas</button>
       <span class="finish" id="finishBadge" aria-label="Acabamento informativo da bancada">Acabamento: —</span>
     </div>
     <div id="board"><div id="zones" aria-hidden="true"><div class="zone"><span>Palco</span></div><div class="zone"><span>House mix</span></div><div class="zone"><span>Saída</span></div></div><svg id="wires"></svg><svg id="temp"></svg></div>
@@ -661,6 +662,17 @@ html.sos #bBrief,html.sos .diffsel,html.sos .hcard,html.sos .money,html.sos #mis
   <p class="cp-next" id="cpNext" hidden></p>
 </div>
 <div id="toast" role="status"><span id="tMsg"></span><button id="tAct"></button></div>
+
+<div class="onair-nav" id="onair-nav-drawer" role="dialog" aria-modal="false" aria-labelledby="onair-nav-title" hidden>
+  <div class="onair-nav__sheet">
+    <header class="onair-nav__head">
+      <h2 id="onair-nav-title">Áreas e ferramentas</h2>
+      <button type="button" id="onair-nav-close" aria-label="Fechar navegação">×</button>
+    </header>
+    <p class="onair-nav__lead">Cinco áreas principais. Ferramentas aparecem no contexto da atividade.</p>
+    <nav id="onair-nav-list" aria-label="Navegação principal"></nav>
+  </div>
+</div>
 
 <script src="supabase-config.js"></script>
 <script type="module" src="src/ui/app.js"></script>

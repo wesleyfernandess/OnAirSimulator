@@ -19,6 +19,9 @@ import { renderReplayHost } from './replay-host.js';
 import { mountIntegratedProduction } from './production-flow.js';
 import { mountProductionPlay } from './production-play.js';
 import { mountHome } from './home.js';
+import { mountContextTools } from './context-tools.js';
+import { mountScene3d } from './scene3d.js';
+import { createSceneState, syncFrom2D } from '../data/scene-state.js';
 import { mountSportsDemo } from './sports-demo.js';
 
 function phaseId() {
@@ -37,6 +40,10 @@ function currentBench() {
 
 function currentPhase() {
   return ALL_PHASES.find((p) => p.id === phaseId()) || ALL_PHASES[0];
+}
+
+function sportForPhase() {
+  return /futsal/i.test(phaseId()) ? 'futsal' : 'futebol';
 }
 
 // Comparador: soluções de referência só aparecem depois de concluir a fase ou em
@@ -75,31 +82,85 @@ function applyEditorScenario(payload) {
   return { ok: true, phaseId: id, noCareer: true };
 }
 
+// Navegação centralizada: o catálogo não é menu de sistema.
+const NAV_GROUP = Object.freeze({
+  bHome: 'Navegação', bFases: 'Carreira', bCompetencias: 'Carreira',
+  bAcademy: 'Academia', bSos: 'Academia', bEncy: 'Academia',
+  bEstacoes: 'Simuladores', bReplayHost: 'Simuladores', bSportsDemo: 'Simuladores', bFluxo: 'Simuladores',
+  bProducaoJogavel: 'Simuladores', bProducao: 'Produtora', bCiclo: 'Produtora',
+  bSandbox: 'Modo Livre', bEditor: 'Modo Livre', bPlanta: 'Montagem',
+  bComparador: 'Montagem', bSinal: 'Montagem', bCena3d: 'Montagem', bFontes: 'Operação', bCapa: 'Uso interno',
+});
+const NAV_ORDER = ['Navegação', 'Carreira', 'Academia', 'Simuladores', 'Produtora', 'Modo Livre', 'Montagem', 'Operação', 'Uso interno', 'Outros'];
+
+function navHost(group = 'Outros') {
+  const list = document.getElementById('onair-nav-list');
+  if (!list) return document.querySelector('.catlinks');
+  let section = list.querySelector(`[data-nav-group="${group}"]`);
+  if (!section) {
+    section = document.createElement('section');
+    section.className = 'onair-nav__group';
+    section.dataset.navGroup = group;
+    const title = document.createElement('h3');
+    title.textContent = group;
+    section.appendChild(title);
+    const holder = document.createElement('div');
+    holder.className = 'onair-nav__items';
+    section.appendChild(holder);
+    list.appendChild(section);
+    const order = NAV_ORDER.indexOf(group);
+    section.style.order = String(order < 0 ? NAV_ORDER.length : order);
+    list.style.display = 'flex';
+    list.style.flexDirection = 'column';
+  }
+  return section.querySelector('.onair-nav__items');
+}
+
+function closeNav() {
+  const drawer = document.getElementById('onair-nav-drawer');
+  if (!drawer || drawer.hidden) return;
+  drawer.hidden = true;
+  document.getElementById('bFerramentas')?.setAttribute('aria-expanded', 'false');
+}
+
+function openNav() {
+  const drawer = document.getElementById('onair-nav-drawer');
+  if (!drawer) return;
+  drawer.hidden = false;
+  document.getElementById('bFerramentas')?.setAttribute('aria-expanded', 'true');
+  drawer.querySelector('#onair-nav-close')?.focus({ preventScroll: true });
+}
+
+function relocateLegacyLinks() {
+  for (const id of ['bAcademy', 'bSandbox', 'bSos', 'bEncy']) {
+    const el = document.getElementById(id);
+    if (el && el.parentElement?.classList.contains('catlinks')) navHost(NAV_GROUP[id]).appendChild(el);
+  }
+}
+
 function addLink(id, label, title, href) {
-  const host = document.querySelector('.catlinks');
-  if (!host || document.getElementById(id)) return null;
+  if (document.getElementById(id)) return document.getElementById(id);
   const el = document.createElement('a');
-  el.className = 'catency';
+  el.className = 'onair-nav__item';
   el.id = id;
   el.href = href;
   el.title = title;
-  el.style.textDecoration = 'none';
-  el.innerHTML = `<span class="ic" aria-hidden="true">▸</span><span>${label}</span>`;
-  host.appendChild(el);
+  el.textContent = label;
+  el.addEventListener('click', closeNav);
+  navHost(NAV_GROUP[id]).appendChild(el);
   return el;
 }
 
 function addButton(id, label, title, onClick) {
-  const host = document.querySelector('.catlinks');
-  if (!host || document.getElementById(id)) return null;
+  if (document.getElementById(id)) return document.getElementById(id);
   const el = document.createElement('button');
-  el.className = 'catency';
+  el.className = 'onair-nav__item';
   el.id = id;
   el.type = 'button';
   el.title = title;
-  el.innerHTML = `<span class="ic" aria-hidden="true">▸</span><span>${label}</span>`;
-  el.onclick = onClick;
-  host.appendChild(el);
+  el.textContent = label;
+  el.onclick = (event) => { closeNav(); return onClick(event); };
+  navHost(NAV_GROUP[id]).appendChild(el);
   return el;
 }
 
@@ -158,8 +219,20 @@ function closeExtraModule() {
 
 function routeHomeAction(id) {
   const targets = {
+    // IDs canônicos da nova home.
+    'area:carreira': 'bFases',
+    'area:academia': 'bAcademy',
+    'area:simuladores': 'bEstacoes',
+    'area:produtora': 'bProducao',
+    'area:livre': 'bSandbox',
+    'secondary:perfil': 'bCareer',
+    'secondary:config': 'bOnline',
+    'secondary:idioma': 'bLang',
+    'secondary:ranking': 'bOnline',
+    'secondary:ajuda': 'bReport',
     'career-continue': 'bFases',
     'career-new': 'bFases',
+    // aliases legados usados pelo roteador nomeado da home.
     free: 'bSandbox',
     academy: 'bAcademy',
     operation: 'bEstacoes',
@@ -168,11 +241,67 @@ function routeHomeAction(id) {
     encyclopedia: 'bEncy',
     profile: 'bCareer',
     settings: 'bOnline',
+    language: 'bLang',
   };
   closeExtraModule();
   const target = document.getElementById(targets[id]);
-  if (target) target.click();
-  return Boolean(target);
+  if (!target) return false;
+  if (targets[id] === 'bLang') target.focus({ preventScroll: true });
+  else target.click();
+  return true;
+}
+
+// Ponte das ferramentas contextuais com os módulos existentes.
+function contextAction(toolId, payload = {}) {
+  const open = (name, build) => openModule(name, build);
+  const click = (id) => document.getElementById(id)?.click();
+  const map = {
+    briefing: () => click('bBrief'),
+    cronometro: () => document.getElementById('assemblyTimer')?.focus?.(),
+    planta: () => open('planta', (host) => mountPlan({ host, phase: payload.phaseId, getBench: currentBench })),
+    comparador: () => open('comparador', (host) => mountComparator({ host, getBench: currentBench, getSolutions: comparableSolutions, briefing: currentPhase() })),
+    ambiente3d: () => openScene3d(),
+    presets: () => open('planta', (host) => mountPlan({ host, phase: payload.phaseId, getBench: currentBench })),
+    inspector: () => document.querySelector('.dev.sel .info')?.click(),
+    monitor: () => open('sinal', (host) => mountSignalMonitor({ host, catalog: CATALOG, getState: currentBench, getPhase: () => phaseId() })),
+    checklist: () => document.getElementById('sideBody')?.scrollIntoView?.({ block: 'nearest' }),
+    ensaio: () => open('ensaio', (host) => mountRehearsalPanel({ host })),
+    diagnostico: () => click('mist'),
+    estacoes: () => click('bEstacoes'),
+    replay: () => openSportsDemo(),
+    gc: () => openSportsDemo(),
+    direcao: () => click('bEstacoes'),
+    relatorio: () => click('bCareer'),
+    avaliacao: () => open('competencias', (host) => mountAssessments({ host })),
+  };
+  try { map[toolId]?.(); } catch (err) { console.warn('Ferramenta indisponível', toolId, err); }
+}
+
+function openScene3d() {
+  return openModule('cena3d', (host) => {
+    const bench = currentBench();
+    const state = syncFrom2D(createSceneState({ bench, venue: currentPhase()?.venue || null, catalog: CATALOG }), bench);
+    return mountScene3d({ host, state, profile: 'equilibrado' });
+  });
+}
+
+function openProductionFlow() {
+  return openModule('fluxo-producao', (host) => {
+    const tools = mountContextTools({ host, stepId: 'briefing', phaseId: phaseId(), onAction: contextAction });
+    const panel = document.createElement('div');
+    host.appendChild(panel);
+    const play = mountProductionPlay({ host: panel, sport: sportForPhase(), seed: 1, getBench: currentBench, storage: localStorage });
+    // Cada etapa concluída na produção atualiza as ferramentas contextuais.
+    const timer = setInterval(() => {
+      const step = play.session()?.steps?.find((s) => s.status === 'ready');
+      if (step) tools.setStep(step.id);
+    }, 400);
+    return {
+      setStep: (id) => tools.setStep(id),
+      root: tools.root,
+      destroy: () => { clearInterval(timer); tools.destroy(); play.destroy?.(); },
+    };
+  });
 }
 
 function openSportsDemo() {
@@ -190,6 +319,14 @@ function openHome() {
 }
 
 function boot() {
+  relocateLegacyLinks();
+  document.getElementById('bFerramentas')?.addEventListener('click', () => {
+    const drawer = document.getElementById('onair-nav-drawer');
+    if (!drawer) return;
+    if (drawer.hidden) openNav(); else closeNav();
+  });
+  document.getElementById('onair-nav-close')?.addEventListener('click', closeNav);
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeNav(); });
   mountDay();
   try { mountShop(); } catch (err) { console.warn('Loja indisponível', err); }
   try { productionApi?.destroy?.(); productionApi = mountProduction(); } catch (err) { console.warn('Produtora indisponível', err); }
@@ -199,6 +336,8 @@ function boot() {
   try {
     addButton('bHome', 'Início', 'Tela inicial do OnAirSimulator', openHome);
     addButton('bSportsDemo', 'Demo esportiva', 'Partida local do Sports Engine com câmeras e replay', openSportsDemo);
+    addButton('bFluxo', 'Fluxo de produção', 'Produção com ferramentas contextuais por etapa', openProductionFlow);
+    addButton('bCena3d', 'Ambiente 3D', 'Visualização espacial da mesma montagem 2D', openScene3d);
     addButton('bPlanta', 'Planta', 'Planta 2D, visita técnica, documentação e presets', () => openModule('planta', (host) => mountPlan({ host, phase: phaseId(), getBench: currentBench })));
     addButton('bComparador', 'Comparar', 'Comparar duas soluções de montagem', () => openModule('comparador', (host) => mountComparator({ host, getBench: currentBench, getSolutions: comparableSolutions, briefing: currentPhase() })));
     addButton('bEditor', 'Editor', 'Editor declarativo de cenários e treinamento', () => openModule('editor', (host) => mountEditor({ host, onTest: applyEditorScenario })));

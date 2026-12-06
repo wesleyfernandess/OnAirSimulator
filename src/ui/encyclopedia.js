@@ -244,7 +244,11 @@ export function closeEncyclopedia() {
   const modal = document.getElementById('encyclopedia');
   if (!modal || !modal.classList.contains('show')) return;
   modal.classList.remove('show');
-  document.getElementById('bEncy')?.focus();
+  // Origem agora vive no drawer; se ele fechou, devolve o foco para o botão
+  // Ferramentas, que é o caminho visível de volta àquela funcionalidade.
+  const origin = document.getElementById('bEncy');
+  if (origin && origin.getClientRects().length) origin.focus({ preventScroll: true });
+  else document.getElementById('bFerramentas')?.focus({ preventScroll: true });
 }
 
 export const encyclopediaOpen = () => !!document.getElementById('encyclopedia')?.classList.contains('show');

@@ -5,6 +5,7 @@ SAMPLE = subprocess.check_output(
      "import {sampleScenario} from './src/data/scenario-schema.js'; process.stdout.write(JSON.stringify(sampleScenario()))"],
     cwd=os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')), encoding='utf-8').strip()
 from playwright.sync_api import sync_playwright
+from _nav import open_nav
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 PORT = os.environ.get('QA_PORT') or open(os.path.join(ROOT, 'homologacao', 'server.port'), encoding='utf-8').read().strip()
@@ -38,6 +39,7 @@ with sync_playwright() as p:
         page.evaluate("document.querySelector('#bStart')?.click()")
     page.wait_for_timeout(150)
 
+    open_nav(page)
     page.click('#bComparador')
     page.wait_for_selector('#onair-comparator')
     options = page.locator('#onair-comparator select option').count()
@@ -50,6 +52,7 @@ with sync_playwright() as p:
     check('comparação mostra requisitos da fase', 'Requisitos' in page.inner_text('#onair-comparator [data-role="out"]'))
 
     page.locator('#onair-extra-module > button').first.click()
+    open_nav(page)
     page.click('#bEditor')
     page.wait_for_selector('#ed-test')
     page.fill('#ed-io', SAMPLE)
@@ -64,6 +67,7 @@ with sync_playwright() as p:
     check('editor mostra ação de recarregar', 'Recarregar para jogar' in page.inner_text('body'))
 
     page.locator('#onair-extra-module > button').first.click()
+    open_nav(page)
     page.click('#bCiclo')
     page.wait_for_selector('#eventCycle')
     page.fill('#eventCycle [data-ec-evidence="briefing"]', 'briefing lido')

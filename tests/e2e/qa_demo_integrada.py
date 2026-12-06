@@ -1,6 +1,7 @@
 """QA da integração local da demonstração esportiva no app."""
 import os, sys
 from playwright.sync_api import sync_playwright
+from _nav import open_nav
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 PORT = os.environ.get('QA_PORT') or open(os.path.join(ROOT, 'homologacao', 'server.port'), encoding='utf-8').read().strip()
@@ -23,6 +24,7 @@ with sync_playwright() as p:
         page.wait_for_timeout(500)
         if label == 'button':
             page.evaluate("document.querySelectorAll('.modal.show').forEach(el => el.classList.remove('show'))")
+            open_nav(page)
             page.click('#bSportsDemo')
             page.wait_for_timeout(400)
         check(f'{label}: demo esportiva aparece', page.locator('#onair-extra-module').count() == 1)

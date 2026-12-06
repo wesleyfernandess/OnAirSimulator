@@ -6,6 +6,7 @@ As capturas usadas como evidência são gravadas em homologacao/evidencias/.
 """
 import os, json, tempfile
 from playwright.sync_api import sync_playwright
+from _nav import open_nav
 from _seed import seed_intro
 
 PORT = os.environ.get('QA_PORT', '8791')
@@ -52,7 +53,8 @@ with sync_playwright() as p:
     page.goto(BASE)
     enter_bench(page)
 
-    check('botão Enciclopédia visível na lateral do catálogo', page.is_visible('#bEncy'))
+    open_nav(page)
+    check('botão Enciclopédia no painel de navegação', page.is_visible('#bEncy'))
     open_encyclopedia(page)
     check('modal da enciclopédia abre', page.locator('#encyclopedia.show').count() == 1)
 
@@ -108,7 +110,9 @@ with sync_playwright() as p:
     page.wait_for_timeout(150)
     check('Escape fecha a enciclopédia', page.locator('#encyclopedia.show').count() == 0)
     focused = page.evaluate("document.activeElement && document.activeElement.id")
-    check('foco volta ao botão que abriu', focused == 'bEncy', str(focused))
+    # O botão de origem agora vive no drawer; se o drawer fechou, o foco
+    # acessível é o botão Ferramentas que o reabre.
+    check('foco volta à navegação de origem', focused in ('bEncy', 'bFerramentas'), str(focused))
 
     open_encyclopedia(page)
     page.screenshot(path=os.path.join(EVID, 'encyclopedia-desktop.png'))

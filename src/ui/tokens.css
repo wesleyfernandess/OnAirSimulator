@@ -49,6 +49,19 @@
 /* Estado não cromático (C05/C10): símbolo e texto acompanham a cor. */
 .reqs li.ok .s::after { content: "✓"; color: var(--success); font-weight: 700; }
 .reqs li:not(.ok) .s::after { content: "○"; color: var(--text-contrast); }
+/* Navegação centralizada: o catálogo volta a conter só equipamentos. */
+.catlinks { display: none; }
+.onair-nav[hidden] { display: none; }
+.onair-nav { position: fixed; inset: 60px 0 0 auto; width: min(360px, 100vw); z-index: 90; background: #0d0f12f2; border-left: 1px solid var(--border); overflow: auto; }
+.onair-nav__sheet { padding: 14px; }
+.onair-nav__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.onair-nav__head h2 { margin: 0; font: 700 20px var(--font-cond); color: var(--accent); }
+.onair-nav__head button { min-width: 44px; min-height: 44px; border-radius: var(--radius-md); border: 1px solid var(--border-strong); background: var(--card); color: var(--text); }
+.onair-nav__lead { margin: 6px 0 12px; font-size: 13px; color: var(--text-muted); }
+.onair-nav__group { margin: 0 0 16px; }
+.onair-nav__group h3 { margin: 0 0 6px; font: 700 13px var(--font-cond); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.onair-nav__item { display: block; width: 100%; min-height: 44px; margin: 3px 0; padding: 0 12px; text-align: left; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--card); color: var(--text); font: 600 14px var(--font-ui); }
+.onair-nav__item:hover, .onair-nav__item:focus-visible { border-color: var(--accent); }
 #cat .item[aria-disabled="true"] { opacity: .48; filter: saturate(.55); }
 #cat .item[aria-disabled="true"]:hover { opacity: .72; }
 .fin-total.ok b::before { content: "+ "; }
