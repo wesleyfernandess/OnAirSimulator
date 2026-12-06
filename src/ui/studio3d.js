@@ -27,6 +27,7 @@ import {
   STUDIO_DOORS, STUDIO_CABLE_ZONES, STUDIO_LIGHTS, findEquipment, portsOf,
   portLocal, portWorld, cableLength, studioTo2D, studioBenchState
 } from '../data/studio-layout.js';
+import { createBatch, createStudioGl, cameraBasis } from './studio3d-gl.js';
 
 export const STUDIO3D_CONTRACT = 'onair.studio3d/1';
 export const STUDIO3D_STORAGE_KEY = 'onair-studio3d-v1';
@@ -290,9 +291,13 @@ export function buildStudioViewModel({ state, catalog = CATALOG, layout = STUDIO
   selected = null, pendingPort = null, inspection = null } = {}) {
   const ad = adapter || createSceneStateAdapter(state);
   const bench = asBench(state);
-  const activeEngine = safeCompute(() => computeActive(catalog, bench), new Map());
-  const air = safeCompute(() => onAir(catalog, bench, activeEngine), new Set());
-  const liveIds = new Set(safeCompute(() => liveCables(bench, air).map((c) => c.id), []));
+  const effectiveBench = {
+    ...bench,
+    cables: bench.cables.filter((c) => ad.isPowered(c?.from?.uid) && ad.isPowered(c?.to?.uid))
+  };
+  const activeEngine = safeCompute(() => computeActive(catalog, effectiveBench), new Map());
+  const air = safeCompute(() => onAir(catalog, effectiveBench, activeEngine), new Set());
+  const liveIds = new Set(safeCompute(() => liveCables(effectiveBench, air).map((c) => c.id), []));
   const cables = ad.getCables().map((c) => {
     const powered = ad.isPowered(c?.from?.uid) && ad.isPowered(c?.to?.uid);
     const signal = carriesSignal(c?.type);
@@ -321,7 +326,7 @@ export function buildStudioViewModel({ state, catalog = CATALOG, layout = STUDIO
     };
   });
   const byUid = new Map(devices.map((d) => [d.uid, d]));
-  const monitorSource = deriveMonitorSource(catalog, bench, activeEngine, air, ad, layout);
+  const monitorSource = deriveMonitorSource(catalog, effectiveBench, activeEngine, air, ad, layout);
   const power = {
     on: devices.filter((d) => d.powered && d.ports.some((p) => p.type === 'ac')).length,
     off: devices.filter((d) => !d.powered && d.ports.some((p) => p.type === 'ac')).length,
@@ -680,6 +685,26 @@ function buildZoneMesh(zone) {
     [zone.points[i].x, zone.points[i].y, zone.points[i].z], 0.006, 6, mat, 'zona');
   return m;
 }
+/**
+ * Curva de cabo: Bézier cúbica com catenária aproximada (flecha cresce com o
+ * vão e nunca atravessa o piso). Usada pela malha e pelos pulsos de sinal.
+ */
+export function cableCurve(a, b, segments = 14) {
+  const span = Math.hypot(a.x - b.x, a.z - b.z);
+  const sag = Math.min(0.55, 0.06 + span * 0.07);
+  const low = (y) => Math.max(0.012, y - sag * 1.6);
+  const c1 = [a.x + (b.x - a.x) * 0.22, low(a.y), a.z + (b.z - a.z) * 0.22];
+  const c2 = [a.x + (b.x - a.x) * 0.78, low(b.y), a.z + (b.z - a.z) * 0.78];
+  const p0 = [a.x, a.y, a.z], p3 = [b.x, b.y, b.z];
+  const pts = [];
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments, u = 1 - t;
+    const k0 = u * u * u, k1 = 3 * u * u * t, k2 = 3 * u * t * t, k3 = t * t * t;
+    pts.push([0, 1, 2].map((j) => k0 * p0[j] + k1 * c1[j] + k2 * c2[j] + k3 * p3[j]));
+  }
+  for (const p of pts) p[1] = Math.max(0.008, p[1]);
+  return pts;
+}
 function buildCableMesh(viewModel, state, layout) {
   const m = newMesh('cabos');
   for (const c of viewModel.cables) {
@@ -688,33 +713,90 @@ function buildCableMesh(viewModel, state, layout) {
     if (!a || !b) continue;
     const color = PORTS[c.type]?.color || '#8d96a3';
     const mat = material(color, { emissive: c.live ? color : null, glow: c.live ? 0.35 : 0, roughness: 0.55 });
-    const sag = Math.min(0.45, 0.06 + Math.hypot(a.x - b.x, a.z - b.z) * 0.05);
-    const p0 = [a.x, a.y, a.z];
-    const p1 = [a.x + (b.x - a.x) * 0.3, a.y - sag, a.z + (b.z - a.z) * 0.3];
-    const p2 = [(a.x + b.x) / 2, (a.y + b.y) / 2 - sag * 1.25, (a.z + b.z) / 2];
-    const p3 = [a.x + (b.x - a.x) * 0.7, a.y - sag, a.z + (b.z - a.z) * 0.7];
-    const p4 = [b.x, b.y, b.z];
-    const pts = [p0, p1, p2, p3, p4];
+    const pts = cableCurve(a, b);
     for (let i = 1; i < pts.length; i++) tube(m, pts[i - 1], pts[i], 0.0075, 6, mat, `cabo:${c.id}`);
-    cyl(m, p0, 0.013, 0.032, 8, M.metal, `plug:${c.id}`);
-    cyl(m, p4, 0.013, 0.032, 8, M.metal, `plug:${c.id}`);
+    cyl(m, pts[0], 0.013, 0.032, 8, M.metal, `plug:${c.id}`);
+    cyl(m, pts[pts.length - 1], 0.013, 0.032, 8, M.metal, `plug:${c.id}`);
   }
   return m;
 }
 
+// Reutilização de geometria: objetos do mesmo tipo e tamanho compartilham UMA
+// malha local (cadeiras, microfones, braços, câmeras, tripés, réguas, luzes...).
+const meshKey = (e) => `${e.kind}|${e.size ? [e.size.w, e.size.h, e.size.d].join('x') : '-'}`;
 export function buildStudioScene(layout = STUDIO_LAYOUT, catalog = CATALOG) {
   const devices = new Map();
-  for (const e of layout.equipment) devices.set(e.uid, buildDeviceMesh(e, catalog));
+  const shared = new Map();
+  for (const e of layout.equipment) {
+    const key = meshKey(e);
+    if (!shared.has(key)) shared.set(key, buildDeviceMesh(e, catalog));
+    devices.set(e.uid, shared.get(key));
+  }
   const acoustic = new Map(layout.acoustic.map((p) => [p.id, buildAcousticMesh(p)]));
   const doors = new Map(layout.doors.map((d) => [d.id, buildDoorMesh(d)]));
   const zones = new Map(layout.cableZones.map((z) => [z.id, buildZoneMesh(z)]));
   const room = buildRoomMesh(layout);
   const all = [room, ...devices.values(), ...acoustic.values(), ...doors.values(), ...zones.values()];
   const triangles = all.reduce((sum, mesh) => sum + mesh.faces.length, 0);
+  const uniqueDeviceTriangles = [...shared.values()].reduce((s, mesh) => s + mesh.faces.length, 0);
   return {
     devices, acoustic, doors, zones, room, triangles,
+    reuse: { devices: devices.size, uniqueMeshes: shared.size, uniqueDeviceTriangles },
     parts: Object.fromEntries([...devices].map(([uid, m]) => [uid, [...m.parts]]))
   };
+}
+
+// ---------------------------------------------------------------------------
+// Material efetivo de uma face — compartilhado pelos caminhos Canvas2D e WebGL2.
+// Energia e sinal vêm do viewmodel (motor graph.js); nada é decidido aqui.
+// ---------------------------------------------------------------------------
+// Cor da tela do monitor por fonte de programa (identifica a câmera no ar).
+export const MONITOR_SOURCE_TINT = Object.freeze({ 'cam-01': '#2f9be0', 'cam-02': '#e0952f' });
+const tintCache = new Map();
+const unlitCache = new Map();
+const unlit = (mat) => {
+  if (!mat.glow) return mat;
+  if (!unlitCache.has(mat)) unlitCache.set(mat, Object.freeze({ ...mat, emissive: [0, 0, 0], glow: 0 }));
+  return unlitCache.get(mat);
+};
+export function monitorScreenMaterial(vm) {
+  const src = vm?.monitorSource;
+  if (!src?.live) return M.screenOff;
+  const hex = MONITOR_SOURCE_TINT[src.uid];
+  if (!hex) return M.screenOn;
+  if (!tintCache.has(hex)) {
+    const c = rgb(hex);
+    tintCache.set(hex, Object.freeze({ ...M.screenOn, color: c.map((v) => v * 0.35), emissive: c, glow: 0.62 }));
+  }
+  return tintCache.get(hex);
+}
+/**
+ * Material de uma face do objeto `uid`. Regras:
+ *  - tela do monitor: cor da fonte de programa (graph.js/programOutput);
+ *  - demais telas: acesas só com fonte viva;
+ *  - difusor de luz: aceso só se a luz estiver energizada;
+ *  - equipamento sem energia efetiva (desligado ou sem alimentação a montante):
+ *    TODA emissão (LED, tela, difusor) é apagada.
+ */
+export function resolveFaceMaterial(face, uid, vm, layout = STUDIO_LAYOUT) {
+  let mat = face.mat;
+  const dev = uid ? vm?.byUid?.get(uid) : null;
+  if (face.part === 'tela' && face.mat === M.screenOff) {
+    const kind = dev?.kind || findEquipment(uid, layout)?.kind;
+    mat = kind === 'monitor' ? monitorScreenMaterial(vm) : (vm?.monitorSource?.live ? M.screenOn : M.screenOff);
+  }
+  if (face.part === 'difusor' && uid) mat = dev?.powered ? M.diffuser : M.acoustic;
+  if (dev && !dev.active) mat = unlit(mat);
+  return mat;
+}
+/** Lista os uids que emitem luz no estado atual (verificável sem DOM). */
+export function emittingDevices(vm, scene) {
+  const out = [];
+  for (const d of vm.devices) {
+    const mesh = scene.devices.get(d.uid);
+    if (mesh && mesh.faces.some((f) => resolveFaceMaterial(f, d.uid, vm).glow > 0)) out.push(d.uid);
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------
@@ -736,11 +818,89 @@ function makeTransform(pose, e) {
   };
 }
 
-function drawScene(ctx, size, cam, scene, vm, state, layout, metrics, time) {
+const IDENTITY = Object.freeze({ world: (v) => v });
+function staticMeshList(scene) {
+  return [
+    [scene.room, IDENTITY, {}],
+    ...[...scene.acoustic].map(([id, mesh]) => {
+      const def = STUDIO_ACOUSTIC.find((a) => a.id === id);
+      return [mesh, makeTransform(def?.pose, def), { uid: id }];
+    }),
+    ...[...scene.doors].map(([id, mesh]) => {
+      const def = STUDIO_DOORS.find((d) => d.id === id);
+      const t = {
+        world: (v) => {
+          const a = (def?.angleDeg || 0) * Math.PI / 180;
+          const x = v[0] * Math.cos(a) + v[2] * Math.sin(a);
+          const z = -v[0] * Math.sin(a) + v[2] * Math.cos(a);
+          return [def.center.x + x, def.center.y + v[1], def.center.z + z];
+        }
+      };
+      return [mesh, t, { uid: id }];
+    }),
+    ...[...scene.zones].map(([id, mesh]) => [mesh, IDENTITY, { uid: id }])
+  ];
+}
+const aabbCache = new WeakMap();
+function meshAabb(mesh) {
+  if (aabbCache.has(mesh)) return aabbCache.get(mesh);
+  const bb = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+  for (const v of mesh.verts) for (let i = 0; i < 3; i++) {
+    if (v[i] < bb[i]) bb[i] = v[i];
+    if (v[i] > bb[i + 3]) bb[i + 3] = v[i];
+  }
+  aabbCache.set(mesh, bb);
+  return bb;
+}
+const KEY_DIR = norm([-0.55, -0.78, 0.42]);
+const FILL_DIR = norm([0.62, -0.42, 0.55]);
+
+/** Lote estático GL (sala, acústica, porta, zonas). Puro: testável em Node. */
+export function bakeStaticBatch(scene, vm, layout = STUDIO_LAYOUT) {
+  const batch = createBatch(8192);
+  for (const [mesh, t, opts] of staticMeshList(scene)) {
+    batch.addMesh(mesh, (v) => t.world(v), (f) => resolveFaceMaterial(f, opts.uid, vm, layout));
+  }
+  return batch;
+}
+/**
+ * Lote dinâmico GL: equipamentos (pose do estado canônico), cabos (Bézier) e
+ * sombras de contato. Refeito só quando o viewmodel muda. Puro: testável.
+ */
+export function bakeDynamicBatch(scene, vm, state, layout = STUDIO_LAYOUT) {
+  const batch = createBatch(8192);
+  const shadows = createBatch(64);
+  const inspectOnly = Boolean(vm.inspection);
+  const highlight = new Map();
+  const tint = (mat) => {
+    if (!highlight.has(mat)) highlight.set(mat, { ...mat, color: mat.color.map((c) => Math.min(1, c * 1.18 + 0.05)), emissive: [1, 0.7, 0.12], glow: Math.max(mat.glow, 0.06) });
+    return highlight.get(mat);
+  };
+  for (const d of vm.devices) {
+    if (inspectOnly && d.uid !== vm.inspection.uid) continue;
+    const e = findEquipment(d.uid, layout);
+    const t = makeTransform(d.pose, e);
+    batch.addMesh(scene.devices.get(d.uid), (v) => t.world(v),
+      (f) => resolveFaceMaterial(f, d.uid, vm, layout), d.uid === vm.selected ? tint : null);
+    if (e && e.shadow !== false && e.size) shadows.addShadow(d.pose.x, d.pose.z, Math.max(0.12, ((e.size.w + e.size.d) / 2) * 0.8));
+  }
+  let cableTriangles = 0;
+  if (!inspectOnly) cableTriangles = batch.addMesh(buildCableMesh(vm, state, layout), (v) => v, null);
+  return { batch, shadows, cableTriangles };
+}
+
+// `gpu` (opcional): { canvas, calls, triangles } — quando presente, a geometria
+// já foi desenhada pelo WebGL2; aqui apenas compomos a imagem e o overlay 2D
+// (portas, pulsos, etiquetas) e calculamos as caixas de seleção por AABB.
+function drawScene(ctx, size, cam, scene, vm, state, layout, metrics, time, gpu = null) {
   const { w, h } = size;
-  const bg = ctx.createLinearGradient(0, 0, 0, h);
-  bg.addColorStop(0, '#141a21'); bg.addColorStop(1, '#0a0e12');
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+  if (gpu) {
+    ctx.drawImage(gpu.canvas, 0, 0, w, h);
+  } else {
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#141a21'); bg.addColorStop(1, '#0a0e12');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+  }
 
   const eye = [
     cam.target.x + cam.dist * Math.sin(cam.yaw) * Math.cos(cam.pitch),
@@ -763,7 +923,7 @@ function drawScene(ctx, size, cam, scene, vm, state, layout, metrics, time) {
   };
 
   // Sombras de contato: elipses suaves no piso, abaixo de cada equipamento.
-  for (const d of vm.devices) {
+  for (const d of gpu ? [] : vm.devices) {
     const e = findEquipment(d.uid, layout);
     if (!e || e.shadow === false || (vm.inspection && d.uid !== vm.inspection.uid)) continue;
     const p = project([d.pose.x, 0.006, d.pose.z]);
@@ -784,6 +944,19 @@ function drawScene(ctx, size, cam, scene, vm, state, layout, metrics, time) {
 
   const addMesh = (mesh, transform, options = {}) => {
     if (!mesh || !mesh.faces.length) return;
+    if (gpu) {
+      // Caixa de tela pelos 8 cantos do AABB local (sem rasterizar na CPU).
+      const bb = meshAabb(mesh);
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const x of [bb[0], bb[3]]) for (const y of [bb[1], bb[4]]) for (const z of [bb[2], bb[5]]) {
+        const p = project(transform.world([x, y, z]));
+        if (!p) continue;
+        if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+      }
+      if (Number.isFinite(minX)) boxes.set(options.uid || mesh.uid, { minX, maxX, minY, maxY });
+      return;
+    }
     const camVerts = new Float64Array(mesh.verts.length * 3);
     const worldVerts = new Float64Array(mesh.verts.length * 3);
     for (let i = 0; i < mesh.verts.length; i++) {
@@ -824,36 +997,13 @@ function drawScene(ctx, size, cam, scene, vm, state, layout, metrics, time) {
       const n = norm(cross([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]]));
       const centroid = [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3];
       const view = norm([eye[0] - centroid[0], eye[1] - centroid[1], eye[2] - centroid[2]]);
-      let mat = face.mat;
-      if (face.part === 'tela' && face.mat === M.screenOff) mat = vm.monitorSource.live ? M.screenOn : M.screenOff;
-      if (face.part === 'difusor' && options.uid) mat = vm.byUid.get(options.uid)?.powered ? M.diffuser : M.acoustic;
+      const mat = resolveFaceMaterial(face, options.uid, vm, layout);
       items.push({ pts, depth: (z0 + z1 + z2) / 3, n, view, centroid, mat, uid: options.uid, part: face.part });
     }
   };
 
-  const identity = { world: (v) => v };
-  const staticMeshes = [
-    [scene.room, identity, {}],
-    ...[...scene.acoustic].map(([id, mesh]) => {
-      const p = scene.acoustic.get(id);
-      const def = STUDIO_ACOUSTIC.find((a) => a.id === id);
-      const t = makeTransform(def?.pose, def);
-      return [mesh, t, { uid: id }];
-    }),
-    ...[...scene.doors].map(([id, mesh]) => {
-      const def = STUDIO_DOORS.find((d) => d.id === id);
-      const t = {
-        world: (v) => {
-          const a = (def?.angleDeg || 0) * Math.PI / 180;
-          const x = v[0] * Math.cos(a) + v[2] * Math.sin(a);
-          const z = -v[0] * Math.sin(a) + v[2] * Math.cos(a);
-          return [def.center.x + x, def.center.y + v[1], def.center.z + z];
-        }
-      };
-      return [mesh, t, { uid: id }];
-    }),
-    ...[...scene.zones].map(([id, mesh]) => [mesh, identity, { uid: id }])
-  ];
+  const identity = IDENTITY;
+  const staticMeshes = gpu ? [] : staticMeshList(scene);
   // Modo inspeção: isola o equipamento selecionado para reconhecimento de
   // detalhes (corpo, lente, base, conectores), sem paredes ou cabos à frente.
   const inspectOnly = Boolean(vm.inspection);
@@ -863,7 +1013,7 @@ function drawScene(ctx, size, cam, scene, vm, state, layout, metrics, time) {
     if (inspectOnly && d.uid !== vm.inspection.uid) continue;
     addMesh(scene.devices.get(d.uid), makeTransform(d.pose, findEquipment(d.uid, layout)), { uid: d.uid });
   }
-  if (!inspectOnly) {
+  if (!inspectOnly && !gpu) {
     const cableMesh = buildCableMesh(vm, state, layout);
     cableTriangles = cableMesh.faces.length;
     addMesh(cableMesh, identity, { uid: 'cabos' });
@@ -945,8 +1095,9 @@ function drawScene(ctx, size, cam, scene, vm, state, layout, metrics, time) {
       const a = portWorld(state, c.from, CATALOG, layout), b = portWorld(state, c.to, CATALOG, layout);
       if (!a || !b) continue;
       const t = ((time / 1400) + c.id.length * 0.11) % 1;
-      const y = -Math.sin(Math.PI * t) * 0.10;
-      const sp = project([a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t + y, a.z + (b.z - a.z) * t]);
+      const curve = cableCurve(a, b);
+      const q = curve[Math.min(curve.length - 1, Math.round(t * (curve.length - 1)))];
+      const sp = project(q);
       if (!sp) continue;
       ctx.beginPath(); ctx.arc(sp.x, sp.y, 2.6, 0, Math.PI * 2);
       ctx.fillStyle = PORTS[c.type]?.color || '#ffb21e'; ctx.fill(); drawCalls++;
@@ -967,12 +1118,35 @@ function drawScene(ctx, size, cam, scene, vm, state, layout, metrics, time) {
     }
   }
   if (vm.monitorSource) {
+    // Fonte de programa escrita sobre a tela do monitor (vem de programOutput).
+    const mon = vm.devices.find((d) => d.kind === 'monitor');
+    const mb = mon && boxes.get(mon.uid);
+    if (mb && !inspectOnly && mb.maxX - mb.minX > 24) {
+      const cx = (mb.minX + mb.maxX) / 2, cy = mb.minY + (mb.maxY - mb.minY) * 0.32;
+      const txt = mon.active ? (vm.monitorSource.live ? `PGM ${vm.monitorSource.uid}` : 'SEM SINAL') : 'DESLIGADO';
+      ctx.font = '700 9px Barlow, sans-serif';
+      const tw = ctx.measureText(txt).width;
+      ctx.fillStyle = 'rgba(5,8,12,0.72)'; ctx.fillRect(cx - tw / 2 - 3, cy - 8, tw + 6, 12);
+      ctx.fillStyle = vm.monitorSource.live && mon.active ? '#e9f6ff' : '#8d96a3';
+      ctx.fillText(txt, cx - tw / 2, cy + 1); drawCalls++;
+    }
     ctx.font = '600 11px Barlow, sans-serif';
+    const monText = `MONITOR: ${vm.monitorSource.label}`;
+    const mw = ctx.measureText(monText).width + 14;
+    ctx.fillStyle = 'rgba(10, 14, 20, 0.78)';
+    ctx.fillRect(10, 10, mw, 20);
     ctx.fillStyle = vm.monitorSource.live ? '#5fd6c0' : '#8d96a3';
-    ctx.fillText(`MONITOR: ${vm.monitorSource.label}`, 12, h - 12);
+    ctx.fillText(monText, 17, 24);
   }
-  metrics.drawCalls = drawCalls;
-  metrics.triangles = (inspectOnly ? (scene.devices.get(vm.inspection.uid)?.faces.length || 0) : scene.triangles + cableTriangles);
+  if (gpu) {
+    metrics.drawCalls = gpu.calls;       // chamadas gl.drawArrays reais
+    metrics.overlayOps = drawCalls;      // primitivas 2D do overlay (portas/pulsos)
+    metrics.triangles = gpu.triangles;
+  } else {
+    metrics.drawCalls = drawCalls;
+    metrics.overlayOps = 0;
+    metrics.triangles = (inspectOnly ? (scene.devices.get(vm.inspection.uid)?.faces.length || 0) : scene.triangles + cableTriangles);
+  }
   return { boxes, portPixels, projected: Object.fromEntries([...boxes].map(([uid, b]) => [uid, { x: (b.minX + b.maxX) / 2, y: (b.minY + b.maxY) / 2 }])) };
 }
 
@@ -980,9 +1154,10 @@ function drawScene(ctx, size, cam, scene, vm, state, layout, metrics, time) {
 // Montagem da interface.
 // ---------------------------------------------------------------------------
 export function mountStudio3d({ doc, win, host, state, catalog = CATALOG, layout = STUDIO_LAYOUT,
-  onAction = null, sceneState = null, autoload = true } = {}) {
+  onAction = null, sceneState = null, autoload = true, renderer = 'auto' } = {}) {
   const D = doc || (typeof document !== 'undefined' ? document : null);
   const W = win || (typeof window !== 'undefined' ? window : null);
+  const mountStarted = performanceNow();
   if (!D || !W || !host) throw new Error('mountStudio3d: doc, win e host são obrigatórios.');
   const rootHost = typeof host === 'string' ? D.querySelector(host) : host;
   if (!rootHost) throw new Error('mountStudio3d: host não encontrado.');
@@ -996,14 +1171,17 @@ export function mountStudio3d({ doc, win, host, state, catalog = CATALOG, layout
   const metrics = {
     contract: STUDIO3D_CONTRACT, renderer: 'canvas2d-software-3d', pbr: 'metalness-roughness approximation',
     webglAvailable: Boolean(W.WebGLRenderingContext), reducedMotion: Boolean(reducedQuery?.matches),
-    triangles: 0, drawCalls: 0, fps: 0, frames: 0
+    triangles: 0, drawCalls: 0, overlayOps: 0, fps: 0, fpsAvg: 0, frameMs: 0, loadMs: 0, frames: 0,
+    reuse: null
   };
   const scene = buildStudioScene(layout, catalog);
+  metrics.reuse = { ...scene.reuse };
   const actions = [];
   const cam = cameraState('iso');
   let selected = null, pendingPort = null, inspection = null, vm = buildStudioViewModel({ state: bench, catalog, layout, adapter });
   let hit = { boxes: new Map(), portPixels: [], projected: {} };
   let raf = 0, lastFrame = 0, disposed = false;
+  const frameTimes = [];
   let dragging = null;
 
   const root = D.createElement('div');
@@ -1033,6 +1211,15 @@ export function mountStudio3d({ doc, win, host, state, catalog = CATALOG, layout
   const canvas = root.querySelector('canvas');
   const inspector = root.querySelector('.s3d-inspector-inner');
   const ctx = canvas.getContext('2d', { alpha: false });
+  // Geometria em WebGL2 num canvas fora do DOM; o canvas visível continua 2D
+  // (composição + overlay), preservando o contrato público `handle.canvas`.
+  let glCanvas = null, glr = null, glBakedFor = null, glStaticUploaded = false, glStaticTriangles = 0, glDynTriangles = 0;
+  if (renderer !== 'canvas2d') {
+    try { glCanvas = D.createElement('canvas'); glr = createStudioGl(glCanvas); } catch { glr = null; }
+  }
+  if (glr) { metrics.renderer = 'webgl2'; metrics.gpu = { ...glr.info }; }
+  else metrics.fallbackReason = renderer === 'canvas2d' ? 'forced' : 'webgl2-unavailable';
+  root.dataset.renderer = metrics.renderer;
 
   function emit(type, payload = {}) {
     const action = { type, ...payload, at: Date.now() };
@@ -1053,6 +1240,7 @@ export function mountStudio3d({ doc, win, host, state, catalog = CATALOG, layout
   }
   function render() {
     if (disposed || !ctx) return;
+    const started = performanceNow();
     const w = Math.max(1, root.querySelector('.s3d-stage').clientWidth);
     const h = Math.max(1, root.querySelector('.s3d-stage').clientHeight);
     const dpr = Math.min(2, W.devicePixelRatio || 1);
@@ -1061,12 +1249,42 @@ export function mountStudio3d({ doc, win, host, state, catalog = CATALOG, layout
       canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    hit = drawScene(ctx, { w, h }, cam, scene, vm, bench, layout, metrics, performanceNow());
+    let gpu = null;
+    if (glr && glr.lost) useFallback('webgl-context-lost');
+    if (glr) {
+      if (!glStaticUploaded) { const s = bakeStaticBatch(scene, vm, layout); glr.uploadStatic(s.data()); glStaticTriangles = s.triangles; glStaticUploaded = true; }
+      if (glBakedFor !== vm) {
+        const dyn = bakeDynamicBatch(scene, vm, bench, layout);
+        glr.uploadDynamic(dyn.batch.data()); glr.uploadShadows(dyn.shadows.data());
+        glDynTriangles = dyn.batch.triangles; glBakedFor = vm;
+      }
+      const { eye } = cameraBasis(cam);
+      const cut = {
+        z: eye[2] > layout.room.depth / 2 + 0.05,
+        xp: eye[0] > layout.room.width / 2 + 0.05,
+        xn: eye[0] < -layout.room.width / 2 - 0.05
+      };
+      const inspect = Boolean(vm.inspection);
+      const calls = glr.draw({ cam, w, h, dpr, room: layout.room, inspect, cut, key: KEY_DIR, fill: FILL_DIR });
+      gpu = { canvas: glCanvas, calls, triangles: (inspect ? 0 : glStaticTriangles) + glDynTriangles };
+    }
+    hit = drawScene(ctx, { w, h }, cam, scene, vm, bench, layout, metrics, performanceNow(), gpu);
+    metrics.frameMs = Math.round((performanceNow() - started) * 100) / 100;
+  }
+  function useFallback(reason) {
+    try { glr?.dispose(); } catch { /* contexto já perdido */ }
+    glr = null; metrics.renderer = 'canvas2d-software-3d'; metrics.fallbackReason = reason;
+    root.dataset.renderer = metrics.renderer;
   }
   const performanceNow = () => (W.performance?.now ? W.performance.now() : Date.now());
   function loop(t) {
     if (disposed) return;
-    if (lastFrame) metrics.fps = Math.round(1000 / Math.max(1, t - lastFrame));
+    if (lastFrame) {
+      const dt = Math.max(1, t - lastFrame);
+      metrics.fps = Math.round(1000 / dt);
+      frameTimes.push(dt); if (frameTimes.length > 120) frameTimes.shift();
+      metrics.fpsAvg = Math.round(10000 * frameTimes.length / frameTimes.reduce((a, b) => a + b, 0)) / 10;
+    }
     lastFrame = t; metrics.frames++;
     render();
     raf = W.requestAnimationFrame(loop);
@@ -1144,7 +1362,7 @@ export function mountStudio3d({ doc, win, host, state, catalog = CATALOG, layout
     const monitor = make('div', 's3d-monitor', `Monitor: ${vm.monitorSource.label}`);
     monitor.setAttribute('data-role', 'monitor-source');
     frag.appendChild(monitor);
-    const foot = make('div', 's3d-metrics', `${metrics.triangles} triângulos · ${metrics.drawCalls} draw calls · ${metrics.fps} fps · ${adapter.available ? 'scene-state' : 'estado local'}`);
+    const foot = make('div', 's3d-metrics', `${metrics.renderer} · ${metrics.triangles} triângulos · ${metrics.drawCalls} draw calls · ${metrics.fps} fps · ${adapter.available ? 'scene-state' : 'estado local'}`);
     foot.setAttribute('data-role', 'metrics');
     frag.appendChild(foot);
     inspector.replaceChildren(frag);
@@ -1365,6 +1583,7 @@ export function mountStudio3d({ doc, win, host, state, catalog = CATALOG, layout
   if (autoload) load(null);
   updateInspector();
   render();
+  metrics.loadMs = Math.round((performanceNow() - mountStarted) * 10) / 10;
   if (!metrics.reducedMotion) raf = W.requestAnimationFrame(loop);
 
   const handle = {
@@ -1424,6 +1643,8 @@ export function mountStudio3d({ doc, win, host, state, catalog = CATALOG, layout
     destroy: () => {
       disposed = true;
       W.cancelAnimationFrame?.(raf);
+      try { glr?.dispose(); } catch { /* contexto perdido */ }
+      glr = null;
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onUp);
