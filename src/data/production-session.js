@@ -13,6 +13,8 @@ import { createStationSession, dispatch, sessionResult } from '../ui/operation-s
 import { createFinance, closeEvent } from './finance.js';
 import { assessmentResult } from './assessments.js';
 import { CYCLE_STEPS } from './event-cycle.js';
+// B02: a produção jogável observa a MESMA partida do Sports Engine local.
+import { createMatchBridge, tickBridge, bridgeStatus, injectFault, recoverFault } from './sports-engine-bridge.js';
 
 export const PLAY_VERSION = 1;
 export const PLAY_STORAGE_KEY = 'onair-producao-jogavel-v1';
@@ -30,7 +32,7 @@ export function createProductionSession({ sport = 'futebol', seed = 1, phaseId =
     version: PLAY_VERSION, sport, seed, phaseId: phase.id, phase, catalog,
     contract: null, management: null, visit: null, visitAnswers: {},
     bench: null, evaluation: null, cost: 0, crew: [], vehicle: null, materials: null,
-    station: null, rehearsal: null, match: null, faults: [], finance: null, assessment: null,
+    station: null, bridge: null, rehearsal: null, match: null, faults: [], finance: null, assessment: null,
     steps: CYCLE_STEPS.map((step) => ({ ...step, status: 'pending', evidence: null })),
     failures: [], startedAt: new Date().toISOString(), finishedAt: null,
   };
@@ -175,6 +177,11 @@ export function configure(session) {
     bench: session.bench, phase: session.phase, phaseId: session.phase.id,
     level: 6, station: 'cortar', catalog: session.catalog,
   });
+  // Uma única partida para operação, GC e replay — sem motor substituto paralelo.
+  session.bridge = createMatchBridge({
+    seed: session.seed, phaseId: session.phaseId, sport: session.sport,
+  });
+  session.match = { events: [], source: 'sports-engine/bridge', bridge: session.bridge };
   return complete(session, 'configuracao', 'operation-stations/createStationSession', {
     label: `Sessão ${session.station.id}`, sessionId: session.station.id,
   });
@@ -192,13 +199,19 @@ export function operate(session, command = 'cut') {
   if (!session.station) return { ok: false, reason: 'sem-sessao' };
   const sourceId = session.station.sources?.[0]?.id || null;
   const result = dispatch(session.station, { type: command, sourceId });
+  if (session.bridge) tickBridge(session.bridge, 120);
   session.match = session.match || { events: [], cameraSources: session.station.sources?.length || 0 };
   if (result?.ok !== false) session.match.events.push(command);
   if (session.match.events.length < 3) return { ok: true, needMore: true, events: session.match.events };
-  return complete(session, 'operacao', 'operation-stations/dispatch', {
-    label: `${session.match.events.length} comandos na partida`, commands: session.match.events.length,
-    program: session.station.sources?.[0]?.id || 'cam1', preview: session.station.sources?.[1]?.id || 'cam2',
+  const live = session.bridge ? bridgeStatus(session.bridge) : null;
+  return complete(session, 'operacao', 'sports-engine/bridge', {
+    label: `${session.match.events.length} comandos na partida`,
+    commands: session.match.events.length,
+    program: live?.program || session.station.sources?.[0]?.id || 'cam1',
+    preview: live?.preview || session.station.sources?.[1]?.id || 'cam2',
     onAir: session.evaluation?.allOk ?? true,
+    clock: live?.timecode || null, score: live?.score || null,
+    cameraCount: live?.cameraCount || 0, matchSeed: live?.seed || null,
   });
 }
 
@@ -206,7 +219,9 @@ export function handleFault(session, fault = 'dropped', action = 'lower-bitrate'
   if (!session.station) return { ok: false, reason: 'sem-sessao' };
   const injected = dispatch(session.station, { type: 'stream:fault', fault });
   const recovered = dispatch(session.station, { type: 'stream:recover', action });
-  session.faults.push({ fault, action, injected, recovered });
+  const bridgeFault = session.bridge ? injectFault(session.bridge, 'internet') : null;
+  const bridgeRecovery = session.bridge ? recoverFault(session.bridge) : null;
+  session.faults.push({ fault, action, injected, recovered, bridgeFault, bridgeRecovery });
   if (injected?.ok === false || recovered?.ok === false) return { ok: false, reason: 'recuperacao-falhou' };
   return complete(session, 'falhas', 'operation-stations/recoverStream', { label: 'Falha recuperada' });
 }
