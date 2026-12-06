@@ -748,9 +748,33 @@
       "limitations": [],
       "recommendation": "Avaliar após auditoria detalhada",
       "order": null
+    },
+    {
+      "id": "U38",
+      "ref": "IDEA-01",
+      "name": "Rastreador de sinal até a internet",
+      "area": "diagnostico",
+      "status": "READY_FOR_REVIEW",
+      "dependencies": [],
+      "origin": "revisao-geral",
+      "sourceCommit": "c074c6c",
+      "base": "origin/main@8523b0b",
+      "targetBranch": "eddy/pr-signal-trace",
+      "pr": 47,
+      "publishedSha": "c074c6c",
+      "files": [
+        "src/ui/signal-trace.js",
+        "src/ui/signal-trace.css"
+      ],
+      "tests": [
+        "162/162 Node",
+        "5/5 QA"
+      ],
+      "limitations": [],
+      "order": "Rodada 3"
     }
   ],
-  "updatedAt": "2026-12-06T13:53:56.761Z",
+  "updatedAt": "2026-12-06T13:59:15.447Z",
   "prs": [
     39,
     40,
@@ -759,6 +783,7 @@
     43,
     44,
     45,
-    46
+    46,
+    47
   ]
 }

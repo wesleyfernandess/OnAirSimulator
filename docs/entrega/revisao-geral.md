@@ -46,7 +46,7 @@ Referências `Refs #n` foram adicionadas às descrições dos PRs. Nenhuma issue
 
 ## Ideias inovadoras viáveis sem novo escopo
 
-1. **Rastreador de sinal (Signal Trace)** — clicar num equipamento e ver, no motor, o caminho da fonte até a internet, com o ponto exato de interrupção. Reutiliza `computeActive`/`sourcesOf`; alto valor didático e baixo acoplamento.
+1. **Rastreador de sinal (Signal Trace)** — **implementado no PR #47** — clicar num equipamento e ver, no motor, o caminho da fonte até a internet, com o ponto exato de interrupção. Reutiliza `computeActive`/`sourcesOf`; alto valor didático e baixo acoplamento.
 2. **Receitas de montagem** — presets por categoria de evento (podcast, culto, show) que aplicam equipamentos e cabos válidos no cenário. Diferente de "resposta pronta": gera uma bancada inicial editável.
 3. **Modo Showcase** — sequência automática e rotulada para apresentação pública: montagem → sinal → corte → falha → recuperação, sem login nem recompensa.
 4. **Cronômetro com fantasma** — comparar o tempo do jogador com uma execução de referência do mesmo cenário, sem transformar em ranking competitivo.
