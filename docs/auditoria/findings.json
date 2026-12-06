@@ -214,7 +214,7 @@
       "file": "src/data/sports.js:119",
       "line": "119",
       "evidence": "Modem 4G sem RJ45 conta como internet",
-      "state": "PARTIAL",
+      "state": "FIXED",
       "impact": "Redundância decorativa",
       "reproduction": "Ver technical-audit.md: B03",
       "fix": "Exigir sinal na fonte internet",
@@ -222,7 +222,7 @@
       "dependsOn": [],
       "owner": "agente-b",
       "order": 13,
-      "updatedAt": "2026-12-05T21:51:32.712Z"
+      "updatedAt": "2026-12-06T03:04:35.887Z"
     },
     {
       "id": "B04",
@@ -248,7 +248,7 @@
       "file": "src/engine/graph.js:183",
       "line": "183",
       "evidence": "matrixRoute ignorado por onAir",
-      "state": "PARTIAL",
+      "state": "FIXED",
       "impact": "Crosspoint cosmético",
       "reproduction": "Ver technical-audit.md: B05",
       "fix": "Respeitar matriz ou documentar",
@@ -256,7 +256,7 @@
       "dependsOn": [],
       "owner": "agente-b",
       "order": 15,
-      "updatedAt": "2026-12-05T21:51:32.712Z"
+      "updatedAt": "2026-12-06T03:04:35.887Z"
     },
     {
       "id": "B06",
@@ -639,7 +639,7 @@
       "file": "PR #33 debdcff",
       "line": null,
       "evidence": "Motor esportivo divergente (8 câmeras)",
-      "state": "BLOCKED",
+      "state": "PARTIAL",
       "impact": "Sem partida única",
       "reproduction": "Ver technical-audit.md: D07",
       "fix": "Ponte /2 após rebase",
@@ -647,7 +647,7 @@
       "dependsOn": [],
       "owner": "agente-e",
       "order": 38,
-      "updatedAt": "2026-12-05T21:51:32.712Z"
+      "updatedAt": "2026-12-06T03:04:35.887Z"
     },
     {
       "id": "D08",
@@ -667,5 +667,5 @@
       "updatedAt": "2026-12-05T21:51:32.712Z"
     }
   ],
-  "updatedAt": "2026-12-05T23:30:04.682Z"
+  "updatedAt": "2026-12-06T03:04:35.887Z"
 }

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-05T23:30:04.683Z",
+  "updatedAt": "2026-12-06T03:04:35.887Z",
   "tasks": [
     {
       "id": "Q0-001",
@@ -156,7 +156,7 @@
       "area": "seguranca",
       "priority": "P1",
       "title": "Auditoria e teste de XSS em dados importados",
-      "status": "PENDING",
+      "status": "FIXED",
       "owner": "agente-a",
       "dependsOn": [
         "Q0-001"
@@ -166,14 +166,14 @@
       ],
       "acceptance": "Entrada malformada exibida como texto; teste de regressão local.",
       "evidence": [],
-      "updatedAt": "2026-12-05T20:48:25.940Z"
+      "updatedAt": "2026-12-06T03:04:35.887Z"
     },
     {
       "id": "Q1-007",
       "area": "seguranca",
       "priority": "P2",
       "title": "CORS e privilégios de Edge Functions",
-      "status": "PENDING",
+      "status": "FIXED",
       "owner": "agente-a",
       "dependsOn": [
         "Q0-001"
@@ -183,7 +183,7 @@
       ],
       "acceptance": "Origens explícitas quando aplicável; menor privilégio preservado.",
       "evidence": [],
-      "updatedAt": "2026-12-05T20:48:25.940Z"
+      "updatedAt": "2026-12-06T03:04:35.887Z"
     },
     {
       "id": "Q2-001",
@@ -230,7 +230,7 @@
       "area": "ui",
       "priority": "P2",
       "title": "Demonstração pública ?demo=production",
-      "status": "PENDING",
+      "status": "VALIDATED",
       "owner": "agente-c",
       "dependsOn": [
         "Q2-002"
@@ -240,14 +240,14 @@
       ],
       "acceptance": "Modo rotulado como demonstração, sem recompensa competitiva.",
       "evidence": [],
-      "updatedAt": "2026-12-05T20:48:25.940Z"
+      "updatedAt": "2026-12-06T03:04:35.887Z"
     },
     {
       "id": "Q3-001",
       "area": "ui",
       "priority": "P3",
       "title": "Bancada premium: cards, portas, inspector, monitor",
-      "status": "PENDING",
+      "status": "VALIDATED",
       "owner": "agente-c",
       "dependsOn": [
         "Q2-001"
@@ -259,14 +259,14 @@
       ],
       "acceptance": "Hierarquia e densidade mantidas; nenhum controle inoperante.",
       "evidence": [],
-      "updatedAt": "2026-12-05T20:48:25.940Z"
+      "updatedAt": "2026-12-06T03:04:35.887Z"
     },
     {
       "id": "Q3-002",
       "area": "acessibilidade",
       "priority": "P3",
       "title": "WCAG 2.2 AA em fluxos relevantes",
-      "status": "PENDING",
+      "status": "VALIDATED",
       "owner": "agente-c",
       "dependsOn": [
         "Q2-001"
@@ -276,7 +276,7 @@
       ],
       "acceptance": "Foco visível, labels, Escape, alternativa textual e alvos 44px.",
       "evidence": [],
-      "updatedAt": "2026-12-05T20:48:25.940Z"
+      "updatedAt": "2026-12-06T03:04:35.887Z"
     },
     {
       "id": "Q4-001",
@@ -315,14 +315,14 @@
       "evidence": [
         "tests/engine-invariants.test.mjs"
       ],
-      "updatedAt": "2026-12-05T21:51:32.713Z"
+      "updatedAt": "2026-12-06T03:04:35.887Z"
     },
     {
       "id": "Q4-003",
       "area": "game",
       "priority": "P4",
       "title": "Auditoria das 61 fases e recompensas justas",
-      "status": "PENDING",
+      "status": "VALIDATED",
       "owner": "agente-b",
       "dependsOn": [
         "Q4-002"
@@ -332,7 +332,7 @@
       ],
       "acceptance": "Referência e alternativa solucionáveis; 3 estrelas tecnicamente aceitáveis.",
       "evidence": [],
-      "updatedAt": "2026-12-05T20:48:25.940Z"
+      "updatedAt": "2026-12-06T03:04:35.887Z"
     },
     {
       "id": "Q5-001",
@@ -352,7 +352,7 @@
       "evidence": [
         "src/ui/extras.js"
       ],
-      "updatedAt": "2026-12-05T21:51:32.713Z"
+      "updatedAt": "2026-12-06T03:04:35.887Z"
     },
     {
       "id": "Q5-002",
@@ -372,7 +372,7 @@
       "evidence": [
         "src/ui/extras.js"
       ],
-      "updatedAt": "2026-12-05T21:51:32.713Z"
+      "updatedAt": "2026-12-06T03:04:35.887Z"
     },
     {
       "id": "Q5-003",
@@ -393,7 +393,7 @@
       "evidence": [
         "src/data/event-cycle.js"
       ],
-      "updatedAt": "2026-12-05T21:51:32.713Z"
+      "updatedAt": "2026-12-06T03:04:35.887Z"
     },
     {
       "id": "Q5-004",
@@ -420,7 +420,7 @@
       "area": "operacao",
       "priority": "P6",
       "title": "Uma única partida para câmeras/replay/GC",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "owner": "agente-d",
       "dependsOn": [
         "Q0-001"
@@ -430,7 +430,7 @@
       ],
       "acceptance": "Replay consome partida real do PR #33; depende de autorização para incorporar.",
       "evidence": [],
-      "updatedAt": "2026-12-05T20:48:25.940Z"
+      "updatedAt": "2026-12-06T03:04:35.887Z"
     },
     {
       "id": "Q6-002",
@@ -449,14 +449,14 @@
       "evidence": [
         "src/ui/operation-stations.js"
       ],
-      "updatedAt": "2026-12-05T21:51:32.713Z"
+      "updatedAt": "2026-12-06T03:04:35.887Z"
     },
     {
       "id": "Q7-001",
       "area": "integracoes",
       "priority": "P7",
       "title": "Gateway local desativado por padrão e loopback",
-      "status": "PENDING",
+      "status": "PARTIAL",
       "owner": "agente-d",
       "dependsOn": [
         "Q0-001"
@@ -466,7 +466,7 @@
       ],
       "acceptance": "Ameaça/transporte/permissões documentados; nenhuma conexão real não autorizada.",
       "evidence": [],
-      "updatedAt": "2026-12-05T20:48:25.940Z"
+      "updatedAt": "2026-12-06T03:04:35.887Z"
     },
     {
       "id": "Q8-001",
@@ -488,7 +488,7 @@
         "tests/i18n-contract.test.mjs",
         "docs/contratos/i18n-unificacao.md"
       ],
-      "updatedAt": "2026-12-05T20:48:25.940Z"
+      "updatedAt": "2026-12-06T03:04:35.887Z"
     },
     {
       "id": "Q8-002",
@@ -513,7 +513,7 @@
       "area": "entrega",
       "priority": "P9",
       "title": "QA visual, responsividade ampliada e relatório final",
-      "status": "PENDING",
+      "status": "PARTIAL",
       "owner": "agente-e",
       "dependsOn": [
         "Q2-001",
@@ -524,7 +524,7 @@
       ],
       "acceptance": "11 resoluções, baseline/depois, limitações claras, PR #30 atualizado sem merge.",
       "evidence": [],
-      "updatedAt": "2026-12-05T20:48:25.940Z"
+      "updatedAt": "2026-12-06T03:04:35.887Z"
     }
   ]
 }

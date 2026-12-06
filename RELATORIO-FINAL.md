@@ -105,8 +105,8 @@ Repositório: `D:\DRIVE\IA\antigravity\OnAir\OnAirSimulator`
 | Chamados SOS | **20** |
 | Certificações internas | **10** |
 | Ícones | **191** |
-| Testes Node | **758/758** |
-| Verificações de navegador | **950/950** |
+| Testes Node | **829/829 + 1 skip** |
+| Verificações de navegador | **1022/1022** |
 
 As metas de **61 fases** e **420 itens** foram atingidas com referências, alternativas, testes de integridade e QA de navegador. O backlog em `homologacao/backlog.json` mantém o que ainda falta em operação integrada, avaliações de capítulo, online hospedado e conteúdo avançado.
 
@@ -114,7 +114,7 @@ As metas de **61 fases** e **420 itens** foram atingidas com referências, alter
 
 | Teste | Resultado |
 |---|---|
-| `npm test` | **758/758** |
+| `npm test` | **829/829 + 1 skip** |
 | QA carreira inicial (`qa_carreira_inicial.py`) | **36/36** |
 | QA operador (`qa_operador.py`) | **18/18** |
 | QA catálogo (`qa_catalogo.py`) | **23/23** |
@@ -199,3 +199,5 @@ release-homologacao/OnAirSimulator-Homologacao.zip
 4. Apresentar o PR único ao Wesley somente depois da revisão do Eddy.
 
 **Nenhum merge foi realizado. A `main` e o site oficial permanecem intactos.**
+
+- Home redesenhada com 11 ações e modo demonstração; Sports Engine do PR #33 integrado localmente (sem merge), com 8 câmeras e replay efetivo; crosspoint e redundância funcionais; migration 0006 executada em Supabase local com concorrência real.

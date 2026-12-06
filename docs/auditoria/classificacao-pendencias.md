@@ -44,3 +44,7 @@ Uma tarefa só é classificada como bloqueada quando existe **impedimento técni
 - Mapa de equivalência i18n (152 × 336 chaves, 15 equivalências).
 - Aliases de i18n e compatibilidade de assinatura/storage.
 - Testes funcionais substituindo asserções de existência em `planning` e `replay-host`.
+
+## Atualização após execução das frentes
+
+Concluídas localmente: home, demo, Sports Engine local, crosspoint, redundância, migration 0006, CSP parcial, 11 aliases i18n, auditoria visual e vazamento de `producao-jogavel`. Em aberto por técnica (não por autorização): CLS 0,6064, artes novas, gateway, transporte real contra servidor local, fontes de navegador automáticas, substituição integral de testes superficiais. Continuam dependentes de Wesley: merge, deploy, playtest humano; de credenciais: Supabase hospedado/SMTP.

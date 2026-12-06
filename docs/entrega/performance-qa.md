@@ -145,3 +145,9 @@ Interação estável: nenhuma ação falhou na execução final. Nas execuções
 - `tests/e2e/qa_leaks.py` (novo)
 - `docs/entrega/performance-qa.md` (este arquivo)
 - `homologacao/evidencias/desempenho-30min.json` (smoke de 2 min, **não** 30 min)
+
+## Correção após o relatório inicial
+
+- Vazamento de `producao-jogavel` corrigido: persistência compacta em `src/ui/production-play.js` e runtime reconstruído sob demanda em `src/data/production-session.js`. 20 ciclos: **+0,118 MB** (antes +11,296 MB), 0 listeners acumulados — `qa_leaks.py` OK.
+- CLS continua **0,6064** (mediana) e é o principal indicador em aberto. Tentativa de reserva de altura em `#cat`/`#reqs` piorou LCP (292→736 ms) e foi revertida. Fontes medidas: `#temp`, `#money`, `#cat`, `#zones` entre 624–682 ms. A correção correta exige render do checklist/catálogo antes da primeira pintura, sem alterar a jornada — permanece como pendência técnica local.
+- Smoke real de 2 minutos: 121,25 s, FPS mediano 61, heap +0,19 MB, 47 ações, 2 erros de console known (sonda 404 de `/simulador-replay/index.html`). Teste completo de 1800 s em execução.

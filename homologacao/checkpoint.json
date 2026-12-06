@@ -7,21 +7,21 @@
   "prUrl": "https://github.com/wesleyfernandess/OnAirSimulator/pull/30",
   "status": "READY_FOR_REVIEW",
   "done": false,
-  "session": 26,
+  "session": 27,
   "currentTask": null,
   "nextTask": null,
   "lastCommit": "96444b7",
   "lastStableCommit": "9ffc33c",
   "tests": {
-    "node": "758/758",
-    "browser": "950/950 (40 QAs)"
+    "node": "830 (829 pass, 1 skip)",
+    "browser": "1022/1022"
   },
   "blockers": [
     "Claude Code CLI sem autenticação válida neste ambiente (Invalid API key). Executor real: OpenCode.",
     "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
   ],
-  "notes": "Rodada Professional Quality: auditoria independente (39 achados), segurança competitiva, correção de invariantes do motor, design system, integração de comparador/editor/ciclo e produção jogável. PR #30 permanece aberto, sem merge.",
-  "updatedAt": "2026-12-05T23:30:04.684Z",
+  "notes": "Rodada Professional Quality continuada: home redesenhada, Sports Engine local, crosspoint/redundância reais, migration 0006 executada, CSP aplicada, leak corrigido. 30 minutos reais em execução. PR #30 aberto, sem merge.",
+  "updatedAt": "2026-12-06T03:04:35.887Z",
   "autonomy": {
     "supervisorTest": "PASS real OpenCode em 2026-12-05 12:21 (P2-006; limite de passos, trabalho concluído manualmente)",
     "executor": "OpenCode real; Claude Code com auth inválida",
@@ -200,10 +200,12 @@
     "note": "Supabase local validado: migrations, RLS, OTP por código no Mailpit e submit-run com o motor oficial. Ainda sem projeto hospedado/SMTP público; XP/dinheiro/ranking oficiais seguem pendentes de rotina transacional."
   },
   "quality": {
-    "tests": 758,
-    "browserChecks": 950,
-    "qas": 40,
+    "tests": 830,
+    "browserChecks": 1022,
+    "browserQas": 45,
     "branch": "eddy/homologacao-expansao",
-    "head": "f25b361"
+    "head": "3c98f32",
+    "testsPass": 829,
+    "testsSkip": 1
   }
 }

@@ -1,10 +1,10 @@
 {
   "project": "OnAirSimulator",
   "portal": "Homologacao",
-  "generatedAt": "2026-12-05T23:30:06.812Z",
+  "generatedAt": "2026-12-06T03:04:38.104Z",
   "branch": "eddy/homologacao-expansao",
-  "commit": "c7cf792",
-  "commitDate": "2026-12-05T18:59:30-03:00",
+  "commit": "3c98f32",
+  "commitDate": "2026-12-05T23:57:20-03:00",
   "baseline": "a1bfbaa",
   "checkpoint": {
     "version": 1,
@@ -15,21 +15,21 @@
     "prUrl": "https://github.com/wesleyfernandess/OnAirSimulator/pull/30",
     "status": "READY_FOR_REVIEW",
     "done": false,
-    "session": 26,
+    "session": 27,
     "currentTask": null,
     "nextTask": null,
     "lastCommit": "96444b7",
     "lastStableCommit": "9ffc33c",
     "tests": {
-      "node": "758/758",
-      "browser": "950/950 (40 QAs)"
+      "node": "830/830",
+      "browser": "1022/1022"
     },
     "blockers": [
       "Claude Code CLI sem autenticação válida neste ambiente (Invalid API key). Executor real: OpenCode.",
       "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
     ],
-    "notes": "Rodada Professional Quality: auditoria independente (39 achados), segurança competitiva, correção de invariantes do motor, design system, integração de comparador/editor/ciclo e produção jogável. PR #30 permanece aberto, sem merge.",
-    "updatedAt": "2026-12-05T23:30:04.684Z",
+    "notes": "Rodada Professional Quality continuada: home redesenhada, Sports Engine local, crosspoint/redundância reais, migration 0006 executada, CSP aplicada, leak corrigido. 30 minutos reais em execução. PR #30 aberto, sem merge.",
+    "updatedAt": "2026-12-06T03:04:35.887Z",
     "autonomy": {
       "supervisorTest": "PASS real OpenCode em 2026-12-05 12:21 (P2-006; limite de passos, trabalho concluído manualmente)",
       "executor": "OpenCode real; Claude Code com auth inválida",
@@ -208,11 +208,11 @@
       "note": "Supabase local validado: migrations, RLS, OTP por código no Mailpit e submit-run com o motor oficial. Ainda sem projeto hospedado/SMTP público; XP/dinheiro/ranking oficiais seguem pendentes de rotina transacional."
     },
     "quality": {
-      "tests": 758,
-      "browserChecks": 950,
-      "qas": 40,
+      "tests": 830,
+      "browserChecks": 1022,
+      "browserQas": 45,
       "branch": "eddy/homologacao-expansao",
-      "head": "f25b361"
+      "head": "3c98f32"
     }
   },
   "backlog": {
@@ -38260,15 +38260,15 @@
   ],
   "tests": {
     "ok": true,
-    "pass": 758,
+    "pass": 829,
     "fail": 0,
     "command": "npm test",
-    "logTail": "  type: 'test'\n  ...\n1..758\n# tests 758\n# suites 0\n# pass 758\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 1154.33\n"
+    "logTail": "  type: 'test'\n  ...\n1..830\n# tests 830\n# suites 0\n# pass 829\n# fail 0\n# cancelled 0\n# skipped 1\n# todo 0\n# duration_ms 1142.737\n"
   },
   "browser": {
-    "pass": 950,
+    "pass": 1022,
     "fail": 0,
-    "note": "37 QAs: 36 carreira inicial; 18 operador; 23 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 27 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte; 52 bancada; 47 operação; 12 cronômetro/idioma; 9 financeiro; 49 dia/loja; 6 ensaio; 49 formação; 49 estações; 41 gestão; 42 planejamento; 31 editor; 30 integrações; 19 replay host; 7 desempenho. Competências 13, capas 6, sinal visual 19, ciclo 30. Produção integrada 10. Rodada qualidade: +40 QAs, 950 verificações.",
+    "note": "37 QAs: 36 carreira inicial; 18 operador; 23 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 27 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte; 52 bancada; 47 operação; 12 cronômetro/idioma; 9 financeiro; 49 dia/loja; 6 ensaio; 49 formação; 49 estações; 41 gestão; 42 planejamento; 31 editor; 30 integrações; 19 replay host; 7 desempenho. Competências 13, capas 6, sinal visual 19, ciclo 30. Produção integrada 10. Rodada qualidade: +40 QAs, 950 verificações. Continuação: +home, +sports engine, +demo integrada; 1022 verificações.",
     "portal": {
       "pass": 27,
       "fail": 0
@@ -38432,6 +38432,20 @@
     },
     "integracao": {
       "pass": 8,
+      "fail": 0
+    },
+    "home": {
+      "pass": 33,
+      "fail": 0,
+      "integrated": 10
+    },
+    "sportsEngine": {
+      "pass": 19,
+      "fail": 0,
+      "integrated": 10
+    },
+    "demoIntegrada": {
+      "pass": 10,
       "fail": 0
     }
   }

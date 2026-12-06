@@ -92,14 +92,14 @@ Este PR consolida a homologação da branch `eddy/homologacao-expansao` em uma �
 | Academia | 20 |
 | SOS | 20 |
 | Certificações | 10 |
-| Testes Node | 758/758 |
-| QA navegador | 950/950 |
+| Testes Node | 829/829 + 1 skip |
+| QA navegador | 1022/1022 |
 
 As metas de 61 fases e 420 itens foram atingidas e cobertas por testes de integridade, referências, alternativas e QA de navegador.
 
 ## Testes
 
-- `npm test`: 758/758.
+- `npm test`: 829/829 + 1 skip.
 - QAs de navegador: carreira 36/36, operador 18/18, catálogo 23/23, campanha2 19/19, campanha3 18/18, jogo 18/18, portal 27/27, enciclopédia 28/28, academia 14/14, sandbox 12/12, SOS 14/14, esportes 8/8, certificações 7/7, inspector 20/20, recordes 24/24, monitoração 3/3, corte 6/6, bancada 40/40, operação 47/47, cronômetro/idioma 12/12, dia/loja 49/49, financeiro 8/8, online visitante 14/14.
 - Supabase local: RLS_OK com dois usuários/anon; OTP por código no Mailpit; `submit-run` validou a referência (3 estrelas) e rejeitou a bancada adulterada.
 - QA estático da documentação online: 100/100 (não substitui teste com Supabase real).
@@ -137,3 +137,5 @@ Não fazer merge. A aprovação final é do Wesley.
 O ZIP de homologação é gerado localmente em `release-homologacao/OnAirSimulator-Homologacao.zip`
 (15,9 MB, 425 entradas) e não é versionado. Ele inclui jogo, portal, docs, testes, migrations,
 Edge Functions, serviços e relatório; não inclui credenciais, `server.port`, logs ou estado local do Supabase.
+
+- Home redesenhada com 11 ações e modo demonstração; Sports Engine do PR #33 integrado localmente (sem merge), com 8 câmeras e replay efetivo; crosspoint e redundância funcionais; migration 0006 executada em Supabase local com concorrência real.
