@@ -56,6 +56,12 @@ export const STRINGS = {
   'cat.expand': { pt: 'Abrir tudo', en: 'Expand all', es: 'Abrir todo' },
 
   /* ---------- bancada ---------- */
+  'trace.title': { pt: 'Rastrear sinal', en: 'Trace signal', es: 'Rastrear señal' },
+  'trace.source': { pt: 'Fonte de origem', en: 'Source device', es: 'Dispositivo de origen' },
+  'trace.noPath': { pt: 'Nenhum caminho de sinal até a internet.', en: 'No signal path to the internet.', es: 'No hay ruta de señal a internet.' },
+  'trace.pathFound': { pt: 'Caminho de sinal até a internet:', en: 'Signal path to the internet:', es: 'Ruta de señal a internet:' },
+  'trace.inactive': { pt: 'equipamento inativo', en: 'inactive device', es: 'equipo inactivo' },
+  'bench.trace': { pt: 'Rastrear sinal', en: 'Trace signal', es: 'Rastrear señal' },
   'bench.aria': { pt: 'Bancada de montagem', en: 'Setup bench', es: 'Mesa de trabajo' },
   'bench.added': { pt: '{name} na bancada.', en: '{name} is on the bench.', es: '{name} en la mesa de trabajo.' },
   'bench.removed': { pt: '{name} removido.', en: '{name} removed.', es: '{name} retirado.' },
