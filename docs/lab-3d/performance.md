@@ -1,4 +1,4 @@
-# Relatório de Performance — Laboratório 3D (Estúdio de Podcast)
+# Relatório de Performance — Laboratório 3D (Estúdio + Estádio)
 
 **Status:** Experimental  
 **Branch:** `eddy/lab-3d-v2`  
@@ -11,9 +11,10 @@
 - **SO:** Windows
 - **Navegador:** Chromium `159.0.8154.6` (Playwright headless)
 - **Renderizador WebGL:** `ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)` — **rasterizador por software em CPU** (sem aceleração de GPU dedicada no headless).
-- **Cena medida:** Estúdio de Podcast (`estudio-podcast-a`), 25 posicionamentos em metros, 20 cabos de referência, 16.528 triângulos totais.
 
-## 2. Resultados medidos (60 quadros consecutivos via `requestAnimationFrame`)
+## 2. Estúdio de Podcast (`src/ui/studio3d.js` + `src/ui/studio3d-gl.js`)
+
+Cena: 25 posicionamentos em metros, 20 cabos de referência, 16.528 triângulos totais (17 malhas únicas reaproveitadas nos 25 equipamentos). Medição em 60 quadros consecutivos via `requestAnimationFrame`:
 
 | Cenário | Viewport | Renderizador | Triângulos | Draw calls | FPS real (wall) | Render médio | Render p95 | Carga total | Heap JS |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|
@@ -21,31 +22,47 @@
 | Mobile WebGL2 | 390×844 | `webgl2` | 16.528 | **3** (+79 ops HUD) | **60,4 FPS** | 5,93 ms | 6,60 ms | 164,0 ms | 15,35 MB |
 | Desktop Fallback 2D | 1440×900 | `canvas2d-software-3d` | 16.528 | 9.089 | 13,0 FPS | 21,09 ms | 31,60 ms | 109,0 ms | 17,36 MB |
 
-## 3. Reutilização de geometria e otimizações ativas
+## 3. Estádio 3D + Sports Engine `/2` (`src/ui/stadium3d.js` + `src/data/sports-3d-adapter.js`)
 
-- **Reaproveitamento de malha:** 25 dispositivos instanciados a partir de **17 malhas únicas** (`7.852` triângulos de geometria única de equipamentos).
-- **Batching WebGL2:**
-  - Lote 1 (`STATIC_DRAW`): sala, porta, tratamento acústico e zonas de cabo — enviado uma única vez à GPU.
-  - Lote 2 (`DYNAMIC_DRAW`): equipamentos e cabos curvos — reenviado apenas quando o estado muda (`pose`, `power`, `signal`, `selected`).
-  - Lote 3 (`DYNAMIC_DRAW`): discos de sombra de contato no piso.
-- **Acessibilidade e redução de movimento:**
-  - `prefers-reduced-motion: reduce` interrompe o laço contínuo de `requestAnimationFrame` (`0 → 0` quadros ociosos, verificado no QA E2E).
-  - Seleção por lista lateral, coordenadas X/Z/Yaw editáveis sem arraste, inspeção frente/trás por botão e feedback textual de energia/sinal/fonte do monitor.
+Cena: campo completo com faixas, meia-lua, bandeirinhas, arquibancadas com cobertura, 3.000 pontos de torcida escalados por distância, 22 jogadores articulados (com goleiros distintos e sombra de contato) + árbitro + bola, renderizados simultaneamente em **10 viewports (Programa 960×540 + Preview 480×270 + 8 tiles 320×180)** no desktop (e **480×270 / 320×180 / 160×90** no mobile). Geometria por câmera: `8.106` vértices estáticos (`2.702` triângulos) + `3.000` pontos de torcida + `17.508` vértices dinâmicos (`5.836` triângulos) = **8.538 triângulos + 3.000 pontos** em **3 draw calls por viewport** (`30` draw calls/quadro para todas as 10 telas). Medição em 45 ticks consecutivos:
 
-## 4. Evidências visuais (screenshots reais)
+| Cenário | Viewport | Renderizador | FPS real (wall) | Render médio (10 telas) | Render p95 | Carga total | Heap JS |
+|---|---|---|---:|---:|---:|---:|---:|
+| Desktop WebGL (10 telas) | 1440×900 | `webgl` | **27,8 FPS** (31 FPS no laço contínuo) | 32,93 ms | 36,20 ms | 191,4 ms | 73,05 MB |
+| Mobile WebGL (10 telas) | 390×844 | `webgl` | **37,0 FPS** | 24,86 ms | 27,90 ms | 116,6 ms | 40,15 MB |
+| Desktop Fallback 2D | 1440×900 | `2d` (`cameraFrame`) | **36,1 FPS** | 4,12 ms | 6,30 ms | 76,3 ms | 9,54 MB |
 
-Todas as capturas foram geradas pelo Chromium real sobre o renderizador ativo:
+## 4. Acessibilidade, segurança e arquitetura reutilizável
 
+- **Acessibilidade:**
+  - `prefers-reduced-motion: reduce` para o loop do estúdio (`0 → 0` quadros ociosos).
+  - Estúdio: seleção por lista, edição numérica de X/Z/Yaw sem arraste, inspeção frente/trás por botão e feedback textual de energia/sinal/monitor.
+  - Estádio: atalhos de teclado (`1`–`8` preview, `Espaço` corte, `R` replay no ar, `L` voltar ao vivo, `G` GC), tally não cromático (texto `PROGRAM`/`PREVIEW`), áudio PGM em dBFS e status de streaming.
+- **Kit reutilizável de ambientes futuros:** `src/data/venue-kit-3d.js` (`auditorio`, `unidade-movel`, `show`, `congresso`) plugado diretamente em `scene-state.js` e `CATALOG`.
+- **Segurança e manifesto de assets:** `src/data/assets3d-manifest.js` registra 19 assets procedurais originais com licença verificada, dimensões, pivô, orientação, materiais e LOD; bloqueia `javascript:`, `data:`, URLs externas arbitrárias, path traversal, payloads executáveis e excesso de complexidade/textura.
+
+## 5. Evidências visuais (capturas reais e vídeo)
+
+### Estúdio de Podcast
 - Desktop isométrica (WebGL2): [studio3d-view-iso.png](evidencias/studio3d-view-iso.png)
 - Desktop perspectiva (WebGL2): [studio3d-view-perspective.png](evidencias/studio3d-view-perspective.png)
 - Desktop planta superior (WebGL2): [studio3d-view-top.png](evidencias/studio3d-view-top.png)
 - Desktop vista frontal (WebGL2): [studio3d-view-front.png](evidencias/studio3d-view-front.png)
-- Inspeção de câmera `cam-01` (corpo/lente/visor/portas): [studio3d-inspecao-cam01.png](evidencias/studio3d-inspecao-cam01.png)
-- Mobile 390 px (WebGL2, sem overflow horizontal): [studio3d-mobile-390.png](evidencias/studio3d-mobile-390.png)
-- Desktop fallback 2D (WebGL2 indisponível): [studio3d-fallback-2d.png](evidencias/studio3d-fallback-2d.png)
+- Inspeção de câmera `cam-01`: [studio3d-inspecao-cam01.png](evidencias/studio3d-inspecao-cam01.png)
+- Mobile 390 px (sem overflow): [studio3d-mobile-390.png](evidencias/studio3d-mobile-390.png)
+- Fallback 2D (WebGL2 indisponível): [studio3d-fallback-2d.png](evidencias/studio3d-fallback-2d.png)
 
-## 5. Limitações e próximos passos
+### Estádio 3D + Sports Engine
+- Desktop multiview (8 câmeras corretas + PGM/PVW + GC + Áudio VU + Streaming): [stadium3d-desktop.png](evidencias/stadium3d-desktop.png)
+- Replay no ar (CAM 3 corrigida + slow motion + placar histórico): [stadium3d-replay.png](evidencias/stadium3d-replay.png)
+- Mobile 390 px (sem overflow horizontal): [stadium3d-mobile-390.png](evidencias/stadium3d-mobile-390.png)
+- Fallback 2D (`cameraFrame` original): [stadium3d-fallback-2d.png](evidencias/stadium3d-fallback-2d.png)
 
-- Os **20,1 FPS** em desktop 1440×900 são limitados por preenchimento de pixels do **SwiftShader em CPU** (note que o mesmo número de 16.528 triângulos e 3 draw calls roda a **60,4 FPS** em 390×844). Falta medir em navegador com GPU de hardware habilitada para confirmar a meta de 60 FPS em desktop.
-- O overlay 2D de rótulos/portas sobre o canvas WebGL2 ainda executa ~80 operações de texto/círculo por quadro; mover marcadores estáticos para cache ou LOD por distância reduzirá custo de CPU em cenas maiores.
-- Texturas procedurais/PBR, instancing por matriz na GPU (`drawArraysInstanced`) e LOD por distância ficam planejados para o próximo marco junto ao estádio 3D.
+### Vídeo demonstrativo real (Chromium headless)
+- Fluxo completo (Estúdio: seleção → vista → corte de energia/falha → recuperação; Estádio: 8 câmeras → corte → replay 0,5x → troca de ângulo → retorno ao vivo): [lab3d-demo-fluxo.webm](evidencias/lab3d-demo-fluxo.webm) (~2,71 MiB)
+
+## 6. Limitações honestas (rótulo experimental mantido)
+
+- Medições em desktop headless foram feitas sob **SwiftShader (Vulkan em CPU)**; confirmar meta de 60 FPS em desktop com GPU dedicada real antes de incorporar.
+- Sem PBR físico completo (IBL/GGX), sem glTF/KTX2/Draco ou WebGPU; geometria procedural com materiais paramétricos e sombras de contato simples (sem shadow maps projetivos).
+- No Estádio 3D, a cópia de 10 viewports via `drawImage` a partir do canvas WebGL compartilhado responde por parte do heap (73 MB) e tempo de frame; mover para framebuffer único ou tiles com taxa reduzida (15 Hz nos tiles ociosos) é a próxima otimização natural.
