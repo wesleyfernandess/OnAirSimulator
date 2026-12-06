@@ -112,20 +112,21 @@
       "ref": "C11",
       "name": "Cronômetro e recordes por fase",
       "area": "UI",
-      "status": "READY_TO_EXTRACT",
+      "status": "READY_FOR_REVIEW",
       "dependencies": "nenhuma",
       "origin": "eddy/homologacao-expansao",
       "sourceCommit": "ecf17a2 (tag cc6ffe5)",
       "base": "origin/main@8523b0b",
-      "targetBranch": null,
-      "pr": null,
+      "targetBranch": "eddy/pr-assembly-timer",
+      "pr": 44,
       "files": [],
       "sharedHunks": [],
       "tests": [],
       "maturity": "READY_TO_EXTRACT",
       "limitations": [],
       "recommendation": "Avaliar após auditoria detalhada",
-      "order": null
+      "order": "Rodada 2",
+      "publishedSha": "35f1eeb"
     },
     {
       "id": "U07",
@@ -749,12 +750,13 @@
       "order": null
     }
   ],
-  "updatedAt": "2026-12-06T13:40:33.296Z",
+  "updatedAt": "2026-12-06T13:43:30.364Z",
   "prs": [
     39,
     40,
     41,
     42,
-    43
+    43,
+    44
   ]
 }
