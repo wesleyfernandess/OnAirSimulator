@@ -25,6 +25,7 @@
 <meta name="onair-report-issue" content="https://github.com/wesleyfernandess/OnAirSimulator/issues/new?template=bug.yml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="src/ui/board-zoom.css">
 <script>/* painéis recolhidos antes da 1ª pintura (sem piscar); o app.js assume daqui em diante */
 try{var L=JSON.parse(localStorage.getItem('onair-layout-v1'));if(L&&L.cat===false)document.documentElement.classList.add('cat-off');if(L&&L.side===false)document.documentElement.classList.add('side-off')}catch(e){}</script>
 <style>
@@ -260,7 +261,15 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 @keyframes portBlink{50%{box-shadow:0 0 0 2px var(--red)}}
 </style>
   <section id="stage" data-i18n-attr="aria-label:bench.aria">
-    <div id="board"><svg id="wires"></svg><svg id="temp"></svg></div>
+    <div class="zoombar" role="toolbar" data-i18n-attr="aria-label:bench.zoom.toolbar" aria-label="Bench zoom">
+  <button type="button" id="bZoomOut" data-i18n-attr="aria-label:bench.zoom.out" aria-label="Zoom out">−</button>
+  <span class="zoomlevel" id="zoomLevel" aria-live="polite">100%</span>
+  <button type="button" id="bZoomIn" data-i18n-attr="aria-label:bench.zoom.in" aria-label="Zoom in">+</button>
+  <button type="button" id="bFitAll" data-i18n="bench.zoom.fitAll" data-i18n-attr="aria-label:bench.zoom.fitAll" aria-label="Fit all">Fit</button>
+  <button type="button" id="bFitSelection" data-i18n="bench.zoom.fitSelection" data-i18n-attr="aria-label:bench.zoom.fitSelection" aria-label="Fit selection">Sel</button>
+  <button type="button" id="bZoomReset" data-i18n-attr="aria-label:bench.zoom.reset" aria-label="Reset zoom">100%</button>
+</div>
+<div id="boardWrap"><div id="board"><svg id="wires"></svg><svg id="temp"></svg></div></div>
   </section>
 
 <style>

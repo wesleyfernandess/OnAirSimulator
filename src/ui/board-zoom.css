@@ -1,0 +1,6 @@
+#boardWrap{position:relative;width:2200px;height:1500px}
+.zoombar{display:inline-flex;align-items:center;gap:4px;padding:4px 0}
+.zoombar button{min-height:40px;min-width:40px;padding:0 8px;border-radius:8px;border:1px solid #47505c;background:var(--card);color:var(--amb);font:700 14px "Barlow Condensed",sans-serif;cursor:pointer}
+.zoombar button:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.zoombar .zoomlevel{min-width:48px;text-align:center;font:700 12px "Barlow Condensed",sans-serif;color:var(--amb)}
+@media(max-width:640px){.zoombar #bFitSelection{display:none}}
