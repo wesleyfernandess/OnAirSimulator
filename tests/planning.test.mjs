@@ -321,6 +321,18 @@ test('comparador: HTML lado a lado, escapado e com CSS mobile', () => {
   assert.equal(typeof mountComparator, 'function');
 });
 
+test('comparador: duas soluções reais produzem métricas e diferenças computadas', async () => {
+  const { REFERENCES } = await import('../src/data/solutions.js');
+  const a = REFERENCES['f1-forum']();
+  const b = { devices: a.devices.slice(0, 2), cables: a.cables.slice(0, 1) };
+  const result = compareSolutions(a, b, { catalog: CATALOG, briefing: { requirements: [] } });
+  assert.ok(result.a.metrics.items > result.b.metrics.items);
+  assert.ok(result.b.metrics.devices < result.a.metrics.devices);
+  assert.equal(typeof result.delta.cost, 'number');
+  assert.ok(result.recommendation.length > 20);
+  assert.match(comparisonHtml(result), /data-metric="cost"/);
+});
+
 test('UI: módulos de planejamento importam sem DOM e expõem montadores', () => {
   assert.equal(typeof mountPlan, 'function');
   assert.equal(typeof mountComparator, 'function');

@@ -103,6 +103,16 @@ test('contrato: versão única, nove tipos de evento, 15 ações da frente e qua
   assert.match(REPLAY_PR_URL, /pull\/33$/);
 });
 
+test('host: estados produzem badges e mensagens distintas e rótulo honesto', () => {
+  const statuses = Object.values(HOST_STATUS);
+  const views = statuses.map((status) => replayHostView(status, { prUrl: REPLAY_PR_URL, frontUrl: 'http://127.0.0.1:9999/' }));
+  assert.equal(views.length, statuses.length);
+  assert.equal(new Set(views.map((v) => v.badge)).size, views.length);
+  assert.ok(views.every((v) => typeof v.message === 'string' && v.message.length > 10));
+  assert.ok(views.every((v) => v.contract === HOST_CONTRACT));
+  assert.ok(views.some((v) => /branch|sess|replay/i.test(v.message)));
+});
+
 test('auditabilidade: adaptador e host não importam nem reimplementam o motor esportivo', () => {
   const codeOnly = (file) => readFileSync(file, 'utf8')
     .split('\n').filter((line) => !line.trim().startsWith('//')).join('\n');
