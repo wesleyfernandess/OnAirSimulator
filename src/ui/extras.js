@@ -22,6 +22,8 @@ import { mountHome } from './home.js';
 import { mountContextTools } from './context-tools.js';
 import { mountScene3d } from './scene3d.js';
 import { createSceneState, syncFrom2D } from '../data/scene-state.js';
+import { mountStadium3d } from './stadium3d.js';
+import { createMatchBridge } from '../data/sports-engine-bridge.js';
 import { mountSportsDemo } from './sports-demo.js';
 
 function phaseId() {
@@ -86,7 +88,7 @@ function applyEditorScenario(payload) {
 const NAV_GROUP = Object.freeze({
   bHome: 'Navegação', bFases: 'Carreira', bCompetencias: 'Carreira',
   bAcademy: 'Academia', bSos: 'Academia', bEncy: 'Academia',
-  bEstacoes: 'Simuladores', bReplayHost: 'Simuladores', bSportsDemo: 'Simuladores', bFluxo: 'Simuladores',
+  bEstacoes: 'Simuladores', bReplayHost: 'Simuladores', bSportsDemo: 'Simuladores', bFluxo: 'Simuladores', bEstadio3d: 'Simuladores',
   bProducaoJogavel: 'Simuladores', bProducao: 'Produtora', bCiclo: 'Produtora',
   bSandbox: 'Modo Livre', bEditor: 'Modo Livre', bPlanta: 'Montagem',
   bComparador: 'Montagem', bSinal: 'Montagem', bCena3d: 'Montagem', bFontes: 'Operação', bCapa: 'Uso interno',
@@ -277,6 +279,14 @@ function contextAction(toolId, payload = {}) {
   try { map[toolId]?.(); } catch (err) { console.warn('Ferramenta indisponível', toolId, err); }
 }
 
+function openStadium3d() {
+  return openModule('estadio3d', (host) => mountStadium3d({
+    host,
+    bridge: createMatchBridge({ seed: 'estadio-local', phaseId: phaseId(), sport: sportForPhase() }),
+    state: syncFrom2D(createSceneState({ bench: currentBench(), catalog: CATALOG }), currentBench()),
+  }));
+}
+
 function openScene3d() {
   return openModule('cena3d', (host) => {
     const bench = currentBench();
@@ -337,6 +347,7 @@ function boot() {
     addButton('bHome', 'Início', 'Tela inicial do OnAirSimulator', openHome);
     addButton('bSportsDemo', 'Demo esportiva', 'Partida local do Sports Engine com câmeras e replay', openSportsDemo);
     addButton('bFluxo', 'Fluxo de produção', 'Produção com ferramentas contextuais por etapa', openProductionFlow);
+    addButton('bEstadio3d', 'Estádio 3D', 'Partida esportiva em ambiente tridimensional', openStadium3d);
     addButton('bCena3d', 'Ambiente 3D', 'Visualização espacial da mesma montagem 2D', openScene3d);
     addButton('bPlanta', 'Planta', 'Planta 2D, visita técnica, documentação e presets', () => openModule('planta', (host) => mountPlan({ host, phase: phaseId(), getBench: currentBench })));
     addButton('bComparador', 'Comparar', 'Comparar duas soluções de montagem', () => openModule('comparador', (host) => mountComparator({ host, getBench: currentBench, getSolutions: comparableSolutions, briefing: currentPhase() })));

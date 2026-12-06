@@ -1,0 +1,151 @@
+/* Estádio 3D — escopo exclusivo .st3d (carregado por mountStadium3d). */
+.st3d {
+  --st-bg: #0b1014;
+  --st-panel: #141c22;
+  --st-line: #2a3740;
+  --st-ink: #e9eef3;
+  --st-dim: #8e9aa6;
+  --st-amber: #ffb21e;
+  --st-red: #ee3d33;
+  --st-blue: #3aa9ff;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 12px;
+  background: var(--st-bg);
+  color: var(--st-ink);
+  border: 1px solid var(--st-line);
+  border-radius: 10px;
+  font: 14px/1.4 Barlow, system-ui, sans-serif;
+}
+.st3d * { box-sizing: border-box; }
+.st3d-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+  align-items: center;
+  padding: 8px 10px;
+  background: var(--st-panel);
+  border: 1px solid var(--st-line);
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+.st3d-head [data-st3d="label"] { flex: 1 1 300px; font-weight: 700; color: var(--st-amber); }
+.st3d-chip {
+  padding: 2px 8px;
+  border: 1px solid var(--st-line);
+  border-radius: 99px;
+  color: var(--st-dim);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+.st3d-chip b { color: var(--st-ink); }
+.st3d-main { display: grid; grid-template-columns: minmax(0, 2fr) minmax(210px, 1fr); gap: 10px; }
+.st3d-screens { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
+.st3d-screen {
+  position: relative;
+  min-width: 0;
+  background: #05080a;
+  border: 1px solid var(--st-line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.st3d-screen canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #08110d; }
+.st3d-screen--program { border-color: #7d2f2a; }
+.st3d-tally {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  background: #14191fee;
+  color: var(--st-dim);
+  border-radius: 3px;
+}
+.st3d-screen--program .st3d-tally { color: #ff6b60; }
+.st3d-screen--preview .st3d-tally { color: var(--st-amber); }
+.st3d-gc {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 34px;
+  padding: 6px 9px;
+  background: #151a1ff2;
+  border-left: 3px solid var(--st-amber);
+  font-size: 12px;
+}
+.st3d-gc[hidden] { display: none; }
+.st3d-controls {
+  background: var(--st-panel);
+  border: 1px solid var(--st-line);
+  border-radius: 6px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.st3d-group { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.st3d-fieldset { border: 1px solid var(--st-line); border-radius: 5px; padding: 6px; margin: 0; }
+.st3d-fieldset legend { font-size: 10px; letter-spacing: .08em; color: var(--st-dim); padding: 0 4px; }
+.st3d button, .st3d select {
+  font: 600 12px Barlow, system-ui, sans-serif;
+  color: var(--st-ink);
+  background: #202b33;
+  border: 1px solid var(--st-line);
+  border-radius: 4px;
+  padding: 5px 8px;
+  cursor: pointer;
+}
+.st3d button:hover, .st3d select:hover { border-color: var(--st-amber); }
+.st3d button[data-on="true"] { background: #5a4310; border-color: var(--st-amber); color: #fff; }
+.st3d button[data-st3d="put-air"] { background: #4a1f1d; border-color: #7a302b; }
+.st3d button[data-st3d="return-live"] { background: #173a2c; border-color: #2a6a50; }
+.st3d-status {
+  font-size: 11px;
+  color: var(--st-dim);
+  font-variant-numeric: tabular-nums;
+  border-top: 1px solid var(--st-line);
+  padding-top: 6px;
+  word-break: break-word;
+}
+.st3d-status b { color: var(--st-amber); }
+.st3d-grid { margin-top: 10px; }
+.st3d-grid[hidden] { display: none; }
+.st3d-grid h3 { font-size: 11px; letter-spacing: .1em; color: var(--st-dim); margin: 0 0 6px; }
+.st3d-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.st3d-tile {
+  margin: 0;
+  min-width: 0;
+  background: #0a1013;
+  border: 1px solid var(--st-line);
+  border-radius: 5px;
+  overflow: hidden;
+  color: var(--st-dim);
+  text-align: left;
+  padding: 0;
+}
+.st3d-tile canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.st3d-tile span { display: block; padding: 3px 6px; font-size: 10px; font-weight: 700; }
+.st3d-tile[data-tally="program"] { border-color: var(--st-red); }
+.st3d-tile[data-tally="program"] span { color: #ff6b60; }
+.st3d-tile[data-tally="preview"] { border-color: var(--st-amber); }
+.st3d-tile[data-tally="preview"] span { color: var(--st-amber); }
+.st3d-notice {
+  margin-top: 8px;
+  padding: 6px 9px;
+  border: 1px solid var(--st-line);
+  border-left: 3px solid var(--st-amber);
+  border-radius: 4px;
+  color: var(--st-dim);
+  font-size: 11px;
+}
+.st3d-notice[hidden] { display: none; }
+@media (max-width: 720px) {
+  .st3d { padding: 8px; }
+  .st3d-main { grid-template-columns: 1fr; }
+  .st3d-screens { grid-template-columns: 1fr; }
+  .st3d-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
