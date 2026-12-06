@@ -48,3 +48,7 @@ Uma tarefa só é classificada como bloqueada quando existe **impedimento técni
 ## Atualização após execução das frentes
 
 Concluídas localmente: home, demo, Sports Engine local, crosspoint, redundância, migration 0006, CSP parcial, 11 aliases i18n, auditoria visual e vazamento de `producao-jogavel`. Em aberto por técnica (não por autorização): CLS 0,6064, artes novas, gateway, transporte real contra servidor local, fontes de navegador automáticas, substituição integral de testes superficiais. Continuam dependentes de Wesley: merge, deploy, playtest humano; de credenciais: Supabase hospedado/SMTP.
+
+## Reorganização (06/12)
+
+Concluído localmente: inventário completo de navegação, cinco áreas, 18 launchers removidos do catálogo, ferramentas contextuais por etapa, home IA, fundação 3D WebGL2, estádio e estúdio de podcast. 907 testes (906 pass, 1 skip) e 1190 verificações. Os ambientes 3D são experimentais: não substituem a bancada 2D estável e não usam PBR/glTF real (decisão documentada em `avaliacao-3d.md`).

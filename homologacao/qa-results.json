@@ -1,7 +1,7 @@
 {
-  "pass": 1022,
+  "pass": 1190,
   "fail": 0,
-  "note": "37 QAs: 36 carreira inicial; 18 operador; 23 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 27 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte; 52 bancada; 47 operação; 12 cronômetro/idioma; 9 financeiro; 49 dia/loja; 6 ensaio; 49 formação; 49 estações; 41 gestão; 42 planejamento; 31 editor; 30 integrações; 19 replay host; 7 desempenho. Competências 13, capas 6, sinal visual 19, ciclo 30. Produção integrada 10. Rodada qualidade: +40 QAs, 950 verificações. Continuação: +home, +sports engine, +demo integrada; 1022 verificações.",
+  "note": "37 QAs: 36 carreira inicial; 18 operador; 23 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 27 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte; 52 bancada; 47 operação; 12 cronômetro/idioma; 9 financeiro; 49 dia/loja; 6 ensaio; 49 formação; 49 estações; 41 gestão; 42 planejamento; 31 editor; 30 integrações; 19 replay host; 7 desempenho. Competências 13, capas 6, sinal visual 19, ciclo 30. Produção integrada 10. Rodada qualidade: +40 QAs, 950 verificações. Continuação: +home, +sports engine, +demo integrada; 1022 verificações. Reorganizacao: +navegacao A1, +IA home, +ferramentas contextuais, +3D; 1190 verificacoes.",
   "portal": {
     "pass": 27,
     "fail": 0
@@ -179,6 +179,30 @@
   },
   "demoIntegrada": {
     "pass": 10,
+    "fail": 0
+  },
+  "navegacaoA1": {
+    "pass": 17,
+    "fail": 0
+  },
+  "homeIA": {
+    "pass": 39,
+    "fail": 0
+  },
+  "contextTools": {
+    "pass": 32,
+    "fail": 0
+  },
+  "scene3d": {
+    "pass": 24,
+    "fail": 0
+  },
+  "studio3d": {
+    "pass": 27,
+    "fail": 0
+  },
+  "stadium3d": {
+    "pass": 23,
     "fail": 0
   }
 }

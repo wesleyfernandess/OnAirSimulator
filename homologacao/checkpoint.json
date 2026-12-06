@@ -7,21 +7,21 @@
   "prUrl": "https://github.com/wesleyfernandess/OnAirSimulator/pull/30",
   "status": "READY_FOR_REVIEW",
   "done": false,
-  "session": 27,
+  "session": 28,
   "currentTask": null,
   "nextTask": null,
   "lastCommit": "96444b7",
   "lastStableCommit": "9ffc33c",
   "tests": {
-    "node": "830 (829 pass, 1 skip)",
-    "browser": "1022/1022"
+    "node": "907 (906 pass, 1 skip)",
+    "browser": "1190/1190"
   },
   "blockers": [
     "Claude Code CLI sem autenticação válida neste ambiente (Invalid API key). Executor real: OpenCode.",
     "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
   ],
-  "notes": "Rodada Professional Quality continuada: home redesenhada, Sports Engine local, crosspoint/redundância reais, migration 0006 executada, CSP aplicada, leak corrigido. 30 minutos reais em execução. PR #30 aberto, sem merge.",
-  "updatedAt": "2026-12-06T03:23:30.573Z",
+  "notes": "Reorganizacao da navegacao em cinco areas, ferramentas contextuais, home IA, fundacao 3D WebGL2, estudio de podcast e estadio esportivo. PR #30 aberto, sem merge.",
+  "updatedAt": "2026-12-06T07:02:53.573Z",
   "autonomy": {
     "supervisorTest": "PASS real OpenCode em 2026-12-05 12:21 (P2-006; limite de passos, trabalho concluído manualmente)",
     "executor": "OpenCode real; Claude Code com auth inválida",
@@ -200,22 +200,14 @@
     "note": "Supabase local validado: migrations, RLS, OTP por código no Mailpit e submit-run com o motor oficial. Ainda sem projeto hospedado/SMTP público; XP/dinheiro/ranking oficiais seguem pendentes de rotina transacional."
   },
   "quality": {
-    "tests": 830,
-    "browserChecks": 1022,
-    "browserQas": 45,
-    "branch": "eddy/homologacao-expansao",
-    "head": "3c98f32",
-    "testsPass": 829,
+    "tests": 907,
+    "testsPass": 906,
     "testsSkip": 1,
-    "thirtyMinute": {
-      "durationSec": 1801.4,
-      "samples": 61,
-      "actions": 767,
-      "fpsMedian": 61,
-      "heapGrowthMb": 0.27,
-      "liveListenersNet": 0,
-      "consoleErrors": 2,
-      "evidence": "homologacao/evidencias/desempenho-30min.json"
-    }
+    "browserChecks": 1190,
+    "browserQas": 51,
+    "branch": "eddy/homologacao-expansao",
+    "head": "37938cd",
+    "navigation": "5 areas, 18 launchers out of catalog, contextual tools",
+    "threeD": "WebGL2 puro, sem dependencias; estadio + estudio em homologacao"
   }
 }

@@ -1,10 +1,10 @@
 {
   "project": "OnAirSimulator",
   "portal": "Homologacao",
-  "generatedAt": "2026-12-06T03:04:38.104Z",
+  "generatedAt": "2026-12-06T07:02:55.822Z",
   "branch": "eddy/homologacao-expansao",
-  "commit": "3c98f32",
-  "commitDate": "2026-12-05T23:57:20-03:00",
+  "commit": "37938cd",
+  "commitDate": "2026-12-06T04:02:32-03:00",
   "baseline": "a1bfbaa",
   "checkpoint": {
     "version": 1,
@@ -15,21 +15,21 @@
     "prUrl": "https://github.com/wesleyfernandess/OnAirSimulator/pull/30",
     "status": "READY_FOR_REVIEW",
     "done": false,
-    "session": 27,
+    "session": 28,
     "currentTask": null,
     "nextTask": null,
     "lastCommit": "96444b7",
     "lastStableCommit": "9ffc33c",
     "tests": {
-      "node": "830/830",
-      "browser": "1022/1022"
+      "node": "907 (906 pass, 1 skip)",
+      "browser": "1190/1190"
     },
     "blockers": [
       "Claude Code CLI sem autenticação válida neste ambiente (Invalid API key). Executor real: OpenCode.",
       "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
     ],
-    "notes": "Rodada Professional Quality continuada: home redesenhada, Sports Engine local, crosspoint/redundância reais, migration 0006 executada, CSP aplicada, leak corrigido. 30 minutos reais em execução. PR #30 aberto, sem merge.",
-    "updatedAt": "2026-12-06T03:04:35.887Z",
+    "notes": "Reorganizacao da navegacao em cinco areas, ferramentas contextuais, home IA, fundacao 3D WebGL2, estudio de podcast e estadio esportivo. PR #30 aberto, sem merge.",
+    "updatedAt": "2026-12-06T07:02:53.573Z",
     "autonomy": {
       "supervisorTest": "PASS real OpenCode em 2026-12-05 12:21 (P2-006; limite de passos, trabalho concluído manualmente)",
       "executor": "OpenCode real; Claude Code com auth inválida",
@@ -208,11 +208,15 @@
       "note": "Supabase local validado: migrations, RLS, OTP por código no Mailpit e submit-run com o motor oficial. Ainda sem projeto hospedado/SMTP público; XP/dinheiro/ranking oficiais seguem pendentes de rotina transacional."
     },
     "quality": {
-      "tests": 830,
-      "browserChecks": 1022,
-      "browserQas": 45,
+      "tests": 907,
+      "testsPass": 906,
+      "testsSkip": 1,
+      "browserChecks": 1190,
+      "browserQas": 51,
       "branch": "eddy/homologacao-expansao",
-      "head": "3c98f32"
+      "head": "37938cd",
+      "navigation": "5 areas, 18 launchers out of catalog, contextual tools",
+      "threeD": "WebGL2 puro, sem dependencias; estadio + estudio em homologacao"
     }
   },
   "backlog": {
@@ -38260,15 +38264,15 @@
   ],
   "tests": {
     "ok": true,
-    "pass": 829,
+    "pass": 906,
     "fail": 0,
     "command": "npm test",
-    "logTail": "  type: 'test'\n  ...\n1..830\n# tests 830\n# suites 0\n# pass 829\n# fail 0\n# cancelled 0\n# skipped 1\n# todo 0\n# duration_ms 1142.737\n"
+    "logTail": "  type: 'test'\n  ...\n1..907\n# tests 907\n# suites 0\n# pass 906\n# fail 0\n# cancelled 0\n# skipped 1\n# todo 0\n# duration_ms 1194.325\n"
   },
   "browser": {
-    "pass": 1022,
+    "pass": 1190,
     "fail": 0,
-    "note": "37 QAs: 36 carreira inicial; 18 operador; 23 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 27 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte; 52 bancada; 47 operação; 12 cronômetro/idioma; 9 financeiro; 49 dia/loja; 6 ensaio; 49 formação; 49 estações; 41 gestão; 42 planejamento; 31 editor; 30 integrações; 19 replay host; 7 desempenho. Competências 13, capas 6, sinal visual 19, ciclo 30. Produção integrada 10. Rodada qualidade: +40 QAs, 950 verificações. Continuação: +home, +sports engine, +demo integrada; 1022 verificações.",
+    "note": "37 QAs: 36 carreira inicial; 18 operador; 23 catálogo; 19 campanha2; 18 campanha3; 18 jogo; 27 portal; 28 enciclopédia; 14 academia; 12 sandbox; 14 SOS; 8 esportes; 14 online; 7 certificações; 20 inspector; 24 recordes; 3 monitoração; 6 corte; 52 bancada; 47 operação; 12 cronômetro/idioma; 9 financeiro; 49 dia/loja; 6 ensaio; 49 formação; 49 estações; 41 gestão; 42 planejamento; 31 editor; 30 integrações; 19 replay host; 7 desempenho. Competências 13, capas 6, sinal visual 19, ciclo 30. Produção integrada 10. Rodada qualidade: +40 QAs, 950 verificações. Continuação: +home, +sports engine, +demo integrada; 1022 verificações. Reorganizacao: +navegacao A1, +IA home, +ferramentas contextuais, +3D; 1190 verificacoes.",
     "portal": {
       "pass": 27,
       "fail": 0
@@ -38446,6 +38450,30 @@
     },
     "demoIntegrada": {
       "pass": 10,
+      "fail": 0
+    },
+    "navegacaoA1": {
+      "pass": 17,
+      "fail": 0
+    },
+    "homeIA": {
+      "pass": 39,
+      "fail": 0
+    },
+    "contextTools": {
+      "pass": 32,
+      "fail": 0
+    },
+    "scene3d": {
+      "pass": 24,
+      "fail": 0
+    },
+    "studio3d": {
+      "pass": 27,
+      "fail": 0
+    },
+    "stadium3d": {
+      "pass": 23,
       "fail": 0
     }
   }
