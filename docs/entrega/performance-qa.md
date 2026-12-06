@@ -151,3 +151,24 @@ Interação estável: nenhuma ação falhou na execução final. Nas execuções
 - Vazamento de `producao-jogavel` corrigido: persistência compacta em `src/ui/production-play.js` e runtime reconstruído sob demanda em `src/data/production-session.js`. 20 ciclos: **+0,118 MB** (antes +11,296 MB), 0 listeners acumulados — `qa_leaks.py` OK.
 - CLS continua **0,6064** (mediana) e é o principal indicador em aberto. Tentativa de reserva de altura em `#cat`/`#reqs` piorou LCP (292→736 ms) e foi revertida. Fontes medidas: `#temp`, `#money`, `#cat`, `#zones` entre 624–682 ms. A correção correta exige render do checklist/catálogo antes da primeira pintura, sem alterar a jornada — permanece como pendência técnica local.
 - Smoke real de 2 minutos: 121,25 s, FPS mediano 61, heap +0,19 MB, 47 ações, 2 erros de console known (sonda 404 de `/simulador-replay/index.html`). Teste completo de 1800 s em execução.
+
+## Teste real de 30 minutos — CONCLUÍDO
+
+Execução: `python tests/e2e/qa_30min.py --full`.
+
+- Duração real: **1801,4 s** (tempo de relógio, sem aceleração de ticks).
+- Amostras: **61** (intervalo de 30 s).
+- Ações reais no navegador: **767** (10 módulos, 7 modais, 7 estações, falha/recuperação).
+- FPS mediano: **61** (mínimo 60).
+- Heap: 9,00 → 9,27 MB (**+0,27 MB** em 30 min).
+- **Listeners vivos: 84 → 84 (variação 0)**. O número crescente impresso amostra a amostra é o contador acumulado de `addEventListener` (inclui nós já descartados), não listeners vivos — `__qaLiveListeners()` é a métrica válida.
+- Erros de console/HTTP: **2**, ambos a sonda intencional 404 de `/simulador-replay/index.html` (`sports-adapter.js`/`replay-host.js`), sem impacto funcional.
+- Evidência: `homologacao/evidencias/desempenho-30min.json` (`mode: full-30min`, `realClock: true`).
+
+O smoke de 2 minutos anterior foi substituído pelo teste completo.
+
+## Indicadores em aberto
+
+- **CLS 0,6064** (mediana de 3 execuções de laboratório): ainda acima da meta 0,1. Fontes medidas entre 624–682 ms: `#temp`, `#money`, `#cat`, `#zones`, `#P.help`. A tentativa de reservar altura piorou o LCP (292 → 736 ms) e foi revertida. Correção correta exige renderizar checklist/catálogo antes da primeira pintura; permanece como pendência técnica local, não autorização.
+- LCP 292 ms e INP 48 ms: dentro das metas. TBT aproximado 187 ms, 3 long tasks.
+- Sem CPU/GPU profiling e sem dispositivo real; medições são de laboratório headless.

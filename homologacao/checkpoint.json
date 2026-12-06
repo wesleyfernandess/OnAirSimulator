@@ -21,7 +21,7 @@
     "Supabase hospedado, SMTP e OTP público dependem de conta/projeto autorizado; a entrega local não cria projeto nem usa credenciais."
   ],
   "notes": "Rodada Professional Quality continuada: home redesenhada, Sports Engine local, crosspoint/redundância reais, migration 0006 executada, CSP aplicada, leak corrigido. 30 minutos reais em execução. PR #30 aberto, sem merge.",
-  "updatedAt": "2026-12-06T03:04:35.887Z",
+  "updatedAt": "2026-12-06T03:23:30.573Z",
   "autonomy": {
     "supervisorTest": "PASS real OpenCode em 2026-12-05 12:21 (P2-006; limite de passos, trabalho concluído manualmente)",
     "executor": "OpenCode real; Claude Code com auth inválida",
@@ -206,6 +206,16 @@
     "branch": "eddy/homologacao-expansao",
     "head": "3c98f32",
     "testsPass": 829,
-    "testsSkip": 1
+    "testsSkip": 1,
+    "thirtyMinute": {
+      "durationSec": 1801.4,
+      "samples": 61,
+      "actions": 767,
+      "fpsMedian": 61,
+      "heapGrowthMb": 0.27,
+      "liveListenersNet": 0,
+      "consoleErrors": 2,
+      "evidence": "homologacao/evidencias/desempenho-30min.json"
+    }
   }
 }
