@@ -12,7 +12,7 @@ const MAX_VISIBLE = 3;
 export const STAGES = Object.freeze({
   briefing: Object.freeze(['briefing', 'cronometro']),
   planejamento: Object.freeze(['planta', 'comparador', 'presets']),
-  montagem: Object.freeze(['inspector', 'monitor', 'checklist', 'ambiente3d']),
+  montagem: Object.freeze(['inspector', 'monitor', 'checklist', 'ambiente3d', 'estudio3d']),
   ensaio: Object.freeze(['ensaio', 'monitor', 'diagnostico']),
   operacao: Object.freeze(['estacoes', 'replay', 'gc', 'direcao']),
   falhas: Object.freeze(['monitor', 'diagnostico']),
@@ -41,6 +41,7 @@ export const TOOLS = Object.freeze({
   monitor: Object.freeze({ label: 'Monitor de sinal', module: 'src/ui/signal-monitor.js' }),
   checklist: Object.freeze({ label: 'Checklist', module: 'src/ui/app.js' }),
   ambiente3d: Object.freeze({ label: 'Ambiente 3D', module: 'src/ui/scene3d.js' }),
+  estudio3d: Object.freeze({ label: 'Estúdio 3D', module: 'src/ui/studio3d.js' }),
   ensaio: Object.freeze({ label: 'Ensaio', module: 'src/ui/rehearsal-panel.js' }),
   diagnostico: Object.freeze({ label: 'Diagnóstico', module: 'src/ui/sandbox.js' }),
   estacoes: Object.freeze({ label: 'Estações', module: 'operacao/estacoes.html' }),

@@ -24,6 +24,7 @@ import { mountScene3d } from './scene3d.js';
 import { createSceneState, syncFrom2D } from '../data/scene-state.js';
 import { mountStadium3d } from './stadium3d.js';
 import { createMatchBridge } from '../data/sports-engine-bridge.js';
+import { mountStudio3d } from './studio3d.js';
 import { mountSportsDemo } from './sports-demo.js';
 
 function phaseId() {
@@ -91,7 +92,7 @@ const NAV_GROUP = Object.freeze({
   bEstacoes: 'Simuladores', bReplayHost: 'Simuladores', bSportsDemo: 'Simuladores', bFluxo: 'Simuladores', bEstadio3d: 'Simuladores',
   bProducaoJogavel: 'Simuladores', bProducao: 'Produtora', bCiclo: 'Produtora',
   bSandbox: 'Modo Livre', bEditor: 'Modo Livre', bPlanta: 'Montagem',
-  bComparador: 'Montagem', bSinal: 'Montagem', bCena3d: 'Montagem', bFontes: 'Operação', bCapa: 'Uso interno',
+  bComparador: 'Montagem', bSinal: 'Montagem', bCena3d: 'Montagem', bEstudio3d: 'Montagem', bFontes: 'Operação', bCapa: 'Uso interno',
 });
 const NAV_ORDER = ['Navegação', 'Carreira', 'Academia', 'Simuladores', 'Produtora', 'Modo Livre', 'Montagem', 'Operação', 'Uso interno', 'Outros'];
 
@@ -263,6 +264,7 @@ function contextAction(toolId, payload = {}) {
     planta: () => open('planta', (host) => mountPlan({ host, phase: payload.phaseId, getBench: currentBench })),
     comparador: () => open('comparador', (host) => mountComparator({ host, getBench: currentBench, getSolutions: comparableSolutions, briefing: currentPhase() })),
     ambiente3d: () => openScene3d(),
+    estudio3d: () => openStudio3d(),
     presets: () => open('planta', (host) => mountPlan({ host, phase: payload.phaseId, getBench: currentBench })),
     inspector: () => document.querySelector('.dev.sel .info')?.click(),
     monitor: () => open('sinal', (host) => mountSignalMonitor({ host, catalog: CATALOG, getState: currentBench, getPhase: () => phaseId() })),
@@ -277,6 +279,14 @@ function contextAction(toolId, payload = {}) {
     avaliacao: () => open('competencias', (host) => mountAssessments({ host })),
   };
   try { map[toolId]?.(); } catch (err) { console.warn('Ferramenta indisponível', toolId, err); }
+}
+
+function openStudio3d() {
+  return openModule('estudio3d', (host) => {
+    const bench = currentBench();
+    const state = syncFrom2D(createSceneState({ bench, catalog: CATALOG }), bench);
+    return mountStudio3d({ host, state, catalog: CATALOG, onAction: contextAction });
+  });
 }
 
 function openStadium3d() {
@@ -349,6 +359,7 @@ function boot() {
     addButton('bFluxo', 'Fluxo de produção', 'Produção com ferramentas contextuais por etapa', openProductionFlow);
     addButton('bEstadio3d', 'Estádio 3D', 'Partida esportiva em ambiente tridimensional', openStadium3d);
     addButton('bCena3d', 'Ambiente 3D', 'Visualização espacial da mesma montagem 2D', openScene3d);
+    addButton('bEstudio3d', 'Estúdio 3D', 'Estúdio de podcast interativo sincronizado com a bancada', openStudio3d);
     addButton('bPlanta', 'Planta', 'Planta 2D, visita técnica, documentação e presets', () => openModule('planta', (host) => mountPlan({ host, phase: phaseId(), getBench: currentBench })));
     addButton('bComparador', 'Comparar', 'Comparar duas soluções de montagem', () => openModule('comparador', (host) => mountComparator({ host, getBench: currentBench, getSolutions: comparableSolutions, briefing: currentPhase() })));
     addButton('bEditor', 'Editor', 'Editor declarativo de cenários e treinamento', () => openModule('editor', (host) => mountEditor({ host, onTest: applyEditorScenario })));

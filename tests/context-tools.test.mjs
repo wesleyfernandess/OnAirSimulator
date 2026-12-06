@@ -90,7 +90,7 @@ test('02 · mapa explícito das sete etapas', () => {
   assert.deepEqual(STAGES, {
     briefing: ['briefing', 'cronometro'],
     planejamento: ['planta', 'comparador', 'presets'],
-    montagem: ['inspector', 'monitor', 'checklist', 'ambiente3d'],
+    montagem: ['inspector', 'monitor', 'checklist', 'ambiente3d', 'estudio3d'],
     ensaio: ['ensaio', 'monitor', 'diagnostico'],
     operacao: ['estacoes', 'replay', 'gc', 'direcao'],
     falhas: ['monitor', 'diagnostico'],
