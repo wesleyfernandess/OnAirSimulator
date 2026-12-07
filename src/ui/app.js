@@ -42,6 +42,7 @@ try {
 } catch {}
 
 const board = $('board'), stage = $('stage'), wiresSvg = $('wires'), tempSvg = $('temp');
+import './board-groups.js';
 
 /* ---------- carreira (nível, XP, dinheiro da produtora) ---------- */
 const newCareer = () => ({ version: 1, xp: 0, money: 0, cards: 1, phases: {} });
@@ -690,6 +691,13 @@ board.addEventListener('keydown', (e) => {
 });
 
 /* ---------- arrastar do catálogo para a bancada ---------- */
+addEventListener('onair:groups:apply', (e) => {
+  const mutate = e.detail?.mutate;
+  if (typeof mutate !== 'function') return;
+  mutate(S);
+  fitBoard(); clearTest(); render(); drawWires(); save();
+  globalThis.onairBoardGroups?.refresh();
+});
 // Pointer Events (sem drag nativo). Mouse e caneta: arrasta depois de mover alguns px. Toque: só depois de segurar
 // HOLD_MS parado, para não brigar com a rolagem do catálogo. Fantasma segue o ponteiro; o contorno na bancada mostra
 // onde o card vai cair (canto superior esquerdo sob o ponteiro, empurrado para o espaço livre mais próximo).
