@@ -1,12 +1,12 @@
 // Interface: catálogo, bancada (cards + cabos SVG), checklist, briefing e teste.
 import { PORTS } from '../data/ports.js';
-import { evaluateWithSlots } from '../data/equipment-slots.js';
-import { slotsInCard } from './equipment-slots.js';
 import { EQUIPMENT, CATALOG } from '../data/equipment.js';
 import { DEPARTMENTS, departmentById, categoryById } from '../data/taxonomy.js';
 import { BRIEFINGS, UPCOMING, DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/briefings.js';
 import { REFERENCES } from '../data/solutions.js';
 import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
+import { evaluateWithSlots } from '../data/equipment-slots.js';
+import { decorateBoard } from './equipment-slots.js';
 import { icon, starIcon } from './icons.js';
 import { routeCables, roundedPath } from './route.js';
 import { t, tn, tx, num, lang, langDef, applyI18n, langSelect, BASE_LANG } from '../i18n/i18n.js';
@@ -344,7 +344,6 @@ function render() {
     const ins = e.ports.filter((p) => p.dir === 'in').map((p) => portHtml(d, p, conn)).join('');
     const outs = e.ports.filter((p) => p.dir === 'out').map((p) => portHtml(d, p, conn)).join('');
     el.innerHTML = `<div class="hd">${art(e, 34)}<b>${esc(tx(e.name))}</b>${e.fixed ? '' : `<button class="x" aria-label="${esc(t('bench.removeName', { name: tx(e.name) }))}" title="${esc(t('bench.remove'))}">×</button>`}</div>`
-  slotsInCard(el, S, d.uid, () => { render(); save(); });
       + (miss.length ? `<div class="warn">${esc(miss.map(engMsg).join(' · '))}</div>` : '')
       + (e.ports.length ? `<div class="ports"><div class="col">${ins}</div><div class="col">${outs}</div></div>` : `<div class="note">${esc(tx(e.desc))}</div>`);
     frag.append(el);
@@ -1155,6 +1154,8 @@ addEventListener('keydown', (e) => {
   if ($('career').classList.contains('show')) closeCareer();
   $('result').classList.remove('show'); if (seen) $('brief').classList.remove('show');
 });
+decorateBoard(S, () => { render(); save(); });
+new MutationObserver(() => decorateBoard(S, () => { render(); save(); })).observe(board, { childList:true, subtree:true });
 addEventListener('resize', redrawSoon);
 
 /* ---------- idioma ---------- */

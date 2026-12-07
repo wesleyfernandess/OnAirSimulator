@@ -49,3 +49,15 @@ export function slotsInCard(card, state, uid, onChange) {
   })();
   return renderSlots(host, state, uid, onChange);
 }
+
+export function decorateBoard(state, onChange) {
+  if (!globalThis.document) return;
+  document.querySelectorAll('#board .dev').forEach((card) => {
+    const uid = card.dataset.uid;
+    if (!uid || card.querySelector('.eq-slots-host')) return;
+    const defs = slotsFor(state.devices.find((d) => d.uid === uid)?.type);
+    if (!defs.length) return;
+    const host = document.createElement('div'); host.className = 'eq-slots-host'; card.appendChild(host);
+    renderSlots(host, state, uid, onChange);
+  });
+}
