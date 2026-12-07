@@ -35,6 +35,6 @@ Aprovação/merge do Wesley, credenciais Supabase hospedadas, playtest humano, l
 
 Todos os servidores HTTP usados nos QAs encerraram por timeout (61952–61958); não há processo residual conhecido. Verificar portas antes de retomar QA.
 
-## Atualização de qualidade
+## Atualização de compatibilidade funcional
 
-PR #49 publicado (cronômetro v2, SHA `4e56a78`, 162/162 Node, 4/4 QA). Teste combinado: #41→#40→#42→#43→#49 integram sem conflito; #45 conflita com essa combinação e deve ser integrado antes ou rebasado. Servidores temporários encerrados explicitamente.
+Árvore combinada #41→#40→#42→#43→#49 materializada: 166/166 Node, QAs 6/6+5/5+4/4. #44 marcado como substituído por #49. #45 corrigido com commit não destrutivo f9cc647; merge-tree sem conflito e QA 5/5. Servidores temporários encerrados explicitamente. Próxima unidade: U08 Academia.
