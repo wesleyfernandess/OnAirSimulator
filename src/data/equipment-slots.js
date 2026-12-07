@@ -82,6 +82,9 @@ export function withSlotEffects(state) {
   return { ...state, devices, cables };
 }
 
+// Hook de consistência: consumidores que leem estado direto (ex.: inspector) podem expandir
+// os acessórios sem depender de import, mantendo um único cálculo de efeitos.
+if (typeof globalThis !== 'undefined') globalThis.onairSlotEffects = withSlotEffects;
 export const computeActiveWithSlots = (cat, state) => computeActive(cat, withSlotEffects(state));
 export const onAirWithSlots = (cat, state, active) => onAir(cat, withSlotEffects(state), active);
 export const evaluateWithSlots = (cat, state, phase) => evaluate(cat, withSlotEffects(state), phase);
