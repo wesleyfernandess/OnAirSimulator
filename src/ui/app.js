@@ -7,6 +7,7 @@ import { REFERENCES } from '../data/solutions.js';
 import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
 import { icon, starIcon } from './icons.js';
 import { routeCables, roundedPath } from './route.js';
+import './board-organize.js';
 import { t, tn, tx, num, lang, langDef, applyI18n, langSelect, BASE_LANG } from '../i18n/i18n.js';
 import { engText, dataText } from './engmsg.js';
 
@@ -582,6 +583,15 @@ function followRightEdge(w0, s0) {
 // Cabos dependem da posição das portas: redesenha quando a bancada muda de tamanho.
 let rafWires = 0;
 const redrawSoon = () => { if (!rafWires) rafWires = requestAnimationFrame(() => { rafWires = 0; drawWires(); }); };
+addEventListener('onair:organize:apply', (e) => {
+  const positions = e.detail?.positions;
+  if (!Array.isArray(positions)) return;
+  for (const p of positions) {
+    const d = S.devices.find((x) => x.uid === p.uid);
+    if (d) { d.x = Math.max(0, Math.round(p.x)); d.y = Math.max(0, Math.round(p.y)); }
+  }
+  fitBoard(); clearTest(); render(); drawWires(); save();
+});
 for (const k of Object.keys(PANES)) {
   PANES[k].btn.addEventListener('click', () => togglePane(k));
   PANES[k].rail.addEventListener('click', () => { if (!L[k]) togglePane(k); });
