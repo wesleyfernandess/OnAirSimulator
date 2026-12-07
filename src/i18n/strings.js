@@ -57,6 +57,8 @@ export const STRINGS = {
 
   /* ---------- bancada ---------- */
   'bench.aria': { pt: 'Bancada de montagem', en: 'Setup bench', es: 'Mesa de trabajo' },
+  'bench.magnetOn': { pt: 'Magnetismo ativo', en: 'Magnetism on', es: 'Magnetismo activo' },
+  'bench.magnetOff': { pt: 'Magnetismo desativado', en: 'Magnetism off', es: 'Magnetismo desactivado' },
   'bench.added': { pt: '{name} na bancada.', en: '{name} is on the bench.', es: '{name} en la mesa de trabajo.' },
   'bench.removed': { pt: '{name} removido.', en: '{name} removed.', es: '{name} retirado.' },
   'bench.remove': { pt: 'Remover', en: 'Remove', es: 'Quitar' },

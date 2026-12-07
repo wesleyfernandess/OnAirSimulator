@@ -1,5 +1,6 @@
 // Interface: catálogo, bancada (cards + cabos SVG), checklist, briefing e teste.
 import { PORTS } from '../data/ports.js';
+import './magnetic-guides.js';
 import { EQUIPMENT, CATALOG } from '../data/equipment.js';
 import { DEPARTMENTS, departmentById, categoryById } from '../data/taxonomy.js';
 import { BRIEFINGS, UPCOMING, DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/briefings.js';
@@ -643,6 +644,7 @@ board.addEventListener('pointerdown', (e) => {
 addEventListener('pointermove', (e) => {
   if (drag) {
     drag.d.x = Math.max(0, Math.min(2000, e.clientX - drag.ox)); drag.d.y = Math.max(0, Math.min(board.offsetHeight - 80, e.clientY - drag.oy));
+    if (globalThis.onairMagneticGuides) { const s = globalThis.onairMagneticGuides.snap(drag.d, drag.el, e); drag.d.x = s.x; drag.d.y = s.y; globalThis.onairMagneticGuides.draw(s.guides); }
     drag.el.style.left = drag.d.x + 'px'; drag.el.style.top = drag.d.y + 'px'; drawWires(drag.d.uid);
   } else if (wire) {
     if (Math.hypot(e.clientX - wire.sx, e.clientY - wire.sy) > 6) wire.moved = true;
