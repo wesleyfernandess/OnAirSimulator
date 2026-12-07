@@ -774,35 +774,33 @@
       "order": "Rodada 3"
     },
     {
-      "id": "U06b",
-      "ref": "FIX-01",
-      "name": "Cronômetro compatível com saves",
-      "area": "qualidade",
+      "id": "U03d",
+      "ref": "REQ-WESLEY-01",
+      "name": "Encaixes físicos de acessórios",
+      "area": "bancada",
       "status": "READY_FOR_REVIEW",
-      "dependencies": [
-        "#40"
-      ],
-      "origin": "compatibilidade combinada",
-      "sourceCommit": "4e56a78",
+      "dependencies": [],
+      "origin": "sugestões Wesley",
+      "sourceCommit": "5b95930",
       "base": "origin/main@8523b0b",
-      "targetBranch": "eddy/pr-assembly-timer-v2",
-      "pr": 49,
-      "publishedSha": "4e56a78",
+      "targetBranch": "eddy/pr-equipment-slots",
+      "pr": 50,
+      "publishedSha": "5b95930",
       "files": [
-        "src/ui/timer-ui.js",
-        "src/data/timer.js"
+        "src/data/equipment-slots.js",
+        "src/ui/equipment-slots.js"
       ],
       "tests": [
-        "162/162 Node",
-        "4/4 QA"
+        "165/165 Node",
+        "5/5 QA"
       ],
       "limitations": [
-        "substitui #44"
+        "integrar antes de #45 ou rebasear"
       ],
-      "order": "Rodada 5"
+      "order": "Rodada 6"
     }
   ],
-  "updatedAt": "2026-12-07T02:18:16.422Z",
+  "updatedAt": "2026-12-07T23:12:38.992Z",
   "prs": [
     39,
     40,
@@ -814,6 +812,7 @@
     46,
     47,
     48,
-    49
+    49,
+    50
   ]
 }

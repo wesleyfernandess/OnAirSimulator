@@ -35,6 +35,6 @@ Aprovação/merge do Wesley, credenciais Supabase hospedadas, playtest humano, l
 
 Todos os servidores HTTP usados nos QAs encerraram por timeout (61952–61958); não há processo residual conhecido. Verificar portas antes de retomar QA.
 
-## Atualização de compatibilidade funcional
+## Atualização 07/12
 
-Árvore combinada #41→#40→#42→#43→#49 materializada: 166/166 Node, QAs 6/6+5/5+4/4. #44 marcado como substituído por #49. #45 corrigido com commit não destrutivo f9cc647; merge-tree sem conflito e QA 5/5. Servidores temporários encerrados explicitamente. Próxima unidade: U08 Academia.
+PR #50 publicado (encaixes físicos de acessórios), SHA `5b95930`, 165/165 Node e 5/5 QA, servidor 61965 encerrado. Funciona isoladamente; `merge-tree` ainda aponta conflito em `app.js` se integrado depois de #45 — recomendado integrar #50 antes de #45 ou rebasear. Comentário deixado no PR. Próximas frentes do Wesley: guias magnéticas, organização/distribuição e agrupamento recolhível.
