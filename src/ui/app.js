@@ -8,6 +8,11 @@ import { canConnect, evaluate as baseEvaluate, missing, liveCables, bill, stars,
 import { evaluateWithSlots } from '../data/equipment-slots.js';
 import { decorateBoard } from './equipment-slots.js';
 const evaluate = (cat, state, phase) => evaluateWithSlots(cat, state, phase);
+const attachSlots = () => decorateBoard(S, () => { render(); save(); });
+if (globalThis.document?.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => {
+  attachSlots(); new MutationObserver(attachSlots).observe(board, { childList:true, subtree:true });
+});
+else { attachSlots(); new MutationObserver(attachSlots).observe(board, { childList:true, subtree:true }); }
 import { icon, starIcon } from './icons.js';
 import { routeCables, roundedPath } from './route.js';
 import { t, tn, tx, num, lang, langDef, applyI18n, langSelect, BASE_LANG } from '../i18n/i18n.js';
@@ -1155,8 +1160,6 @@ addEventListener('keydown', (e) => {
   if ($('career').classList.contains('show')) closeCareer();
   $('result').classList.remove('show'); if (seen) $('brief').classList.remove('show');
 });
-decorateBoard(S, () => { render(); save(); });
-new MutationObserver(() => decorateBoard(S, () => { render(); save(); })).observe(board, { childList:true, subtree:true });
 addEventListener('resize', redrawSoon);
 
 /* ---------- idioma ---------- */
