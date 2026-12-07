@@ -2,6 +2,15 @@
 // O estado canônico permanece em S (app.js); este módulo apenas fornece ações.
 const GRID = 20;
 export const BOARD_SELECTION_CONTRACT = 'onair.board.selection/1';
+const STYLE = `.selbar{display:inline-flex;gap:4px;padding:4px 0}
+.selbar button{min-height:40px;min-width:40px;border-radius:8px;border:1px solid #47505c;background:#1c2632;color:#e9ecf1;font:700 14px "Barlow Condensed",sans-serif;cursor:pointer}
+.selbar button:disabled{opacity:.4;cursor:not-allowed}
+.selbar button:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.dev.sel{outline:3px solid var(--amb);outline-offset:2px}`;
+if (globalThis.document && !document.getElementById('board-selection-style')) {
+  const s = document.createElement('style'); s.id = 'board-selection-style'; s.textContent = STYLE;
+  document.head.appendChild(s);
+}
 
 export function mountBoardSelection({ doc = globalThis.document, board = null,
   getDevices = () => [], onChange = () => {}, onRemove = null } = {}) {

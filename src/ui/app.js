@@ -1,5 +1,6 @@
 // Interface: catálogo, bancada (cards + cabos SVG), checklist, briefing e teste.
 import { PORTS } from '../data/ports.js';
+import { mountBoardSelection } from './board-selection.js';
 import { EQUIPMENT, CATALOG } from '../data/equipment.js';
 import { DEPARTMENTS, departmentById, categoryById } from '../data/taxonomy.js';
 import { BRIEFINGS, UPCOMING, DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/briefings.js';
@@ -7,7 +8,6 @@ import { REFERENCES } from '../data/solutions.js';
 import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
 import { icon, starIcon } from './icons.js';
 import { routeCables, roundedPath } from './route.js';
-import { mountBoardSelection } from './board-selection.js';
 import { t, tn, tx, num, lang, langDef, applyI18n, langSelect, BASE_LANG } from '../i18n/i18n.js';
 import { engText, dataText } from './engmsg.js';
 
@@ -103,12 +103,6 @@ function loadBench() {
   if (!Array.isArray(S.mistakeLog)) S.mistakeLog = [];
 }
 loadBench();
-const boardSelection = mountBoardSelection({
-  board,
-  getDevices: () => S.devices,
-  onChange: () => { drawWires(); render(); save(); },
-  onRemove: (uid) => removeDevice(uid),
-});
 const save = () => { try { localStorage.setItem(benchKey(F.id), JSON.stringify({ state: S, seen, difficulty: D })); } catch {} };
 function careerBtn() {
   const lv = levelFor(C.xp).level;
@@ -1158,6 +1152,12 @@ addEventListener('keydown', (e) => {
   if ($('fases').classList.contains('show')) { closeFases(); return; }
   if ($('career').classList.contains('show')) closeCareer();
   $('result').classList.remove('show'); if (seen) $('brief').classList.remove('show');
+});
+const boardSelection = mountBoardSelection({
+  board,
+  getDevices: () => S.devices,
+  onChange: () => { drawWires(); render(); save(); },
+  onRemove: (uid) => removeDevice(uid),
 });
 addEventListener('resize', redrawSoon);
 
