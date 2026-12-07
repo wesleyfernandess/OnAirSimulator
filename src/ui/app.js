@@ -4,9 +4,10 @@ import { EQUIPMENT, CATALOG } from '../data/equipment.js';
 import { DEPARTMENTS, departmentById, categoryById } from '../data/taxonomy.js';
 import { BRIEFINGS, UPCOMING, DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/briefings.js';
 import { REFERENCES } from '../data/solutions.js';
-import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
+import { canConnect, evaluate as baseEvaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
 import { evaluateWithSlots } from '../data/equipment-slots.js';
 import { decorateBoard } from './equipment-slots.js';
+const evaluate = (cat, state, phase) => evaluateWithSlots(cat, state, phase);
 import { icon, starIcon } from './icons.js';
 import { routeCables, roundedPath } from './route.js';
 import { t, tn, tx, num, lang, langDef, applyI18n, langSelect, BASE_LANG } from '../i18n/i18n.js';
@@ -332,7 +333,7 @@ function portHtml(d, p, conn) {
   return `<div class="port ${p.dir}${conn.has(p.id) ? ' on' : ''}" tabindex="0" data-uid="${esc(d.uid)}" data-port="${p.id}" data-type="${p.type}" data-dir="${p.dir}" style="--c:${pt.color}" title="${esc(tx(pt.cable) + ': ' + tx(pt.desc))}"><i></i><span>${esc(tx(p.label))}</span></div>`;
 }
 function render() {
-  const ev = evaluateWithSlots(CATALOG, S, P); lastEval = ev;
+  const ev = evaluate(CATALOG, S, P); lastEval = ev;
   board.querySelectorAll('.dev').forEach((el) => el.remove());
   const frag = document.createDocumentFragment();
   for (const d of S.devices) {
@@ -507,7 +508,7 @@ function useHelpCard() {
     : p.kind === 'budget' && P.budget != null && cost > P.budget ? t('card.overBudget', { cost: money(cost), budget: money(P.budget) })
     : engMsg(p.msg));
   const behavior = reduceMotion() ? 'auto' : 'smooth';
-  const ev = evaluateWithSlots(CATALOG, S, P);
+  const ev = evaluate(CATALOG, S, P);
   const reqIdx = ev.reqs.findIndex((q) => !q.ok && p.msg?.startsWith(`${q.label ?? q.id}:`));
   if (p.kind === 'inactive' || p.kind === 'signal') {
     setHint({ uid: p.uid, port: p.port, req: reqIdx >= 0 ? reqIdx : null }); applyHint();
@@ -832,7 +833,7 @@ $('bReset').onclick = () => {
 /* ---------- teste de transmissão ---------- */
 function clearTest() { if (flowing.size) { flowing = new Set(); } board.querySelectorAll('.dev.air').forEach((el) => el.classList.remove('air')); }
 $('bTest').onclick = () => {
-  const ev = evaluateWithSlots(CATALOG, S, P);
+  const ev = evaluate(CATALOG, S, P);
   flowing = new Set(liveCables(S, ev.air).map((c) => c.id));
   render();
   board.querySelectorAll('.dev').forEach((el) => el.classList.toggle('air', ev.air.has(el.dataset.uid)));
@@ -1067,7 +1068,7 @@ const REPORT_MAIL = document.querySelector('meta[name="onair-report-mail"]')?.co
 const ISSUE_URL = document.querySelector('meta[name="onair-report-issue"]')?.content.trim() || '';
 // Relatório técnico, sem nada pessoal: fase, nível, bancada, requisitos falhando, erros, idioma, navegador, tela, data.
 function reportText() {
-  const ev = evaluateWithSlots(CATALOG, S, P), fails = ev.reqs.filter((r) => !r.ok).map((r) => tx(r.label ?? r.id));
+  const ev = evaluate(CATALOG, S, P), fails = ev.reqs.filter((r) => !r.ok).map((r) => tx(r.label ?? r.id));
   return [t('rep.t.what'), '', '', '', '---', t('rep.t.data'),
     t('rep.t.phase', { v: `${tx(F.title)} (${F.id})` }),
     t('rep.t.level', { v: level() }),
