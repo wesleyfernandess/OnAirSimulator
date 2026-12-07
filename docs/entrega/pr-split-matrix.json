@@ -133,21 +133,20 @@
       "ref": "D01",
       "name": "Academia: exercícios de treinamento",
       "area": "Formação",
-      "status": "READY_FOR_REVIEW",
+      "status": "READY_TO_EXTRACT",
       "dependencies": "nenhuma",
       "origin": "eddy/homologacao-expansao",
       "sourceCommit": "ecf17a2 (tag cc6ffe5)",
       "base": "origin/main@8523b0b",
-      "targetBranch": "eddy/pr-sandbox",
-      "pr": 48,
+      "targetBranch": null,
+      "pr": null,
       "files": [],
       "sharedHunks": [],
       "tests": [],
       "maturity": "READY_TO_EXTRACT",
       "limitations": [],
       "recommendation": "Avaliar após auditoria detalhada",
-      "order": "Rodada 4",
-      "publishedSha": "ba0e62c"
+      "order": null
     },
     {
       "id": "U08",
@@ -773,9 +772,37 @@
       ],
       "limitations": [],
       "order": "Rodada 3"
+    },
+    {
+      "id": "U06b",
+      "ref": "FIX-01",
+      "name": "Cronômetro compatível com saves",
+      "area": "qualidade",
+      "status": "READY_FOR_REVIEW",
+      "dependencies": [
+        "#40"
+      ],
+      "origin": "compatibilidade combinada",
+      "sourceCommit": "4e56a78",
+      "base": "origin/main@8523b0b",
+      "targetBranch": "eddy/pr-assembly-timer-v2",
+      "pr": 49,
+      "publishedSha": "4e56a78",
+      "files": [
+        "src/ui/timer-ui.js",
+        "src/data/timer.js"
+      ],
+      "tests": [
+        "162/162 Node",
+        "4/4 QA"
+      ],
+      "limitations": [
+        "substitui #44"
+      ],
+      "order": "Rodada 5"
     }
   ],
-  "updatedAt": "2026-12-06T17:46:53.414Z",
+  "updatedAt": "2026-12-07T02:18:16.422Z",
   "prs": [
     39,
     40,
@@ -786,6 +813,7 @@
     45,
     46,
     47,
-    48
+    48,
+    49
   ]
 }

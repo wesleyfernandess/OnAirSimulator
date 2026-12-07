@@ -1,6 +1,6 @@
 # Checkpoint de retomada — entrega modular
 
-Data: 06/12/2026. Última unidade concluída: #48 (Sandbox / Modo Livre). Nenhuma análise nova foi iniciada nesta sessão; o trabalho foi interrompido por limite real de execução antes de publicar a próxima unidade.
+Data: 06/12/2026. Última unidade concluída: #47 (Rastreador de Sinal). Nenhuma análise nova foi iniciada nesta sessão; o trabalho foi interrompido por limite real de execução antes de publicar a próxima unidade.
 
 ## Estado publicado
 
@@ -11,10 +11,10 @@ Data: 06/12/2026. Última unidade concluída: #48 (Sandbox / Modo Livre). Nenhum
 
 ## Próxima unidade (executável localmente)
 
-**U08 — Academia** (matriz `pr-split-matrix.json`).
+**U07 — Sandbox / Modo Livre** (matriz `pr-split-matrix.json`).
 
 Arquivos de origem no laboratório:
-- `src/data/academy.js` — estado puro, `freshSandboxState`, `evaluateSandbox`, `SANDBOX`.
+- `src/data/sandbox.js` — estado puro, `freshSandboxState`, `evaluateSandbox`, `SANDBOX`.
 - `src/ui/sandbox.js` — modal de entrada/saída.
 
 Adaptação necessária à main:
@@ -23,7 +23,7 @@ Adaptação necessária à main:
 3. Em `app.js`, manter flag `sandboxMode`, trocar `evaluate(CATALOG,S,P)` por `evaluateSandbox(CATALOG,S)` quando ativo, e usar chave de bancada separada para não sobrescrever a campanha.
 4. Garantir que nenhuma recompensa de carreira seja gravada no modo sandbox.
 5. Testes: `npm test` na árvore materializada + QA funcional de entrada/saída e diagnóstico.
-6. Publicar branch temática `eddy/pr-academy` via Git plumbing, com SHA testado = publicado.
+6. Publicar branch temática `eddy/pr-sandbox` via Git plumbing, com SHA testado = publicado.
 
 Dependências: nenhuma das já publicadas é obrigatória; #40 (saves) é compatível e recomendável, mas não bloqueante.
 
@@ -35,6 +35,6 @@ Aprovação/merge do Wesley, credenciais Supabase hospedadas, playtest humano, l
 
 Todos os servidores HTTP usados nos QAs encerraram por timeout (61952–61958); não há processo residual conhecido. Verificar portas antes de retomar QA.
 
-## Atualização desta sessão
+## Atualização de qualidade
 
-PR #48 publicado: Sandbox/Modo Livre, SHA `ba0e62c`, 162/162 Node e 7/7 QA, servidor temporário encerrado explicitamente. Próxima unidade: Academia (U08). Checkpoint mantido nesta branch própria, sem tocar no laboratório 3D.
+PR #49 publicado (cronômetro v2, SHA `4e56a78`, 162/162 Node, 4/4 QA). Teste combinado: #41→#40→#42→#43→#49 integram sem conflito; #45 conflita com essa combinação e deve ser integrado antes ou rebasado. Servidores temporários encerrados explicitamente.
