@@ -8,6 +8,7 @@ import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, apply
 import { icon, starIcon } from './icons.js';
 import { routeCables, roundedPath } from './route.js';
 import { t, tn, tx, num, lang, langDef, applyI18n, langSelect, BASE_LANG } from '../i18n/i18n.js';
+import { createAssemblyTimer } from './timer-ui.js';
 import { engText, dataText } from './engmsg.js';
 
 // Ícone ilustrado quando existe; senão, o ícone de traço.
@@ -102,6 +103,11 @@ function loadBench() {
   if (!Array.isArray(S.mistakeLog)) S.mistakeLog = [];
 }
 loadBench();
+// Cronômetro local: registra tempo por fase sem alterar estrelas, XP ou recompensas.
+const assemblyTimer = createAssemblyTimer({ phaseId: F.id });
+assemblyTimer.mount(document.body);
+assemblyTimer.startTicking();
+document.addEventListener('onair:phase', (e) => assemblyTimer.setPhase(e.detail?.id || F.id));
 const save = () => { try { localStorage.setItem(benchKey(F.id), JSON.stringify({ state: S, seen, difficulty: D })); } catch {} };
 function careerBtn() {
   const lv = levelFor(C.xp).level;
@@ -302,6 +308,7 @@ function addDevice(type, at) {
   const d = { uid: `${type}#${++S.seq}`, type };
   [d.x, d.y] = at ? nearSpot(at[0], at[1], estH(type)) : freeSpot(estH(type));
   S.devices.push(d);
+  assemblyTimer.start();
   clearTest(); render();
   // Confere com a altura real do card (aviso de energia, nomes longos) e reposiciona se encostou em outro.
   const el = board.querySelector(`.dev[data-uid="${CSS.escape(d.uid)}"]`);
@@ -830,6 +837,7 @@ $('bReset').onclick = () => {
 /* ---------- teste de transmissão ---------- */
 function clearTest() { if (flowing.size) { flowing = new Set(); } board.querySelectorAll('.dev.air').forEach((el) => el.classList.remove('air')); }
 $('bTest').onclick = () => {
+  assemblyTimer.stop();
   const ev = evaluate(CATALOG, S, P);
   flowing = new Set(liveCables(S, ev.air).map((c) => c.id));
   render();
