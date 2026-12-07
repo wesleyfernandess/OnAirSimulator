@@ -5,6 +5,9 @@ import { CATALOG } from '../data/equipment.js';
 import { departmentById, categoryById } from '../data/taxonomy.js';
 import { PORTS } from '../data/ports.js';
 import { computeActive, missing } from '../engine/graph.js';
+// Estado expandido quando os encaixes físicos estão instalados; fallback seguro quando não estão.
+const expand = (state) => (typeof globalThis !== 'undefined' && typeof globalThis.onairSlotEffects === 'function'
+  ? globalThis.onairSlotEffects(state) : state);
 import { icon } from './icons.js';
 import { t } from '../i18n/i18n.js';
 
@@ -182,7 +185,7 @@ function connectionsHtml(state, uid, model) {
     : `<p class="oix-empty">${t('inspector.noOutgoing')}</p>`;
   let pending = '';
   try {
-    const active = computeActive(CATALOG, state);
+    const active = computeActive(CATALOG, expand(state));
     const falta = missing(CATALOG, state, uid, active);
     if (falta.length) pending = `<p class="oix-note bad" id="oixMissing">${t('inspector.toActivate')} ${falta.map(esc).join(' · ')}</p>`;
   } catch {}
@@ -226,7 +229,7 @@ export function openInspector(options = {}) {
   const dom = uid && !device ? domDevice(uid) : null;
   let active = null;
   if (device && state) {
-    try { active = computeActive(CATALOG, state).get(uid) === true; } catch { active = null; }
+    try { active = computeActive(CATALOG, expand(state)).get(uid) === true; } catch { active = null; }
   } else if (dom) {
     active = !dom.classList.contains('off');
   }
