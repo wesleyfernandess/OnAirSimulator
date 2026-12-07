@@ -12,7 +12,7 @@ const attachSlots = () => decorateBoard(S, () => { render(); save(); });
 if (globalThis.document?.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => {
   attachSlots(); new MutationObserver(attachSlots).observe(board, { childList:true, subtree:true });
 });
-else { attachSlots(); new MutationObserver(attachSlots).observe(board, { childList:true, subtree:true }); }
+else { setTimeout(() => { attachSlots(); new MutationObserver(attachSlots).observe(board, { childList:true, subtree:true }); }, 0); }
 import { icon, starIcon } from './icons.js';
 import { routeCables, roundedPath } from './route.js';
 import { t, tn, tx, num, lang, langDef, applyI18n, langSelect, BASE_LANG } from '../i18n/i18n.js';
