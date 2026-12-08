@@ -193,3 +193,11 @@ Cinco agentes `general` entregaram: #83 C22–C24 (`74b4598`), #84 C25–C27 (`d
 Árvore combinada `4993543` (43 PRs): **507/507** Node, sem conflito. 20 QAs no navegador verdes. PR #30 atualizado via REST. Servidor 62054 encerrado.
 
 Unidades ainda não iniciadas: produtora (loja, contratos, equipe, logística, financeiro), ciclo completo e fundação online (Supabase local/RLS/migrações/ranking) em Draft separado. Infraestrutura hospedada, SMTP e credenciais fora de escopo. 3D e laboratório intocados.
+
+## Quinta onda — integração funcional (distribuída)
+
+Estado remoto confirmado antes da distribuição: checkpoint `b7524e0`, árvore `4993543`, PR #30 aberto, 30 PRs abertos, 507/507 Node. Foco da onda: transformar módulos isolados em experiência jogável, não publicar mais módulos importáveis.
+
+Propriedade exclusiva de arquivos compartilhados: Agente A (campanha) edita `briefings.js`/`solutions.js` e testes de fases; Agente B (planejamento) é o único a editar `app.js`, com painel registrado no hub e import no fim do arquivo; Agentes C (produtora), D (ciclo) e E (online) escrevem apenas arquivos novos. Nenhum agente faz push; publicação centralizada.
+
+Branches previstas: `eddy/pr-campaign-integrated`, `eddy/pr-planning-ui`, `eddy/pr-production-company`, `eddy/pr-production-cycle`, `eddy/pr-online-foundation` (Draft). Nenhuma alteração na main, merge, force push, deploy, 3D ou laboratório. Critério: fases selecionáveis/concluíveis, motor com efeito real, planejamento acessível pela interface, produção executável do briefing ao encerramento e infraestrutura online separada e offline-first.
