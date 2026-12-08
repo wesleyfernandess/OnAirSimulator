@@ -265,3 +265,37 @@ export const REFERENCES = {
   'f1-forum': referenceF1, 'f2-podcast': referenceF2, 'f3-culto': referenceF3, 'f4-culto-completo': referenceF4,
   'f5-show': referenceF5, 'f6-futsal': referenceF6, 'f7-webinar': referenceF7
 };
+
+
+import { SOLUTIONS_F8_F10 } from './solutions-f8-f10.js';
+Object.assign(REFERENCES, SOLUTIONS_F8_F10);
+import { SOLUTIONS_F11_F13 } from './solutions-f11-f13.js';
+Object.assign(REFERENCES, SOLUTIONS_F11_F13);
+
+import { SOLUTIONS_F14_F16 } from './solutions-f14-f16.js';
+Object.assign(REFERENCES, SOLUTIONS_F14_F16);
+
+// ---- Campanha consolidada C1-C31: soluções de referência ----
+import { REFERENCES_C1_C3 } from './solutions-c1-c3.js';
+Object.assign(REFERENCES, REFERENCES_C1_C3);
+import { REFERENCES_C4_C6 } from './solutions-c4-c6.js';
+Object.assign(REFERENCES, REFERENCES_C4_C6);
+import { REFERENCES_C7_C9 } from './solutions-c7-c9.js';
+Object.assign(REFERENCES, REFERENCES_C7_C9);
+import { REFERENCES_C10_C12 } from './solutions-c10-c12.js';
+Object.assign(REFERENCES, REFERENCES_C10_C12);
+import { REFERENCES_C13_C15 } from './solutions-c13-c15.js';
+Object.assign(REFERENCES, REFERENCES_C13_C15);
+import { REFERENCES_C16_C18 } from './solutions-c16-c18.js';
+Object.assign(REFERENCES, REFERENCES_C16_C18);
+import { REFERENCES_C19_C21 } from './solutions-c19-c21.js';
+Object.assign(REFERENCES, REFERENCES_C19_C21);
+import { REFERENCES_C22_C24 } from './solutions-c22-c24.js';
+Object.assign(REFERENCES, REFERENCES_C22_C24);
+import { REFERENCES_C25_C27 } from './solutions-c25-c27.js';
+Object.assign(REFERENCES, REFERENCES_C25_C27);
+import { REFERENCES_C28_C30 } from './solutions-c28-c30.js';
+Object.assign(REFERENCES, REFERENCES_C28_C30);
+import { REFERENCES_C31 } from './solutions-c31.js';
+Object.assign(REFERENCES, REFERENCES_C31);
+// Alternativas das fases C ficam nos módulos; não sobrescrevem a referência de 3 estrelas.
