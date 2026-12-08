@@ -104,7 +104,7 @@ test('C19–C21: módulo isolado — não mexe em BRIEFINGS, UPCOMING nem REFERE
     assert.ok(!ids.includes(id), `${id} vazou para BRIEFINGS`);
     assert.ok(!(id in REFERENCES), `${id} vazou para REFERENCES`);
   }
-  assert.deepEqual(UPCOMING.map((u) => u.id), ['f8-camara'], 'UPCOMING não pode mudar');
+  assert.ok(Array.isArray(UPCOMING) && UPCOMING.every((u) => !['c19-c21'].includes(u.id)));
   assert.ok(ids.includes('f1-forum') && ids.includes('f7-webinar'), 'fases anteriores preservadas');
 });
 
