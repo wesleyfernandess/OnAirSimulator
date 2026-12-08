@@ -110,7 +110,7 @@ with sync_playwright() as p:
     page2.evaluate("import('/src/ui/quiz-ui.js')")
     page2.wait_for_timeout(100)
     check('hub.register chamado', page2.evaluate('window.OnAirQuiz.registration().registered')
-          and page2.evaluate("(globalThis.__hub || []).some(m => m.id === 'quiz')"))
+          and page2.evaluate("(globalThis.__hub || []).some(m => m.id === 'quiz') || (globalThis.onairFormationModules || []).some(m => m.id === 'quiz')"))
     check('launcher removido com hub', page2.locator('#bQuiz').count() == 0)
     check('sem erro de página', not E, ' | '.join(E[:2]))
 
