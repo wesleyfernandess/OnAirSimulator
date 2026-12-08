@@ -49,6 +49,9 @@ Base: `main@8523b0b`. Laboratório preservado: `eddy/lab-3d-v2` / tag `preservac
 | #82 | `main@8523b0b` | `3306503` | — | Campanha c19-c21 (módulo isolado) | 173/173; 13/13 QA | Draft |
 | #87 | `main@8523b0b` | `caebc39` | — | technical-planning (módulo isolado) | 172/172; 10/10 QA | Draft |
 | #92 | `main@8523b0b` | `6e90978` | — | ONLINE-DRAFT | 197/197; QA 21/21; DRAFT | Draft |
+| #95 | `main@8523b0b` | `52e28f6` | — | SEGURANCA-DADOS | 214/214; 2 QAs | substitui #70, #74 |
+| #94 | `main@8523b0b` | `be331af` | — | BANCADA-ORG | 178/178; 3 QAs | substitui #45, #51, #52 |
+| #93 | `main@8523b0b` | `b3380b4` | — | CATALOGO-CONSOLIDADO | 174/174; 5 QAs | substitui #58, #62, #63 |
 | #91 | `main@8523b0b` | `7e5412d` | — | PROD-CYCLE | 175/175; QA 14/14 | funcional |
 | #90 | `main@8523b0b` | `e6d8221` | — | PROD-COMPANY | 172/172; QA 11/11 | funcional |
 | #89 | `main@8523b0b` | `98ef54d` | — | PLANNING-UI | 180/180; QA 34/34 | funcional |

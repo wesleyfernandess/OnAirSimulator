@@ -215,3 +215,11 @@ Publicados: #88 campanha consolidada (`47225ab`, substitui #65/#72/#73/#75/#76/#
 Árvore combinada `ee5d16b`/`2aaa121`: **580/580** Node, sem conflito. QAs no navegador: campanha integrada com C1/C15/C31 concluídas por interação real, planejamento 34/34, produtora 11/11, ciclo 14/14, online 21/21, hub 8/8, e as suítes anteriores. Alguns QAs antigos de harness (`qa_v02_*`, `qa_v03`, `qa_equipment_slots`, `qa_tutorial`) falham por âncoras/tempos na árvore combinada — documentado como pendência de QA, não como funcionalidade quebrada. Servidores 62054–62072 encerrados.
 
 Índice #30 reorganizado por áreas, com PRs recomendados, substituídos e Drafts. Nenhum PR antigo foi fechado. Main, merge, force push, deploy, 3D e laboratório intocados. Próximo passo: consolidações pendentes apontadas no índice (catálogo #58/#62/#63; organização espacial #45/#51/#52; segurança #70/#74) e decisão do Wesley sobre o Draft #92.
+
+## Complemento — consolidação adicional (08/12)
+
+Aplicada a nova regra de granularidade na publicação: #93 consolida catálogo (`b3380b4`, 174/174, 5 QAs, substitui #58/#62/#63); #94 consolida organização espacial (`be331af`, 178/178, 3 QAs, substitui #45/#51/#52); #95 consolida segurança de dados (`52e28f6`, 214/214, 2 QAs, substitui #70/#74). Commits originais preservados como pais do commit de integração — sem squash, sem apagar branches.
+
+#88 já era autossuficiente (70 arquivos vs `main`, inclui os 11 módulos de campanha), não depende dos onze Drafts para incorporação; #89 substitui o Draft #87. Nenhum PR antigo foi fechado. Índice #30 reorganizado com os substitutos. Servidores 62073–62075 encerrados.
+
+Próximas consolidações avaliáveis: formação/onboarding (#61/#68) e operação/replay (#59/#66/#71/#77), apenas quando não houver revisão ativa do Wesley. Fundação online permanece um Draft único.

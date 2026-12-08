@@ -1125,9 +1125,75 @@
       ],
       "limitations": [],
       "order": "Rodada 23"
+    },
+    {
+      "id": "U47",
+      "ref": "CATALOGO-CONSOLIDADO",
+      "name": "CATALOGO-CONSOLIDADO",
+      "area": "consolidação",
+      "status": "DRAFT",
+      "dependencies": [],
+      "origin": "PRs anteriores",
+      "sourceCommit": "b3380b4",
+      "base": "origin/main@8523b0b",
+      "targetBranch": "eddy/pr-catalog-consolidated",
+      "pr": 93,
+      "publishedSha": "b3380b4",
+      "files": [],
+      "tests": [
+        "174/174; 5 QAs"
+      ],
+      "limitations": [
+        "substitui #58, #62, #63"
+      ],
+      "order": "Rodada 24"
+    },
+    {
+      "id": "U48",
+      "ref": "BANCADA-ORG",
+      "name": "BANCADA-ORG",
+      "area": "consolidação",
+      "status": "DRAFT",
+      "dependencies": [],
+      "origin": "PRs anteriores",
+      "sourceCommit": "be331af",
+      "base": "origin/main@8523b0b",
+      "targetBranch": "eddy/pr-board-organization",
+      "pr": 94,
+      "publishedSha": "be331af",
+      "files": [],
+      "tests": [
+        "178/178; 3 QAs"
+      ],
+      "limitations": [
+        "substitui #45, #51, #52"
+      ],
+      "order": "Rodada 24"
+    },
+    {
+      "id": "U49",
+      "ref": "SEGURANCA-DADOS",
+      "name": "SEGURANCA-DADOS",
+      "area": "consolidação",
+      "status": "DRAFT",
+      "dependencies": [],
+      "origin": "PRs anteriores",
+      "sourceCommit": "52e28f6",
+      "base": "origin/main@8523b0b",
+      "targetBranch": "eddy/pr-data-security",
+      "pr": 95,
+      "publishedSha": "52e28f6",
+      "files": [],
+      "tests": [
+        "214/214; 2 QAs"
+      ],
+      "limitations": [
+        "substitui #70, #74"
+      ],
+      "order": "Rodada 24"
     }
   ],
-  "updatedAt": "2026-12-08T09:57:03.686Z",
+  "updatedAt": "2026-12-08T11:03:30.412Z",
   "prs": [
     39,
     40,
@@ -1182,6 +1248,9 @@
     89,
     90,
     91,
-    92
+    92,
+    93,
+    94,
+    95
   ]
 }
