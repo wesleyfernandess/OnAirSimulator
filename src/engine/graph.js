@@ -36,10 +36,15 @@ export function computeActive(cat, state) {
     changed = false;
     for (const d of state.devices) {
       if (active.get(d.uid)) continue;
-      const ok = cat[d.type].ports.filter(p => p.dir === 'in' && p.req).every(p => {
-        const c = state.cables.find(c => c.to.uid === d.uid && c.to.port === p.id);
-        return c && active.get(c.from.uid);
-      });
+      const fed = (portId) => {
+        const c = state.cables.find(c => c.to.uid === d.uid && c.to.port === portId);
+        return Boolean(c && active.get(c.from.uid));
+      };
+      const def = cat[d.type];
+      const altGroups = Array.isArray(def.altReq) ? def.altReq : [];
+      const altPorts = new Set(altGroups.flat());
+      const plain = def.ports.filter(p => p.dir === 'in' && p.req && !altPorts.has(p.id));
+      const ok = plain.every(p => fed(p.id)) && altGroups.every(group => group.some(fed));
       if (ok) { active.set(d.uid, true); changed = true; }
     }
   }
@@ -49,10 +54,21 @@ export function computeActive(cat, state) {
 // O que falta para um equipamento funcionar (para mostrar no card).
 export function missing(cat, state, uid, active) {
   const d = state.devices.find(d => d.uid === uid);
-  return cat[d.type].ports.filter(p => p.dir === 'in' && p.req).filter(p => {
+  const def = cat[d.type];
+  const altGroups = Array.isArray(def.altReq) ? def.altReq : [];
+  const altPorts = new Set(altGroups.flat());
+  const missingPorts = def.ports.filter(p => p.dir === 'in' && p.req && !altPorts.has(p.id)).filter(p => {
     const c = state.cables.find(c => c.to.uid === uid && c.to.port === p.id);
     return !c || !active.get(c.from.uid);
-  }).map(p => ({ ac: 'Sem energia', pilha: 'Sem pilhas', lente: 'Sem lente' }[p.type] || `Falta ${PORTS[p.type].label}`));
+  });
+  for (const group of altGroups) {
+    const ok = group.some(id => {
+      const c = state.cables.find(c => c.to.uid === uid && c.to.port === id);
+      return Boolean(c && active.get(c.from.uid));
+    });
+    if (!ok) missingPorts.push({ type: group[0], id: group[0] });
+  }
+  return missingPorts.map(p => ({ ac: 'Sem energia', pilha: 'Sem pilhas', lente: 'Sem lente' }[p.type] || `Falta ${PORTS[p.type]?.label || p.id}`));
 }
 
 // Conjunto de equipamentos cujo sinal chega na internet passando só por equipamentos funcionando.

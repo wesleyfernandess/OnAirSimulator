@@ -72,3 +72,4 @@ if (sdi && !sdi.ports.some((p) => p.id === 'out-ctrl-1')) sdi.ports.push(...P('o
 // #58 já publicou cam-ptz-ndi sem a porta de controle: acrescente-a sem substituir o item.
 const ptz = CATALOG['cam-ptz-ndi'];
 if (ptz && !ptz.ports.some((p) => p.id === 'in-ctrl-1')) ptz.ports.push(...P('in', 'ctrl'));
+if (ptz && !ptz.altReq) ptz.altReq = [['in-ac-1', 'in-poe-1']];
