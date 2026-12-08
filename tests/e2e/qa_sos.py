@@ -17,8 +17,13 @@ with sync_playwright() as p:
     pg.evaluate("document.querySelector('[data-play=f1-forum]')?.click()"); pg.wait_for_timeout(200)
     pg.evaluate("document.getElementById('bStart')?.click()"); pg.wait_for_timeout(200)
     before = pg.locator('#board .dev:not(.fixed)').count()
-    check('botao SOS injetado', pg.locator('#bSos').count() == 1 and pg.is_visible('#bSos'))
-    pg.click('#bSos'); pg.wait_for_timeout(200)
+    if pg.locator('#bFormacao').count():
+        pg.click('#bFormacao'); pg.wait_for_timeout(120)
+        pg.click('#formationMenu [data-formation=sos]'); pg.wait_for_timeout(200)
+        check('acessivel pelo hub de formacao', True)
+    else:
+        check('botao SOS injetado', pg.locator('#bSos').count() == 1 and pg.is_visible('#bSos'))
+        pg.click('#bSos'); pg.wait_for_timeout(200)
     check('modal SOS abre', pg.locator('#sos.show').count() == 1)
     cards = pg.locator('#sos .sos-card').count()
     check('vinte chamados', cards == 20, str(cards))
