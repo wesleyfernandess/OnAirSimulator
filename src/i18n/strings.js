@@ -376,5 +376,23 @@ export const STRINGS = {
   'sim.say.2': { pt: 'Apresentadora', en: 'Host', es: 'presentadora' },
   'sim.say.3': { pt: 'Convidados', en: 'Guests', es: 'invitados' },
   'sim.say.4': { pt: 'Plateia', en: 'Audience', es: 'público' },
-  'sim.say.5': { pt: 'Telão', en: 'Screen', es: 'pantalla' }
+  'sim.say.5': { pt: 'Telão', en: 'Screen', es: 'pantalla' },
+
+  /* ---------- formação/carreira: módulos isolados de dados (sem launcher) ---------- */
+  'formation.cc.title': { pt: 'Carreira e competências', en: 'Career and competencies', es: 'Carrera y competencias' },
+  'formation.cc.intro.title': { pt: 'Primeiro dia', en: 'First day', es: 'Primer día' },
+  'formation.cc.intro.desc': { pt: 'Oito etapas curtas, uma competência por etapa.', en: 'Eight short steps, one competency per step.', es: 'Ocho pasos cortos, una competencia por paso.' },
+  'formation.cc.cert.title': { pt: 'Certificações internas', en: 'Internal badges', es: 'Distintivos internos' },
+  'formation.cc.cert.desc': { pt: 'Distintivos do simulador por conjunto de fases concluídas.', en: 'Simulator badges for completed sets of phases.', es: 'Distintivos del simulador por conjuntos de fases completadas.' },
+  'formation.cc.cert.disclaimer': { pt: 'Distintivo interno do jogo: reconhece progresso no simulador, não é credencial profissional externa nem acreditação.', en: 'In-game badge: it recognizes progress in the simulator, not an external professional credential or accreditation.', es: 'Distintivo interno del juego: reconoce el progreso en el simulador; no es una credencial profesional externa ni una acreditación.' },
+  'formation.cc.assess.title': { pt: 'Avaliações por capítulo', en: 'Chapter assessments', es: 'Evaluaciones por capítulo' },
+  'formation.cc.assess.desc': { pt: 'Cada avaliação verifica competências por motor ou quiz.', en: 'Each assessment checks competencies through the engine or a quiz.', es: 'Cada evaluación comprueba competencias mediante el motor o un cuestionario.' },
+  'formation.cc.role': { pt: 'Cargo', en: 'Role', es: 'Cargo' },
+  'formation.cc.level': { pt: 'Nível {n}', en: 'Level {n}', es: 'Nivel {n}' },
+  'formation.cc.progress': { pt: '{a} de {b}', en: '{a} of {b}', es: '{a} de {b}' },
+  'formation.cc.internal': { pt: 'Interno ao jogo', en: 'In-game', es: 'Interno del juego' },
+  'formation.cc.locked': { pt: 'Faltam {n} requisitos', en: '{n} requirements missing', es: 'Faltan {n} requisitos' },
+  'formation.cc.cut': { pt: 'Teste prático de corte', en: 'Practical switching test', es: 'Prueba práctica de corte' },
+  'formation.cc.earned': { pt: 'Concluído', en: 'Earned', es: 'Completado' },
+  'formation.cc.missing': { pt: 'Pendente', en: 'Pending', es: 'Pendiente' }
 };
