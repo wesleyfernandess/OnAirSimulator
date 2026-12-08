@@ -98,3 +98,9 @@ Próximas ações: integração do tutorial A1–A8 ao início de nova carreira,
 PR #61 publicado (`b57b726`): detecta carreira nova, abre o Tutorial A1–A8 do #57 após escolher a fase, registra progresso, não reabre após conclusão e preserva saves antigos/Modo Livre. Sem o tutorial, nada muda na bancada. Árvore combinada `f3e74fc` (18 PRs): 240/240 Node e QA 8/8. PR #30 atualizado via REST API.
 
 Próximas ações exatas: Formação B1–B2; cargos/competências/certificações internas; F8–F10; segurança/XSS; demais lotes de fases, motor avançado, planta, planejamento e produtora.
+
+## Retomada 07/12 — catálogo profissional
+
+PR #62 publicado (`c8e16fe`): 52 equipamentos de áudio do extra-B, com pt/en/es e portas compatíveis. Inventário operacional em `docs/entrega/catalogo-inventario.md`: main 170, #58 3, extras 253, #62 52, restantes 198. Árvore combinada `887627a` (19 PRs): 243/243 Node, QA 6/6. PR #30 atualizado.
+
+Próximos lotes: Rede+Energia (32), Vídeo (79+22), Suportes (38), Iluminação (24, depende de DMX), Computadores (6, depende de slot de expansão).

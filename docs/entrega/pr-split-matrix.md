@@ -38,6 +38,7 @@ Base: `main@8523b0b`. Laboratório preservado: `eddy/lab-3d-v2` / tag `preservac
 | #59 | `main@8523b0b` | `2a5d3ce` | `0b49522` | Sports Engine 2D e Instant Replay | 176/176 Node; 4/4 QA | extração limpa do #33 |
 | #60 | `main@8523b0b` | `836fcc6` | `f9fe794` | Slides didáticos e quizzes com explicação | 171/171 Node; 17/17 + 19/19 QA | registro no hub |
 | #61 | `main@8523b0b` | `b57b726` | `2e0126a` | Integração tutorial A1–A8 à nova carreira | 164/164 Node; 8/8 QA | usa #57 |
+| #62 | `main@8523b0b` | `c8e16fe` | `38b19e4` | Catálogo: família Áudio (52 equipamentos) | 165/165 Node; 6/6 QA | sem dependência de slots |
 
 Todos os SHAs publicados foram testados materializando a árvore exata do commit em diretório temporário, sem worktree adicional e sem alterar o laboratório 3D. Nenhum diff contém arquivo 3D, `homologacao/`, `tools/autonomy/`, ZIP ou evidência interna.
 
