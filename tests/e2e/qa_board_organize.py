@@ -20,10 +20,11 @@ with sync_playwright() as p:
     check('equipamentos na bancada', devs.count() >= 4, str(devs.count()))
     for i in range(3): devs.nth(i).click(modifiers=['Shift']); pg.wait_for_timeout(60)
     pg.wait_for_timeout(200)
-    check('barra contextual aparece', pg.locator('#onair-orgbar.show').count() == 1)
-    check('botoes traduzidos (pt)', 'Alinhar' in pg.locator('[data-org=alignL]').get_attribute('title'))
-
+    bar = '#onair-orgbar.show' if pg.locator('#onair-orgbar.show').count() else '.selbar.cntx.show'
+    check('barra contextual aparece', pg.locator(bar).count() == 1)
     align = '[data-org=alignL]' if pg.locator('[data-org=alignL]').count() else '[data-sel-action=alignL]'
+    check('botoes traduzidos (pt)', 'Alinhar' in pg.locator(align).get_attribute('title'))
+
     pg.click(align); pg.wait_for_timeout(200)
     xs = pg.evaluate("[...document.querySelectorAll('#board .dev.sel')].map(e => parseFloat(e.style.left))")
     check('alinhar a esquerda', len(set(xs)) == 1, str(xs))
