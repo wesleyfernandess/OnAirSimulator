@@ -377,4 +377,13 @@ export const STRINGS = {
   'sim.say.3': { pt: 'Convidados', en: 'Guests', es: 'invitados' },
   'sim.say.4': { pt: 'Plateia', en: 'Audience', es: 'público' },
   'sim.say.5': { pt: 'Telão', en: 'Screen', es: 'pantalla' }
+,
+  'bench.groupNew': { pt: 'Grupo', en: 'Group', es: 'Grupo' },
+  'bench.groupName': { pt: 'Nome do grupo', en: 'Group name', es: 'Nombre del grupo' },
+  'bench.groupCollapse': { pt: 'Recolher grupo', en: 'Collapse group', es: 'Plegar grupo' },
+  'bench.groupExpand': { pt: 'Expandir grupo', en: 'Expand group', es: 'Desplegar grupo' },
+  'bench.groupUngroup': { pt: 'Desagrupar', en: 'Ungroup', es: 'Desagrupar' },
+  'bench.groupFaults': { pt: 'Falhas internas', en: 'Internal faults', es: 'Fallos internos' },
+  'bench.groupExternal': { pt: 'Conexões externas', en: 'External connections', es: 'Conexiones externas' },
+  'bench.groupCreate': { pt: 'Agrupar equipamentos', en: 'Group equipment', es: 'Agrupar equipos' }
 };
