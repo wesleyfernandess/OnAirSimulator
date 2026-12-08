@@ -619,3 +619,6 @@ BRIEFINGS.push(...PHASES_F11_F13);
 // F14-F16: módulo autônomo, acrescentado ao catálogo de fases sem reescrever a lista oficial.
 import { PHASES_F14_F16 } from './phases-f14-f16.js';
 BRIEFINGS.push(...PHASES_F14_F16);
+
+import { CAMPAIGN_C1_C3 } from './campaign-c1-c3.js';
+BRIEFINGS.push(...CAMPAIGN_C1_C3);
