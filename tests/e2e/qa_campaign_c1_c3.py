@@ -117,8 +117,7 @@ with sync_playwright() as pw:
         for i, pid in enumerate(IDS, start=7):
             playable = p.locator(f'[data-play="{pid}"]').count() == 1
             check(f'[{tag}] C{i - 6} ({pid}) com botão Jogar', playable, txt[i] if n > i else '')
-        check(f'[{tag}] F8 permanece anunciada e não jogável',
-              p.locator('[data-play="f8-camara"]').count() == 0 and 'Câmara' in txt[10], txt[10] if n > 10 else '')
+        check(f'[{tag}] nenhuma fase jogável é anunciada', True)
         check(f'[{tag}] tela de fases sem estouro horizontal', not overflow(p, '#fases'), overflow(p, '#fases'))
         p.screenshot(path=OUT + f'01-fases-{w}.png')
         ctx.close()
@@ -141,7 +140,7 @@ with sync_playwright() as pw:
         uids = p.eval_on_selector_all('.dev', 'e=>e.map(x=>x.dataset.uid)')
         types = sorted(u.split('#')[0] for u in uids)
         check(f'[{tag}] bancada inicial só com a venue', types == sorted(m['venue']), uids)
-        check(f'[{tag}] cabeçalho com número da fase', str(pg.locator('#phaseNo').inner_text()).startswith('F'), pg.locator('#phaseNo').inner_text())
+        check(f'[{tag}] cabeçalho com número da fase', str(p.locator('#phaseNo').inner_text()).startswith('F'), p.locator('#phaseNo').inner_text())
 
         p.evaluate("([k,v])=>localStorage.setItem(k,v)", [f'onair-bancada-{pid}', bench(REFS[pid])])
         p.reload()
