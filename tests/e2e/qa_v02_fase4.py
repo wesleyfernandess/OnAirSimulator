@@ -2,6 +2,11 @@
 Uso: python3 -m http.server 8797 (na raiz) e depois python3 tests/e2e/qa_v02_fase4.py
 Screenshots em /tmp/qa-f4/. Imprime um log de verificações (OK/FALHA)."""
 import json, os, subprocess, sys
+# Console Windows (cp1252) nao imprime caracteres como setas usados nos logs de verificacao.
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 PORT = os.environ.get('QA_PORT', '8797')
@@ -10,6 +15,8 @@ OUT = '/tmp/qa-f4/'
 os.makedirs(OUT, exist_ok=True)
 RESULTS, CONSOLE = [], []
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+# Node ESM exige file:// URL para caminhos absolutos no Windows (ERR_UNSUPPORTED_ESM_URL_SCHEME).
+ROOT_URI = Path(ROOT).as_uri()
 PID = 'f4-culto-completo'
 BKEY = f'onair-bancada-{PID}'
 
@@ -36,8 +43,8 @@ def check(name, cond, info=''):
 def ref(fn):
     # grade de 8 colunas (250 px) e linhas de 330 px: cabe na bancada de 2200 x 1500
     return json.loads(subprocess.check_output(['node', '--input-type=module', '-e',
-        f"import {{{fn}}} from '{ROOT}/src/data/solutions.js';"
-        f"const r={fn}();r.devices.forEach((d,i)=>{{d.x=20+(i%8)*250;d.y=20+Math.floor(i/8)*340}});"
+        f"import {{{fn}}} from '{ROOT_URI}/src/data/solutions.js';"
+        f"const r={fn}();r.devices.forEach((d,i)=>{{d.x=20+(i%8)*250;d.y=20+Math.floor(i/8)*420}});"
         "r.seq=r.devices.length;r.mistakes=0;console.log(JSON.stringify(r))"]))
 
 
@@ -158,9 +165,10 @@ def without(st, pred):
     s = json.loads(json.dumps(st)); s['cables'] = [c for c in s['cables'] if not pred(c)]; return s
 
 
-import re as _re, pathlib as _pl
-_b = (_pl.Path(__file__).resolve().parents[2] / 'src/data/briefings.js').read_text()
-NCARDS = len(set(_re.findall(r"id: '(f\d+-[a-z0-9-]+)'", _b)))  # fases jogáveis + em breve
+# Número de cards vem dos dados: a árvore combinada publica mais fases que F1–F7.
+NCARDS = int(subprocess.check_output(['node', '--input-type=module', '-e',
+    f"import {{BRIEFINGS, UPCOMING}} from '{ROOT_URI}/src/data/briefings.js';"
+    "console.log(BRIEFINGS.length + UPCOMING.length)"], text=True, encoding='utf-8'))
 with sync_playwright() as pw:
     br = pw.chromium.launch()
 

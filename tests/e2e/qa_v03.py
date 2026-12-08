@@ -3,6 +3,11 @@ Uso: python3 -m http.server 8791 (na raiz) e depois python3 tests/e2e/qa_v03.py
 (porta configurável: QA_PORT=8791 python3 tests/e2e/qa_v03.py)
 Screenshots em /tmp/qa/. Imprime um log de verificações (OK/FALHA)."""
 import json, os, re, subprocess, sys
+# Console Windows (cp1252) nao imprime caracteres como setas usados nos logs de verificacao.
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 PORT = os.environ.get('QA_PORT', '8791')
@@ -10,6 +15,8 @@ BASE = f'http://localhost:{PORT}/'
 OUT = '/tmp/qa/'
 os.makedirs(OUT, exist_ok=True)
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+# Node ESM exige file:// URL para caminhos absolutos no Windows (ERR_UNSUPPORTED_ESM_URL_SCHEME).
+ROOT_URI = Path(ROOT).as_uri()
 RESULTS = []
 CONSOLE = []
 F1 = 'f1-forum'
@@ -36,18 +43,18 @@ def check(name, cond, info=''):
 
 # Solução de referência gerada pelo próprio módulo, com posições em grade.
 REF = json.loads(subprocess.check_output(['node', '--input-type=module', '-e',
-    f"import {{referenceF1}} from '{ROOT}/src/data/solutions.js';"
+    f"import {{referenceF1}} from '{ROOT_URI}/src/data/solutions.js';"
     "const r=referenceF1();r.devices.forEach((d,i)=>{d.x=20+(i%8)*250;d.y=20+Math.floor(i/8)*330});"
     "console.log(JSON.stringify(r))"]))
 CABLE_COST = json.loads(subprocess.check_output(['node', '--input-type=module', '-e',
-    f"import {{PORTS}} from '{ROOT}/src/data/ports.js';"
+    f"import {{PORTS}} from '{ROOT_URI}/src/data/ports.js';"
     "console.log(JSON.stringify(Object.fromEntries(Object.entries(PORTS).map(([k, v]) => [k, v.cost]))))"]))
 # Fases (e "em breve") que seguem trancadas no nível 2, lidas dos dados.
 LOCKED_LV2 = int(subprocess.check_output(['node', '--input-type=module', '-e',
-    f"import {{BRIEFINGS, UPCOMING}} from '{ROOT}/src/data/briefings.js';"
+    f"import {{BRIEFINGS, UPCOMING}} from '{ROOT_URI}/src/data/briefings.js';"
     "console.log([...BRIEFINGS, ...UPCOMING].filter(b => (b.minLevel ?? 1) > 2).length)"]))
 TOL = int(subprocess.check_output(['node', '--input-type=module', '-e',
-    f"import {{BRIEFINGS}} from '{ROOT}/src/data/briefings.js';"
+    f"import {{BRIEFINGS}} from '{ROOT_URI}/src/data/briefings.js';"
     f"console.log(BRIEFINGS.find(b => b.id === '{F1}').stars?.mistakes ?? 0)"]))
 
 
@@ -93,10 +100,24 @@ def bench_ls(st):
     return {BKEY: st, 'onair-fase-atual': F1}
 
 
+def dismiss_onboarding(p):
+    """Carreira nova: o onboarding abre o tutorial 250 ms depois; fecha pela UI (botão real)
+    para que a bancada da fase, e não a do tutorial, seja verificada."""
+    try:
+        p.wait_for_function("!!document.getElementById('onair-tutorial') || !!localStorage.getItem('onair-onboarding-v1')", timeout=5000)
+    except Exception:
+        pass
+    if p.locator('#onair-tutorial').count():
+        p.click('#tutExit'); p.wait_for_selector('#onair-tutorial', state='detached')
+    if p.locator('#onair-b1-panel').count():
+        p.click('#onair-b1-panel .acts button'); p.wait_for_selector('#onair-b1-panel', state='detached')
+
+
 def pick_f1(p):
     """Primeira visita: a tela de fases abre; escolher a F1 abre o briefing."""
     p.wait_for_selector('#fases.show')
     p.click(f'[data-play="{F1}"]'); p.wait_for_selector('#brief.show')
+    dismiss_onboarding(p)
 
 def dot(p, uid, port):
     loc = p.locator(f'.port[data-uid="{uid}"][data-port="{port}"] i')
@@ -376,6 +397,7 @@ with sync_playwright() as pw:
     p.on('pageerror', lambda e: CONSOLE.append(('390 touch', 'pageerror', str(e))))
     p.goto(BASE); p.wait_for_selector('#fases.show')
     p.locator(f'[data-play="{F1}"]').tap(); p.wait_for_selector('#brief.show')
+    dismiss_onboarding(p)
     ov = overflow_report(p, '#brief')
     check('7. briefing no celular sem cortes', not ov, '; '.join(ov[:4]))
     p.click('#bStart')
