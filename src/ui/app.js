@@ -1,5 +1,6 @@
 // Interface: catálogo, bancada (cards + cabos SVG), checklist, briefing e teste.
 import { PORTS } from '../data/ports.js';
+import { mountBoardSelection } from './board-selection.js';
 import { EQUIPMENT, CATALOG } from '../data/equipment.js';
 import { DEPARTMENTS, departmentById, categoryById } from '../data/taxonomy.js';
 import { BRIEFINGS, UPCOMING, DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/briefings.js';
@@ -651,7 +652,7 @@ board.addEventListener('pointerdown', (e) => {
 });
 addEventListener('pointermove', (e) => {
   if (drag) {
-    drag.d.x = Math.max(0, Math.min(2000, e.clientX - drag.ox)); drag.d.y = Math.max(0, Math.min(board.offsetHeight - 80, e.clientY - drag.oy));
+    drag.d.x = Math.max(0, Math.min(2000, Math.round((e.clientX - drag.ox) / 20) * 20)); drag.d.y = Math.max(0, Math.min(board.offsetHeight - 80, Math.round((e.clientY - drag.oy) / 20) * 20));
     drag.el.style.left = drag.d.x + 'px'; drag.el.style.top = drag.d.y + 'px'; drawWires(drag.d.uid);
   } else if (wire) {
     if (Math.hypot(e.clientX - wire.sx, e.clientY - wire.sy) > 6) wire.moved = true;
@@ -1191,6 +1192,12 @@ addEventListener('keydown', (e) => {
   if ($('career').classList.contains('show')) closeCareer();
   if ($('result').classList.contains('show')) { $('result').classList.remove('show'); $('bTest').focus({ preventScroll: true }); return; }
   if ($('brief').classList.contains('show')) closeBrief();
+});
+const boardSelection = mountBoardSelection({
+  board,
+  getDevices: () => S.devices,
+  onChange: () => { drawWires(); render(); save(); },
+  onRemove: (uid) => removeDevice(uid),
 });
 addEventListener('resize', redrawSoon);
 
