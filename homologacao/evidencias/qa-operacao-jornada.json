@@ -1,0 +1,558 @@
+{
+  "stationIds": [
+    "cortar",
+    "replay",
+    "gc",
+    "audio",
+    "streaming",
+    "ptz",
+    "diretor"
+  ],
+  "levels": [
+    "iniciacao",
+    "operador",
+    "intermediario",
+    "profissional",
+    "broadcast",
+    "direcao"
+  ],
+  "stationContract": "onair.operation.stations/1",
+  "replayStationContract": "onair.replay.station/1",
+  "productions": [
+    {
+      "key": "podcast",
+      "phaseId": "f2-podcast",
+      "title": "Fase 2 · Podcast com 2 câmeras",
+      "deviceCount": 20,
+      "cableCount": 22,
+      "sourceIds": [
+        "camera:cam-fixa#6",
+        "camera:cam-fixa#8",
+        "slides:notebook#10",
+        "playback:notebook#10"
+      ],
+      "sourcesAvailable": [
+        "camera:cam-fixa#6",
+        "camera:cam-fixa#8",
+        "slides:notebook#10",
+        "playback:notebook#10"
+      ],
+      "sourcesLive": [
+        "camera:cam-fixa#6",
+        "camera:cam-fixa#8",
+        "slides:notebook#10",
+        "playback:notebook#10"
+      ],
+      "allFromBench": true,
+      "preview": true,
+      "cut": true,
+      "program": "camera:cam-fixa#6",
+      "tallyProgram": "camera:cam-fixa#6",
+      "commands": 6,
+      "audioReady": true,
+      "gcAvailable": false,
+      "replayAvailable": false,
+      "tallyOfficial": false,
+      "streamDevices": {
+        "encoder": null,
+        "recorder": null,
+        "backup": null
+      },
+      "streamHealth": "no-signal",
+      "cameras": [
+        {
+          "id": "camera:cam-fixa#6",
+          "available": true,
+          "live": true
+        },
+        {
+          "id": "camera:cam-fixa#8",
+          "available": true,
+          "live": true
+        }
+      ],
+      "absent": {
+        "sourceCount": 0
+      },
+      "off": {
+        "id": "camera:cam-fixa#6",
+        "present": true,
+        "available": false,
+        "reason": "Sem energia",
+        "preview": false,
+        "cut": true,
+        "program": "camera:cam-fixa#8"
+      },
+      "inventory": [
+        {
+          "id": "cortar",
+          "label": "Cortar",
+          "contract": "onair.operation.stations/1",
+          "unlockedAt6": true,
+          "probe": {
+            "ok": true
+          }
+        },
+        {
+          "id": "replay",
+          "label": "Replay",
+          "contract": "onair.operation.stations/1",
+          "unlockedAt6": true,
+          "probe": {
+            "ok": false,
+            "reason": ""
+          }
+        },
+        {
+          "id": "gc",
+          "label": "GC",
+          "contract": "onair.operation.stations/1",
+          "unlockedAt6": true,
+          "probe": {
+            "ok": false,
+            "reason": "Sem gerador de caracteres ativo"
+          }
+        },
+        {
+          "id": "audio",
+          "label": "Ãudio",
+          "contract": "onair.operation.stations/1",
+          "unlockedAt6": true,
+          "probe": {
+            "ok": true,
+            "reason": ""
+          }
+        },
+        {
+          "id": "streaming",
+          "label": "Streaming",
+          "contract": "onair.operation.stations/1",
+          "unlockedAt6": true,
+          "probe": {
+            "ok": true,
+            "reason": ""
+          }
+        },
+        {
+          "id": "ptz",
+          "label": "PTZ",
+          "contract": "onair.operation.stations/1",
+          "unlockedAt6": true,
+          "probe": {
+            "ok": false,
+            "reason": "CÃ¢mera PTZ indisponÃ­vel"
+          }
+        },
+        {
+          "id": "diretor",
+          "label": "Diretor",
+          "contract": "onair.operation.stations/1",
+          "unlockedAt6": true,
+          "probe": {
+            "ok": true,
+            "reason": ""
+          }
+        }
+      ]
+    },
+    {
+      "key": "evento-corporativo",
+      "phaseId": "c6-treinamento-encoder",
+      "title": "C6 · Treinamento corporativo com encoder separado",
+      "deviceCount": 21,
+      "cableCount": 23,
+      "sourceIds": [
+        "camera:cam-broadcast#7",
+        "camera:cam-ptz#9",
+        "slides:notebook#11",
+        "playback:notebook#11"
+      ],
+      "sourcesAvailable": [
+        "camera:cam-broadcast#7",
+        "camera:cam-ptz#9",
+        "slides:notebook#11",
+        "playback:notebook#11"
+      ],
+      "sourcesLive": [
+        "camera:cam-broadcast#7",
+        "camera:cam-ptz#9",
+        "slides:notebook#11",
+        "playback:notebook#11"
+      ],
+      "allFromBench": true,
+      "preview": true,
+      "cut": true,
+      "program": "camera:cam-broadcast#7",
+      "tallyProgram": "camera:cam-broadcast#7",
+      "commands": 5,
+      "audioReady": true,
+      "gcAvailable": false,
+      "replayAvailable": false,
+      "tallyOfficial": false,
+      "streamDevices": {
+        "encoder": "encoder-sdi#6",
+        "recorder": null,
+        "backup": null
+      },
+      "streamHealth": "ready",
+      "cameras": [
+        {
+          "id": "camera:cam-broadcast#7",
+          "available": true,
+          "live": true
+        },
+        {
+          "id": "camera:cam-ptz#9",
+          "available": true,
+          "live": true
+        }
+      ],
+      "absent": {
+        "sourceCount": 0
+      },
+      "off": {
+        "id": "camera:cam-broadcast#7",
+        "present": true,
+        "available": false,
+        "reason": "Sem energia",
+        "preview": false,
+        "cut": true,
+        "program": "camera:cam-ptz#9"
+      },
+      "inventory": [
+        {
+          "id": "cortar",
+          "label": "Cortar",
+          "contract": "onair.operation.stations/1",
+          "unlockedAt6": true,
+          "probe": {
+            "ok": true
+          }
+        },
+        {
+          "id": "replay",
+          "label": "Replay",
+          "contract": "onair.operation.stations/1",
+          "unlockedAt6": true,
+          "probe": {
+            "ok": false,
+            "reason": ""
+          }
+        },
+        {
+          "id": "gc",
+          "label": "GC",
+          "contract": "onair.operation.stations/1",
+          "unlockedAt6": true,
+          "probe": {
+            "ok": false,
+            "reason": "Sem gerador de caracteres ativo"
+          }
+        },
+        {
+          "id": "audio",
+          "label": "Ãudio",
+          "contract": "onair.operation.stations/1",
+          "unlockedAt6": true,
+          "probe": {
+            "ok": true,
+            "reason": ""
+          }
+        },
+        {
+          "id": "streaming",
+          "label": "Streaming",
+          "contract": "onair.operation.stations/1",
+          "unlockedAt6": true,
+          "probe": {
+            "ok": true,
+            "reason": ""
+          }
+        },
+        {
+          "id": "ptz",
+          "label": "PTZ",
+          "contract": "onair.operation.stations/1",
+          "unlockedAt6": true,
+          "probe": {
+            "ok": true,
+            "reason": ""
+          }
+        },
+        {
+          "id": "diretor",
+          "label": "Diretor",
+          "contract": "onair.operation.stations/1",
+          "unlockedAt6": true,
+          "probe": {
+            "ok": true,
+            "reason": ""
+          }
+        }
+      ]
+    },
+    {
+      "key": "futebol",
+      "phaseId": "f6-futsal",
+      "title": "Fase 6 · Final de futsal no ginásio",
+      "deviceCount": 24,
+      "cableCount": 24,
+      "sourceIds": [
+        "camera:cam-fixa#7",
+        "camera:cam-fixa#9",
+        "camera:cam-fixa#11",
+        "playback:pc#5"
+      ],
+      "sourcesAvailable": [
+        "camera:cam-fixa#7",
+        "camera:cam-fixa#9",
+        "camera:cam-fixa#11",
+        "playback:pc#5"
+      ],
+      "sourcesLive": [
+        "camera:cam-fixa#7",
+        "camera:cam-fixa#9",
+        "camera:cam-fixa#11",
+        "playback:pc#5"
+      ],
+      "allFromBench": true,
+      "preview": true,
+      "cut": true,
+      "program": "camera:cam-fixa#7",
+      "tallyProgram": "camera:cam-fixa#7",
+      "commands": 5,
+      "audioReady": true,
+      "gcAvailable": false,
+      "replayAvailable": true,
+      "tallyOfficial": false,
+      "streamDevices": {
+        "encoder": null,
+        "recorder": null,
+        "backup": null
+      },
+      "streamHealth": "no-signal",
+      "cameras": [
+        {
+          "id": "camera:cam-fixa#7",
+          "available": true,
+          "live": true
+        },
+        {
+          "id": "camera:cam-fixa#9",
+          "available": true,
+          "live": true
+        },
+        {
+          "id": "camera:cam-fixa#11",
+          "available": true,
+          "live": true
+        }
+      ],
+      "absent": {
+        "sourceCount": 0
+      },
+      "off": {
+        "id": "camera:cam-fixa#7",
+        "present": true,
+        "available": false,
+        "reason": "Sem energia",
+        "preview": false,
+        "cut": true,
+        "program": "camera:cam-fixa#9"
+      },
+      "inventory": [
+        {
+          "id": "cortar",
+          "label": "Cortar",
+          "contract": "onair.operation.stations/1",
+          "unlockedAt6": true,
+          "probe": {
+            "ok": true
+          }
+        },
+        {
+          "id": "replay",
+          "label": "Replay",
+          "contract": "onair.operation.stations/1",
+          "unlockedAt6": true,
+          "probe": {
+            "ok": false,
+            "reason": ""
+          }
+        },
+        {
+          "id": "gc",
+          "label": "GC",
+          "contract": "onair.operation.stations/1",
+          "unlockedAt6": true,
+          "probe": {
+            "ok": false,
+            "reason": "Sem gerador de caracteres ativo"
+          }
+        },
+        {
+          "id": "audio",
+          "label": "Ãudio",
+          "contract": "onair.operation.stations/1",
+          "unlockedAt6": true,
+          "probe": {
+            "ok": true,
+            "reason": ""
+          }
+        },
+        {
+          "id": "streaming",
+          "label": "Streaming",
+          "contract": "onair.operation.stations/1",
+          "unlockedAt6": true,
+          "probe": {
+            "ok": true,
+            "reason": ""
+          }
+        },
+        {
+          "id": "ptz",
+          "label": "PTZ",
+          "contract": "onair.operation.stations/1",
+          "unlockedAt6": true,
+          "probe": {
+            "ok": false,
+            "reason": "CÃ¢mera PTZ indisponÃ­vel"
+          }
+        },
+        {
+          "id": "diretor",
+          "label": "Diretor",
+          "contract": "onair.operation.stations/1",
+          "unlockedAt6": true,
+          "probe": {
+            "ok": true,
+            "reason": ""
+          }
+        }
+      ]
+    }
+  ],
+  "replay": {
+    "contract": "onair.replay.station/1",
+    "stationAvailable": true,
+    "matchId": "match-001",
+    "goalTick": 80,
+    "inTick": 50,
+    "outTick": 90,
+    "engineTickBefore": 260,
+    "engineTickAfter": 260,
+    "markIn": true,
+    "markOut": true,
+    "clipCreated": true,
+    "event": {
+      "id": "event-007",
+      "inTick": 50,
+      "outTick": 90,
+      "frameCount": 41
+    },
+    "pinned": true,
+    "prepared": true,
+    "play": true,
+    "playKey": "clipOnAir",
+    "previewReplay": true,
+    "cutReplay": true,
+    "programOnReplay": "replay:clip",
+    "source": {
+      "id": "replay:clip",
+      "deviceUid": "servidor-replay#13",
+      "fromMatch": true,
+      "matchId": "match-001",
+      "tick": 260,
+      "clipOf": "camera:cam-fixa#7",
+      "derivedFrom": "match+bench"
+    },
+    "benchReplayUid": "servidor-replay#13",
+    "markFromCut": true,
+    "live": true,
+    "programAfterLive": "camera:cam-fixa#7",
+    "cameraCommand": true,
+    "cameraCommandId": "camera:cam-2",
+    "cameraDispatch": false,
+    "buffer": {
+      "capacity": 900,
+      "count": 261,
+      "oldestTick": 0,
+      "newestTick": 260,
+      "seconds": 8.7,
+      "pinnedEvents": 1,
+      "bytes": 529200
+    }
+  },
+  "faults": {
+    "power": {
+      "available": 0,
+      "liveSources": 0,
+      "airUids": [
+        "local-internet#2"
+      ],
+      "preview": false,
+      "reason": "Sem energia"
+    },
+    "disconnect": {
+      "sourceAvailable": true,
+      "liveInGraph": false,
+      "sourceLive": false
+    },
+    "audio": {
+      "micRemovedReady": true,
+      "micRemovedOnAir": true,
+      "mute": true,
+      "unmute": true,
+      "injectedFault": true,
+      "healthWithFault": {
+        "audioPresent": false,
+        "status": "no-signal"
+      },
+      "recovered": true,
+      "healthRecovered": {
+        "audioPresent": true,
+        "status": "no-signal"
+      }
+    },
+    "destination": {
+      "intactAir": 11,
+      "brokenAir": 1,
+      "brokenHealth": "ready",
+      "backupRefused": true,
+      "backupReason": "Sem link de backup na montagem/configuraÃ§Ã£o"
+    },
+    "encoder": {
+      "faultInjected": true,
+      "faultHealth": {
+        "status": "fail",
+        "bitrate": 0
+      },
+      "recovered": true,
+      "recoveredHealth": {
+        "status": "ready",
+        "bitrate": 4500
+      },
+      "benchEncoderUid": "encoder-sdi#6",
+      "powerlessEncoder": null,
+      "powerlessHealth": "no-signal"
+    },
+    "redundancy": {
+      "backupFlag": true,
+      "faultInjected": true,
+      "failHealth": {
+        "status": "fail",
+        "bitrate": 0
+      },
+      "recovered": true,
+      "recoveredHealth": {
+        "status": "degraded",
+        "backupActive": true
+      },
+      "recoveredList": [
+        "internet"
+      ]
+    }
+  },
+  "f19Defined": false
+}
