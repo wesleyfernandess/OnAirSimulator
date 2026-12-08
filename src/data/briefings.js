@@ -622,3 +622,8 @@ BRIEFINGS.push(...PHASES_F14_F16);
 
 import { CAMPAIGN_C1_C3 } from './campaign-c1-c3.js';
 BRIEFINGS.push(...CAMPAIGN_C1_C3);
+
+const c1ptText = function () { return this.pt; };
+for (const b of CAMPAIGN_C1_C3) for (const r of b.requirements) {
+  if (r.label && typeof r.label === "object" && !Object.prototype.hasOwnProperty.call(r.label, "toString")) Object.defineProperty(r.label, "toString", { value: c1ptText });
+}

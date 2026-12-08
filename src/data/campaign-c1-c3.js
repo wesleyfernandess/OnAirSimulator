@@ -963,9 +963,9 @@ export const CAMPAIGN_C1_C3 = [
       {
         "id": "wireless",
         "label": {
-          "pt": "2 microfones sem fio no ar",
-          "en": "2 wireless microphones on air",
-          "es": "2 micrófonos inalámbricos en el aire"
+          "pt": "2 microfones sem fio da feira no ar",
+          "en": "2 wireless microphones at the fair on air",
+          "es": "2 micrófonos inalámbricos de la feria en el aire"
         },
         "check": {
           "type": "reach",

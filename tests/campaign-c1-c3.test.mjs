@@ -33,7 +33,7 @@ test('C1–C3: três fases jogáveis no fim da campanha, sem tocar em F1–F7 ne
     ['f1-forum', 'f2-podcast', 'f3-culto', 'f4-culto-completo', 'f5-show', 'f6-futsal', 'f7-webinar']);
   assert.deepEqual(BRIEFINGS.slice(-3).map((b) => b.id), IDS);
   assert.equal(new Set(BRIEFINGS.map((b) => b.id)).size, BRIEFINGS.length);
-  assert.deepEqual(UPCOMING.map((u) => u.id), ['f8-camara']);
+  assert.deepEqual(UPCOMING.map((u) => u.id), ['f17-volei']);
   assert.deepEqual(PHASES.map((b) => b.minLevel), [3, 5, 7]);
   assert.deepEqual(PHASES.map((b) => b.budget), [2800, 3900, 4600]);
   assert.deepEqual(PHASES.map((b) => b.requires), [['f1-forum'], ['c1-esports'], ['c2-aula-magna']]);
