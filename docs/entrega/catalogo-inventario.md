@@ -10,8 +10,9 @@ Base confirmada pelos arquivos atuais (não pela contagem histórica de 420 iten
 | `equipment-extra-b.js` | 84 | Áudio 52, Rede 18, Energia 14 |
 | `equipment-extra-c.js` | 84 | Suporte e equipe 38, Iluminação 24, Vídeo 22 |
 | PR #62 (publicado) | 52 | Áudio (extra-B) |
+| PR #63 (publicado) | 198 | Vídeo/Computadores/Rede/Energia/Suportes/Iluminação |
 
-Restantes após #58 e #62: **198 equipamentos** (253 extra − 3 − 52).
+Catalogo completo: 253 extra − 3 (#58) − 52 (#62) − 198 (#63) = **0 equipamentos restantes**. Total no catalogo: 170 (main) + 253 = **423 entradas**, das quais 421 exclusivas apos duplicatas.
 
 ## Classificação por família
 
@@ -34,10 +35,12 @@ Restantes após #58 e #62: **198 equipamentos** (253 extra − 3 − 52).
 - Nenhum sistema concorrente de PoE/NDI/Dante/DMX.
 - Exercício PoE/NDI recuperado pelo #58 não foi duplicado.
 
-## Próximos lotes
+## Estado final dos lotes
 
-1. Rede + Energia (32 itens, dependências técnicas conhecidas).
-2. Vídeo e broadcast (79 itens, lote por subfamília técnica).
-3. Suportes/estrutura (38 itens, integração com slots).
-4. Iluminação (24 itens, somente após contrato DMX no motor).
-5. Computadores (6 itens, após contrato de placa de expansão).
+1. Rede + Energia (31 itens) — #63.
+2. Vídeo e broadcast (83 itens) — #63.
+3. Suportes/estrutura e Iluminação (84 itens) — #63.
+4. Computadores (6 itens) — #63.
+5. Áudio (52 itens) — #62. PoE/NDI (3 itens) — #58.
+
+Nota: o motor ja trata `dmx`, `tally`, `intercom`, `genlock` e `timecode` como portas de controle (`CONTROL` em `ports.js`), entao nao ha dependencia pendente para iluminacao. Todos os itens funcionam de forma autonoma; encaixes do contrato `onair.equipment.slots/1` (#50) cobrem os equipamentos originais e podem ser estendidos as novas cameras em PR dedicado, sem obrigatoriedade.

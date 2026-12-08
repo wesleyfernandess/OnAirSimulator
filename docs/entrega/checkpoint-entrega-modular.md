@@ -104,3 +104,11 @@ Próximas ações exatas: Formação B1–B2; cargos/competências/certificaçõ
 PR #62 publicado (`c8e16fe`): 52 equipamentos de áudio do extra-B, com pt/en/es e portas compatíveis. Inventário operacional em `docs/entrega/catalogo-inventario.md`: main 170, #58 3, extras 253, #62 52, restantes 198. Árvore combinada `887627a` (19 PRs): 243/243 Node, QA 6/6. PR #30 atualizado.
 
 Próximos lotes: Rede+Energia (32), Vídeo (79+22), Suportes (38), Iluminação (24, depende de DMX), Computadores (6, depende de slot de expansão).
+
+## Retomada 08/12 — catálogo profissional concluído
+
+PR #63 publicado (`211589c`): 198 equipamentos restantes (Vídeo 83, Computadores 6, Rede/Energia 31, Suportes/Iluminação/Vídeo 84) com taxonomia e i18n oficiais. Inventário final: 170 main + 253 homologação = 423 entradas, 421 exclusivas; zero equipamentos elegíveis pendentes. PR #30 corrigido para referenciar #63 (registro anterior dizia #66 por engano). Árvore combinada `fa5003b` (20 PRs): 249/249 Node, QAs 18/18. Servidores temporários 62012–62016 encerrados.
+
+Nota de qualidade: o motor já trata `dmx` como porta de controle (`CONTROL` em `ports.js`), então iluminação não depende de contrato novo. Os encaixes do #50 cobrem os equipamentos originais; estendê-los às novas câmeras exige PR dedicado sobre a branch do #50, sem obrigatoriedade para o catálogo.
+
+Próximas ações da missão pedagógica: Formação B1–B2; carreira/competências/certificações internas; F8–F10; segurança/XSS.
