@@ -263,6 +263,7 @@ const byCategory = (dept, items) => dept.categories.map((c) => {
   const its = items.filter((e) => e.category === c.id).sort(byPrice);
   return its.length ? `<h3>${esc(tx(c.name))}</h3>${its.map(itemHtml).join('')}` : '';
 }).join('');
+import './career-onboarding.js';
 function renderCat() {
   const team = CV.view === 'team', base = team ? TEAM : GEAR, q = CV.q.trim();
   const list = matches(base, q), other = q ? matches(team ? GEAR : TEAM, q).length : 0;
