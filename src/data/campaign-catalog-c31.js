@@ -68,3 +68,7 @@ for (const e of EXTRA) {
 }
 const sdi = CATALOG['switcher-sdi'];
 if (sdi && !sdi.ports.some((p) => p.id === 'out-ctrl-1')) sdi.ports.push(...P('out', 'ctrl'));
+
+// #58 já publicou cam-ptz-ndi sem a porta de controle: acrescente-a sem substituir o item.
+const ptz = CATALOG['cam-ptz-ndi'];
+if (ptz && !ptz.ports.some((p) => p.id === 'in-ctrl-1')) ptz.ports.push(...P('in', 'ctrl'));
