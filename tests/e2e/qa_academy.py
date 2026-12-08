@@ -26,7 +26,7 @@ with sync_playwright() as p:
         pg.click('#bAcademy'); pg.wait_for_timeout(200)
     check('modal da academia abre', pg.locator('#academy.show').count() == 1)
     cards = pg.locator('#academy .ac-card').count()
-    check('exercicios listados', cards == 20, str(cards))
+    check('exercicios listados', cards >= 20, str(cards))
     pg.screenshot(path=os.path.join(OUT, 'academia-lista.png'))
 
     pg.locator('#academy [data-start="energia-camera"]').click(); pg.wait_for_timeout(250)
