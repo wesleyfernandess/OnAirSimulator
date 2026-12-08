@@ -136,3 +136,22 @@ Próximos PRs desta frente: integração replay #59 → estação de corte, graf
 PR #67 publicado (`ca5a74f`): contrato `onair.power.poe/1`, classificação energia/dados/controle, orçamento de portas, casos positivos e negativos e mensagens pt/en/es. Exercício da Academia `ptz-poe-ndi` revisado e preservado. Árvore combinada `f6e4edc` (24 PRs): 271/271 Node, sem conflito. QA 5/5 isolado e 6/6 combinado. Evidências em `docs/entrega/validacao-poe.md`. PR #30 atualizado via REST.
 
 Próximas unidades desta frente: rede (NDI/Dante), áudio profissional, roteamento interno, distâncias, redundância, validação de importações, XSS, CSP e integridade de saves. Supabase permanece em Draft separado, sem infraestrutura hospedada.
+
+## Orquestração — atualização de referências (08/12)
+
+Referências informadas na missão estavam desatualizadas: checkpoint `27a01e1` → **`4398dac`**; árvore combinada `148ec60` → **`f6e4edc`** (24 PRs, #31–#67 exceto #33/#36–#38); resultado `229/229` → **`271/271`** Node. PR #30 é o índice central, #59 permanece como Sports Engine 2D/Instant Replay. Nenhuma alteração na main, merge, force push, deploy ou laboratório 3D.
+
+### Distribuição de agentes
+
+Cinco executores `general` (os `eddy-coder`/`eddy/auto-code` retornaram `Model unavailable`; trabalho redistribuído, sem contornar quota):
+1. Formação/carreira — `eddy/pr-career-competencies` (temp agent1).
+2. Catálogo/slots — `eddy/pr-catalog-slots` (temp agent2).
+3. Campanha F11–F13 — `eddy/pr-phases-f11-f13` (temp agent3).
+4. Operação/replay — `eddy/pr-replay-station` (temp agent4).
+5. Motor/segurança/QA — `eddy/pr-input-validation` (temp agent5).
+
+Regras: no máximo dois diretórios físicos de trabalho; nenhum worktree por agente; extração por índice Git temporário e plumbing; cada agente escreve somente em seu diretório temporário e cria branch local sem push; publicação, árvores combinadas e checkpoint centralizados pelo orquestrador. Arquivos compartilhados (`app.js`, `graph.js`, `briefings.js`, `solutions.js`, `index.html`, dicionários, saves) não são editados por dois agentes simultaneamente.
+
+### Próxima ação do orquestrador
+
+Aguardar os cinco relatórios; verificar cada branch por merge-tree e materialização, executar npm test/QA/i18n/negativos, corrigir, publicar apenas SHA testado, atualizar PR #30 e esta matriz. Conflito previsto: #65 e F11–F13 disputam a linha de `UPCOMING`/`tests/fases-f5-f7.test.mjs`; coordenar centralmente sem editar branch alheia.
