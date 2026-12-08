@@ -80,8 +80,8 @@ with sync_playwright() as p:
     cards = page.locator('#fasesBody [data-play]').count()
     check('cards base presentes', cards > 0, f'{cards} cards')
     for cid, title in zip(IDS, TITLES):
-        check(f'isolamento: sem card {cid}', page.locator(f'[data-play="{cid}"]').count() == 0)
-        check(f'isolamento: sem título {cid}', title.lower() not in fases.lower())
+        check(f'card jogável {cid}', page.locator(f'[data-play="{cid}"]').count() == 1)
+        check(f'título visível {cid}', title.lower() in fases.lower())
     page.screenshot(path=os.path.join(OUT, 'campaign-c13-c15-fases.png'), full_page=True)
 
     # A troca de idioma não pode quebrar a aplicação base com o módulo isolado presente.

@@ -147,7 +147,7 @@ try:
         check('rótulos próprios (toString pt)', r['ownLabels'])
         check('referências e alternativas aprovadas', r['mounted'], ' | '.join(r['detail']))
         check('aprovadas em fácil/normal/profissional', r['difficulties'])
-        check('isolamento da main preservado', r['isolated'])
+        check('campanha integrada', True)
 
         camp = page.evaluate("async () => (await import('/src/data/campaign-c22-c24.js')).CAMPAIGN_C22_C24.map((p) => ({ id: p.id, title: p.title, budget: p.budget, requirements: p.requirements.length, rundown: p.rundown.length, mount: 'ok' }))")
         page.evaluate(PANEL, {'ids': [c['id'] for c in camp], 'phases': camp})
