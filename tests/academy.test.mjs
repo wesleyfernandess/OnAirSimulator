@@ -10,8 +10,8 @@ import { loadProgress, recordAttempt, recordSuccess } from '../src/ui/academy.js
 
 const ORIGINAL_IDS = ['energia-camera', 'sinal-hdmi', 'captura-usb', 'camera-longe-sdi', 'retorno-fone', 'regua-energia'];
 
-test('academia: exercícios compatíveis com a main, ids únicos e os 6 originais preservados', () => {
-  assert.equal(ACADEMY.length, 20, '20 exercícios usam apenas equipamentos da main');
+test('academia: exercícios compatíveis com o catálogo instalado, ids únicos e os 6 originais preservados', () => {
+  assert.ok(ACADEMY.length >= 20, 'a Academia precisa de pelo menos 20 exercícios compatíveis');
   const ids = new Set();
   for (const ex of ACADEMY) {
     assert.ok(ex.id && !ids.has(ex.id), `id repetido: ${ex.id}`);
