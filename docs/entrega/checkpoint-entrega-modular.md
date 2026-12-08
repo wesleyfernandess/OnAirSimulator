@@ -130,3 +130,9 @@ Auditoria de campanha: restam F11–F16 (6), C1–C31 (31). Próximos lotes: F11
 PR #66 publicado (`8802583`): contrato `onair.operation.stations/1`, fontes derivadas da bancada real, relógio/eventos/comandos únicos e adaptador puro `onair.replay.integration/1`. Funciona sem Sports Engine e sem Replay. Árvore combinada `47ef26f` (23 PRs): 265/265 Node, sem conflito. QA 7/7 isolado e combinado. Auditoria #59 × #33 e evidências em `docs/entrega/validacao-operacao.md`. PR #30 atualizado via REST.
 
 Próximos PRs desta frente: integração replay #59 → estação de corte, grafismo, áudio, streaming, PTZ, diretor, browser sources/controladores e produção integrada. Nenhum 3D/Supabase.
+
+## Retomada 08/12 — motor PoE
+
+PR #67 publicado (`ca5a74f`): contrato `onair.power.poe/1`, classificação energia/dados/controle, orçamento de portas, casos positivos e negativos e mensagens pt/en/es. Exercício da Academia `ptz-poe-ndi` revisado e preservado. Árvore combinada `f6e4edc` (24 PRs): 271/271 Node, sem conflito. QA 5/5 isolado e 6/6 combinado. Evidências em `docs/entrega/validacao-poe.md`. PR #30 atualizado via REST.
+
+Próximas unidades desta frente: rede (NDI/Dante), áudio profissional, roteamento interno, distâncias, redundância, validação de importações, XSS, CSP e integridade de saves. Supabase permanece em Draft separado, sem infraestrutura hospedada.
