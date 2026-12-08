@@ -694,8 +694,10 @@ board.addEventListener('keydown', (e) => {
 addEventListener('onair:groups:apply', (e) => {
   const mutate = e.detail?.mutate;
   if (typeof mutate !== 'function') return;
+  const selected = [...board.querySelectorAll('.dev.sel')].map((el) => el.dataset.uid);
   mutate(S);
   fitBoard(); clearTest(); render(); drawWires(); save();
+  board.querySelectorAll('.dev').forEach((el) => el.classList.toggle('sel', selected.includes(el.dataset.uid)));
   globalThis.onairBoardGroups?.refresh();
 });
 // Pointer Events (sem drag nativo). Mouse e caneta: arrasta depois de mover alguns px. Toque: só depois de segurar

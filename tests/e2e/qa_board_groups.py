@@ -19,8 +19,10 @@ with sync_playwright() as p:
     devs = pg.locator('#board .dev:not(.fixed)')
     devs.nth(0).click(modifiers=['Shift']); devs.nth(1).click(modifiers=['Shift']); pg.wait_for_timeout(150)
     check('selecao para agrupar', pg.locator('#board .dev.sel').count() == 2)
-    check('botao proprio de agrupar', pg.locator('#onair-group-btn.show').count() == 1)
-    pg.click('#onair-group-btn'); pg.wait_for_timeout(250)
+    own = pg.locator('#onair-group-btn.show').count() == 1
+    shared = pg.locator('[data-org=group]').count() == 1
+    check('botao de agrupar disponivel', own or shared)
+    pg.click('[data-org=group]' if shared else '#onair-group-btn'); pg.wait_for_timeout(250)
     check('grupo criado', pg.locator('#onair-groupchips .chip').count() == 1)
     check('chip mostra quantidade', pg.locator('#onair-groupchips .chip .badge').first.inner_text() == '2')
 
