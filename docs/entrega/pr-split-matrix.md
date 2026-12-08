@@ -46,6 +46,11 @@ Base: `main@8523b0b`. Laboratório preservado: `eddy/lab-3d-v2` / tag `preservac
 | #67 | `main@8523b0b` | `ca5a74f` | `f6e4edc` | Motor: semântica PoE | 168/168 + 271/271 Node; 5/5 + 6/6 QA | contrato puro |
 | #72 | `#65` | `a6fbbfc` | `—` | Campanha F11–F13 | 169/169; 7/7 QA | empilhado em #65 |
 | #77 | `main@8523b0b` | `21d7a40` | — | Browser sources (mock local) | 180/180; 17/17 QA | #66 + #70 |
+| #82 | `main@8523b0b` | `3306503` | — | Campanha c19-c21 (módulo isolado) | 173/173; 13/13 QA | Draft |
+| #81 | `main@8523b0b` | `f622227` | — | Campanha c16-c18 (módulo isolado) | 172/172; 36/36 QA | Draft |
+| #80 | `main@8523b0b` | `632c318` | — | Campanha c13-c15 (módulo isolado) | 173/173; 15/15 QA | Draft |
+| #79 | `main@8523b0b` | `22cfb27` | — | Campanha c10-c12 (módulo isolado) | 174/174; 12/12 QA | Draft |
+| #78 | `main@8523b0b` | `ab9ce89` | — | Campanha c7-c9 (módulo isolado) | 172/172; 4/4 QA | Draft |
 | #76 | `#75` | `c2d9147` | — | Campanha C4–C6 | 173/173; 25/25 QA | empilhado em #75 |
 | #75 | `#73` | `b98f6b4` | — | Campanha C1–C3 | 168/168; 44/44 QA | empilhado em #73 |
 | #74 | `main@8523b0b` | `7f930ee` | — | Integridade de saves | 183/183; 5/5 QA | injeção do #70 |

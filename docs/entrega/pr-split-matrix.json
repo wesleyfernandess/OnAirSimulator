@@ -901,9 +901,32 @@
         "registrado no hub quando instalado"
       ],
       "order": "Rodada 9"
+    },
+    {
+      "id": "U36",
+      "ref": "CAMP-C19C21",
+      "name": "Campanha c19-c21",
+      "area": "campanha",
+      "status": "DRAFT",
+      "dependencies": [],
+      "origin": "homologacao",
+      "sourceCommit": "3306503",
+      "base": "origin/main@8523b0b",
+      "targetBranch": "eddy/pr-campaign-c19-c21",
+      "pr": 82,
+      "publishedSha": "3306503",
+      "files": [],
+      "tests": [
+        "173/173",
+        " 13/13 QA"
+      ],
+      "limitations": [
+        "modulo isolado; integracao jogavel depende de resolucao de colisoes de rotulo"
+      ],
+      "order": "Rodada 21"
     }
   ],
-  "updatedAt": "2026-12-08T04:55:49.434Z",
+  "updatedAt": "2026-12-08T05:20:07.379Z",
   "prs": [
     39,
     40,
@@ -943,6 +966,11 @@
     74,
     75,
     76,
-    77
+    77,
+    78,
+    79,
+    80,
+    81,
+    82
   ]
 }

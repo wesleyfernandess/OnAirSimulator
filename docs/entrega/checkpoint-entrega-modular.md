@@ -175,3 +175,13 @@ QAs no navegador: carreira 6/6, slots 6/6, F11–F13 7/7, F14–F16 8/8, C1–C3
 Correções centralizadas nas branches empilhadas: `toString` dos rótulos C1–C3/C4–C6, `UPCOMING` coerente (`f17-volei`), verificações por presença em vez de posição e QA compatível com campanha estendida. Nenhuma branch alheia alterada.
 
 Próximas unidades: C7–C31 (25 fases, com campaign3–7 e solutions-campaign4–7), planejamento técnico, produtora, ciclo completo e fundação online em Draft separado. Supabase hospedado, SMTP, 3D e laboratório permanecem fora de escopo.
+
+## Retomada 08/12 — terceira onda (módulos de campanha)
+
+Cinco agentes `general` entregaram módulos isolados: #78 C7–C9 (`ab9ce89`), #79 C10–C12 (`22cfb27`), #80 C13–C15 (`632c318`), #81 C16–C18 (`f622227`), #82 C19–C21 (`3306503`). Publicados como **Draft**: são contratos testados e reutilizáveis, mas ainda não registram fases em `BRIEFINGS` nem referências em `REFERENCES`.
+
+Motivo documentado: a integração forçada das 15 fases na árvore combinada produziu colisões reais de rótulos no mapa reverso de `engmsg.js` e divergências de `house mix`; em vez de publicar árvore quebrada, os módulos ficam isolados e a integração jogável será PR separado, com rótulos únicos revisados. Nenhuma especificação foi inventada para contornar colisões.
+
+Árvore combinada `d3022a6` (38 PRs): **453/453** Node, sem conflito. 15 QAs no navegador verdes (6/6, 6/6, 7/7, 8/8, 44/44, 25/25, 4/4, 12/12, 15/15, 36/36, 13/13, 4/4, 17/17, 6/6, 5/5). PR #30 atualizado via REST. Servidores 62051–62053 encerrados.
+
+Restam: C22–C31 (10 fases), planejamento técnico, produtora, ciclo completo e fundação online separada em Draft. Main, merge, force push, deploy, 3D, laboratório, Supabase hospedado e credenciais fora de escopo.
