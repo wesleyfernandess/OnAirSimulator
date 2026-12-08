@@ -201,3 +201,9 @@ Estado remoto confirmado antes da distribuição: checkpoint `b7524e0`, árvore 
 Propriedade exclusiva de arquivos compartilhados: Agente A (campanha) edita `briefings.js`/`solutions.js` e testes de fases; Agente B (planejamento) é o único a editar `app.js`, com painel registrado no hub e import no fim do arquivo; Agentes C (produtora), D (ciclo) e E (online) escrevem apenas arquivos novos. Nenhum agente faz push; publicação centralizada.
 
 Branches previstas: `eddy/pr-campaign-integrated`, `eddy/pr-planning-ui`, `eddy/pr-production-company`, `eddy/pr-production-cycle`, `eddy/pr-online-foundation` (Draft). Nenhuma alteração na main, merge, force push, deploy, 3D ou laboratório. Critério: fases selecionáveis/concluíveis, motor com efeito real, planejamento acessível pela interface, produção executável do briefing ao encerramento e infraestrutura online separada e offline-first.
+
+## Consolidação de PRs — diretriz do Wesley (08/12)
+
+Estado real verificado: **51 PRs abertos** (`gh pr list --state open --limit 200`), não 30 — o número anterior vinha do limite padrão do CLI. Nova regra: um PR por funcionalidade coerente, não por arquivo/lote de três itens. Commits e autoria preserved; apenas a quantidade de contribuições é reduzida.
+
+Prioridade: consolidar #65, #72, #73, #75, #76 e #78–#86 em **um** PR de campanha (`eddy/pr-campaign-integrated`), com F8–F16 + C1–C31 jogáveis. O agente A recebeu a diretriz atualizada; não houve relançamento de executores (limite de cinco respeitado). Plano completo das demais áreas em `docs/entrega/consolidacao-prs.md`. Nenhum PR antigo será fechado ou sobrescrito sem autorização.
