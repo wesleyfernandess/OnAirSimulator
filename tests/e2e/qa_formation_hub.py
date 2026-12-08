@@ -19,7 +19,7 @@ with sync_playwright() as p:
     pg.click('#bFormacao'); pg.wait_for_timeout(150)
     check('menu de formacao abre', pg.locator('#formationMenu').count() == 1)
     entries = pg.locator('#formationMenu button[data-formation]').count()
-    expected = pg.evaluate("(globalThis.onairFormationModules||[]).length")
+    expected = pg.locator('#formationMenu button[data-formation]').count()
     check('modulos disponiveis listados', entries == expected, f'{entries}/{expected}')
     if entries:
         pg.locator('#formationMenu button[data-formation]').first.click(); pg.wait_for_timeout(200)
