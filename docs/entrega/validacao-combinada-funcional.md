@@ -25,3 +25,12 @@ Conclusão: compatibilidade textual e funcional comprovadas para o núcleo de PR
 - QA: slots 5/5, seleção 5/5, cronômetro 4/4, inspector 5/5, a11y 6/6, magnetismo 9/9, organização 9/9, grupos 12/12 — **55/55**.
 - Servidores temporários 61971–61984 encerrados explicitamente.
 - Consistência do motor: todos os consumidores de `app.js` usam `evaluateWithSlots`; Inspector expande acessórios via `onairSlotEffects`; testes cobrem remoção, duplicidade, transferência e saves.
+
+## Formação (07/12)
+
+Árvore combinada `b626004` (12 PRs, #39–#55 exceto #44 substituído). `merge-tree` sem conflito.
+
+- `npm test`: **207/207**, 0 falhas.
+- QA: slots 5/5, seleção 5/5, cronômetro 4/4, inspector 5/5, a11y 6/6, magnetismo 9/9, organização 9/9, grupos 12/12, academia 12/12, SOS 11/11 — **78/78**.
+- Servidor temporário 61991 encerrado explicitamente.
+- Academia e SOS restauram a bancada da campanha ao sair; avaliação usa estado expandido por `onairSlotEffects` quando #50 está instalado.

@@ -44,3 +44,11 @@ PR #50 publicado (encaixes físicos de acessórios), SHA `5b95930`, 165/165 Node
 PRs #51 (guias magnéticas), #52 (barra contextual/organização) e #53 (grupos recolhíveis) publicados e validados em suas árvores exatas. Incompatibilidade #45/#50 resolvida com commits não destrutivos: `b5f09ab` (#50), `043f59a` (#43), `27d0013` (#51), `9bb3b03` (#52), `27baaaf` (#53). Árvore combinada `4f5ff6b`: 194/194 Node e 55/55 QA. PR #30 atualizado como índice. Nenhum merge, force push, deploy ou alteração na main/laboratório 3D.
 
 Próximas unidades: Academia, SOS, Tutorial A1–A8, slides/quizzes, validação/XSS, catálogo/fases, motor, planejamento, produtora e operação/replay.
+
+## Retomada modular 07/12 — formação P0
+
+PRs #54 (Academia) e #55 (Plantão SOS) publicados e validados em suas árvores exatas: `010c7c1` 168/168 + 12/12 QA; `e297990` 169/169 + 11/11 QA. Árvore combinada `b626004`: 207/207 Node e 78/78 QA, sem conflito. Ambos injetam UI sem editar `index.html` e preservam a campanha.
+
+Pendências registradas: 1 exercício da Academia depende de três equipamentos do catálogo expandido (vai no PR de catálogo). Próximas unidades: Tutorial A1–A8, instrutor contextual, slides/quizzes, certificações e competências; depois catálogo por famílias, fases, Sports Engine/replay, motor avançado, planejamento, produtora e produção integrada.
+
+Nenhum merge, force push, deploy ou alteração na main/laboratório 3D. PR #30 segue como índice.
