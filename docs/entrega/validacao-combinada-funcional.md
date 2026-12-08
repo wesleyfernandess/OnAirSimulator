@@ -43,3 +43,12 @@ Conclusão: compatibilidade textual e funcional comprovadas para o núcleo de PR
 - QA: 11 suítes, **86/86** verificações, incluindo hub 8/8, Academia 12/12 e SOS 11/11 acessados pelo menu único.
 - Servidor temporário 61994 encerrado.
 - Regra arquitetural registrada: nova funcionalidade de formação se registra no hub; nenhum botão permanente adicional.
+
+## Tutorial e hub (07/12)
+
+Árvore combinada `ff2c8fc` (14 PRs). `merge-tree` sem conflito.
+
+- `npm test`: **212/212**.
+- QA: tutorial 10/10, hub 8/8, Academia 12/12, SOS 11/11, demais suítes verde.
+- Hub passou a descobrir o tutorial e a ocultar seu launcher legado (commits `20982a6`, `4e36d4e`).
+- Servidor temporário 61998 encerrado.

@@ -188,7 +188,8 @@
       "maturity": "READY_TO_EXTRACT",
       "limitations": [],
       "recommendation": "Avaliar após auditoria detalhada",
-      "order": null
+      "order": null,
+      "publishedSha": "4e36d4e"
     },
     {
       "id": "U10",
@@ -874,9 +875,35 @@
       ],
       "limitations": [],
       "order": "Rodada 7"
+    },
+    {
+      "id": "U04e",
+      "ref": "REQ-FORM-03",
+      "name": "Tutorial A1–A8 com instrutor contextual",
+      "area": "formacao",
+      "status": "READY_FOR_REVIEW",
+      "dependencies": [],
+      "origin": "homologacao/requisitos Wesley",
+      "sourceCommit": "63bedad",
+      "base": "origin/main@8523b0b",
+      "targetBranch": "eddy/pr-tutorial-a1-a8",
+      "pr": 57,
+      "publishedSha": "63bedad",
+      "files": [
+        "src/data/tutorial.js",
+        "src/ui/tutorial.js"
+      ],
+      "tests": [
+        "167/167 Node",
+        "10/10 QA"
+      ],
+      "limitations": [
+        "registrado no hub quando instalado"
+      ],
+      "order": "Rodada 9"
     }
   ],
-  "updatedAt": "2026-12-08T01:21:33.128Z",
+  "updatedAt": "2026-12-08T01:34:32.658Z",
   "prs": [
     39,
     40,
@@ -895,6 +922,7 @@
     53,
     54,
     55,
-    56
+    56,
+    57
   ]
 }

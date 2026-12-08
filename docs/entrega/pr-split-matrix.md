@@ -33,6 +33,7 @@ Base: `main@8523b0b`. Laboratório preservado: `eddy/lab-3d-v2` / tag `preservac
 | #54 | `main@8523b0b` | `010c7c1` | `fadb51f` | Academia: 20 exercícios guiados e progresso local | 168/168 Node; 12/12 QA | nenhuma |
 | #55 | `main@8523b0b` | `e297990` | `986b245` | Plantão SOS: 20 chamados de diagnóstico | 169/169 Node; 11/11 QA | nenhuma |
 | #56 | `main@8523b0b` | `2a14b1b` | `ff416f1` | Ponto único de acesso à formação | 162/162 Node; 6/6 + 8/8 QA | nenhuma |
+| #57 | `main@8523b0b` | `63bedad` | `43a826d` | Tutorial A1–A8 com instrutor contextual | 167/167 Node; 10/10 QA | registro no hub |
 
 Todos os SHAs publicados foram testados materializando a árvore exata do commit em diretório temporário, sem worktree adicional e sem alterar o laboratório 3D. Nenhum diff contém arquivo 3D, `homologacao/`, `tools/autonomy/`, ZIP ou evidência interna.
 

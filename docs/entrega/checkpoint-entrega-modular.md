@@ -60,3 +60,11 @@ PR #56 publicado (`2a14b1b`): único botão de formação, menu contextual e reg
 Próxima ação exata: extrair Tutorial A1–A8 e instrutor contextual como PR próprio, registrando ambos no hub (sem novos launchers); a seguir slides/quizzes e Formação B1–B2; depois catálogo por famílias (incluindo o exercício pendente da Academia), fases, Sports Engine/replay, motor, planejamento, produtora e produção integrada.
 
 Nenhum merge, force push, deploy, alteração na main ou no laboratório 3D.
+
+## Retomada 07/12 — Tutorial A1–A8
+
+PR #57 publicado (`63bedad`): oito etapas guiadas, validação real, destaque de portas, progresso local e restauração da campanha. Funciona com ou sem o hub; quando presente, é descoberto por ele sem launcher duplicado. Árvore combinada `ff2c8fc`: 212/212 Node, tutorial 10/10 e hub 8/8.
+
+Próxima ação exata: extrair slides didáticos e quizzes em PRs próprios (registrando-os no hub), depois Formação B1–B2; em paralelo iniciar catálogo por famílias e recuperar o exercício pendente da Academia; a seguir fases, Sports Engine/replay, motor, planejamento, produtora e produção integrada.
+
+Nenhum merge, force push, deploy, alteração na main ou no laboratório 3D. PR #30 atualizado.
