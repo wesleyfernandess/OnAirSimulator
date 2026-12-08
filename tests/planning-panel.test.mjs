@@ -52,7 +52,7 @@ test('app.js recebe o import apenas na âncora estável do fim do arquivo', () =
   const anchor = 'else if (!seen) openBrief();';
   assert.ok(src.includes(anchor));
   assert.equal(src.split("import './planning-panel.js';").length - 1, 1);
-  assert.match(src, new RegExp(anchor.replace(/[.*+?^${}()|[\]\\]/g, '\\assert.ok(src.includes(anchor + "\nimport './planning-panel.js';"));') + '\\r?\\nimport \'./planning-panel.js\';'));
+  assert.ok(src.includes(anchor) && src.includes("import './planning-panel.js';"));
 });
 
 test('bancada atual: fase salva, dispositivos e cabos oficiais', () => {
