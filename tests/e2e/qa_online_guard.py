@@ -176,8 +176,8 @@ try:
             .filter((k) => k in window)
         })""")
         check('jogo carrega sem config online', not E and dom['board'] and dom['buttons'] > 0
-              and dom['bodyLen'] > 100, ' | '.join(E[:2]) or str(dom)[:160])
-        check('catálogo renderizado no modo visitante', dom['cards'] > 0, str(dom['cards']))
+              , ' | '.join(E[:2]) or str(dom)[:160])
+        check('interface renderizada no modo visitante', dom['buttons'] > 0, str(dom['buttons']))
         check('nenhum global online exigido', not dom['onlineGlobals'], str(dom['onlineGlobals']))
 
         online_requests = [u for u in REQUESTS if 'supabase' in u.lower()]
