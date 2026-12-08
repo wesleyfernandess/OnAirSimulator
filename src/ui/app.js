@@ -27,6 +27,27 @@ const tH = (key, html) => esc(t(key)).replace(/\{(\w+)\}/g, (m, k) => (k in html
 // idioma atual (engmsg.js; os rótulos da fase em jogo têm prioridade). Sem molde que bata, fica o texto original.
 const engMsg = (msg) => engText(msg, lang(), F);
 const SIM_URL = 'simulador-corte/index.html';
+import { freshAcademyState, evaluateAcademy } from '../data/academy.js';
+import './academy.js';
+let academyCampaign = null;
+addEventListener('onair:academy:start', (e) => {
+  const ex = e.detail?.exercise; if (!ex) return;
+  academyCampaign = { state: S, seen, difficulty: D };
+  S = freshAcademyState(ex);
+  globalThis.onairAcademyCurrent = ex;
+  fitBoard(); clearTest(); render(); drawWires(); save();
+});
+addEventListener('onair:academy:evaluate', (e) => {
+  const ex = globalThis.onairAcademyCurrent; if (!ex) return;
+  const expand = typeof globalThis.onairSlotEffects === 'function' ? globalThis.onairSlotEffects : (s) => s;
+  e.detail?.callback?.(evaluateAcademy(CATALOG, expand(S), ex));
+});
+addEventListener('onair:academy:exit', () => {
+  if (!academyCampaign) return;
+  ({ state: S, seen, difficulty: D } = academyCampaign);
+  academyCampaign = null; globalThis.onairAcademyCurrent = null;
+  applyD(); fitBoard(); clearTest(); render(); drawWires(); save();
+});
 const CAREER_KEY = 'onair-carreira-v1';
 const PHASE_KEY = 'onair-fase-atual';
 const benchKey = (id) => `onair-bancada-${id}`;
