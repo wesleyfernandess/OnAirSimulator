@@ -8,7 +8,7 @@ import {
   companyMoney, companyReason, companyT, completeBooking, createCompany, createContract,
   crewStats, detectConflicts, dispatchVehicle, executeBooking, financeSummary, findAsset,
   hireCrew, inspectAsset, normalizeCompany, planLoad, prepareBooking, releaseAsset,
-  repairAsset, rentAsset, reserveAsset, restoreCompany, simulateFailure, useAsset,
+  repairAsset, rentAsset, reserveAsset, restoreCompany, scheduleService, simulateFailure, useAsset,
 } from '../src/data/production-company.js';
 import { CATALOG } from '../src/data/equipment.js';
 
