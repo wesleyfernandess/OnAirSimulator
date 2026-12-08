@@ -78,3 +78,11 @@ Frente A (slides/quizzes/B1–B2): o agente atingiu o limite de uso e deixou ras
 Próximas ações exatas: (1) validar e publicar o rascunho de slides/quizzes do agente A; (2) Formação B1–B2; (3) F8–F10 com catálogo já disponível; (4) segurança/XSS e QA de integração; depois demais lotes de fases, motor avançado, planta, planejamento, produtora e produção integrada.
 
 Nenhum merge, force push, deploy, alteração na main ou no laboratório 3D.
+
+## Retomada 07/12 — rascunho recuperado
+
+PR #60 publicado (`836fcc6`) com slides HTML/SVG e quizzes explicativos. Rótulos de UI migrados para o dicionário oficial (`slides.*`, `quiz.*`); mapas de conteúdo permanecem como tradução de dados. Árvore combinada `126733d`: 238/238 Node e QAs verde. PR #30 atualizado.
+
+Correções não destrutivas no replay (`0278b07`, `8d39740`, `80c8bfb`) para importar constantes do módulo correto e evitar declaração duplicada. Jogadores antigos preservados: nenhuma modificação em saves ou fases desbloqueadas.
+
+Próximas ações exatas: integrar tutorial A1–A8 ao início de nova carreira (A1–A8 → B1–B2 → campanha) sem obrigar jogadores antigos; Formação B1–B2; F8–F10; segurança/XSS; demais lotes de fases, motor avançado, planta, planejamento e produtora.

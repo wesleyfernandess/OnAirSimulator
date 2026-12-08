@@ -60,3 +60,7 @@ Conclusão: compatibilidade textual e funcional comprovadas para o núcleo de PR
 - Catálogo: 165/165 e 5/5 QA; replay: 176/176 e 4/4 QA.
 - O exercício PoE/NDI da Academia foi recuperado e validado por cabos reais; #54 passa a aceitar 21 exercícios quando #58 está instalado.
 - Nenhum merge, force push ou alteração na main.
+
+## Formação recuperada (07/12)
+
+Árvore combinada `126733d` (17 PRs), sem conflito. `npm test`: **238/238**. QA: slides 15/15, quizzes 19/19, Academia 12/12, tutorial 10/10, hub 8/8, replay 4/4. Servidor 62010 encerrado.

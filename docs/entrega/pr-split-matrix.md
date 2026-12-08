@@ -36,6 +36,7 @@ Base: `main@8523b0b`. Laboratório preservado: `eddy/lab-3d-v2` / tag `preservac
 | #57 | `main@8523b0b` | `63bedad` | `43a826d` | Tutorial A1–A8 com instrutor contextual | 167/167 Node; 10/10 QA | registro no hub |
 | #58 | `main@8523b0b` | `83e433b` | `c9c4ac4` | Catálogo: switch PoE, PTZ NDI e decoder | 165/165 Node; 5/5 QA | recupera exercício da Academia |
 | #59 | `main@8523b0b` | `2a5d3ce` | `0b49522` | Sports Engine 2D e Instant Replay | 176/176 Node; 4/4 QA | extração limpa do #33 |
+| #60 | `main@8523b0b` | `836fcc6` | `f9fe794` | Slides didáticos e quizzes com explicação | 171/171 Node; 17/17 + 19/19 QA | registro no hub |
 
 Todos os SHAs publicados foram testados materializando a árvore exata do commit em diretório temporário, sem worktree adicional e sem alterar o laboratório 3D. Nenhum diff contém arquivo 3D, `homologacao/`, `tools/autonomy/`, ZIP ou evidência interna.
 
