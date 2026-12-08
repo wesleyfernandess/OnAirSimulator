@@ -223,3 +223,9 @@ Aplicada a nova regra de granularidade na publicação: #93 consolida catálogo 
 #88 já era autossuficiente (70 arquivos vs `main`, inclui os 11 módulos de campanha), não depende dos onze Drafts para incorporação; #89 substitui o Draft #87. Nenhum PR antigo foi fechado. Índice #30 reorganizado com os substitutos. Servidores 62073–62075 encerrados.
 
 Próximas consolidações avaliáveis: formação/onboarding (#61/#68) e operação/replay (#59/#66/#71/#77), apenas quando não houver revisão ativa do Wesley. Fundação online permanece um Draft único.
+
+## Onda de fechamento — árvore recomendada (08/12)
+
+Referências confirmadas: checkpoint `648d3be`, 59 PRs abertos, #88–#95 em Draft. Árvore final construída **somente com PRs recomendados** (consolidado e substituído nunca juntos): `1da0076`, **573/573** testes Node, sem conflito. O PR #42 (`a11y-focus`) foi reposicionado de forma não destrutiva para `ea3c946` (link CSS em âncora separada); PR #39 (zoom) ainda conflita em `app.js`/`strings.js` com a cadeia integrada e por isso ficou fora da árvore recomendada até correção — branch preservada.
+
+Cinco agentes distribuídos para: A auditoria final de catálogo/campanha, B causas e correção dos QAs falhando, C jornada planejamento/produtora, D homologação operacional e teste prolongado real, E validação local de Supabase (ou bloqueio documentado). Checkpoints exclusivos nesta branch; nenhum push dos agentes.
