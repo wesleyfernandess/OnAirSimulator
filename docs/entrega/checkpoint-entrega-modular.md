@@ -229,3 +229,9 @@ Próximas consolidações avaliáveis: formação/onboarding (#61/#68) e operaç
 Referências confirmadas: checkpoint `648d3be`, 59 PRs abertos, #88–#95 em Draft. Árvore final construída **somente com PRs recomendados** (consolidado e substituído nunca juntos): `1da0076`, **573/573** testes Node, sem conflito. O PR #42 (`a11y-focus`) foi reposicionado de forma não destrutiva para `ea3c946` (link CSS em âncora separada); PR #39 (zoom) ainda conflita em `app.js`/`strings.js` com a cadeia integrada e por isso ficou fora da árvore recomendada até correção — branch preservada.
 
 Cinco agentes distribuídos para: A auditoria final de catálogo/campanha, B causas e correção dos QAs falhando, C jornada planejamento/produtora, D homologação operacional e teste prolongado real, E validação local de Supabase (ou bloqueio documentado). Checkpoints exclusivos nesta branch; nenhum push dos agentes.
+
+## Limpeza administrativa dos PRs (08/12)
+
+Inventário remoto confirmado: 59 PRs abertos; nenhum dos 24 candidatos tinha revisão ativa do Wesley (único comentário, em #45, era nosso; #49 preserva integralmente a funcionalidade de #44). Fechados com comentário indicando o substituto: #44→#49; #45/#51/#52→#94; #58/#62/#63→#93; #65/#72/#73/#75/#76/#78–#86→#88; #70/#74→#95; #87→#89. Branches, commits e comentários preservados. **PRs abertos: 35** (redução de 24, ~41%).
+
+PR #30 reorganizado com o estado final: contribuições recomendadas, ordem de incorporação, dependências, Drafts, substituídos e limitações. Árvore recomendada `1da0076`: 573/573 Node. Cinco agentes seguem na onda de fechamento técnico (auditoria de campanha/catálogo, correção de QAs, jornada planejamento/produtora, homologação operacional e validação local de Supabase); nenhum push dos agentes.
