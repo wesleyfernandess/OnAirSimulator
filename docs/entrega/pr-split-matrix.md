@@ -42,6 +42,7 @@ Base: `main@8523b0b`. Laboratório preservado: `eddy/lab-3d-v2` / tag `preservac
 | #63 | `main@8523b0b` | `211589c` | `fa5003b` | Catálogo: lote restante (198 equipamentos) | 168/168 Node; 18/18 QA | inclui taxonomia; dmx já é CONTROL |
 | #64 | `main@8523b0b` | `5fb978b` | `ba70737` | Formação B1–B2 com i18n e hub | 167/167 Node; 9/9 + 10/10 QA | opcional #56/#61 |
 | #65 | `main@8523b0b` | `6a827da` | `587a4c1` | Campanha F8–F10 | 167/167 + 259/259 Node; 12/12 QA | módulos autônomos |
+| #66 | `main@8523b0b` | `8802583` | `47ef26f` | Sessão operacional e estações | 168/168 + 265/265 Node; 7/7 QA | sem Sports Engine/Replay |
 
 Todos os SHAs publicados foram testados materializando a árvore exata do commit em diretório temporário, sem worktree adicional e sem alterar o laboratório 3D. Nenhum diff contém arquivo 3D, `homologacao/`, `tools/autonomy/`, ZIP ou evidência interna.
 

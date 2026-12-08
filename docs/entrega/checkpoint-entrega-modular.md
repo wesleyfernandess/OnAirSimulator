@@ -124,3 +124,9 @@ Próximas ações da missão pedagógica: carreira/competências/certificações
 PR #65 publicado (`6a827da`): F8–F10 extraídas com i18n oficial, referências aprovadas em todas as dificuldades e montagem real da F8 pela UI (18 cabos, 12/12 requisitos). Árvore combinada `587a4c1` (22 PRs): 259/259 Node, sem conflito. QA 12/12 isolado e combinado, onboarding 8/8. Evidências em `docs/entrega/validacao-campanha-f8-f10.md`. PR #30 atualizado via REST.
 
 Auditoria de campanha: restam F11–F16 (6), C1–C31 (31). Próximos lotes: F11–F13, F14–F16, C1–C3, C4–C6 e assim por diante, mantendo três fases por PR quando coerente.
+
+## Retomada 08/12 — simulação operacional
+
+PR #66 publicado (`8802583`): contrato `onair.operation.stations/1`, fontes derivadas da bancada real, relógio/eventos/comandos únicos e adaptador puro `onair.replay.integration/1`. Funciona sem Sports Engine e sem Replay. Árvore combinada `47ef26f` (23 PRs): 265/265 Node, sem conflito. QA 7/7 isolado e combinado. Auditoria #59 × #33 e evidências em `docs/entrega/validacao-operacao.md`. PR #30 atualizado via REST.
+
+Próximos PRs desta frente: integração replay #59 → estação de corte, grafismo, áudio, streaming, PTZ, diretor, browser sources/controladores e produção integrada. Nenhum 3D/Supabase.
