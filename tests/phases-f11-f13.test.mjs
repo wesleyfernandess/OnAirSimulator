@@ -1,0 +1,123 @@
+// Fases F11-F13 extraídas da homologação: registro, i18n, referências e negativos.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { BRIEFINGS } from '../src/data/briefings.js';
+import { REFERENCES } from '../src/data/solutions.js';
+import { PHASES_F11_F13 } from '../src/data/phases-f11-f13.js';
+import { CATALOG } from '../src/data/equipment.js';
+import { evaluate, bill, findProblem, onAir, applyDifficulty } from '../src/engine/graph.js';
+
+const IDS = ['f11-formatura', 'f12-leilao', 'f13-casamento'];
+const LANGS = ['pt', 'en', 'es'];
+const phase = (id) => BRIEFINGS.find((b) => b.id === id);
+const req = (state, b, id) => evaluate(CATALOG, state, b).reqs.find((r) => r.id === id);
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const tr = (v, where) => {
+  assert.ok(v && typeof v === 'object' && !Array.isArray(v), `${where}: não é tradução`);
+  for (const c of LANGS) assert.ok(typeof v[c] === 'string' && v[c].trim(), `${where}: falta ${c}`);
+};
+const withoutType = (s, type) => {
+  const uids = new Set(s.devices.filter((d) => d.type === type).map((d) => d.uid));
+  return { devices: s.devices.filter((d) => !uids.has(d.uid)), cables: s.cables.filter((c) => !uids.has(c.from.uid) && !uids.has(c.to.uid)) };
+};
+
+test('F11-F13: três fases registradas uma única vez', () => {
+  assert.deepEqual(PHASES_F11_F13.map((p) => p.id), IDS);
+  for (const id of IDS) {
+    assert.equal(BRIEFINGS.filter((b) => b.id === id).length, 1, id);
+    assert.equal(phase(id), PHASES_F11_F13.find((p) => p.id === id));
+  }
+  assert.deepEqual(BRIEFINGS.map((b) => b.minLevel).filter((n) => n >= 11).slice(0, 3), [11, 12, 13]);
+});
+
+test('F11-F13: rótulos próprios (sem colisão com fases antigas no mapa reverso)', () => {
+  const ours = PHASES_F11_F13.flatMap((p) => p.requirements.map((r) => r.label.pt));
+  assert.equal(new Set(ours).size, ours.length, 'rótulo repetido entre F11-F13');
+  for (const b of BRIEFINGS) {
+    if (IDS.includes(b.id)) continue;
+    for (const r of b.requirements) {
+      assert.ok(!ours.includes(r.label.pt), `rótulo de ${b.id} colide: ${r.label.pt}`);
+    }
+  }
+});
+
+test('F11-F13: contexto, orçamento e i18n completo', () => {
+  for (const p of PHASES_F11_F13) {
+    for (const k of ['title', 'chapter', 'client', 'summary']) tr(p[k], `${p.id}.${k}`);
+    assert.ok(p.budget > 0, `${p.id}: sem verba`);
+    assert.deepEqual(p.stars, { efficiency: 1.05, mistakes: 0 }, p.id);
+    assert.ok(p.venue.length > 0, `${p.id}: venue inválido`);
+    for (const [i, r] of p.rundown.entries()) {
+      tr(r[1], `${p.id}.rundown${i}.item`); tr(r[2], `${p.id}.rundown${i}.detail`);
+    }
+    for (const [i, n] of p.notes.entries()) tr(n, `${p.id}.notes${i}`);
+    for (const r of p.requirements) { tr(r.label, `${p.id}.${r.id}.label`); tr(r.hint, `${p.id}.${r.id}.hint`); }
+    const texts = [...p.notes, ...p.rundown.flatMap((r) => [r[1], r[2]]), ...p.requirements.flatMap((r) => [r.label, r.hint]), p.title, p.client, p.summary, p.chapter];
+    for (const v of texts) for (const c of LANGS) {
+      assert.ok(!/\$\s?\d/.test(v[c]), `${p.id}: valor fixo em texto (${c})`);
+      assert.ok(!/r[ée]gie/i.test(v[c]), `${p.id}: use "house mix" (${c})`);
+      if (v.pt.includes('house mix')) assert.ok(v[c].includes('house mix'), `${p.id}: "house mix" em ${c}`);
+    }
+    for (const r of p.requirements) assert.equal(`${r.label}`, r.label.pt, `${p.id}/${r.id}: rótulo no motor deve ser pt`);
+  }
+});
+
+test('F11-F13: solução de referência aprovada em fácil, normal e profissional', () => {
+  for (const id of IDS) {
+    const b = phase(id);
+    assert.equal(typeof REFERENCES[id], 'function', `${id}: sem referência`);
+    const s = REFERENCES[id]();
+    assert.equal(findProblem(CATALOG, s, b), null, `${id}: findProblem`);
+    const r = evaluate(CATALOG, s, b);
+    assert.ok(r.reqs.every((q) => q.ok), `${id}: ${r.reqs.filter((q) => !q.ok).map((q) => q.id).join(',')}`);
+    assert.ok(onAir(CATALOG, s).size > 0, `${id}: sem sinal no ar`);
+    assert.ok(bill(CATALOG, s).total <= b.budget, `${id}: acima da verba`);
+    for (const d of ['facil', 'normal', 'profissional']) {
+      const P = applyDifficulty(b, d);
+      assert.ok(evaluate(CATALOG, s, P).reqs.every((q) => q.ok), `${id}/${d}`);
+    }
+  }
+});
+
+test('F11-F13: referência com cabos válidos (saída→entrada do mesmo tipo, porta única)', () => {
+  for (const id of IDS) {
+    const s = REFERENCES[id](), used = new Set();
+    for (const c of s.cables) {
+      const from = s.devices.find((d) => d.uid === c.from.uid), to = s.devices.find((d) => d.uid === c.to.uid);
+      const pf = CATALOG[from.type].ports.find((p) => p.id === c.from.port), pt = CATALOG[to.type].ports.find((p) => p.id === c.to.port);
+      assert.ok(pf?.dir === 'out' && pt?.dir === 'in', `${id}/${c.id}: direção`);
+      assert.equal(pf.type, pt.type, `${id}/${c.id}: tipo`);
+      assert.equal(c.type, pf.type, `${id}/${c.id}: cabo`);
+      for (const k of [`${c.from.uid}:${c.from.port}`, `${c.to.uid}:${c.to.port}`]) { assert.ok(!used.has(k), `${id}: porta ${k} repetida`); used.add(k); }
+    }
+  }
+});
+
+test('F11-F13: sem energia ou sem câmeras a referência não passa', () => {
+  for (const id of IDS) {
+    const b = phase(id), s = REFERENCES[id]();
+    const before = evaluate(CATALOG, s, b).reqs.filter((q) => q.ok).length;
+    const off = { ...s, cables: s.cables.filter((c) => c.type !== 'ac') };
+    assert.ok(evaluate(CATALOG, off, b).reqs.filter((q) => q.ok).length < before, `${id}: sem energia ainda aprovou`);
+    const nocam = withoutType(clone(s), 'cam-fixa');
+    assert.equal(req(nocam, b, 'cams').ok, false, `${id}: sem câmeras ainda aprovou`);
+    const net = s.devices.find((d) => d.type === 'local-internet');
+    const nonet = { ...s, cables: s.cables.filter((c) => c.to.uid !== net.uid) };
+    assert.equal(evaluate(CATALOG, nonet, b).allOk, false, `${id}: sem internet ainda aprovou`);
+  }
+});
+
+test('negativos específicos: cada requisito-chave cai quando its equipamento sai', () => {
+  const cases = [
+    ['f11-formatura', 'gravador-audio', ['rec-audio']],
+    ['f11-formatura', 'amp-fone', ['retorno']],
+    ['f12-leilao', 'caixa-ativa', ['pa']],
+    ['f12-leilao', 'rx-4ch', ['wireless', 'mics']],
+    ['f13-casamento', 'tx-bodypack', ['bodypack', 'lapel', 'wireless']],
+    ['f13-casamento', 'gravador-audio', ['rec-audio']]
+  ];
+  for (const [id, type, failing] of cases) {
+    const s = withoutType(clone(REFERENCES[id]()), type);
+    for (const rid of failing) assert.equal(req(s, phase(id), rid).ok, false, `${id}/${rid}: ${type} removido e ainda aprovou`);
+  }
+});
