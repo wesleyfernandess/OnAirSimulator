@@ -25,6 +25,7 @@
 <meta name="onair-report-issue" content="https://github.com/wesleyfernandess/OnAirSimulator/issues/new?template=bug.yml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="src/ui/a11y.css">
 <script>/* painéis recolhidos antes da 1ª pintura (sem piscar); o app.js assume daqui em diante */
 try{var L=JSON.parse(localStorage.getItem('onair-layout-v1'));if(L&&L.cat===false)document.documentElement.classList.add('cat-off');if(L&&L.side===false)document.documentElement.classList.add('side-off')}catch(e){}</script>
 <style>
@@ -259,6 +260,12 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 .port.hint span{color:#fff;font-weight:600}
 @keyframes portBlink{50%{box-shadow:0 0 0 2px var(--red)}}
 </style>
+  <div class="selbar" role="toolbar" data-i18n-attr="aria-label:bench.selectionToolbar" aria-label="Selection tools">
+  <button type="button" data-sel-action="alignL" data-i18n-attr="aria-label:bench.alignLeft" aria-label="Align left">L</button>
+  <button type="button" data-sel-action="alignC" data-i18n-attr="aria-label:bench.alignCenter" aria-label="Center">C</button>
+  <button type="button" data-sel-action="alignR" data-i18n-attr="aria-label:bench.alignRight" aria-label="Align right">R</button>
+  <button type="button" data-sel-action="distribute" data-i18n-attr="aria-label:bench.distribute" aria-label="Distribute">↔</button>
+</div>
   <section id="stage" data-i18n-attr="aria-label:bench.aria">
     <div id="board"><svg id="wires"></svg><svg id="temp"></svg></div>
   </section>
@@ -481,6 +488,7 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 <div class="modal" id="report" role="dialog" aria-modal="true" aria-labelledby="rpT"><div class="sheet" id="reportBody" tabindex="-1"></div></div>
 <div id="toast" role="status"><span id="tMsg"></span><button id="tAct"></button></div>
 
+<script type="module" src="src/ui/formation-b1.js"></script>
 <script type="module" src="src/ui/app.js"></script>
 </body>
 </html>

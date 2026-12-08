@@ -261,7 +261,95 @@ export function referenceF7() {
   return { devices, cables };
 }
 
+
+export function referenceB1() {
+  const devices = [], cables = [];
+  let n = 0;
+  const add = (type) => { const uid = `${type}#${++n}`; devices.push({ uid, type, x: 0, y: 0 }); return uid; };
+  const link = (fu, fp, tu, tp, type) => cables.push({ id: `r${cables.length}`, from: { uid: fu, port: fp }, to: { uid: tu, port: tp }, type });
+  const tomada = add('local-tomada');
+  const r1 = add('regua'), r2 = add('regua');
+  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac');
+  link(tomada, 'out-ac-2', r2, 'in-ac-1', 'ac');
+  const outs = [r1, r2].flatMap((r) => [1, 2, 3, 4].map((i) => [r, `out-ac-${i}`]));
+  const power = (uid) => { const [r, p] = outs.shift(); link(r, p, uid, 'in-ac-1', 'ac'); };
+  const cam = add('cam-fixa'); power(cam); add('tripe');
+  const dist = add('dist-hdmi'); power(dist);
+  const vrec = add('gravador-sdi'); power(vrec);
+  const mon = add('monitor'); power(mon);
+  const mesa = add('mesa-som'); power(mesa);
+  const arec = add('gravador-audio'); power(arec);
+  link(cam, 'out-hdmi-1', dist, 'in-hdmi-1', 'hdmi');
+  link(dist, 'out-hdmi-1', vrec, 'in-hdmi-1', 'hdmi');
+  link(dist, 'out-hdmi-2', mon, 'in-hdmi-1', 'hdmi');
+  const mic = add('mic-fio');
+  link(mic, 'out-xlr-1', mesa, 'in-xlr-1', 'xlr');
+  link(mesa, 'out-xlr-1', arec, 'in-xlr-1', 'xlr');
+  return { devices, cables };
+}
+
+export function referenceB2() {
+  const devices = [], cables = [];
+  let n = 0;
+  const add = (type) => { const uid = `${type}#${++n}`; devices.push({ uid, type, x: 0, y: 0 }); return uid; };
+  const link = (fu, fp, tu, tp, type) => cables.push({ id: `r${cables.length}`, from: { uid: fu, port: fp }, to: { uid: tu, port: tp }, type });
+  const tomada = add('local-tomada'), net = add('local-internet'), telao = add('local-telao');
+  const regua = add('regua');
+  link(tomada, 'out-ac-1', regua, 'in-ac-1', 'ac');
+  const outs = [1, 2, 3, 4].map((i) => [regua, `out-ac-${i}`]);
+  const power = (uid) => { const [r, p] = outs.shift(); link(r, p, uid, 'in-ac-1', 'ac'); };
+  const pc = add('pc'); power(pc);
+  const cam = add('cam-fixa'); link(tomada, 'out-ac-2', cam, 'in-ac-1', 'ac'); add('tripe');
+  const cap = add('cap-usb');
+  link(cam, 'out-hdmi-1', cap, 'in-hdmi-1', 'hdmi');
+  link(cap, 'out-usb-1', pc, 'in-usb-1', 'usb');
+  const iface = add('interface'); power(iface);
+  const mic = add('mic-fio');
+  link(mic, 'out-xlr-1', iface, 'in-xlr-1', 'xlr');
+  link(iface, 'out-usb-1', pc, 'in-usb-2', 'usb');
+  const mon = add('monitor'); power(mon);
+  link(pc, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
+  link(pc, 'out-hdmi-2', telao, 'in-hdmi-1', 'hdmi');
+  link(pc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  return { devices, cables };
+}
+
 export const REFERENCES = {
   'f1-forum': referenceF1, 'f2-podcast': referenceF2, 'f3-culto': referenceF3, 'f4-culto-completo': referenceF4,
-  'f5-show': referenceF5, 'f6-futsal': referenceF6, 'f7-webinar': referenceF7
+  'f5-show': referenceF5, 'f6-futsal': referenceF6, 'f7-webinar': referenceF7,
+  'b1-gravacao': referenceB1, 'b2-reuniao': referenceB2
 };
+
+
+import { SOLUTIONS_F8_F10 } from './solutions-f8-f10.js';
+Object.assign(REFERENCES, SOLUTIONS_F8_F10);
+import { SOLUTIONS_F11_F13 } from './solutions-f11-f13.js';
+Object.assign(REFERENCES, SOLUTIONS_F11_F13);
+
+import { SOLUTIONS_F14_F16 } from './solutions-f14-f16.js';
+Object.assign(REFERENCES, SOLUTIONS_F14_F16);
+
+// ---- Campanha consolidada C1-C31: soluções de referência ----
+import { REFERENCES_C1_C3 } from './solutions-c1-c3.js';
+Object.assign(REFERENCES, REFERENCES_C1_C3);
+import { REFERENCES_C4_C6 } from './solutions-c4-c6.js';
+Object.assign(REFERENCES, REFERENCES_C4_C6);
+import { REFERENCES_C7_C9 } from './solutions-c7-c9.js';
+Object.assign(REFERENCES, REFERENCES_C7_C9);
+import { REFERENCES_C10_C12 } from './solutions-c10-c12.js';
+Object.assign(REFERENCES, REFERENCES_C10_C12);
+import { REFERENCES_C13_C15 } from './solutions-c13-c15.js';
+Object.assign(REFERENCES, REFERENCES_C13_C15);
+import { REFERENCES_C16_C18 } from './solutions-c16-c18.js';
+Object.assign(REFERENCES, REFERENCES_C16_C18);
+import { REFERENCES_C19_C21 } from './solutions-c19-c21.js';
+Object.assign(REFERENCES, REFERENCES_C19_C21);
+import { REFERENCES_C22_C24 } from './solutions-c22-c24.js';
+Object.assign(REFERENCES, REFERENCES_C22_C24);
+import { REFERENCES_C25_C27 } from './solutions-c25-c27.js';
+Object.assign(REFERENCES, REFERENCES_C25_C27);
+import { REFERENCES_C28_C30 } from './solutions-c28-c30.js';
+Object.assign(REFERENCES, REFERENCES_C28_C30);
+import { REFERENCES_C31 } from './solutions-c31.js';
+Object.assign(REFERENCES, REFERENCES_C31);
+// Alternativas das fases C ficam nos módulos; não sobrescrevem a referência de 3 estrelas.
