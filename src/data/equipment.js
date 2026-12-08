@@ -787,7 +787,7 @@ export const EQUIPMENT = [
     desc: { pt: 'PTZ que entrega vídeo por NDI e HDMI. Simplifica a fiação, mas depende de rede boa e de um decoder para virar SDI ou HDMI.',
       en: 'PTZ camera delivering video over NDI and HDMI. It simplifies cabling but needs a healthy network and a decoder to become SDI or HDMI.',
       es: 'Cámara PTZ que entrega vídeo por NDI y HDMI. Simplifica el cableado, pero depende de una red estable y de un decodificador.' },
-    ports: [...P('out', 'sdi', 2), ...P('out', 'ndi'), ...P('out', 'hdmi'), ...P('in', 'poe'), ...AC] },
+    ports: [...P('out', 'sdi', 2), ...P('out', 'ndi'), ...P('out', 'hdmi'), { id: 'in-poe-1', dir: 'in', type: 'poe', req: true, label: ptText(PORTS.poe.label) }, ...AC] },
   { id: 'conv-ndi-hdmi', cat: 'Vídeo', icon: 'conv', name: { pt: 'Decoder NDI → HDMI', en: 'NDI → HDMI decoder', es: 'Decodificador NDI → HDMI' }, price: 380, roles: ['decoder'],
     desc: { pt: 'Recebe uma fonte NDI pela rede e devolve HDMI para monitor ou corte. Depende de rede estável e de endereço configurado.',
       en: 'Receives an NDI source over the network and returns HDMI to a monitor or switcher. Needs a stable network and a configured address.',
