@@ -252,14 +252,11 @@ test('manutenção: contrato não aceita unidade indisponível com reservedBy va
   const bought = buyAsset(initial, 'cam-fixa', { reference: 'manut-01', at: AT });
   assert.equal(bought.ok, true, bought.reason);
   const id = bought.assetId || bought.asset?.id || 'AST-001';
-  const state = structuredClone(bought.state);
-  const asset = findAsset(state, id);
-  assert.ok(asset, 'unidade não encontrada');
-  asset.available = false;
-  asset.reservedBy = '';
+  const serviced = scheduleService(bought.state, id, { at: AT, when: '2026-01-10T08:00:00Z', markUnavailable: true });
+  assert.ok(findAsset(serviced.state, id), 'unidade não encontrada');
   const offered = contract(state, '2026-01-10T09:00:00Z', '2026-01-10T12:00:00Z');
   assert.equal(offered.ok, true, offered.reason);
-  const result = acceptContract(offered.state, offered.contract.id, { resources: { assets: [id] }, at: AT });
+  const result = acceptContract(serviced.state, offered.contract.id, { resources: { assets: [id] }, at: AT });
   assert.equal(result.ok, false, 'unidade em manutenção foi aceita');
   assert.equal(companyReason(result), 'asset-unavailable');
 });
