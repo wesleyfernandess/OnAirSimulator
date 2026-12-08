@@ -235,3 +235,13 @@ Cinco agentes distribuídos para: A auditoria final de catálogo/campanha, B cau
 Inventário remoto confirmado: 59 PRs abertos; nenhum dos 24 candidatos tinha revisão ativa do Wesley (único comentário, em #45, era nosso; #49 preserva integralmente a funcionalidade de #44). Fechados com comentário indicando o substituto: #44→#49; #45/#51/#52→#94; #58/#62/#63→#93; #65/#72/#73/#75/#76/#78–#86→#88; #70/#74→#95; #87→#89. Branches, commits e comentários preservados. **PRs abertos: 35** (redução de 24, ~41%).
 
 PR #30 reorganizado com o estado final: contribuições recomendadas, ordem de incorporação, dependências, Drafts, substituídos e limitações. Árvore recomendada `1da0076`: 573/573 Node. Cinco agentes seguem na onda de fechamento técnico (auditoria de campanha/catálogo, correção de QAs, jornada planejamento/produtora, homologação operacional e validação local de Supabase); nenhum push dos agentes.
+
+## Fechamento técnico concluído (08/12)
+
+Árvore final `1931c16` (branch `eddy/pr-final-candidate`, publicada sem PR novo): **585/585** testes Node e **todos os QAs** aprovados na árvore exata, incluindo qa_v02_*, qa_v03, qa_equipment_slots, qa_tutorial, campanha integrada, jornada empresa, planejamento, operação, online, saves e slots.
+
+Correções reais aplicadas: #90 aceitava unidade em manutenção (`5389d7b`, teste de regressão); #56 corrigiu transbordo do cabeçalho em 390 px (`6a44b30`), eliminando as 7 falhas mobile remanescentes; QA C31 passou a verificar presença da fase integrada. Causas dos QAS antigos comprovadas e documentadas em `docs/entrega/fechamento-qa.md`.
+
+Evidências publicadas como branches (sem novos PRs): `eddy/pr-campaign-closure` (49 fases = 9 anteriores + 40 novas; 421 equipamentos; 49/49 auditadas), `eddy/pr-journey-validation` (42/42; etapas sem UI identificadas), `eddy/pr-supabase-closure` (migrations 0001–0007 executadas, OTP/RLS/concorrência/autoridade reais; D1 corrigido; D11/D12 pendentes), `eddy/pr-qa-final`, `eddy/pr-operations-validation` (30 min reais: 1800,131 s, 60 fps, buffer 1800/1.058.400 bytes, 0 erros).
+
+#92 permanece Draft e não homologado para incorporação. PR #30 reescrito com ordem de incorporação, dependências e histórico de substituídos. 35 PRs abertos, 24 fechados com comentário de substituto. Nenhuma alteração na main, merge, force push, deploy, 3D ou laboratório. Fim da expansão — laboratório 3D segue independente.
