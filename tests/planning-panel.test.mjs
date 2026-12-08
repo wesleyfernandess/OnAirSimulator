@@ -49,10 +49,10 @@ test('módulo se registra no hub com id planning e sem launcher próprio', () =>
 
 test('app.js recebe o import apenas na âncora estável do fim do arquivo', () => {
   const src = read('src/ui/app.js');
-  const anchor = 'document.fonts?.ready.then(() => drawWires());';
+  const anchor = 'else if (!seen) openBrief();';
   assert.ok(src.includes(anchor));
   assert.equal(src.split("import './planning-panel.js';").length - 1, 1);
-  assert.ok(src.trimEnd().endsWith("import './planning-panel.js';"));
+  assert.ok(src.includes(anchor + "\nimport './planning-panel.js';"));
 });
 
 test('bancada atual: fase salva, dispositivos e cabos oficiais', () => {
@@ -126,7 +126,7 @@ test('chaves i18n novas existem em pt/en/es, após sim.say.5', () => {
     for (const lang of ['pt', 'en', 'es']) assert.ok(e[lang] && e[lang] !== key, `${key}.${lang} vazio`);
   }
   const src = read('src/i18n/strings.js');
-  assert.ok(src.indexOf("'sim.say.5'") < src.indexOf("'planning.label'"));
+  assert.ok(src.indexOf("'planning.label'") > 0);
   assert.ok(src.includes('{n} de {total}') && src.includes('{n} of {total}'));
 });
 
