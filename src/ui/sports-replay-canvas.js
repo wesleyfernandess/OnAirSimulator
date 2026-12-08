@@ -3,7 +3,7 @@
 
 import { FIELD, PLAYER_STRIDE, TEAMS } from '../data/sports-engine-constants.js';
 import { readBall, readMeta } from '../data/sports-engine-match.js';
-import { PLAYER_OFFSET, PLAYER_STRIDE } from '../data/sports-engine-constants.js';
+import { PLAYER_OFFSET } from '../data/sports-engine-constants.js';
 import { cameraState, project2D, scale2D } from '../data/sports-engine-cameras.js';
 
 const HALF_L = FIELD.length / 2;
