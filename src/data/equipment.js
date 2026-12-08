@@ -777,6 +777,22 @@ export const EQUIPMENT = [
     desc: { pt: 'Projetor/TV do local, com entrada HDMI. Mostra o que chegar nela: o programa do corte ou as letras da projeção, conforme o briefing.',
       en: 'The venue’s projector/TV, with an HDMI input. It shows whatever reaches it: the switcher program or the projected lyrics, depending on the briefing.',
       es: 'Proyector/TV del local, con entrada HDMI. Muestra lo que le llegue: el programa del mezclador o las letras de la proyección, según el briefing.' }, ports: P('in', 'hdmi') }
+,
+  { id: 'switch-rede-poe-8', cat: 'Rede', icon: 'globe', name: { pt: 'Switch PoE de 8 portas', en: '8-port PoE switch', es: 'Switch PoE de 8 puertos' }, price: 300, roles: [],
+    desc: { pt: 'Switch PoE de 8 portas, com oito saídas PoE e dois uplinks. Para câmeras IP e access points, confira a classe PoE de cada aparelho.',
+      en: '8-port PoE switch with eight PoE outputs and two uplinks. For IP cameras and access points, check each device’s PoE class.',
+      es: 'Switch PoE de 8 puertos con ocho salidas PoE y dos uplinks. Para cámaras IP y access points, comprueba la clase PoE de cada equipo.' },
+    ports: [...P('in', 'rj45', 8), ...P('out', 'rj45', 2), ...P('out', 'poe', 8), ...AC] },
+  { id: 'cam-ptz-ndi', cat: 'Vídeo', icon: 'camera', name: { pt: 'Câmera PTZ NDI', en: '20x NDI PTZ camera', es: 'Cámara PTZ 20x NDI' }, price: 900, roles: ['camera', 'camera-ptz'],
+    desc: { pt: 'PTZ que entrega vídeo por NDI e HDMI. Simplifica a fiação, mas depende de rede boa e de um decoder para virar SDI ou HDMI.',
+      en: 'PTZ camera delivering video over NDI and HDMI. It simplifies cabling but needs a healthy network and a decoder to become SDI or HDMI.',
+      es: 'Cámara PTZ que entrega vídeo por NDI y HDMI. Simplifica el cableado, pero depende de una red estable y de un decodificador.' },
+    ports: [...P('out', 'ndi'), ...P('out', 'hdmi'), ...AC] },
+  { id: 'conv-ndi-hdmi', cat: 'Vídeo', icon: 'conv', name: { pt: 'Decoder NDI → HDMI', en: 'NDI → HDMI decoder', es: 'Decodificador NDI → HDMI' }, price: 380, roles: ['decoder'],
+    desc: { pt: 'Recebe uma fonte NDI pela rede e devolve HDMI para monitor ou corte. Depende de rede estável e de endereço configurado.',
+      en: 'Receives an NDI source over the network and returns HDMI to a monitor or switcher. Needs a stable network and a configured address.',
+      es: 'Recibe una fuente NDI por la red y devuelve HDMI a un monitor o mezclador. Necesita red estable y dirección configurada.' },
+    ports: [...P('in', 'ndi'), ...P('out', 'hdmi'), ...AC] },
 ];
 
 export const CATALOG = Object.fromEntries(EQUIPMENT.map(e => [e.id, e]));
