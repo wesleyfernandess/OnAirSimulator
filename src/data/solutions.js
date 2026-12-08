@@ -265,3 +265,8 @@ export const REFERENCES = {
   'f1-forum': referenceF1, 'f2-podcast': referenceF2, 'f3-culto': referenceF3, 'f4-culto-completo': referenceF4,
   'f5-show': referenceF5, 'f6-futsal': referenceF6, 'f7-webinar': referenceF7
 };
+
+// Campanha C4–C6: referências aprovadas entram no mapa existente, sem alterar as fases anteriores.
+import { REFERENCES_C4_C6 } from './solutions-c4-c6.js';
+Object.assign(REFERENCES, REFERENCES_C4_C6);
+

@@ -608,3 +608,8 @@ for (const b of BRIEFINGS) for (const r of b.requirements) {
     Object.defineProperty(r.label, 'toString', { value: ptText });
   }
 }
+
+// Campanha C4–C6: módulo próprio entra no fim de BRIEFINGS, sem tocar UPCOMING.
+import { CAMPAIGN_C4_C6 } from './campaign-c4-c6.js';
+BRIEFINGS.push(...CAMPAIGN_C4_C6);
+
