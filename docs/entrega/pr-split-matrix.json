@@ -51,7 +51,7 @@
       "ref": "C06",
       "name": "Organização e zoom da bancada 2D",
       "area": "UI",
-      "status": "READY_TO_EXTRACT",
+      "status": "READY_FOR_REVIEW",
       "dependencies": "nenhuma",
       "origin": "eddy/homologacao-expansao",
       "sourceCommit": "ecf17a2 (tag cc6ffe5)",
@@ -92,7 +92,7 @@
       "ref": "C09",
       "name": "Enciclopédia de equipamentos",
       "area": "UI",
-      "status": "READY_TO_EXTRACT",
+      "status": "READY_FOR_REVIEW",
       "dependencies": "nenhuma",
       "origin": "eddy/homologacao-expansao",
       "sourceCommit": "ecf17a2 (tag cc6ffe5)",
@@ -173,7 +173,7 @@
       "ref": "D03",
       "name": "Sandbox: bancada livre",
       "area": "Formação",
-      "status": "READY_TO_EXTRACT",
+      "status": "READY_FOR_REVIEW",
       "dependencies": "nenhuma",
       "origin": "eddy/homologacao-expansao",
       "sourceCommit": "ecf17a2 (tag cc6ffe5)",
@@ -798,9 +798,83 @@
         "integrar antes de #45 ou rebasear"
       ],
       "order": "Rodada 6"
+    },
+    {
+      "id": "U04b",
+      "ref": "REQ-WESLEY-02",
+      "name": "Guias magnéticas e snap inteligente",
+      "area": "bancada",
+      "status": "READY_FOR_REVIEW",
+      "dependencies": [],
+      "origin": "sugestões Wesley",
+      "sourceCommit": "27d0013",
+      "base": "origin/main@8523b0b",
+      "targetBranch": "eddy/pr-magnetic-guides",
+      "pr": 51,
+      "publishedSha": "27d0013",
+      "files": [
+        "src/data/magnetic-guides.js",
+        "src/ui/magnetic-guides.js"
+      ],
+      "tests": [
+        "171/171 Node",
+        "9/9 QA"
+      ],
+      "limitations": [],
+      "order": "Rodada 7"
+    },
+    {
+      "id": "U04c",
+      "ref": "REQ-WESLEY-03",
+      "name": "Alinhamento, distribuição e organização",
+      "area": "bancada",
+      "status": "READY_FOR_REVIEW",
+      "dependencies": [
+        "#45 (reaproveitado)"
+      ],
+      "origin": "sugestões Wesley",
+      "sourceCommit": "9bb3b03",
+      "base": "origin/main@8523b0b",
+      "targetBranch": "eddy/pr-board-organize",
+      "pr": 52,
+      "publishedSha": "9bb3b03",
+      "files": [
+        "src/data/board-layout.js",
+        "src/ui/board-organize.js"
+      ],
+      "tests": [
+        "169/169 Node",
+        "9/9 QA"
+      ],
+      "limitations": [],
+      "order": "Rodada 7"
+    },
+    {
+      "id": "U04d",
+      "ref": "REQ-WESLEY-04",
+      "name": "Agrupamento, grupos recolhíveis e undo/redo",
+      "area": "bancada",
+      "status": "READY_FOR_REVIEW",
+      "dependencies": [],
+      "origin": "sugestões Wesley",
+      "sourceCommit": "27baaaf",
+      "base": "origin/main@8523b0b",
+      "targetBranch": "eddy/pr-board-groups",
+      "pr": 53,
+      "publishedSha": "27baaaf",
+      "files": [
+        "src/data/board-groups.js",
+        "src/ui/board-groups.js"
+      ],
+      "tests": [
+        "171/171 Node",
+        "12/12 QA"
+      ],
+      "limitations": [],
+      "order": "Rodada 7"
     }
   ],
-  "updatedAt": "2026-12-07T23:12:38.992Z",
+  "updatedAt": "2026-12-08T00:18:13.886Z",
   "prs": [
     39,
     40,
@@ -813,6 +887,9 @@
     47,
     48,
     49,
-    50
+    50,
+    51,
+    52,
+    53
   ]
 }

@@ -19,9 +19,9 @@ Base: `main@8523b0b`. Laboratório preservado: `eddy/lab-3d-v2` / tag `preservac
 | #40 | `main@8523b0b` | `ce8db3a` | `68c895e` | Migração de saves v1→v3 no bootstrap | 165/165 Node | nenhuma |
 | #41 | `main@8523b0b` | `51454f9` | `a69cb0a` | PoE/phantom fora de sinal de programa | 163/163 Node | nenhuma |
 | #42 | `main@8523b0b` | `29981e7` | `b79b3f5` | Foco em modais, Escape, alvos 44px | 162/162 Node; 6/6 QA | nenhuma |
-| #43 | `main@8523b0b` | `b36c992` | `1fc9aa3` | Inspector técnico 2D com traduções oficiais | 162/162 Node; 5/5 QA | nenhuma |
+| #43 | `main@8523b0b` | `043f59a` | `1fc9aa3` | Inspector técnico 2D com traduções oficiais | 162/162 Node; 5/5 QA | nenhuma |
 | #44 | `main@8523b0b` | `35f1eeb` | `da95aab` | Cronômetro e recorde local por fase | 162/162 Node; 4/4 QA | nenhuma |
-| #45 | `main@8523b0b` | `42f755f` | `15d9154` | Seleção múltipla, alinhamento e snap | 162/162 Node; 5/5 QA | nenhuma |
+| #45 | `main@8523b0b` | `f9cc647` | `15d9154` | Seleção múltipla, alinhamento e snap | 162/162 Node; 5/5 QA | nenhuma |
 | #46 | `main@8523b0b` | `673c2a6` | `2387403` | Dobras, chicote e etiquetas visuais de cabos | 162/162 Node; 6/6 QA | nenhuma |
 | #47 | `main@8523b0b` | `c074c6c` | `8f56ebd` | Rastreador de sinal até a internet | 162/162 Node; 5/5 QA | nenhuma |
 
@@ -72,3 +72,10 @@ Todos os SHAs publicados foram testados materializando a árvore exata do commit
 5. Motor avançado e planejamento (com dependências explícitas).
 6. Operação, Sports Engine/replay e produção integrada (Draft quando depender do #33).
 7. Online/Supabase (Draft único, após corrigir a view da `0002`).
+
+| #48 | `main@8523b0b` | `ba0e62c` | — | Sandbox 2D isolado | ver PR | nenhuma |
+| #49 | `main@8523b0b` | `4e56a78` | `0520a7e` | Cronômetro v2 compatível com saves | 162/162 Node; 4/4 QA | substitui #44 |
+| #50 | `main@8523b0b` | `b5f09ab` | `921c392` | Encaixes físicos + consistência do motor | 165/165 Node; 5/5 QA | integrar com #43 |
+| #51 | `main@8523b0b` | `27d0013` | `6acf60c` | Guias magnéticas e snap inteligente | 171/171 Node; 9/9 QA | nenhuma |
+| #52 | `main@8523b0b` | `9bb3b03` | `cdc735c` | Barra contextual, alinhamento e organização | 169/169 Node; 9/9 QA | reaproveita #45 |
+| #53 | `main@8523b0b` | `27baaaf` | `2799241` | Agrupamento, grupos recolhíveis e undo/redo | 171/171 Node; 12/12 QA | nenhuma |

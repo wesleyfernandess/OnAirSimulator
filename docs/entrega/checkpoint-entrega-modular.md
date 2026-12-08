@@ -38,3 +38,9 @@ Todos os servidores HTTP usados nos QAs encerraram por timeout (61952–61958); 
 ## Atualização 07/12
 
 PR #50 publicado (encaixes físicos de acessórios), SHA `5b95930`, 165/165 Node e 5/5 QA, servidor 61965 encerrado. Funciona isoladamente; `merge-tree` ainda aponta conflito em `app.js` se integrado depois de #45 — recomendado integrar #50 antes de #45 ou rebasear. Comentário deixado no PR. Próximas frentes do Wesley: guias magnéticas, organização/distribuição e agrupamento recolhível.
+
+## Retomada 07/12 — bancada profissional
+
+PRs #51 (guias magnéticas), #52 (barra contextual/organização) e #53 (grupos recolhíveis) publicados e validados em suas árvores exatas. Incompatibilidade #45/#50 resolvida com commits não destrutivos: `b5f09ab` (#50), `043f59a` (#43), `27d0013` (#51), `9bb3b03` (#52), `27baaaf` (#53). Árvore combinada `4f5ff6b`: 194/194 Node e 55/55 QA. PR #30 atualizado como índice. Nenhum merge, force push, deploy ou alteração na main/laboratório 3D.
+
+Próximas unidades: Academia, SOS, Tutorial A1–A8, slides/quizzes, validação/XSS, catálogo/fases, motor, planejamento, produtora e operação/replay.

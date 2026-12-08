@@ -16,3 +16,12 @@ Diferente do `merge-tree`, esta verificação materializou a árvore resultante 
 - QA do #45 reexecutado: **5/5**; servidor 61962 encerrado.
 
 Conclusão: compatibilidade textual e funcional comprovadas para o núcleo de PRs que compartilham `app.js`, `index.html` e `strings.js`.
+
+## Frente de organização profissional (07/12)
+
+Árvore combinada materializada: `4f5ff6b` (10 PRs: #41→#40→#42→#43→#45→#49→#50→#51→#52→#53). `merge-tree` sem conflito.
+
+- `npm test`: **194/194**, 0 falhas.
+- QA: slots 5/5, seleção 5/5, cronômetro 4/4, inspector 5/5, a11y 6/6, magnetismo 9/9, organização 9/9, grupos 12/12 — **55/55**.
+- Servidores temporários 61971–61984 encerrados explicitamente.
+- Consistência do motor: todos os consumidores de `app.js` usam `evaluateWithSlots`; Inspector expande acessórios via `onairSlotEffects`; testes cobrem remoção, duplicidade, transferência e saves.
