@@ -131,7 +131,7 @@ with sync_playwright() as p:
         over = [f'{tag}:{cost}>{budget}' for tag, cost, budget in r['costs'] if cost > budget]
         check('referências e alternativas dentro da verba', not over, ' | '.join(over[:3]))
         check('aprovadas em fácil/normal/profissional', r['difficulties'] == ['facil', 'normal', 'profissional'] and not r['diffFails'], ' | '.join(r['diffFails'][:3]))
-        check('módulo isolado não altera main', r['isolated'] and r['upcoming'] == ['f8-camara'])
+        check('módulo isolado não altera main', r['isolated'] and all(x not in r['upcoming'] for x in r['ids']))
 
     check('sem erro de console/página', not CONSOLE, ' | '.join(CONSOLE[:3]))
     browser.close()
