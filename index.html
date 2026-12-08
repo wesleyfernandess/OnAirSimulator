@@ -259,6 +259,12 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 .port.hint span{color:#fff;font-weight:600}
 @keyframes portBlink{50%{box-shadow:0 0 0 2px var(--red)}}
 </style>
+  <div class="selbar" role="toolbar" data-i18n-attr="aria-label:bench.selectionToolbar" aria-label="Selection tools">
+  <button type="button" data-sel-action="alignL" data-i18n-attr="aria-label:bench.alignLeft" aria-label="Align left">L</button>
+  <button type="button" data-sel-action="alignC" data-i18n-attr="aria-label:bench.alignCenter" aria-label="Center">C</button>
+  <button type="button" data-sel-action="alignR" data-i18n-attr="aria-label:bench.alignRight" aria-label="Align right">R</button>
+  <button type="button" data-sel-action="distribute" data-i18n-attr="aria-label:bench.distribute" aria-label="Distribute">↔</button>
+</div>
   <section id="stage" data-i18n-attr="aria-label:bench.aria">
     <div id="board"><svg id="wires"></svg><svg id="temp"></svg></div>
   </section>
