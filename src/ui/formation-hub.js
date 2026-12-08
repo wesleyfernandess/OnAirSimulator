@@ -27,7 +27,7 @@ function modules() {
   const discovered = [
     { id: 'academy', label: () => t('formation.academy'), desc: () => t('formation.academyDesc'), api: () => globalThis.onairAcademy },
     { id: 'sos', label: () => t('formation.sos'), desc: () => t('formation.sosDesc'), api: () => globalThis.onairSos },
-    { id: 'tutorial', label: () => tx({ pt: 'Tutorial A1–A8', en: 'Tutorial A1–A8', es: 'Tutorial A1–A8' }), desc: () => tx({ pt: 'Primeiras produções guiadas', en: 'First guided productions', es: 'Primeras producciones guiadas' }), api: () => globalThis.onairTutorial },
+    { id: 'tutorial', label: () => t('formation.tutorial'), desc: () => t('formation.tutorialDesc'), api: () => globalThis.onairTutorial },
   ];
   const all = [...known, ...discovered];
   const seen = new Set();

@@ -152,6 +152,8 @@ export const STRINGS = {
   'formation.academyDesc': { pt: 'Exercícios guiados na bancada', en: 'Guided bench exercises', es: 'Ejercicios guiados en la mesa' },
   'formation.sos': { pt: 'Plantão SOS', en: 'SOS Shift', es: 'Turno SOS' },
   'formation.sosDesc': { pt: 'Diagnóstico de falhas em chamados', en: 'Diagnose faults in emergency calls', es: 'Diagnostica fallos en llamadas de emergencia' },
+  'formation.tutorial': { pt: 'Tutorial A1–A8', en: 'Tutorial A1–A8', es: 'Tutorial A1–A8' },
+  'formation.tutorialDesc': { pt: 'Primeiras produções guiadas', en: 'First guided productions', es: 'Primeras producciones guiadas' },
   'res.onair': { pt: 'No ar!', en: 'On air!', es: '¡Al aire!' },
   'res.row.air': { pt: 'No ar', en: 'On air', es: 'Al aire' },
   'res.row.air.d': { pt: 'O sinal de todas as fontes chegou na internet.', en: 'The signal from every source reached the internet.', es: 'La señal de todas las fuentes llegó a internet.' },
