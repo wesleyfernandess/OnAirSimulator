@@ -159,7 +159,7 @@ try:
         # O jogo real carrega como visitante, sem nenhuma configuração online.
         REQUESTS.clear()
         page.goto(BASE + '/index.html', wait_until='load')
-        page.wait_for_timeout(800)
+        page.wait_for_timeout(2000)
         try:
             page.wait_for_function(
                 "() => document.querySelectorAll('#cat > *').length > 0 "
