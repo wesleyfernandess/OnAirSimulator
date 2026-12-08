@@ -245,3 +245,9 @@ Correções reais aplicadas: #90 aceitava unidade em manutenção (`5389d7b`, te
 Evidências publicadas como branches (sem novos PRs): `eddy/pr-campaign-closure` (49 fases = 9 anteriores + 40 novas; 421 equipamentos; 49/49 auditadas), `eddy/pr-journey-validation` (42/42; etapas sem UI identificadas), `eddy/pr-supabase-closure` (migrations 0001–0007 executadas, OTP/RLS/concorrência/autoridade reais; D1 corrigido; D11/D12 pendentes), `eddy/pr-qa-final`, `eddy/pr-operations-validation` (30 min reais: 1800,131 s, 60 fps, buffer 1800/1.058.400 bytes, 0 erros).
 
 #92 permanece Draft e não homologado para incorporação. PR #30 reescrito com ordem de incorporação, dependências e histórico de substituídos. 35 PRs abertos, 24 fechados com comentário de substituto. Nenhuma alteração na main, merge, force push, deploy, 3D ou laboratório. Fim da expansão — laboratório 3D segue independente.
+
+## Correção final de defeitos conhecidos (08/12)
+
+Missão cirúrgica concluída, sem nova funcionalidade. Corrigidos na árvore `4c4d03c`: `CameraSelect` não cria fonte fantasma (#71 `0c50d7a`), RJ45 desconectado derruba `streamHealth` e microfone desconectado deixa de ser canal ativo (#66 `8b62733`), referências órfãs f17/f18/f19/f20 em carreira/avaliações/certificações (#68 `d6ec26c`), Supabase D11 com grant de EXECUTE na 0007 (#92 `cd8b12e`). Decisões documentadas: C10 não exige redundância física (fonte só pede `net4g`); Produtora mantida Draft sem UI acessível; D12 fora do #92; cobertura Playwright real em C1/C15/C31 e demais fases por motor.
+
+Árvore final `4c4d03c`: **588/588** Node e **todos os QAs** aprovados (varredura completa na árvore exata). PR #30 atualizado; checkpoint final. Nenhuma alteração na main, merge, force push, deploy, 3D ou laboratório. Expansão 2D encerrada — manutenção corretiva apenas; laboratório 3D segue independente.
