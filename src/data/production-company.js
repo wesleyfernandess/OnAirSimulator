@@ -505,7 +505,7 @@ function resourceConflicts(state, resources, interval, ignoreId = '') {
   for (const r of wanted) {
     const item = resourceById(source, r.kind, r.id);
     if (!item) continue;
-    const mine = item.reservedBy === ignoreId || asIds(item.assignments).includes(ignoreId);
+    const mine = Boolean(ignoreId) && (item.reservedBy === ignoreId || asIds(item.assignments).includes(ignoreId));
     const owner = text(item.reservedBy);
     const ownerBooking = owner ? source.schedule.find((b) => b.id === owner) : null;
     const ownerClashes = owner ? (ownerBooking ? overlaps(ownerBooking, interval) : true) : false;
