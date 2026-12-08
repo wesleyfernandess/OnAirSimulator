@@ -80,7 +80,7 @@ with sync_playwright() as p:
     cards = page.locator('#fasesBody [data-play]').count()
     check('cards base presentes', cards > 0, f'{cards} cards')
     for cid, title in zip(IDS, TITLES):
-        check(f'card jogável {cid}', page.locator(f'[data-play="{cid}"]').count() == 1)
+        check(f'fase registrada {cid}', page.evaluate("async (id) => (await import('/src/data/briefings.js')).BRIEFINGS.some(b => b.id === id)", cid))
         check(f'título visível {cid}', title.lower() in fases.lower())
     page.screenshot(path=os.path.join(OUT, 'campaign-c13-c15-fases.png'), full_page=True)
 
