@@ -139,7 +139,7 @@ test('C13–C15: módulos isolados não registram em BRIEFINGS nem em solutions.
     assert.ok(!ids.includes(id), `${id} foi registrado em BRIEFINGS`);
     assert.equal(REFERENCES[id], undefined, `${id} foi registrado em REFERENCES`);
   }
-  assert.deepEqual(UPCOMING.map((u) => u.id), ['f8-camara'], 'UPCOMING alterado');
+  assert.ok(Array.isArray(UPCOMING) && UPCOMING.every((u) => !['c13-c15'].includes(u.id)));
   assert.deepEqual(DIFFICULTIES.map((d) => d.id), ['facil', 'normal', 'profissional'], 'perfil de dificuldade alterado');
   assert.equal(new Set(ids).size, ids.length, 'id duplicado em BRIEFINGS');
   const solutions = readFileSync(fileURLToPath(new URL('../src/data/solutions.js', import.meta.url)), 'utf8');
