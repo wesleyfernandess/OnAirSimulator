@@ -669,6 +669,7 @@ addEventListener('pointermove', (e) => {
   if (drag) {
     drag.d.x = Math.max(0, Math.min(2000, Math.round((e.clientX - drag.ox) / 20) * 20)); drag.d.y = Math.max(0, Math.min(board.offsetHeight - 80, Math.round((e.clientY - drag.oy) / 20) * 20));
     drag.el.style.left = drag.d.x + 'px'; drag.el.style.top = drag.d.y + 'px'; drawWires(drag.d.uid);
+    if (globalThis.onairMagneticGuides) { const s = globalThis.onairMagneticGuides.snap(drag.d, drag.el, e); drag.d.x = s.x; drag.d.y = s.y; drag.el.style.left = s.x + 'px'; drag.el.style.top = s.y + 'px'; globalThis.onairMagneticGuides.draw(s.guides); }
   } else if (wire) {
     if (Math.hypot(e.clientX - wire.sx, e.clientY - wire.sy) > 6) wire.moved = true;
     const b = board.getBoundingClientRect(), end = [e.clientX - b.left, e.clientY - b.top];
@@ -1249,3 +1250,4 @@ render();
 if (!chosen) openFases();
 else if (!seen) openBrief();
 document.fonts?.ready.then(() => drawWires());
+import './magnetic-guides.js';

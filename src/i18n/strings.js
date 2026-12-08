@@ -28,6 +28,8 @@ export const STRINGS = {
   'app.career.lv': { pt: 'Nv', en: 'Lv', es: 'Nv' },
   'app.career.aria': { pt: 'Carreira: nível {lv}, {money} em caixa, {cards}', en: 'Career: level {lv}, {money} in cash, {cards}', es: 'Carrera: nivel {lv}, {money} en caja, {cards}' },
   'app.cards.title': { pt: 'Cartas de ajuda', en: 'Help cards', es: 'Cartas de ayuda' },
+  'bench.magnetOn': { pt: 'Magnetismo ativo', en: 'Magnetism on', es: 'Magnetismo activo' },
+  'bench.magnetOff': { pt: 'Magnetismo desativado', en: 'Magnetism off', es: 'Magnetismo desactivado' },
 
   /* ---------- catálogo ---------- */
   'cat.aria': { pt: 'Catálogo de equipamentos', en: 'Equipment catalog', es: 'Catálogo de equipos' },
