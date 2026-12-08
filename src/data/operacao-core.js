@@ -87,7 +87,7 @@ export function sourcesFromBench(bench, catalog = CATALOG) {
         live: air.has(device.uid),
         // A cÃ¢mera PTZ ganha controles de pan/tilt/zoom na operaÃ§Ã£o.
         ptz: Boolean(def.roles?.includes('camera-ptz')),
-        reason: available ? '' : (missing(catalog, state, device.uid, active)[0] || 'Sem sinal')
+        reason: available ? '' : (!patched ? 'Microfone sem cabo' : (missing(catalog, state, device.uid, active)[0] || 'Sem sinal'))
       });
     }
   }
@@ -127,7 +127,8 @@ function audioSourcesFor(state, catalog, active) {
     if (!kind) continue;
     counters[kind] = (counters[kind] || 0) + 1;
     const n = counters[kind];
-    const available = active.get(device.uid) === true;
+    const patched = kind !== 'mic' || (state.cables || []).some((c) => c.from?.uid === device.uid || c.to?.uid === device.uid);
+    const available = active.get(device.uid) === true && patched;
     const typeLabel = kind === 'console' && device.type.startsWith('interface')
       ? 'Interface de Ã¡udio'
       : AUDIO_KIND_LABEL[kind];
@@ -139,7 +140,7 @@ function audioSourcesFor(state, catalog, active) {
       deviceType: device.type,
       deviceName: def.name || device.type,
       available,
-      reason: available ? '' : (missing(catalog, state, device.uid, active)[0] || 'Sem sinal')
+      reason: available ? '' : (!patched ? 'Microfone sem cabo' : (missing(catalog, state, device.uid, active)[0] || 'Sem sinal'))
     });
   }
   return sources;
