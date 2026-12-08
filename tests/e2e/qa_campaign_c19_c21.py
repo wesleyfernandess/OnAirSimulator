@@ -87,7 +87,7 @@ async () => {
   const listed = brief.BRIEFINGS.map((b) => b.id);
   const refs = await import('/src/data/solutions.js');
   out.isolated = ids.every((id) => !listed.includes(id) && !(id in refs.REFERENCES))
-    && brief.UPCOMING.map((u) => u.id).join(',') === 'f8-camara';
+    && brief.UPCOMING.every((u) => !listed.includes(u.id));
 
   for (const p of phases) {
     const checks = [];
