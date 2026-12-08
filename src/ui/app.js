@@ -5,7 +5,15 @@ import { EQUIPMENT, CATALOG } from '../data/equipment.js';
 import { DEPARTMENTS, departmentById, categoryById } from '../data/taxonomy.js';
 import { BRIEFINGS, UPCOMING, DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/briefings.js';
 import { REFERENCES } from '../data/solutions.js';
-import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
+import { canConnect, evaluate as baseEvaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
+import { evaluateWithSlots } from '../data/equipment-slots.js';
+import { decorateBoard } from './equipment-slots.js';
+const evaluate = (cat, state, phase) => evaluateWithSlots(cat, state, phase);
+const attachSlots = () => decorateBoard(S, () => { render(); save(); });
+if (globalThis.document?.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => {
+  attachSlots(); new MutationObserver(attachSlots).observe(board, { childList:true, subtree:true });
+});
+else { setTimeout(() => { attachSlots(); new MutationObserver(attachSlots).observe(board, { childList:true, subtree:true }); }, 0); }
 import { icon, starIcon } from './icons.js';
 import { routeCables, roundedPath } from './route.js';
 import { openInspector } from './inspector.js';
