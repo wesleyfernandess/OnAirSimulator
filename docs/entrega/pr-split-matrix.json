@@ -1016,9 +1016,118 @@
         "modulo isolado; integracao jogavel em PR separado"
       ],
       "order": "Rodada 22"
+    },
+    {
+      "id": "U42",
+      "ref": "CAMP-INTEGRADA",
+      "name": "CAMP-INTEGRADA",
+      "area": "integração",
+      "status": "READY_FOR_REVIEW",
+      "dependencies": [],
+      "origin": "homologação",
+      "sourceCommit": "47225ab",
+      "base": "origin/main@8523b0b",
+      "targetBranch": "eddy/pr-campaign-integrated",
+      "pr": 88,
+      "publishedSha": "47225ab",
+      "files": [],
+      "tests": [
+        "302/302; 580/580; QA integrada"
+      ],
+      "limitations": [],
+      "order": "Rodada 23"
+    },
+    {
+      "id": "U43",
+      "ref": "PLANNING-UI",
+      "name": "PLANNING-UI",
+      "area": "integração",
+      "status": "READY_FOR_REVIEW",
+      "dependencies": [
+        "#56",
+        "#87"
+      ],
+      "origin": "homologação",
+      "sourceCommit": "98ef54d",
+      "base": "origin/main@8523b0b",
+      "targetBranch": "eddy/pr-planning-ui",
+      "pr": 89,
+      "publishedSha": "98ef54d",
+      "files": [],
+      "tests": [
+        "180/180; QA 34/34"
+      ],
+      "limitations": [],
+      "order": "Rodada 23"
+    },
+    {
+      "id": "U44",
+      "ref": "PROD-COMPANY",
+      "name": "PROD-COMPANY",
+      "area": "integração",
+      "status": "READY_FOR_REVIEW",
+      "dependencies": [],
+      "origin": "homologação",
+      "sourceCommit": "e6d8221",
+      "base": "origin/main@8523b0b",
+      "targetBranch": "eddy/pr-production-company",
+      "pr": 90,
+      "publishedSha": "e6d8221",
+      "files": [],
+      "tests": [
+        "172/172; QA 11/11"
+      ],
+      "limitations": [],
+      "order": "Rodada 23"
+    },
+    {
+      "id": "U45",
+      "ref": "PROD-CYCLE",
+      "name": "PROD-CYCLE",
+      "area": "integração",
+      "status": "READY_FOR_REVIEW",
+      "dependencies": [
+        "#59",
+        "#66",
+        "#89"
+      ],
+      "origin": "homologação",
+      "sourceCommit": "7e5412d",
+      "base": "origin/main@8523b0b",
+      "targetBranch": "eddy/pr-production-cycle",
+      "pr": 91,
+      "publishedSha": "7e5412d",
+      "files": [],
+      "tests": [
+        "175/175; QA 14/14"
+      ],
+      "limitations": [],
+      "order": "Rodada 23"
+    },
+    {
+      "id": "U46",
+      "ref": "ONLINE-DRAFT",
+      "name": "ONLINE-DRAFT",
+      "area": "integração",
+      "status": "DRAFT",
+      "dependencies": [
+        "#70"
+      ],
+      "origin": "homologação",
+      "sourceCommit": "6e90978",
+      "base": "origin/main@8523b0b",
+      "targetBranch": "eddy/pr-online-foundation",
+      "pr": 92,
+      "publishedSha": "6e90978",
+      "files": [],
+      "tests": [
+        "197/197; QA 21/21; DRAFT"
+      ],
+      "limitations": [],
+      "order": "Rodada 23"
     }
   ],
-  "updatedAt": "2026-12-08T05:36:33.003Z",
+  "updatedAt": "2026-12-08T09:57:03.686Z",
   "prs": [
     39,
     40,
@@ -1068,6 +1177,11 @@
     84,
     85,
     86,
-    87
+    87,
+    88,
+    89,
+    90,
+    91,
+    92
   ]
 }

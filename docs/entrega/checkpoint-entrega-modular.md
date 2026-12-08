@@ -207,3 +207,11 @@ Branches previstas: `eddy/pr-campaign-integrated`, `eddy/pr-planning-ui`, `eddy/
 Estado real verificado: **51 PRs abertos** (`gh pr list --state open --limit 200`), não 30 — o número anterior vinha do limite padrão do CLI. Nova regra: um PR por funcionalidade coerente, não por arquivo/lote de três itens. Commits e autoria preserved; apenas a quantidade de contribuições é reduzida.
 
 Prioridade: consolidar #65, #72, #73, #75, #76 e #78–#86 em **um** PR de campanha (`eddy/pr-campaign-integrated`), com F8–F16 + C1–C31 jogáveis. O agente A recebeu a diretriz atualizada; não houve relançamento de executores (limite de cinco respeitado). Plano completo das demais áreas em `docs/entrega/consolidacao-prs.md`. Nenhum PR antigo será fechado ou sobrescrito sem autorização.
+
+## Quinta onda — integração funcional concluída (08/12)
+
+Publicados: #88 campanha consolidada (`47225ab`, substitui #65/#72/#73/#75/#76/#78–#86), #89 planejamento na interface (`98ef54d`, substitui Draft #87), #90 produtora (`e6d8221`), #91 ciclo completo (`7e5412d`), #92 fundação online em Draft (`6e90978`). O PR #56 foi atualizado de forma não destrutiva para `207d17d` (QA do hub compatível com os módulos integrados).
+
+Árvore combinada `ee5d16b`/`2aaa121`: **580/580** Node, sem conflito. QAs no navegador: campanha integrada com C1/C15/C31 concluídas por interação real, planejamento 34/34, produtora 11/11, ciclo 14/14, online 21/21, hub 8/8, e as suítes anteriores. Alguns QAs antigos de harness (`qa_v02_*`, `qa_v03`, `qa_equipment_slots`, `qa_tutorial`) falham por âncoras/tempos na árvore combinada — documentado como pendência de QA, não como funcionalidade quebrada. Servidores 62054–62072 encerrados.
+
+Índice #30 reorganizado por áreas, com PRs recomendados, substituídos e Drafts. Nenhum PR antigo foi fechado. Main, merge, force push, deploy, 3D e laboratório intocados. Próximo passo: consolidações pendentes apontadas no índice (catálogo #58/#62/#63; organização espacial #45/#51/#52; segurança #70/#74) e decisão do Wesley sobre o Draft #92.

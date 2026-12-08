@@ -48,6 +48,11 @@ Base: `main@8523b0b`. Laboratório preservado: `eddy/lab-3d-v2` / tag `preservac
 | #77 | `main@8523b0b` | `21d7a40` | — | Browser sources (mock local) | 180/180; 17/17 QA | #66 + #70 |
 | #82 | `main@8523b0b` | `3306503` | — | Campanha c19-c21 (módulo isolado) | 173/173; 13/13 QA | Draft |
 | #87 | `main@8523b0b` | `caebc39` | — | technical-planning (módulo isolado) | 172/172; 10/10 QA | Draft |
+| #92 | `main@8523b0b` | `6e90978` | — | ONLINE-DRAFT | 197/197; QA 21/21; DRAFT | Draft |
+| #91 | `main@8523b0b` | `7e5412d` | — | PROD-CYCLE | 175/175; QA 14/14 | funcional |
+| #90 | `main@8523b0b` | `e6d8221` | — | PROD-COMPANY | 172/172; QA 11/11 | funcional |
+| #89 | `main@8523b0b` | `98ef54d` | — | PLANNING-UI | 180/180; QA 34/34 | funcional |
+| #88 | `main@8523b0b` | `47225ab` | — | CAMP-INTEGRADA | 302/302; 580/580; QA integrada | funcional |
 | #86 | `main@8523b0b` | `1eeca56` | — | c31 (módulo isolado) | 173/173; 31/31 QA | Draft |
 | #85 | `main@8523b0b` | `395354d` | — | c28-c30 (módulo isolado) | 173/173; 13/13 QA | Draft |
 | #84 | `main@8523b0b` | `d2e3d61` | — | c25-c27 (módulo isolado) | 173/173; 13/13 QA | Draft |
