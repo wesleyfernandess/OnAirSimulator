@@ -146,7 +146,8 @@
       "maturity": "READY_TO_EXTRACT",
       "limitations": [],
       "recommendation": "Avaliar após auditoria detalhada",
-      "order": null
+      "order": null,
+      "publishedSha": "1dd6512"
     },
     {
       "id": "U08",
@@ -166,7 +167,8 @@
       "maturity": "READY_TO_EXTRACT",
       "limitations": [],
       "recommendation": "Avaliar após auditoria detalhada",
-      "order": null
+      "order": null,
+      "publishedSha": "20f8a0b"
     },
     {
       "id": "U09",
@@ -874,7 +876,7 @@
       "order": "Rodada 7"
     }
   ],
-  "updatedAt": "2026-12-08T01:13:36.505Z",
+  "updatedAt": "2026-12-08T01:21:33.128Z",
   "prs": [
     39,
     40,
@@ -892,6 +894,7 @@
     52,
     53,
     54,
-    55
+    55,
+    56
   ]
 }

@@ -34,3 +34,12 @@ Conclusão: compatibilidade textual e funcional comprovadas para o núcleo de PR
 - QA: slots 5/5, seleção 5/5, cronômetro 4/4, inspector 5/5, a11y 6/6, magnetismo 9/9, organização 9/9, grupos 12/12, academia 12/12, SOS 11/11 — **78/78**.
 - Servidor temporário 61991 encerrado explicitamente.
 - Academia e SOS restauram a bancada da campanha ao sair; avaliação usa estado expandido por `onairSlotEffects` quando #50 está instalado.
+
+## Navegação de formação (07/12)
+
+Árvore combinada `d039050` (13 PRs). `merge-tree` sem conflito.
+
+- `npm test`: **207/207**.
+- QA: 11 suítes, **86/86** verificações, incluindo hub 8/8, Academia 12/12 e SOS 11/11 acessados pelo menu único.
+- Servidor temporário 61994 encerrado.
+- Regra arquitetural registrada: nova funcionalidade de formação se registra no hub; nenhum botão permanente adicional.

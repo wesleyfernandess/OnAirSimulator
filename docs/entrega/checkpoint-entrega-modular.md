@@ -52,3 +52,11 @@ PRs #54 (Academia) e #55 (Plantão SOS) publicados e validados em suas árvores 
 Pendências registradas: 1 exercício da Academia depende de três equipamentos do catálogo expandido (vai no PR de catálogo). Próximas unidades: Tutorial A1–A8, instrutor contextual, slides/quizzes, certificações e competências; depois catálogo por famílias, fases, Sports Engine/replay, motor avançado, planejamento, produtora e produção integrada.
 
 Nenhum merge, force push, deploy ou alteração na main/laboratório 3D. PR #30 segue como índice.
+
+## Retomada 07/12 — hub de formação
+
+PR #56 publicado (`2a14b1b`): único botão de formação, menu contextual e registro `onairFormationModules`. QAs de #54 e #55 atualizados em commits não destrutivos (`1dd6512`, `20f8a0b`) para usar o hub quando presente. Árvore combinada `d039050`: 207/207 Node e 86/86 QA, sem conflito. PR #30 atualizado.
+
+Próxima ação exata: extrair Tutorial A1–A8 e instrutor contextual como PR próprio, registrando ambos no hub (sem novos launchers); a seguir slides/quizzes e Formação B1–B2; depois catálogo por famílias (incluindo o exercício pendente da Academia), fases, Sports Engine/replay, motor, planejamento, produtora e produção integrada.
+
+Nenhum merge, force push, deploy, alteração na main ou no laboratório 3D.
