@@ -86,3 +86,9 @@ PR #60 publicado (`836fcc6`) com slides HTML/SVG e quizzes explicativos. Rótulo
 Correções não destrutivas no replay (`0278b07`, `8d39740`, `80c8bfb`) para importar constantes do módulo correto e evitar declaração duplicada. Jogadores antigos preservados: nenhuma modificação em saves ou fases desbloqueadas.
 
 Próximas ações exatas: integrar tutorial A1–A8 ao início de nova carreira (A1–A8 → B1–B2 → campanha) sem obrigar jogadores antigos; Formação B1–B2; F8–F10; segurança/XSS; demais lotes de fases, motor avançado, planta, planejamento e produtora.
+
+## Continuidade 07/12 — índice e validação de replay
+
+Índice do PR #30 atualizado com #60 via REST API (as tentativas via GraphQL falharam por erro transitório). Documento `docs/entrega/validacao-sports-replay.md` com determinismo em 3000 ticks, buffer limitado a 1800 slots, recursos preservados e limitações do #59.
+
+Próximas ações: integração do tutorial A1–A8 ao início de nova carreira, Formação B1–B2, F8–F10, segurança/XSS e demais lotes.
