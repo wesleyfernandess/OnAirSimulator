@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { CATALOG } from '../src/data/equipment.js';
 import { REFERENCES } from '../src/data/solutions.js';
 import { BRIEFINGS } from '../src/data/briefings.js';
-import { SOURCE_KINDS, benchSetup, sourcesFromBench, createOperation, setPreview, cut } from '../src/data/operacao-core.js';
+import { SOURCE_KINDS, benchSetup, sourcesFromBench, audioFromBench, createOperation, setPreview, cut } from '../src/data/operacao-core.js';
 import {
   STATION_IDS, LEVEL_IDS, createStationSession, dispatch, startClock, tick, sessionResult,
   audioState, streamHealth, ptzState, directorContinuity,
@@ -91,3 +91,26 @@ test('adaptador de replay é puro e determinístico', () => {
 });
 
 
+
+test('microfone desconectado não é canal ativo', () => {
+  const b = bench();
+  const before = audioFromBench(b);
+  assert.ok(before.micCount > 0, 'bancada de referência deveria ter microfone');
+  const disconnected = bench();
+  const micUids = new Set(disconnected.devices.filter((d) => CATALOG[d.type]?.roles?.some((r) => r === 'mic' || r === 'mic-wireless')).map((d) => d.uid));
+  disconnected.cables = disconnected.cables.filter((c) => !micUids.has(c.from.uid) && !micUids.has(c.to.uid));
+  const after = audioFromBench(disconnected);
+  assert.equal(after.micCount, 0, 'microfone sem cabo continua ativo');
+});
+
+test('RJ45 desconectado derruba a saúde do stream', () => {
+  const s = createStationSession({ bench: bench(), level: 4, phaseId: 'f1-forum' });
+  const ok = streamHealth(s);
+  assert.equal(ok.faults.includes('rj45-disconnected'), false);
+  const broken = structuredClone(s);
+  broken.bench = structuredClone(broken.bench);
+  broken.bench.cables = broken.bench.cables.filter((c) => c.type !== 'rj45');
+  const bad = streamHealth(broken);
+  assert.equal(bad.status, 'fail');
+  assert.ok(bad.faults.includes('rj45-disconnected'));
+});
