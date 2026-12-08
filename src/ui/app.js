@@ -161,6 +161,27 @@ assemblyTimer.mount(document.body);
 assemblyTimer.startTicking();
 document.addEventListener('onair:phase', (e) => assemblyTimer.setPhase(e.detail?.id || F.id));
 const save = () => { try { localStorage.setItem(benchKey(F.id), JSON.stringify({ state: S, seen, difficulty: D })); } catch {} };
+import { freshSosState, evaluateSos } from '../data/sos.js';
+import './sos.js';
+let sosCampaign = null;
+addEventListener('onair:sos:start', (e) => {
+  const ch = e.detail?.challenge; if (!ch) return;
+  sosCampaign = { state: S, seen, difficulty: D };
+  S = freshSosState(ch);
+  globalThis.onairSosCurrent = ch;
+  fitBoard(); clearTest(); render(); drawWires(); save();
+});
+addEventListener('onair:sos:evaluate', (e) => {
+  const ch = globalThis.onairSosCurrent; if (!ch) return;
+  const expand = typeof globalThis.onairSlotEffects === 'function' ? globalThis.onairSlotEffects : (s) => s;
+  e.detail?.callback?.(evaluateSos(CATALOG, expand(S), ch));
+});
+addEventListener('onair:sos:exit', () => {
+  if (!sosCampaign) return;
+  ({ state: S, seen, difficulty: D } = sosCampaign);
+  sosCampaign = null; globalThis.onairSosCurrent = null;
+  applyD(); fitBoard(); clearTest(); render(); drawWires(); save();
+});
 function careerBtn() {
   const lv = levelFor(C.xp).level;
   const n = cardsOf(C);
