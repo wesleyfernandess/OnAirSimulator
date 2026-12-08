@@ -1,3 +1,5 @@
+import { OPERATOR } from './operator.js';
+
 // Briefings (fases). Os requisitos usam um mini-DSL avaliado em engine/graph.js:
 //  reach   { role, min }      -> N equipamentos com essa função com sinal chegando na internet
 //  monitor { role? }          -> um equipamento com esse role (padrão 'monitor') ligado e recebendo cabo de
@@ -592,7 +594,8 @@ export const BRIEFINGS = [
       { id: 'budget', label: L.budget, check: { type: 'budget' },
         hint: { pt: 'Nesta sala, quem precisa rodar vídeo? Compare no catálogo os caminhos de corte e escolha o mais simples que cumpre o roteiro.', en: 'In this room, what needs to play video? Compare the switching paths in the catalog and pick the simplest one that covers the rundown.', es: 'En esta sala, ¿qué necesita reproducir video? Compara en el catálogo los caminos de corte y elige el más simple que cumpla el guion.' } }
     ]
-  }
+  },
+  ...OPERATOR
 ];
 
 // Próxima fase anunciada na tela de fases (sem dados jogáveis ainda).
