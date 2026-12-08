@@ -365,6 +365,16 @@ export function classify(e) {
     }
   }
 
+  // Fallbacks technicalamente coerentes para os lotes profissionais com IDs novos.
+  if (!category || category === 'engenharia') {
+    if (e.cat === 'Rede') { department = 'rede'; category = 'switches'; sub = 'Roteador'; }
+    else if (e.cat === 'Energia') { department = 'energia'; category = 'distribuicao-eletrica'; sub = 'Régua'; }
+    else if (e.cat === 'Iluminação') { department = 'iluminacao'; category = 'estudio'; sub = 'Painel'; }
+    else if (e.cat === 'Suporte e equipe') { department = 'suportes'; category = 'cameras'; sub = 'Tripé'; }
+    else if (e.cat === 'Vídeo') { department = 'video'; category = 'cameras'; sub = 'Camcorder'; }
+    else if (e.cat === 'Computadores') { department = 'informatica'; category = 'computadores'; sub = 'Produção'; }
+  }
+
   const kind = e.fixed ? 'fixed' : pro ? 'professional' : supportIds.has(id) ? 'support'
     : id === 'pilhas' ? 'consumable' : 'equipment';
   const tier = tierFor(e);
