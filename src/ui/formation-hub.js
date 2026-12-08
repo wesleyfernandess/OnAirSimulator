@@ -4,7 +4,7 @@ import { icon } from './icons.js';
 import { t, tx, lang } from '../i18n/i18n.js';
 
 const STYLE_ID = 'onair-formation-style';
-const STYLE = `html.formacao-hub #bAcademy,html.formacao-hub #bSos{display:none!important}
+const STYLE = `html.formacao-hub #bAcademy,html.formacao-hub #bSos,html.formacao-hub #bTutorial{display:none!important}
 #bFormacao{white-space:nowrap}
 #formationMenu{position:fixed;z-index:70;right:14px;top:64px;width:min(320px,calc(100vw - 28px));
 background:#171d26f6;border:1px solid #46515e;border-radius:12px;padding:10px;box-shadow:0 14px 40px #0009}
@@ -27,6 +27,7 @@ function modules() {
   const discovered = [
     { id: 'academy', label: () => t('formation.academy'), desc: () => t('formation.academyDesc'), api: () => globalThis.onairAcademy },
     { id: 'sos', label: () => t('formation.sos'), desc: () => t('formation.sosDesc'), api: () => globalThis.onairSos },
+    { id: 'tutorial', label: () => tx({ pt: 'Tutorial A1–A8', en: 'Tutorial A1–A8', es: 'Tutorial A1–A8' }), desc: () => tx({ pt: 'Primeiras produções guiadas', en: 'First guided productions', es: 'Primeras producciones guiadas' }), api: () => globalThis.onairTutorial },
   ];
   const all = [...known, ...discovered];
   const seen = new Set();
