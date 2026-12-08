@@ -44,6 +44,11 @@ Base: `main@8523b0b`. Laboratório preservado: `eddy/lab-3d-v2` / tag `preservac
 | #65 | `main@8523b0b` | `6a827da` | `587a4c1` | Campanha F8–F10 | 167/167 + 259/259 Node; 12/12 QA | módulos autônomos |
 | #66 | `main@8523b0b` | `8802583` | `47ef26f` | Sessão operacional e estações | 168/168 + 265/265 Node; 7/7 QA | sem Sports Engine/Replay |
 | #67 | `main@8523b0b` | `ca5a74f` | `f6e4edc` | Motor: semântica PoE | 168/168 + 271/271 Node; 5/5 + 6/6 QA | contrato puro |
+| #72 | `#65` | `a6fbbfc` | `—` | Campanha F11–F13 | 169/169; 7/7 QA | empilhado em #65 |
+| #71 | `main@8523b0b` | `01b0223` | `—` | Estação de replay | 173/173; 4/4 QA | usa #59 + #66 |
+| #70 | `main@8523b0b` | `33bcebc` | `—` | Validação de entradas adversariais | 193/193; 6/6 QA | sem DOM |
+| #69 | `main@8523b0b` | `30660e6` | `—` | Extensão de slots do catálogo | 169/169; 6/6 QA | injeção do #50 |
+| #68 | `main@8523b0b` | `2015d2b` | `—` | Carreira e certificações internas | 170/170; 6/6 QA | sem launcher |
 
 Todos os SHAs publicados foram testados materializando a árvore exata do commit em diretório temporário, sem worktree adicional e sem alterar o laboratório 3D. Nenhum diff contém arquivo 3D, `homologacao/`, `tools/autonomy/`, ZIP ou evidência interna.
 

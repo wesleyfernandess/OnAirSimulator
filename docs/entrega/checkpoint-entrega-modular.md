@@ -155,3 +155,13 @@ Regras: no máximo dois diretórios físicos de trabalho; nenhum worktree por ag
 ### Próxima ação do orquestrador
 
 Aguardar os cinco relatórios; verificar cada branch por merge-tree e materialização, executar npm test/QA/i18n/negativos, corrigir, publicar apenas SHA testado, atualizar PR #30 e esta matriz. Conflito previsto: #65 e F11–F13 disputam a linha de `UPCOMING`/`tests/fases-f5-f7.test.mjs`; coordenar centralmente sem editar branch alheia.
+
+## Retomada 08/12 — orquestração das cinco frentes
+
+Cinco executores `general` concluíram e entregaram branches locais sem push (os `eddy-coder` falharam por `Model unavailable: eddy/auto-code`). Publicação centralizada: #68 carreira/certificações (`2015d2b`), #69 slots do catálogo (`30660e6`), #70 validação de entradas (`33bcebc`), #71 estação de replay (`01b0223`), #72 F11–F13 (`a6fbbfc`, empilhada sobre #65). Todos os SHAs publicados foram re-testados.
+
+Conflitos resolvidos centralmente: chaves `formation.cc.*` realocadas para região não disputada de `strings.js` (com vírgula corrigida); F11–F13 empilhada sobre #65 para não disputar apêndices de `briefings.js`/`solutions.js`, com `UPCOMING` e `tests/fases-f5-f7.test.mjs` ajustados para anunciar F14 na branch empilhada. Nenhuma branch alheia foi alterada.
+
+Árvore combinada `bab99f2` (29 PRs): **336/336** Node, sem conflito. QAs no navegador: carreira 6/6, slots 6/6, entradas 6/6, replay 4/4, F11–F13 7/7. PR #30 atualizado via REST. Servidor 62047 encerrado.
+
+Próximas unidades da matriz: planejamento técnico (planta 2D, visita, materiais, cabos, presets), produtora (loja, contratos, equipe, logística, financeiro), ciclo completo e fundação online em Draft separado. Innfraestrutura hospedada, SMTP e 3D permanecem fora de escopo.
