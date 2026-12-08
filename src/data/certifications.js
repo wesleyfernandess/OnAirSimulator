@@ -61,14 +61,14 @@ export const CERTIFICATIONS = [
     id: 'esportes-ao-vivo',
     name: 'Esportes ao vivo',
     desc: 'Futsal, vôlei, basquete, futebol regional e kart com replay, GC e redundância.',
-    phases: ['f6-futsal', 'c25-final-campeonato', 'c30-final-esportiva', 'f6-futsal', 'c31-estudio-ptz-remoto'],
+    phases: ['f6-futsal', 'c25-final-campeonato', 'c30-final-esportiva', 'c26-festival-inverno', 'c31-estudio-ptz-remoto'],
     color: 'green',
   },
   {
     id: 'redundancia-backup',
     name: 'Redundância e backup',
     desc: 'Encoder separado, modem 4G, gravação e caminhos alternativos.',
-    phases: ['f4-culto-completo', 'f10-debate', 'f6-futsal'],
+    phases: ['f4-culto-completo', 'f10-debate', 'c26-festival-inverno'],
     color: 'amber',
   },
   {

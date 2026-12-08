@@ -107,7 +107,7 @@ export const CHAPTER_ASSESSMENTS = [
   {
     id: 'redundancia', name: 'Redundância', competence: 'redundancia',
     desc: 'Caminhos alternativos, gravação fora da live e energia conferida.',
-    phases: ['f4-culto-completo', 'f10-debate', 'f6-futsal'],
+    phases: ['f4-culto-completo', 'f10-debate', 'c26-festival-inverno'],
     criteria: [
       { id: 'separacao', label: 'Corte e transmissão separados', hint: 'O encoder publica; o corte apenas entrega o programa.', verify: { engine: ['encoder'] } },
       { id: 'gravacao', label: 'Gravação fora do caminho da live', hint: 'O gravador recebe o programa sem substituir o encoder.', verify: { engine: ['rec'] } },
