@@ -17,8 +17,13 @@ with sync_playwright() as p:
     pg.evaluate("document.querySelector('[data-play=f1-forum]')?.click()"); pg.wait_for_timeout(200)
     pg.evaluate("document.getElementById('bStart')?.click()"); pg.wait_for_timeout(200)
     before = pg.locator('#board .dev:not(.fixed)').count()
-    check('botao da academia injetado', pg.locator('#bAcademy').count() == 1 and pg.is_visible('#bAcademy'))
-    pg.click('#bAcademy'); pg.wait_for_timeout(200)
+    if pg.locator('#bFormacao').count():
+        pg.click('#bFormacao'); pg.wait_for_timeout(120)
+        pg.click('#formationMenu [data-formation=academy]'); pg.wait_for_timeout(200)
+        check('acessivel pelo hub de formacao', True)
+    else:
+        check('botao da academia injetado', pg.locator('#bAcademy').count() == 1 and pg.is_visible('#bAcademy'))
+        pg.click('#bAcademy'); pg.wait_for_timeout(200)
     check('modal da academia abre', pg.locator('#academy.show').count() == 1)
     cards = pg.locator('#academy .ac-card').count()
     check('exercicios listados', cards == 20, str(cards))
