@@ -16,13 +16,13 @@ const req = (state, b, id) => evaluate(CATALOG, state, b).reqs.find((r) => r.id 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const unplug = (state, uid) => ({ ...state, cables: state.cables.filter((c) => c.to.uid !== uid) });
 
-test('fases 5–7: jogáveis, em ordem, com nível 5, 6 e 7 e UPCOMING anunciando a fase 8', () => {
+test('fases 5–7: jogáveis, em ordem, com nível 5, 6 e 7 e UPCOMING vazio', () => {
   const ids = BRIEFINGS.map((b) => b.id);
   assert.deepEqual(ids.slice(0, 7), ['f1-forum', 'f2-podcast', 'f3-culto', 'f4-culto-completo', ...NEW]);
   assert.deepEqual(NEW.map((id) => phase(id).minLevel), [5, 6, 7]);
   for (const u of UPCOMING) assert.ok(!ids.includes(u.id), `${u.id} anunciada e jogável ao mesmo tempo`);
-  assert.deepEqual(UPCOMING.map((u) => u.id), ['f11-formatura']);
-  assert.ok(UPCOMING[0].minLevel > phase('f7-webinar').minLevel);
+  assert.deepEqual(UPCOMING, [], 'todas as fases elegíveis são jogáveis');
+  assert.equal(UPCOMING.length, 0, 'nenhuma fase jogável pode ser anunciada');
 });
 
 test('fases 5–7: requisitos só com checks, roles e cabos que existem no motor e no catálogo', () => {
