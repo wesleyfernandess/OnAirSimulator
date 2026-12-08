@@ -258,6 +258,16 @@ export const STRINGS = {
 
   /* ---------- resultado do teste ---------- */
   'res.kicker': { pt: 'Teste de transmissão', en: 'Stream test', es: 'Prueba de transmisión' },
+  'formation.open': { pt: 'Abrir formação', en: 'Open training', es: 'Abrir formación' },
+  'formation.short': { pt: 'Formação', en: 'Training', es: 'Formación' },
+  'formation.title': { pt: 'Formação', en: 'Training', es: 'Formación' },
+  'formation.empty': { pt: 'Nenhum módulo de formação disponível ainda.', en: 'No training module available yet.', es: 'Todavía no hay módulos de formación disponibles.' },
+  'formation.academy': { pt: 'Academia', en: 'Academy', es: 'Academia' },
+  'formation.academyDesc': { pt: 'Exercícios guiados na bancada', en: 'Guided bench exercises', es: 'Ejercicios guiados en la mesa' },
+  'formation.sos': { pt: 'Plantão SOS', en: 'SOS Shift', es: 'Turno SOS' },
+  'formation.sosDesc': { pt: 'Diagnóstico de falhas em chamados', en: 'Diagnose faults in emergency calls', es: 'Diagnostica fallos en llamadas de emergencia' },
+  'formation.tutorial': { pt: 'Tutorial A1–A8', en: 'Tutorial A1–A8', es: 'Tutorial A1–A8' },
+  'formation.tutorialDesc': { pt: 'Primeiras produções guiadas', en: 'First guided productions', es: 'Primeras producciones guiadas' },
   'res.onair': { pt: 'No ar!', en: 'On air!', es: '¡Al aire!' },
   'res.row.air': { pt: 'No ar', en: 'On air', es: 'Al aire' },
   'res.row.air.d': { pt: 'O sinal de todas as fontes chegou na internet.', en: 'The signal from every source reached the internet.', es: 'La señal de todas las fuentes llegó a internet.' },

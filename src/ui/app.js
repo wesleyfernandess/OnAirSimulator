@@ -210,6 +210,7 @@ phaseHeader();
 // Com busca, mostra só o que bate (todas as palavras, sem acento e sem caixa), com os departamentos abertos.
 // Fixos do local não entram; profissionais (kind 'professional') ficam na aba Equipe.
 const CAT_KEY = 'onair-catalogo-v1';
+import './formation-hub.js';
 const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const byPrice = (a, b) => a.price - b.price || tx(a.name).localeCompare(tx(b.name), langDef().htmlLang);
 const GEAR = EQUIPMENT.filter((e) => !e.fixed && e.kind !== 'professional');
