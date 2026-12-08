@@ -6,6 +6,7 @@ import { t, tx, lang } from '../i18n/i18n.js';
 const STYLE_ID = 'onair-formation-style';
 const STYLE = `html.formacao-hub #bAcademy,html.formacao-hub #bSos,html.formacao-hub #bTutorial{display:none!important}
 #bFormacao{white-space:nowrap}
+@media(max-width:640px){#bFormacao .lbl{display:none}#bFormacao{min-width:40px;padding:0 8px}}
 #formationMenu{position:fixed;z-index:70;right:14px;top:64px;width:min(320px,calc(100vw - 28px));
 background:#171d26f6;border:1px solid #46515e;border-radius:12px;padding:10px;box-shadow:0 14px 40px #0009}
 #formationMenu h2{margin:2px 4px 8px;font:700 19px "Barlow Condensed",sans-serif;color:#f4d58d}
