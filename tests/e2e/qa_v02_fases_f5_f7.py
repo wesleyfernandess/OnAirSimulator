@@ -2,6 +2,11 @@
 Uso: python3 -m http.server 8799 (na raiz) e depois QA_PORT=8799 python3 tests/e2e/qa_v02_fases_f5_f7.py
 Screenshots em /tmp/qa-f5f7/. Imprime um log de verificações (OK/FALHA) e sai com 1 se algo falhar."""
 import json, os, subprocess, sys
+# Console Windows (cp1252) nao imprime caracteres como setas usados nos logs de verificacao.
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 PORT = os.environ.get('QA_PORT', '8799')
@@ -9,6 +14,17 @@ BASE = f'http://localhost:{PORT}/'
 OUT = '/tmp/qa-f5f7/'
 os.makedirs(OUT, exist_ok=True)
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+# Node ESM exige file:// URL para caminhos absolutos no Windows (ERR_UNSUPPORTED_ESM_URL_SCHEME).
+ROOT_URI = Path(ROOT).as_uri()
+# A árvore combinada publica mais fases que F1–F8: a contagem esperada vem dos dados, não de literal.
+PHASES_DATA = json.loads(subprocess.check_output(['node', '--input-type=module', '-e',
+    f"import {{BRIEFINGS}} from '{ROOT_URI}/src/data/briefings.js';"
+    "console.log(JSON.stringify(BRIEFINGS.map(b=>({id:b.id,minLevel:b.minLevel??1}))))"],
+    text=True, encoding='utf-8'))
+N_CARDS = len(PHASES_DATA)
+F8 = next((b for b in PHASES_DATA if b['id'] == 'f8-camara'), None)
+F8_IDX = PHASES_DATA.index(F8) if F8 else -1
+F8_ID = F8['id'] if F8 else ''
 RESULTS, CONSOLE = [], []
 CAREER = 'onair-carreira-v1'
 XP_L4, XP_L7 = 750, 1500  # XP_PER_LEVEL = 250
@@ -31,7 +47,7 @@ def check(name, cond, info=''):
 
 def ref(fn):
     return json.loads(subprocess.check_output(['node', '--input-type=module', '-e',
-        f"import {{{fn}}} from '{ROOT}/src/data/solutions.js';"
+        f"import {{{fn}}} from '{ROOT_URI}/src/data/solutions.js';"
         f"const r={fn}();r.devices.forEach((d,i)=>{{d.x=20+(i%8)*250;d.y=20+Math.floor(i/8)*340}});"
         "r.seq=r.devices.length;r.mistakes=0;r.mistakeLog=[];console.log(JSON.stringify(r))"]))
 
@@ -144,15 +160,15 @@ def fixed_visibility(p):
 def fases_screen(p, tag, expect_open):
     cards = p.locator('#fasesBody .fcard'); n = cards.count()
     txt = [cards.nth(i).inner_text().replace('\n', ' | ') for i in range(n)]
-    check(f'[{tag}] tela de fases com 8 cards (F1–F7 + F8)', n == 8, n)
+    check(f'[{tag}] tela de fases com {N_CARDS} cards (dados de BRIEFINGS)', n == N_CARDS, n)
     for i, pid in enumerate(PHASES, start=4):
         playable = p.locator(f'[data-play="{pid}"]').count() == 1
         if expect_open:
             check(f'[{tag}] F{i + 1} liberada (botão Jogar)', playable, txt[i] if n > i else '')
         else:
             check(f'[{tag}] F{i + 1} trancada ("Libera no nível {i + 1}")', not playable and n > i and f'Libera no nível {i + 1}' in txt[i], txt[i] if n > i else '')
-    if n == 8:
-        check(f'[{tag}] F8 Câmara Municipal anunciada', 'Câmara' in txt[7] and 'nível 8' in txt[7] and p.locator('[data-play="f8-camara"]').count() == 0, txt[7])
+    if F8 and n > F8_IDX:
+        check(f'[{tag}] F8 Câmara Municipal anunciada', 'Câmara' in txt[F8_IDX] and f"Libera no nível {F8['minLevel']}" in txt[F8_IDX] and p.locator(f'[data-play="{F8_ID}"]').count() == 0, txt[F8_IDX])
     o = overflow(p, '#fases'); check(f'[{tag}] tela de fases sem estouro horizontal', not o, o)
     # rola até o fim e confere o rodapé (Recomeçar carreira) dentro da janela
     sc = p.evaluate("()=>{const s=document.querySelector('#fases .sheet'),b=document.getElementById('fasesBody');const e=[s,b].find(x=>x.scrollHeight>x.clientHeight+1);return e?[e.id||e.className,e.scrollHeight,e.clientHeight]:null}")
@@ -160,7 +176,7 @@ def fases_screen(p, tag, expect_open):
     foot = p.evaluate("()=>{const f=document.querySelector('#fases .cr-foot');if(!f)return null;const r=f.getBoundingClientRect();return [Math.round(r.top),Math.round(r.bottom),innerHeight]}")
     check(f'[{tag}] rodapé da tela de fases visível depois de rolar', foot and foot[0] >= 0 and foot[1] <= foot[2] + 1, f'foot={foot} rolagem={sc}')
     last = p.evaluate("()=>{const c=[...document.querySelectorAll('#fasesBody .fcard')].pop().getBoundingClientRect();return [Math.round(c.top),Math.round(c.bottom),innerHeight]}")
-    check(f'[{tag}] card F8 alcançável (dentro da janela após rolar)', last[1] <= last[2] + 1 or sc is not None, last)
+    check(f'[{tag}] último card alcançável (dentro da janela após rolar)', last[1] <= last[2] + 1 or sc is not None, last)
     return txt
 
 

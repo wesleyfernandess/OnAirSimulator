@@ -2,7 +2,12 @@
 Uso: python3 -m http.server 8796 (na raiz) e depois python3 tests/e2e/qa_v02_fases.py
 (porta configurável: QA_PORT=8796 python3 tests/e2e/qa_v02_fases.py)
 Screenshots em /tmp/qa2/. Imprime um log de verificações (OK/FALHA)."""
-import json, os, subprocess
+import json, os, subprocess, sys
+# Console Windows (cp1252) nao imprime caracteres como setas usados nos logs de verificacao.
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 PORT = os.environ.get('QA_PORT', '8796')
@@ -11,6 +16,8 @@ OUT = '/tmp/qa2/'
 os.makedirs(OUT, exist_ok=True)
 RESULTS, CONSOLE = [], []
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+# Node ESM exige file:// URL para caminhos absolutos no Windows (ERR_UNSUPPORTED_ESM_URL_SCHEME).
+ROOT_URI = Path(ROOT).as_uri()
 
 
 
@@ -34,7 +41,7 @@ def check(name, cond, info=''):
 
 def ref(fn):
     return json.loads(subprocess.check_output(['node', '--input-type=module', '-e',
-        f"import {{{fn}}} from '{ROOT}/src/data/solutions.js';"
+        f"import {{{fn}}} from '{ROOT_URI}/src/data/solutions.js';"
         f"const r={fn}();r.devices.forEach((d,i)=>{{d.x=20+(i%8)*250;d.y=20+Math.floor(i/8)*330}});"
         "r.seq=r.devices.length;r.mistakes=0;console.log(JSON.stringify(r))"]))
 
@@ -99,6 +106,18 @@ def move_card(p, uid, x, y):
     sx, sy = free
     p.mouse.move(sx, sy); p.mouse.down(); p.mouse.move(sx + (x - cur[0]), sy + (y - cur[1]), steps=10); p.mouse.up()
     p.wait_for_timeout(80)
+
+
+def dismiss_onboarding(p):
+    """Fecha o tutorial aberto automaticamente em carreira nova, preservando a bancada da fase."""
+    try:
+        p.wait_for_function("!!document.getElementById('onair-tutorial') || !!localStorage.getItem('onair-onboarding-v1')", timeout=5000)
+    except Exception:
+        pass
+    if p.locator('#onair-tutorial').count():
+        p.click('#tutExit'); p.wait_for_selector('#onair-tutorial', state='detached')
+    if p.locator('#onair-b1-panel').count():
+        p.click('#onair-b1-panel .acts button'); p.wait_for_selector('#onair-b1-panel', state='detached')
 
 
 def toast(p):
@@ -172,10 +191,12 @@ with sync_playwright() as pw:
     check('3. F2 bancada nova só com tomada + internet', sorted(p.eval_on_selector_all('.dev', 'e=>e.map(x=>x.dataset.uid)')) == ['local-internet#2', 'local-tomada#1'])
     mesa = add(p, 'mesa-som'); amp = add(p, 'amp-fone')
     mics = [add(p, 'mic-fio') for _ in range(3)]; fones = [add(p, 'fone') for _ in range(3)]
-    # organiza a bancada como um iniciante faria: microfones à esquerda, mesa, amp, fones à direita
+    # organiza a bancada como um iniciante faria: microfones à esquerda, mesa, amp, fones à direita.
+    # Posiciona mesa/amp ANTES dos microfones: os cards atuais são mais altos e o amp recém-adicionado
+    # fica atrás de mic-fio#5, sem cabeçalho clicável, se os mics forem movidos primeiro.
     move_card(p, 'local-tomada#1', 20, 20); move_card(p, 'local-internet#2', 1200, 20)
-    for i, m in enumerate(mics): move_card(p, m, 10, 200 + i * 110)
     move_card(p, mesa, 240, 200); move_card(p, amp, 470, 200)
+    for i, m in enumerate(mics): move_card(p, m, 10, 200 + i * 110)
     for i, f in enumerate(fones): move_card(p, f, 690, 200 + i * 110)
     pos = p.eval_on_selector_all('.dev', 'e=>e.map(x=>[x.dataset.uid,x.offsetLeft,x.offsetTop])')
     print('   posições:', pos)
@@ -292,6 +313,7 @@ with sync_playwright() as pw:
     check('5. migração: chave antiga removida', ls(p, 'regie-montagem-v1') is None)
     check('5. migração: bancada F1 criada', ls(p, 'onair-bancada-f1-forum') is not None)
     p.locator('[data-play="f1-forum"]').click(); p.wait_for_timeout(300)
+    dismiss_onboarding(p)
     check('5. migração: F1 abre com a bancada antiga (sem briefing)', p.locator('.dev').count() == len(REF['f1-forum']['devices']) and p.locator('#brief.show').count() == 0)
     ctx.close()
     # migração não sobrescreve bancada nova
@@ -341,3 +363,4 @@ with sync_playwright() as pw:
 
 print('\nConsole:', CONSOLE or 'limpo')
 print(f"\n{sum(r[0] for r in RESULTS)}/{len(RESULTS)} verificações OK")
+sys.exit(0 if all(r[0] for r in RESULTS) else 1)
