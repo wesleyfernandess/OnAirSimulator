@@ -185,3 +185,11 @@ Motivo documentado: a integração forçada das 15 fases na árvore combinada pr
 Árvore combinada `d3022a6` (38 PRs): **453/453** Node, sem conflito. 15 QAs no navegador verdes (6/6, 6/6, 7/7, 8/8, 44/44, 25/25, 4/4, 12/12, 15/15, 36/36, 13/13, 4/4, 17/17, 6/6, 5/5). PR #30 atualizado via REST. Servidores 62051–62053 encerrados.
 
 Restam: C22–C31 (10 fases), planejamento técnico, produtora, ciclo completo e fundação online separada em Draft. Main, merge, force push, deploy, 3D, laboratório, Supabase hospedado e credenciais fora de escopo.
+
+## Retomada 08/12 — quarta onda e fechamento da campanha de homologação
+
+Cinco agentes `general` entregaram: #83 C22–C24 (`74b4598`), #84 C25–C27 (`d2e3d61`), #85 C28–C30 (`395354d`), #86 C31 com PoE/NDI (`1eeca56`), #87 planejamento técnico (`caebc39`). Publicados como Draft por serem módulos isolados — não registram fases em `BRIEFINGS` nem painel na UI. A campanha C1–C31 da homologação está agora integralmente extraída em módulos testados; a integração jogável depende de revisão de rótulos/`UPCOMING` e é PR separado.
+
+Árvore combinada `4993543` (43 PRs): **507/507** Node, sem conflito. 20 QAs no navegador verdes. PR #30 atualizado via REST. Servidor 62054 encerrado.
+
+Unidades ainda não iniciadas: produtora (loja, contratos, equipe, logística, financeiro), ciclo completo e fundação online (Supabase local/RLS/migrações/ranking) em Draft separado. Infraestrutura hospedada, SMTP e credenciais fora de escopo. 3D e laboratório intocados.

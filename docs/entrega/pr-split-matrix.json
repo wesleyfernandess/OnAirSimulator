@@ -924,9 +924,101 @@
         "modulo isolado; integracao jogavel depende de resolucao de colisoes de rotulo"
       ],
       "order": "Rodada 21"
+    },
+    {
+      "id": "U37",
+      "ref": "CAMP-C22C24",
+      "name": "c22-c24",
+      "area": "campanha/planejamento",
+      "status": "DRAFT",
+      "dependencies": [],
+      "origin": "homologacao",
+      "sourceCommit": "74b4598",
+      "base": "origin/main@8523b0b",
+      "targetBranch": "eddy/pr-campaign-c22-c24",
+      "pr": 83,
+      "publishedSha": "74b4598",
+      "files": [],
+      "tests": [
+        "173/173",
+        " 13/13 QA"
+      ],
+      "limitations": [
+        "modulo isolado; integracao jogavel em PR separado"
+      ],
+      "order": "Rodada 22"
+    },
+    {
+      "id": "U39",
+      "ref": "CAMP-C28C30",
+      "name": "c28-c30",
+      "area": "campanha/planejamento",
+      "status": "DRAFT",
+      "dependencies": [],
+      "origin": "homologacao",
+      "sourceCommit": "395354d",
+      "base": "origin/main@8523b0b",
+      "targetBranch": "eddy/pr-campaign-c28-c30",
+      "pr": 85,
+      "publishedSha": "395354d",
+      "files": [],
+      "tests": [
+        "173/173",
+        " 13/13 QA"
+      ],
+      "limitations": [
+        "modulo isolado; integracao jogavel em PR separado"
+      ],
+      "order": "Rodada 22"
+    },
+    {
+      "id": "U40",
+      "ref": "CAMP-C31",
+      "name": "c31",
+      "area": "campanha/planejamento",
+      "status": "DRAFT",
+      "dependencies": [],
+      "origin": "homologacao",
+      "sourceCommit": "1eeca56",
+      "base": "origin/main@8523b0b",
+      "targetBranch": "eddy/pr-campaign-c31",
+      "pr": 86,
+      "publishedSha": "1eeca56",
+      "files": [],
+      "tests": [
+        "173/173",
+        " 31/31 QA"
+      ],
+      "limitations": [
+        "modulo isolado; integracao jogavel em PR separado"
+      ],
+      "order": "Rodada 22"
+    },
+    {
+      "id": "U41",
+      "ref": "PLANEJ-TECNICO",
+      "name": "technical-planning",
+      "area": "campanha/planejamento",
+      "status": "DRAFT",
+      "dependencies": [],
+      "origin": "homologacao",
+      "sourceCommit": "caebc39",
+      "base": "origin/main@8523b0b",
+      "targetBranch": "eddy/pr-technical-planning",
+      "pr": 87,
+      "publishedSha": "caebc39",
+      "files": [],
+      "tests": [
+        "172/172",
+        " 10/10 QA"
+      ],
+      "limitations": [
+        "modulo isolado; integracao jogavel em PR separado"
+      ],
+      "order": "Rodada 22"
     }
   ],
-  "updatedAt": "2026-12-08T05:20:07.379Z",
+  "updatedAt": "2026-12-08T05:36:33.003Z",
   "prs": [
     39,
     40,
@@ -971,6 +1063,11 @@
     79,
     80,
     81,
-    82
+    82,
+    83,
+    84,
+    85,
+    86,
+    87
   ]
 }

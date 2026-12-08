@@ -47,6 +47,11 @@ Base: `main@8523b0b`. Laboratório preservado: `eddy/lab-3d-v2` / tag `preservac
 | #72 | `#65` | `a6fbbfc` | `—` | Campanha F11–F13 | 169/169; 7/7 QA | empilhado em #65 |
 | #77 | `main@8523b0b` | `21d7a40` | — | Browser sources (mock local) | 180/180; 17/17 QA | #66 + #70 |
 | #82 | `main@8523b0b` | `3306503` | — | Campanha c19-c21 (módulo isolado) | 173/173; 13/13 QA | Draft |
+| #87 | `main@8523b0b` | `caebc39` | — | technical-planning (módulo isolado) | 172/172; 10/10 QA | Draft |
+| #86 | `main@8523b0b` | `1eeca56` | — | c31 (módulo isolado) | 173/173; 31/31 QA | Draft |
+| #85 | `main@8523b0b` | `395354d` | — | c28-c30 (módulo isolado) | 173/173; 13/13 QA | Draft |
+| #84 | `main@8523b0b` | `d2e3d61` | — | c25-c27 (módulo isolado) | 173/173; 13/13 QA | Draft |
+| #83 | `main@8523b0b` | `74b4598` | — | c22-c24 (módulo isolado) | 173/173; 13/13 QA | Draft |
 | #81 | `main@8523b0b` | `f622227` | — | Campanha c16-c18 (módulo isolado) | 172/172; 36/36 QA | Draft |
 | #80 | `main@8523b0b` | `632c318` | — | Campanha c13-c15 (módulo isolado) | 173/173; 15/15 QA | Draft |
 | #79 | `main@8523b0b` | `22cfb27` | — | Campanha c10-c12 (módulo isolado) | 174/174; 12/12 QA | Draft |
