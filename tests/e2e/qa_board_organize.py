@@ -30,8 +30,8 @@ with sync_playwright() as p:
     check('alinhar a esquerda', len(set(xs)) == 1, str(xs))
 
     pg.click('[data-org=distributeV]'); pg.wait_for_timeout(200)
-    ys = pg.evaluate("[...document.querySelectorAll('#board .dev.sel')].map(e => parseFloat(e.style.top)).sort((a,b)=>a-b)")
-    gaps = [ys[i+1]-ys[i] for i in range(len(ys)-1)]
+    ys = pg.evaluate("[...document.querySelectorAll('#board .dev.sel')].map(e => [parseFloat(e.style.top), e.offsetHeight]).sort((a,b)=>a[0]-b[0])")
+    gaps = [ys[i+1][0] - (ys[i][0] + ys[i][1]) for i in range(len(ys)-1)]
     check('distribuir verticalmente', len(gaps) >= 1 and max(gaps)-min(gaps) <= 2, str(gaps))
 
     pg.click('[data-org=grid]'); pg.wait_for_timeout(200)
