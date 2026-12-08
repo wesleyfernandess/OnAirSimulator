@@ -256,7 +256,7 @@ test('manutenção: contrato não aceita unidade indisponível com reservedBy va
   assert.ok(findAsset(serviced.state, id), 'unidade não encontrada');
   const offered = contract(serviced.state, '2026-01-10T09:00:00Z', '2026-01-10T12:00:00Z');
   assert.equal(offered.ok, true, offered.reason);
-  const result = acceptContract(serviced.state, offered.contract.id, { resources: { assets: [id] }, at: AT });
+  const result = acceptContract(offered.state, offered.contract.id, { resources: { assets: [id] }, at: AT });
   assert.equal(result.ok, false, 'unidade em manutenção foi aceita');
   assert.equal(result.conflicts?.[0]?.reason, 'asset-unavailable');
 });
