@@ -45,7 +45,7 @@ export const CAREER_ROLES = [
     minLevel: 10,
     name: 'Diretor técnico',
     desc: 'Responde pela produção inteira e pelas decisões difíceis.',
-    requires: ['f10-debate', 'f19-futebol'],
+    requires: ['f10-debate', 'f6-futsal'],
   },
 ];
 
@@ -141,7 +141,7 @@ const COMPETENCE_REQUIREMENTS = {
   'Operador de corte': { phases: ['f1-forum', 'f6-futsal'], assessments: ['video'], cut: true, minLevel: 3 },
   'Técnico de vídeo': { phases: ['f7-webinar', 'f8-camara'], assessments: ['video', 'rede'], cut: true, minLevel: 5 },
   'Coordenador técnico': { phases: ['f4-culto-completo', 'f10-debate'], assessments: ['producao-corporativa', 'energia'], cut: true, minLevel: 7 },
-  'Diretor técnico': { phases: ['f10-debate', 'f19-futebol'], assessments: ['broadcast', 'redundancia'], cut: true, minLevel: 10 }
+  'Diretor técnico': { phases: ['f10-debate', 'f6-futsal'], assessments: ['broadcast', 'redundancia'], cut: true, minLevel: 10 }
 };
 
 // Requisitos normalizados de um cargo. `requiredLevel` já desconta a tolerância.
