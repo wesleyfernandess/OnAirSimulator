@@ -92,3 +92,9 @@ Próximas ações exatas: integrar tutorial A1–A8 ao início de nova carreira 
 Índice do PR #30 atualizado com #60 via REST API (as tentativas via GraphQL falharam por erro transitório). Documento `docs/entrega/validacao-sports-replay.md` com determinismo em 3000 ticks, buffer limitado a 1800 slots, recursos preservados e limitações do #59.
 
 Próximas ações: integração do tutorial A1–A8 ao início de nova carreira, Formação B1–B2, F8–F10, segurança/XSS e demais lotes.
+
+## Retomada 07/12 — integração tutorial/carreira
+
+PR #61 publicado (`b57b726`): detecta carreira nova, abre o Tutorial A1–A8 do #57 após escolher a fase, registra progresso, não reabre após conclusão e preserva saves antigos/Modo Livre. Sem o tutorial, nada muda na bancada. Árvore combinada `f3e74fc` (18 PRs): 240/240 Node e QA 8/8. PR #30 atualizado via REST API.
+
+Próximas ações exatas: Formação B1–B2; cargos/competências/certificações internas; F8–F10; segurança/XSS; demais lotes de fases, motor avançado, planta, planejamento e produtora.
