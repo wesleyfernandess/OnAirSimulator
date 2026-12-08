@@ -118,3 +118,9 @@ Próximas ações da missão pedagógica: Formação B1–B2; carreira/competên
 PR #64 publicado (`5fb978b`): fases B1 e B2 com i18n oficial, soluções de referência e módulo registrado no hub (#56) e no onboarding (#61). Árvore combinada `ba70737` (21 PRs): 254/254 Node, sem conflito. QA 9/9 isolado, 10/10 combinado, onboarding 8/8. PR #30 atualizado via REST; correção feita para referenciar #64 (o GitHub numerou o PR como #64, não #65). Evidências em `docs/entrega/validacao-formacao-b1-b2.md`.
 
 Próximas ações da missão pedagógica: carreira/competências/certificações internas; F8–F10; segurança/XSS; demais lotes de fases, motor avançado, planta, planejamento e produtora.
+
+## Retomada 08/12 — campanha F8–F10
+
+PR #65 publicado (`6a827da`): F8–F10 extraídas com i18n oficial, referências aprovadas em todas as dificuldades e montagem real da F8 pela UI (18 cabos, 12/12 requisitos). Árvore combinada `587a4c1` (22 PRs): 259/259 Node, sem conflito. QA 12/12 isolado e combinado, onboarding 8/8. Evidências em `docs/entrega/validacao-campanha-f8-f10.md`. PR #30 atualizado via REST.
+
+Auditoria de campanha: restam F11–F16 (6), C1–C31 (31). Próximos lotes: F11–F13, F14–F16, C1–C3, C4–C6 e assim por diante, mantendo três fases por PR quando coerente.
