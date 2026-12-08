@@ -139,6 +139,7 @@ const fresh = () => {
 // P = cópia do briefing com o perfil aplicado (applyDifficulty): tudo que avalia, pontua ou mostra verba usa P.
 // F continua sendo a fase do catálogo (título, roteiro, id da carreira).
 const DIFF_IDS = DIFFICULTIES.map((d) => d.id);
+import './sports-replay.js';
 const diffDef = (id) => DIFFICULTIES.find((d) => d.id === id) || DIFFICULTIES.find((d) => d.id === DEFAULT_DIFFICULTY);
 const readBench = (id) => { try { return JSON.parse(localStorage.getItem(benchKey(id))); } catch { return null; } };
 let S = fresh(), seen = false, D = DEFAULT_DIFFICULTY, P = F;
