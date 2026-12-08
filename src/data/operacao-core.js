@@ -87,8 +87,7 @@ export function sourcesFromBench(bench, catalog = CATALOG) {
         live: air.has(device.uid),
         // A cÃ¢mera PTZ ganha controles de pan/tilt/zoom na operaÃ§Ã£o.
         ptz: Boolean(def.roles?.includes('camera-ptz')),
-        reason: available ? '' : (!patched ? 'Microfone sem cabo' : (missing(catalog, state, device.uid, active)[0] || 'Sem sinal'))
-      });
+        });
     }
   }
   return sources;
