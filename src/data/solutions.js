@@ -265,3 +265,9 @@ export const REFERENCES = {
   'f1-forum': referenceF1, 'f2-podcast': referenceF2, 'f3-culto': referenceF3, 'f4-culto-completo': referenceF4,
   'f5-show': referenceF5, 'f6-futsal': referenceF6, 'f7-webinar': referenceF7
 };
+
+// --- Campanha C1–C3 ---
+// Mesmo formato das referências F1–F7; registration em REFERENCES para os testes e a comparação de custo.
+import { REFERENCES_C1_C3 } from './solutions-c1-c3.js';
+
+Object.assign(REFERENCES, REFERENCES_C1_C3);

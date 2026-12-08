@@ -608,3 +608,15 @@ for (const b of BRIEFINGS) for (const r of b.requirements) {
     Object.defineProperty(r.label, 'toString', { value: ptText });
   }
 }
+
+// --- Campanha C1–C3 (e-sports, aula magna, feira de negócios) ---
+// Anexada ao fim de BRIEFINGS: F1–F7, numeração visível e UPCOMING ficam intactos.
+import { CAMPAIGN_C1_C3 } from './campaign-c1-c3.js';
+
+BRIEFINGS.push(...CAMPAIGN_C1_C3);
+export { CAMPAIGN_C1_C3 };
+for (const b of CAMPAIGN_C1_C3) for (const r of b.requirements) {
+  if (r.label && typeof r.label === 'object' && !Object.prototype.hasOwnProperty.call(r.label, 'toString')) {
+    Object.defineProperty(r.label, 'toString', { value: ptText });
+  }
+}
