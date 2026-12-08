@@ -1,5 +1,6 @@
 // Interface: catálogo, bancada (cards + cabos SVG), checklist, briefing e teste.
 import { PORTS } from '../data/ports.js';
+import { mountBoardSelection } from './board-selection.js';
 import { EQUIPMENT, CATALOG } from '../data/equipment.js';
 import { DEPARTMENTS, departmentById, categoryById } from '../data/taxonomy.js';
 import { BRIEFINGS, UPCOMING, DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/briefings.js';
@@ -16,6 +17,18 @@ const art = (e, size) => e.img
   : icon(e.icon, Math.round(size * 0.7));
 
 const $ = (id) => document.getElementById(id);
+import './board-organize.js';
+addEventListener('onair:organize:apply', (e) => {
+  const positions = e.detail?.positions;
+  if (!Array.isArray(positions)) return;
+  const selected = [...board.querySelectorAll('.dev.sel')].map((el) => el.dataset.uid);
+  for (const p of positions) {
+    const d = S.devices.find((x) => x.uid === p.uid);
+    if (d) { d.x = Math.max(0, Math.round(p.x)); d.y = Math.max(0, Math.round(p.y)); }
+  }
+  fitBoard(); clearTest(); render(); drawWires(); save();
+  board.querySelectorAll('.dev').forEach((el) => el.classList.toggle('sel', selected.includes(el.dataset.uid)));
+});
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Moeda do jogo ($) com o número formatado pelo idioma (pt/es 4.000, en 4,000).
 const money = (n) => (n < 0 ? '-\u00a0' : '') + '$\u00a0' + num(Math.abs(n));
@@ -642,8 +655,9 @@ board.addEventListener('pointerdown', (e) => {
 });
 addEventListener('pointermove', (e) => {
   if (drag) {
-    drag.d.x = Math.max(0, Math.min(2000, e.clientX - drag.ox)); drag.d.y = Math.max(0, Math.min(board.offsetHeight - 80, e.clientY - drag.oy));
+    drag.d.x = Math.max(0, Math.min(2000, Math.round((e.clientX - drag.ox) / 20) * 20)); drag.d.y = Math.max(0, Math.min(board.offsetHeight - 80, Math.round((e.clientY - drag.oy) / 20) * 20));
     drag.el.style.left = drag.d.x + 'px'; drag.el.style.top = drag.d.y + 'px'; drawWires(drag.d.uid);
+    if (globalThis.onairMagneticGuides) { const s = globalThis.onairMagneticGuides.snap(drag.d, drag.el, e); drag.d.x = s.x; drag.d.y = s.y; drag.el.style.left = s.x + 'px'; drag.el.style.top = s.y + 'px'; globalThis.onairMagneticGuides.draw(s.guides); }
   } else if (wire) {
     if (Math.hypot(e.clientX - wire.sx, e.clientY - wire.sy) > 6) wire.moved = true;
     const b = board.getBoundingClientRect(), end = [e.clientX - b.left, e.clientY - b.top];
@@ -1152,6 +1166,12 @@ addEventListener('keydown', (e) => {
   if ($('career').classList.contains('show')) closeCareer();
   $('result').classList.remove('show'); if (seen) $('brief').classList.remove('show');
 });
+const boardSelection = mountBoardSelection({
+  board,
+  getDevices: () => S.devices,
+  onChange: () => { drawWires(); render(); save(); },
+  onRemove: (uid) => removeDevice(uid),
+});
 addEventListener('resize', redrawSoon);
 
 /* ---------- idioma ---------- */
@@ -1186,3 +1206,4 @@ render();
 if (!chosen) openFases();
 else if (!seen) openBrief();
 document.fonts?.ready.then(() => drawWires());
+import './magnetic-guides.js';
