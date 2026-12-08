@@ -21,7 +21,7 @@ test('fases 5–7: jogáveis, em ordem, com nível 5, 6 e 7 e UPCOMING anunciand
   assert.deepEqual(ids.slice(0, 7), ['f1-forum', 'f2-podcast', 'f3-culto', 'f4-culto-completo', ...NEW]);
   assert.deepEqual(NEW.map((id) => phase(id).minLevel), [5, 6, 7]);
   for (const u of UPCOMING) assert.ok(!ids.includes(u.id), `${u.id} anunciada e jogável ao mesmo tempo`);
-  assert.deepEqual(UPCOMING.map((u) => u.id), ['f8-camara']);
+  assert.deepEqual(UPCOMING.map((u) => u.id), ['f11-formatura']);
   assert.ok(UPCOMING[0].minLevel > phase('f7-webinar').minLevel);
 });
 

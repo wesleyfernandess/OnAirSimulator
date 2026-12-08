@@ -600,7 +600,7 @@ export const BRIEFINGS = [
 
 // Próxima fase anunciada na tela de fases (sem dados jogáveis ainda).
 export const UPCOMING = [
-  { id: 'f8-camara', title: { pt: 'Fase 8 · Sessão da Câmara Municipal', en: 'Phase 8 · City Council session', es: 'Fase 8 · Sesión del Concejo Municipal' }, minLevel: 8 },
+  { id: 'f11-formatura', title: { pt: 'Fase 11 · Formatura no teatro', en: 'Phase 11 · Graduation at the theater', es: 'Fase 11 · Graduación en el teatro' }, minLevel: 11 },
 ];
 
 // Ponte com o motor: graph.js monta avisos com `${label}` (findProblem, detalhes). Um toString não enumerável
@@ -611,3 +611,8 @@ for (const b of BRIEFINGS) for (const r of b.requirements) {
     Object.defineProperty(r.label, 'toString', { value: ptText });
   }
 }
+
+
+// F8-F10: módulo autônomo, acrescentado ao catálogo de fases sem reescrever a lista official.
+import { PHASES_F8_F10 } from './phases-f8-f10.js';
+BRIEFINGS.push(...PHASES_F8_F10);

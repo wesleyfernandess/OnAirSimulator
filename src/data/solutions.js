@@ -319,3 +319,7 @@ export const REFERENCES = {
   'f5-show': referenceF5, 'f6-futsal': referenceF6, 'f7-webinar': referenceF7,
   'b1-gravacao': referenceB1, 'b2-reuniao': referenceB2
 };
+
+
+import { SOLUTIONS_F8_F10 } from './solutions-f8-f10.js';
+Object.assign(REFERENCES, SOLUTIONS_F8_F10);
