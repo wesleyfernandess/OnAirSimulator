@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CATALOG } from '../src/data/equipment.js';
-import { PORTS, CONTROL, UTILITY, carriesProgram, PHYSICAL_CABLES } from '../src/data/ports.js';
+import { PORTS, CONTROL, UTILITY, carriesProgram, POWER, carriesSignal, PHYSICAL_CABLES } from '../src/data/ports.js';
 import { canConnect, computeActive, onAir, showing, liveCables, bill } from '../src/engine/graph.js';
 
 const NEW_TYPES = ['p10', 'speakon', 'fiber', 'ndi', 'dante', 'poe', 'dmx', 'tally', 'intercom', 'genlock', 'timecode', 'thunderbolt', 'usbc'];
@@ -34,10 +34,12 @@ test('motor: programa e controle são separados', () => {
     assert.ok(CONTROL.has(type), `${type}: deveria ser controle`);
     assert.equal(carriesProgram(type), false, `${type}: controle não pode carregar programa`);
   }
-  for (const type of ['hdmi', 'sdi', 'xlr', 'fiber', 'ndi', 'dante', 'poe', 'p10']) {
+  for (const type of ['hdmi', 'sdi', 'xlr', 'fiber', 'ndi', 'dante', 'p10']) {
     assert.equal(carriesProgram(type), true, `${type}: deveria carregar programa`);
   }
   for (const type of UTILITY) assert.equal(carriesProgram(type), false, `${type}: utilitário não carrega programa`);
+  for (const type of POWER) assert.equal(carriesProgram(type), false, `${type}: alimentação não é programa`);
+  assert.equal(carriesSignal('poe'), false, 'PoE não transporta programa');
 });
 
 function fiberState() {
