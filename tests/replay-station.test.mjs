@@ -97,7 +97,8 @@ function fakeEngine({ withMatch = true } = {}) {
 
 const benchSources = () => [
   { id: 'camera:u1', kind: 'camera', deviceUid: 'cam-1', label: 'Câmera 1', available: true, live: true },
-  { id: 'camera:u2', kind: 'camera', deviceUid: 'cam-2', label: 'Câmera 2', available: true, live: true }
+  { id: 'camera:u2', kind: 'camera', deviceUid: 'cam-2', label: 'Câmera 2', available: true, live: true },
+  { id: 'camera:u3', kind: 'camera', deviceUid: 'cam-3', label: 'Câmera 3', available: true, live: true }
 ];
 const replaySetup = () => ({
   replay: { available: true, serverUid: 'rep-1', serverName: 'Servidor de replay', deviceType: 'servidor-replay' }
@@ -311,3 +312,12 @@ if (real) {
     assert.ok(station.sources().some((source) => source.id === REPLAY_SOURCE_ID && source.fromMatch));
   });
 }
+
+test('CameraSelect não cria fonte fantasma fora da bancada', () => {
+  const station = stationFor(fakeEngine());
+  const result = station.command('CameraSelect', { cameraId: 'cam-4' });
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, 'cameraInvalid');
+  assert.equal(station.toStationCommand('CameraSelect', { cameraId: 'cam-4' }), null);
+  assert.equal(station.sources().some((source) => source.id === 'camera:cam-4'), false);
+});

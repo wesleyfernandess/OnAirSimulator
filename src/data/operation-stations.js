@@ -176,6 +176,8 @@ export function createStationSession({
     sources,
     commands,
     operation,
+    bench,
+    catalog,
     clock: { elapsed: 0, running: false, startedAt: null },
     events: [],
     eventSeq: 0,
@@ -757,6 +759,23 @@ export function streamHealth(session) {
   let latency = 45;
   const issues = [];
 
+  // Presença física do cabo de rede: configuração não é conexão.
+  const benchState = session.bench?.state && typeof session.bench.state === 'object' ? session.bench.state : session.bench;
+  const cat = session.catalog || CATALOG;
+  const encoderUid = session.stream.devices.encoder?.uid
+    || (benchState?.devices || []).find((d) => (cat[d.type]?.ports || []).some((p) => p.type === 'rj45' && p.dir === 'out'))?.uid;
+  const netUid = Array.isArray(benchState?.devices)
+    ? benchState.devices.find((d) => d.type === 'local-internet')?.uid
+    : null;
+  const physicalLink = !encoderUid || !netUid
+    ? false
+    : (benchState?.cables || []).some((c) => c.type === 'rj45'
+      && ((c.from?.uid === encoderUid && c.to?.uid === netUid) || (c.to?.uid === encoderUid && c.from?.uid === netUid)));
+  if (!physicalLink) {
+    status = 'fail';
+    issues.push('Cabo de rede desconectado: sem dados');
+  }
+
   if (faults.includes('dropped')) {
     status = 'degraded';
     droppedPct = clamp(Math.round(session.stream.droppedFrames / Math.max(1, session.clock.elapsed / 1000 + 1) / 2), 1, 40);
@@ -801,7 +820,7 @@ export function streamHealth(session) {
     backupActive: Boolean(session.stream.backupActive && cfg.backup),
     audioPresent,
     audioLevel: audioPresent ? audio.level : 0,
-    faults: [...faults],
+    faults: [...faults, ...(physicalLink ? [] : ['rj45-disconnected'])],
     issues,
     healthy: status === 'ready' && audioPresent
   };

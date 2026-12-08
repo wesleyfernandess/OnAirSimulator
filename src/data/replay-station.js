@@ -279,8 +279,9 @@ export function createReplayStation(options = {}) {
       case 'CameraSelect': {
         const id = asText(data.cameraId);
         if (!cameraIds.includes(id)) return null;
-        const fromBench = benchSources().find((s) => s.kind === 'camera' && s.deviceUid === id);
-        return station('preview:set', { sourceId: fromBench?.id || `camera:${id}` });
+        const fromBench = benchSources().find((s) => s.kind === 'camera' && s.deviceUid === id && s.available !== false);
+        if (!fromBench) return null;
+        return station('preview:set', { sourceId: fromBench.id });
       }
       case 'Cut': return station('cut');
       case 'Mix': return station('take', { mixMs: Math.max(0, Math.round(asNumber(data.ms) ?? 500)) });
@@ -350,7 +351,8 @@ export function createReplayStation(options = {}) {
       if (missing) return missing;
       const id = playerId(payload);
       const cameraId = asText(payload?.cameraId);
-      if (!cameraIds.includes(cameraId)) return reply(false, 'cameraInvalid', { action, player: id });
+      const benchCamera = sources().find((s) => s.kind === 'camera' && s.deviceUid === cameraId && s.available !== false);
+      if (!benchCamera || !cameraIds.includes(cameraId)) return reply(false, 'cameraInvalid', { action, player: id });
       const player = call('setCamera', id, cameraId);
       if (!player) return reply(false, 'cameraInvalid', { action, player: id });
       return reply(true, 'cameraSelected', { action, player: id, vars: { camera: cameraId, player: id } });

@@ -14,6 +14,11 @@
 
 begin;
 
+-- D11: a 0001 revoga EXECUTE das funções usadas por check constraints;
+-- sem este grant, inserts legítimos do cliente falham com 42501.
+grant execute on function public.is_valid_bench(jsonb) to anon, authenticated;
+grant execute on function public.is_valid_state(jsonb) to anon, authenticated;
+
 create or replace view public.leaderboard
 with (security_invoker = false)
 as
