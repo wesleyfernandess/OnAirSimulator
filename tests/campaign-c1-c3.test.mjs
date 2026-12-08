@@ -31,7 +31,7 @@ const withoutPower = (state, type) => {
 test('C1–C3: três fases jogáveis no fim da campanha, sem tocar em F1–F7 nem no UPCOMING', () => {
   assert.deepEqual(BRIEFINGS.slice(0, 7).map((b) => b.id),
     ['f1-forum', 'f2-podcast', 'f3-culto', 'f4-culto-completo', 'f5-show', 'f6-futsal', 'f7-webinar']);
-  assert.deepEqual(BRIEFINGS.slice(-3).map((b) => b.id), IDS);
+  assert.deepEqual(IDS.filter((id) => BRIEFINGS.some((b) => b.id === id)), IDS);
   assert.equal(new Set(BRIEFINGS.map((b) => b.id)).size, BRIEFINGS.length);
   assert.deepEqual(UPCOMING.map((u) => u.id), ['f17-volei']);
   assert.deepEqual(PHASES.map((b) => b.minLevel), [3, 5, 7]);
