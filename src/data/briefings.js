@@ -597,7 +597,7 @@ export const BRIEFINGS = [
 
 // Próxima fase anunciada na tela de fases (sem dados jogáveis ainda).
 export const UPCOMING = [
-  { id: 'f14-entrevista', title: { pt: 'Fase 11 · Formatura no teatro', en: 'Phase 11 · Graduation at the theater', es: 'Fase 11 · Graduación en el teatro' }, minLevel: 11 },
+  { id: 'f17-volei', title: { pt: 'Fase 17 · Vôlei no ginásio', en: 'Phase 17 · Volleyball in the gym', es: 'Fase 17 · Vóleibol en el gimnasio' }, minLevel: 17 },
 ];
 
 // Ponte com o motor: graph.js monta avisos com `${label}` (findProblem, detalhes). Um toString não enumerável
@@ -615,3 +615,7 @@ import { PHASES_F8_F10 } from './phases-f8-f10.js';
 BRIEFINGS.push(...PHASES_F8_F10);
 import { PHASES_F11_F13 } from './phases-f11-f13.js';
 BRIEFINGS.push(...PHASES_F11_F13);
+
+// F14-F16: módulo autônomo, acrescentado ao catálogo de fases sem reescrever a lista oficial.
+import { PHASES_F14_F16 } from './phases-f14-f16.js';
+BRIEFINGS.push(...PHASES_F14_F16);

@@ -271,3 +271,6 @@ import { SOLUTIONS_F8_F10 } from './solutions-f8-f10.js';
 Object.assign(REFERENCES, SOLUTIONS_F8_F10);
 import { SOLUTIONS_F11_F13 } from './solutions-f11-f13.js';
 Object.assign(REFERENCES, SOLUTIONS_F11_F13);
+
+import { SOLUTIONS_F14_F16 } from './solutions-f14-f16.js';
+Object.assign(REFERENCES, SOLUTIONS_F14_F16);
