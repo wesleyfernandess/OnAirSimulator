@@ -66,7 +66,7 @@ export function missing(cat, state, uid, active) {
       const c = state.cables.find(c => c.to.uid === uid && c.to.port === id);
       return Boolean(c && active.get(c.from.uid));
     });
-    if (!ok) missingPorts.push({ type: group[0], id: group[0] });
+    if (!ok) missingPorts.push({ type: String(group[0]).replace(/^(in|out)-/, '').replace(/-\d+$/, ''), id: group[0] });
   }
   return missingPorts.map(p => ({ ac: 'Sem energia', pilha: 'Sem pilhas', lente: 'Sem lente' }[p.type] || `Falta ${PORTS[p.type]?.label || p.id}`));
 }

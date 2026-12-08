@@ -63,7 +63,7 @@ test('campanha integrada: 31 fases C e F8-F16 registradas uma única vez', () =>
   }
   for (const id of ['f8-camara', 'f11-formatura', 'f14-entrevista', 'f16-congresso']) assert.ok(byId(id), `${id}: F8-F16 ausente da base`);
   assert.equal(F.length, 16, 'F1-F16 preservadas');
-  assert.equal(BRIEFINGS.length, 47, '16 fases F + 31 fases C');
+  assert.equal(BRIEFINGS.length, 49, '16 fases F + 31 fases C + B1/B2');
   const seen = new Set();
   for (const b of BRIEFINGS) { assert.ok(!seen.has(b.id), `${b.id}: id repetido`); seen.add(b.id); }
   for (const b of C) {
