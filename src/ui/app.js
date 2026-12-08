@@ -1185,4 +1185,5 @@ addEventListener('onair:lang', () => {
 render();
 if (!chosen) openFases();
 else if (!seen) openBrief();
+import './planning-panel.js';
 document.fonts?.ready.then(() => drawWires());
