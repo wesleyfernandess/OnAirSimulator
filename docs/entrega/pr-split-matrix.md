@@ -24,6 +24,12 @@ Base: `main@8523b0b`. Laboratório preservado: `eddy/lab-3d-v2` / tag `preservac
 | #45 | `main@8523b0b` | `f9cc647` | `15d9154` | Seleção múltipla, alinhamento e snap | 162/162 Node; 5/5 QA | nenhuma |
 | #46 | `main@8523b0b` | `673c2a6` | `2387403` | Dobras, chicote e etiquetas visuais de cabos | 162/162 Node; 6/6 QA | nenhuma |
 | #47 | `main@8523b0b` | `c074c6c` | `8f56ebd` | Rastreador de sinal até a internet | 162/162 Node; 5/5 QA | nenhuma |
+| #48 | `main@8523b0b` | `ba0e62c` | — | Sandbox 2D isolado | ver PR | nenhuma |
+| #49 | `main@8523b0b` | `4e56a78` | `0520a7e` | Cronômetro v2 compatível com saves | 162/162 Node; 4/4 QA | substitui #44 |
+| #50 | `main@8523b0b` | `b5f09ab` | `921c392` | Encaixes físicos + consistência do motor | 165/165 Node; 5/5 QA | integrar com #43 |
+| #51 | `main@8523b0b` | `27d0013` | `6acf60c` | Guias magnéticas e snap inteligente | 171/171 Node; 9/9 QA | nenhuma |
+| #52 | `main@8523b0b` | `9bb3b03` | `cdc735c` | Barra contextual, alinhamento e organização | 169/169 Node; 9/9 QA | reaproveita #45 |
+| #53 | `main@8523b0b` | `27baaaf` | `2799241` | Agrupamento, grupos recolhíveis e undo/redo | 171/171 Node; 12/12 QA | nenhuma |
 
 Todos os SHAs publicados foram testados materializando a árvore exata do commit em diretório temporário, sem worktree adicional e sem alterar o laboratório 3D. Nenhum diff contém arquivo 3D, `homologacao/`, `tools/autonomy/`, ZIP ou evidência interna.
 
@@ -73,9 +79,3 @@ Todos os SHAs publicados foram testados materializando a árvore exata do commit
 6. Operação, Sports Engine/replay e produção integrada (Draft quando depender do #33).
 7. Online/Supabase (Draft único, após corrigir a view da `0002`).
 
-| #48 | `main@8523b0b` | `ba0e62c` | — | Sandbox 2D isolado | ver PR | nenhuma |
-| #49 | `main@8523b0b` | `4e56a78` | `0520a7e` | Cronômetro v2 compatível com saves | 162/162 Node; 4/4 QA | substitui #44 |
-| #50 | `main@8523b0b` | `b5f09ab` | `921c392` | Encaixes físicos + consistência do motor | 165/165 Node; 5/5 QA | integrar com #43 |
-| #51 | `main@8523b0b` | `27d0013` | `6acf60c` | Guias magnéticas e snap inteligente | 171/171 Node; 9/9 QA | nenhuma |
-| #52 | `main@8523b0b` | `9bb3b03` | `cdc735c` | Barra contextual, alinhamento e organização | 169/169 Node; 9/9 QA | reaproveita #45 |
-| #53 | `main@8523b0b` | `27baaaf` | `2799241` | Agrupamento, grupos recolhíveis e undo/redo | 171/171 Node; 12/12 QA | nenhuma |
