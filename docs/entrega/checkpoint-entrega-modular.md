@@ -68,3 +68,13 @@ PR #57 publicado (`63bedad`): oito etapas guiadas, validação real, destaque de
 Próxima ação exata: extrair slides didáticos e quizzes em PRs próprios (registrando-os no hub), depois Formação B1–B2; em paralelo iniciar catálogo por famílias e recuperar o exercício pendente da Academia; a seguir fases, Sports Engine/replay, motor, planejamento, produtora e produção integrada.
 
 Nenhum merge, force push, deploy, alteração na main ou no laboratório 3D. PR #30 atualizado.
+
+## Retomada 07/12 — frentes paralelas B e D
+
+PRs #58 (catálogo video/rede) e #59 (Sports Engine 2D/Instant Replay) publicados. Árvore combinada `148ec60`: 229/229 Node. PR #30 atualizado. Servidor do agente A (8099) encerrado.
+
+Frente A (slides/quizzes/B1–B2): o agente atingiu o limite de uso e deixou rascunho em `prfiles/60` (src/data/slides*.js, quiz*.js, src/ui/slides.js, quiz-ui.js e testes). Não publicado: precisa de verificação de i18n e execução da suíte antes do PR.
+
+Próximas ações exatas: (1) validar e publicar o rascunho de slides/quizzes do agente A; (2) Formação B1–B2; (3) F8–F10 com catálogo já disponível; (4) segurança/XSS e QA de integração; depois demais lotes de fases, motor avançado, planta, planejamento, produtora e produção integrada.
+
+Nenhum merge, force push, deploy, alteração na main ou no laboratório 3D.

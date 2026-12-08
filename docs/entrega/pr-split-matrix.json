@@ -147,7 +147,7 @@
       "limitations": [],
       "recommendation": "Avaliar após auditoria detalhada",
       "order": null,
-      "publishedSha": "1dd6512"
+      "publishedSha": "75c755d"
     },
     {
       "id": "U08",
@@ -903,7 +903,7 @@
       "order": "Rodada 9"
     }
   ],
-  "updatedAt": "2026-12-08T01:34:32.658Z",
+  "updatedAt": "2026-12-08T02:12:34.734Z",
   "prs": [
     39,
     40,
@@ -923,6 +923,8 @@
     54,
     55,
     56,
-    57
+    57,
+    58,
+    59
   ]
 }

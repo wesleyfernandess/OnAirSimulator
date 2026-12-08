@@ -52,3 +52,11 @@ Conclusão: compatibilidade textual e funcional comprovadas para o núcleo de PR
 - QA: tutorial 10/10, hub 8/8, Academia 12/12, SOS 11/11, demais suítes verde.
 - Hub passou a descobrir o tutorial e a ocultar seu launcher legado (commits `20982a6`, `4e36d4e`).
 - Servidor temporário 61998 encerrado.
+
+## Catálogo e replay (07/12)
+
+Árvore combinada `148ec60` (16 PRs), sem conflito. `npm test`: **229/229**.
+
+- Catálogo: 165/165 e 5/5 QA; replay: 176/176 e 4/4 QA.
+- O exercício PoE/NDI da Academia foi recuperado e validado por cabos reais; #54 passa a aceitar 21 exercícios quando #58 está instalado.
+- Nenhum merge, force push ou alteração na main.
