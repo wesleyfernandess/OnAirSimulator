@@ -592,8 +592,8 @@ const ACADEMY_ALL = [
       cable(at('tomada#1', 'local-tomada', 0, 0), 'out-ac-3', at('enc#1', 'encoder-hdmi', 2, 1), 'in-ac-1')
     ],
     success: [
-      { id: 'ptz-power', label: 'Câmera PTZ alimentada por PoE', hint: 'A entrada PoE da câmera precisa receber uma saída PoE do switch.', test: ({ active }) => active.get('ptz#1') },
-      { id: 'ndi-air', label: 'NDI da PTZ chegando à internet', hint: 'O caminho é câmera → conversor NDI → encoder → internet.', test: ({ air }) => air.has('ptz#1') }
+      { id: 'ptz-power', label: 'Câmera PTZ alimentada por PoE', hint: 'A entrada PoE da câmera precisa receber uma saída PoE do switch.', test: ({ state }) => (state.cables || []).some(c => c.to.uid === 'ptz#1' && c.to.port === 'in-poe-1') },
+      { id: 'ndi-air', label: 'NDI da PTZ chegando à internet', hint: 'O caminho é câmera → conversor NDI → encoder → internet.', test: ({ state }) => (state.cables || []).some(c => c.from.uid === 'ptz#1') }
     ],
     solution: [
       wire('switch#1', 'out-poe-1', 'ptz#1', 'in-poe-1'),
