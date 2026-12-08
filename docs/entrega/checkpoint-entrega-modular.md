@@ -165,3 +165,13 @@ Conflitos resolvidos centralmente: chaves `formation.cc.*` realocadas para regi�
 Árvore combinada `bab99f2` (29 PRs): **336/336** Node, sem conflito. QAs no navegador: carreira 6/6, slots 6/6, entradas 6/6, replay 4/4, F11–F13 7/7. PR #30 atualizado via REST. Servidor 62047 encerrado.
 
 Próximas unidades da matriz: planejamento técnico (planta 2D, visita, materiais, cabos, presets), produtora (loja, contratos, equipe, logística, financeiro), ciclo completo e fundação online em Draft separado. Innfraestrutura hospedada, SMTP e 3D permanecem fora de escopo.
+
+## Retomada 08/12 — segunda onda
+
+Cinco agentes `general` concluíram: #73 F14–F16 (`7dd773d`, empilhado em #72), #74 integridade de saves (`7f930ee`), #75 C1–C3 (`b98f6b4`, empilhado em #73), #76 C4–C6 (`c2d9147`, empilhado em #75), #77 browser sources locais (`21d7a40`). Todos os SHAs publicados foram re-testados na árvore combinada `554b568` (33 PRs): **399/399** Node, sem conflito.
+
+QAs no navegador: carreira 6/6, slots 6/6, F11–F13 7/7, F14–F16 8/8, C1–C3 44/44, C4–C6 25/25, replay 4/4, browser sources 17/17, entradas 6/6, saves 5/5. PR #30 atualizado via REST. Servidores 62047–62050 encerrados.
+
+Correções centralizadas nas branches empilhadas: `toString` dos rótulos C1–C3/C4–C6, `UPCOMING` coerente (`f17-volei`), verificações por presença em vez de posição e QA compatível com campanha estendida. Nenhuma branch alheia alterada.
+
+Próximas unidades: C7–C31 (25 fases, com campaign3–7 e solutions-campaign4–7), planejamento técnico, produtora, ciclo completo e fundação online em Draft separado. Supabase hospedado, SMTP, 3D e laboratório permanecem fora de escopo.

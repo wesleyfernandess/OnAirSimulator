@@ -45,6 +45,11 @@ Base: `main@8523b0b`. Laboratório preservado: `eddy/lab-3d-v2` / tag `preservac
 | #66 | `main@8523b0b` | `8802583` | `47ef26f` | Sessão operacional e estações | 168/168 + 265/265 Node; 7/7 QA | sem Sports Engine/Replay |
 | #67 | `main@8523b0b` | `ca5a74f` | `f6e4edc` | Motor: semântica PoE | 168/168 + 271/271 Node; 5/5 + 6/6 QA | contrato puro |
 | #72 | `#65` | `a6fbbfc` | `—` | Campanha F11–F13 | 169/169; 7/7 QA | empilhado em #65 |
+| #77 | `main@8523b0b` | `21d7a40` | — | Browser sources (mock local) | 180/180; 17/17 QA | #66 + #70 |
+| #76 | `#75` | `c2d9147` | — | Campanha C4–C6 | 173/173; 25/25 QA | empilhado em #75 |
+| #75 | `#73` | `b98f6b4` | — | Campanha C1–C3 | 168/168; 44/44 QA | empilhado em #73 |
+| #74 | `main@8523b0b` | `7f930ee` | — | Integridade de saves | 183/183; 5/5 QA | injeção do #70 |
+| #73 | `#72` | `7dd773d` | — | Campanha F14–F16 | 181/181; 8/8 QA | empilhado em #72 |
 | #71 | `main@8523b0b` | `01b0223` | `—` | Estação de replay | 173/173; 4/4 QA | usa #59 + #66 |
 | #70 | `main@8523b0b` | `33bcebc` | `—` | Validação de entradas adversariais | 193/193; 6/6 QA | sem DOM |
 | #69 | `main@8523b0b` | `30660e6` | `—` | Extensão de slots do catálogo | 169/169; 6/6 QA | injeção do #50 |
