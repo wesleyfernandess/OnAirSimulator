@@ -173,7 +173,7 @@ async () => {
   add('negativo: porta inexistente recusada', !mountOk(brokenPort));
 
   const ids = BRIEFINGS.map(x => x.id);
-  add(' campanha integrada: C31 registrada', !ids.includes(ID) && !UPCOMING.some(u => u.id === ID));
+  add(' campanha integrada: C31 registrada', ids.includes(ID) && !UPCOMING.some(u => u.id === ID));
 
   return { checks: out, cards: document.querySelectorAll('[data-play^="c31-"]').length };
 }
