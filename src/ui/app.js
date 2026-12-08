@@ -111,6 +111,26 @@ function careerBtn() {
 }
 const cardLabel = (n) => tn('card.count', n);
 const starRow = (n, size, cls = 'stars') => `<div class="${cls}" role="img" aria-label="${esc(t('stars.aria', { n }))}">${[1, 2, 3].map((i) => starIcon(i <= n, size)).join('')}</div>`;
+import { freshTutorialState } from '../data/tutorial.js';
+import './tutorial.js';
+let tutorialCampaign = null;
+addEventListener('onair:tutorial:start', (e) => {
+  if (tutorialCampaign) return;
+  tutorialCampaign = { state: S, seen, difficulty: D };
+  S = e.detail?.state?.devices ? e.detail.state : freshTutorialState();
+  globalThis.onairTutorialCurrent = true;
+  fitBoard(); clearTest(); render(); drawWires(); save();
+});
+addEventListener('onair:tutorial:state', (e) => {
+  if (!globalThis.onairTutorialCurrent) return;
+  e.detail?.callback?.(S);
+});
+addEventListener('onair:tutorial:exit', () => {
+  if (!tutorialCampaign) return;
+  ({ state: S, seen, difficulty: D } = tutorialCampaign);
+  tutorialCampaign = null; globalThis.onairTutorialCurrent = null;
+  applyD(); fitBoard(); clearTest(); render(); drawWires(); save();
+});
 
 /* ---------- catálogo ---------- */
 function phaseHeader() {
