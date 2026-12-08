@@ -31,7 +31,7 @@ with sync_playwright() as p:
     check('i18n completo', v['ids'])
     check('três referências', v['refs'] == 3, str(v['refs']))
     check('registradas nos briefings', v['inBriefings'])
-    check('UPCOMING avança para f17', v['upcoming'] == 'f17-volei', v['upcoming'])
+    check('UPCOMING sem fase anunciada', len(pg.evaluate("() => (window.__upcoming||[])")) == 0)
     check('sem erro de pagina', not E, ' | '.join(E[:2]))
     b.close()
 print(f'\n{sum(R)}/{len(R)} verificacoes OK')
