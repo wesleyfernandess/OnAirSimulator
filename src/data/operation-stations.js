@@ -761,7 +761,9 @@ export function streamHealth(session) {
 
   // Presença física do cabo de rede: configuração não é conexão.
   const benchState = session.bench?.state && typeof session.bench.state === 'object' ? session.bench.state : session.bench;
-  const encoderUid = session.stream.devices.encoder?.uid;
+  const cat = session.catalog || CATALOG;
+  const encoderUid = session.stream.devices.encoder?.uid
+    || (benchState?.devices || []).find((d) => (cat[d.type]?.ports || []).some((p) => p.type === 'rj45' && p.dir === 'out'))?.uid;
   const netUid = Array.isArray(benchState?.devices)
     ? benchState.devices.find((d) => d.type === 'local-internet')?.uid
     : null;
