@@ -265,3 +265,7 @@ export const REFERENCES = {
   'f1-forum': referenceF1, 'f2-podcast': referenceF2, 'f3-culto': referenceF3, 'f4-culto-completo': referenceF4,
   'f5-show': referenceF5, 'f6-futsal': referenceF6, 'f7-webinar': referenceF7
 };
+
+
+import { SOLUTIONS_F8_F10 } from './solutions-f8-f10.js';
+Object.assign(REFERENCES, SOLUTIONS_F8_F10);
