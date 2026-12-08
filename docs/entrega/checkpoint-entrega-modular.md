@@ -112,3 +112,9 @@ PR #63 publicado (`211589c`): 198 equipamentos restantes (Vídeo 83, Computadore
 Nota de qualidade: o motor já trata `dmx` como porta de controle (`CONTROL` em `ports.js`), então iluminação não depende de contrato novo. Os encaixes do #50 cobrem os equipamentos originais; estendê-los às novas câmeras exige PR dedicado sobre a branch do #50, sem obrigatoriedade para o catálogo.
 
 Próximas ações da missão pedagógica: Formação B1–B2; carreira/competências/certificações internas; F8–F10; segurança/XSS.
+
+## Retomada 08/12 — formação B1–B2
+
+PR #64 publicado (`5fb978b`): fases B1 e B2 com i18n oficial, soluções de referência e módulo registrado no hub (#56) e no onboarding (#61). Árvore combinada `ba70737` (21 PRs): 254/254 Node, sem conflito. QA 9/9 isolado, 10/10 combinado, onboarding 8/8. PR #30 atualizado via REST; correção feita para referenciar #64 (o GitHub numerou o PR como #64, não #65). Evidências em `docs/entrega/validacao-formacao-b1-b2.md`.
+
+Próximas ações da missão pedagógica: carreira/competências/certificações internas; F8–F10; segurança/XSS; demais lotes de fases, motor avançado, planta, planejamento e produtora.
