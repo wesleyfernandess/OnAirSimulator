@@ -28,8 +28,8 @@ test('F14-F16: três fases registradas uma única vez, empilhadas sobre F11-F13'
     assert.equal(phase(id), PHASES_F14_F16.find((p) => p.id === id));
   }
   assert.deepEqual(BRIEFINGS.map((b) => b.minLevel).filter((n) => n >= 14).slice(0, 3), [14, 15, 16]);
-  // A campanha agora anuncia a próxima fase, não uma das que acabaram de entrar no catálogo.
-  assert.deepEqual(UPCOMING.map((u) => u.id), ['f17-volei']);
+  // Campanha consolidada: F17 e C1-C31 são jogáveis; nada a anunciar como próxima.
+  assert.deepEqual(UPCOMING, []);
   for (const u of UPCOMING) assert.ok(!IDS.includes(u.id), `${u.id} anunciada e jogável ao mesmo tempo`);
 });
 

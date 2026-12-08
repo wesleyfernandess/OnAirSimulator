@@ -595,10 +595,11 @@ export const BRIEFINGS = [
   }
 ];
 
-// Próxima fase anunciada na tela de fases (sem dados jogáveis ainda).
-export const UPCOMING = [
-  { id: 'f17-volei', title: { pt: 'Fase 17 · Vôlei no ginásio', en: 'Phase 17 · Volleyball in the gym', es: 'Fase 17 · Vóleibol en el gimnasio' }, minLevel: 17 },
-];
+// Campanha consolidada: F1-F16 e C1-C31 são todas jogáveis. O aviso de "próxima fase"
+// só existe para conteúdo ainda não implementado; anunciar uma fase já selecionável
+// (como o antigo f17-volei) contradiz a tela de fases. Lista vazia por decisão documentada
+// em docs/entrega/campanha-consolidada.md.
+export const UPCOMING = [];
 
 // Ponte com o motor: graph.js monta avisos com `${label}` (findProblem, detalhes). Um toString não enumerável
 // faz o rótulo virar o texto pt nessas frases; os campos { pt, en, es } continuam iguais para tx() e testes.
@@ -619,3 +620,36 @@ BRIEFINGS.push(...PHASES_F11_F13);
 // F14-F16: módulo autônomo, acrescentado ao catálogo de fases sem reescrever a lista oficial.
 import { PHASES_F14_F16 } from './phases-f14-f16.js';
 BRIEFINGS.push(...PHASES_F14_F16);
+
+// ---- Campanha consolidada C1-C31 (um único PR de funcionalidade) ----
+// Catálogo necessário para a C31 (NDI/PoE/controle PTZ) entra antes das fases.
+import './campaign-catalog-c31.js';
+import { CAMPAIGN_C1_C3 } from './campaign-c1-c3.js';
+BRIEFINGS.push(...CAMPAIGN_C1_C3);
+import { CAMPAIGN_C4_C6 } from './campaign-c4-c6.js';
+BRIEFINGS.push(...CAMPAIGN_C4_C6);
+import { CAMPAIGN_C7_C9 } from './campaign-c7-c9.js';
+BRIEFINGS.push(...CAMPAIGN_C7_C9);
+import { CAMPAIGN_C10_C12 } from './campaign-c10-c12.js';
+BRIEFINGS.push(...CAMPAIGN_C10_C12);
+import { CAMPAIGN_C13_C15 } from './campaign-c13-c15.js';
+BRIEFINGS.push(...CAMPAIGN_C13_C15);
+import { CAMPAIGN_C16_C18 } from './campaign-c16-c18.js';
+BRIEFINGS.push(...CAMPAIGN_C16_C18);
+import { CAMPAIGN_C19_C21 } from './campaign-c19-c21.js';
+BRIEFINGS.push(...CAMPAIGN_C19_C21);
+import { CAMPAIGN_C22_C24 } from './campaign-c22-c24.js';
+BRIEFINGS.push(...CAMPAIGN_C22_C24);
+import { CAMPAIGN_C25_C27 } from './campaign-c25-c27.js';
+BRIEFINGS.push(...CAMPAIGN_C25_C27);
+import { CAMPAIGN_C28_C30 } from './campaign-c28-c30.js';
+BRIEFINGS.push(...CAMPAIGN_C28_C30);
+import { CAMPAIGN_C31 } from './campaign-c31.js';
+BRIEFINGS.push(...CAMPAIGN_C31);
+// O laço de toString acima rodou antes destes apêndices; aplicá-lo também às C.
+const ptTextC = function () { return this.pt; };
+for (const b of BRIEFINGS) for (const r of b.requirements) {
+  if (r.label && typeof r.label === 'object' && !Object.prototype.hasOwnProperty.call(r.label, 'toString')) {
+    Object.defineProperty(r.label, 'toString', { value: ptTextC });
+  }
+}
