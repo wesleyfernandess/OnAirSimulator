@@ -371,7 +371,7 @@ export const STRINGS = {
   'formation.cc.locked': { pt: 'Faltam {n} requisitos', en: '{n} requirements missing', es: 'Faltan {n} requisitos' },
   'formation.cc.cut': { pt: 'Teste prático de corte', en: 'Practical switching test', es: 'Prueba práctica de corte' },
   'formation.cc.earned': { pt: 'Concluído', en: 'Earned', es: 'Completado' },
-  'formation.cc.missing': { pt: 'Pendente', en: 'Pending', es: 'Pendiente' }
+  'formation.cc.missing': { pt: 'Pendente', en: 'Pending', es: 'Pendiente' },
   'sim.gc.host': { pt: 'Apresentadora', en: 'Host', es: 'Presentadora' },
   'sim.gc.guests': { pt: 'Convidados do fórum', en: 'Forum guests', es: 'Invitados del foro' },
   'sim.gc.audience': { pt: 'Plateia', en: 'Audience', es: 'Público' },
