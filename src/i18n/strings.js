@@ -362,7 +362,7 @@ export const STRINGS = {
   'planning.length': { pt: 'Comprimento', en: 'Length', es: 'Longitud' },
   'planning.limit': { pt: 'Limite', en: 'Limit', es: 'Límite' },
   'planning.unknown': { pt: 'não catalogado', en: 'not catalogued', es: 'no catalogado' },
-  'planning.answer': { pt: 'Resposta da visita', en: 'Visit answer', es: 'Respuesta de la visita' }
+  'planning.answer': { pt: 'Resposta da visita', en: 'Visit answer', es: 'Respuesta de la visita' },
   'sim.lbl.pvw': { pt: 'PVW {n}', en: 'PVW {n}', es: 'PVW {n}' },
   'sim.lbl.cut': { pt: 'Cut {n}', en: 'Cut {n}', es: 'Cut {n}' },
   'sim.lbl.mix': { pt: 'Mix {n}', en: 'Mix {n}', es: 'Mix {n}' },
