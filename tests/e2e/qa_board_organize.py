@@ -23,7 +23,8 @@ with sync_playwright() as p:
     check('barra contextual aparece', pg.locator('#onair-orgbar.show').count() == 1)
     check('botoes traduzidos (pt)', 'Alinhar' in pg.locator('[data-org=alignL]').get_attribute('title'))
 
-    pg.click('[data-org=alignL]'); pg.wait_for_timeout(200)
+    align = '[data-org=alignL]' if pg.locator('[data-org=alignL]').count() else '[data-sel-action=alignL]'
+    pg.click(align); pg.wait_for_timeout(200)
     xs = pg.evaluate("[...document.querySelectorAll('#board .dev.sel')].map(e => parseFloat(e.style.left))")
     check('alinhar a esquerda', len(set(xs)) == 1, str(xs))
 

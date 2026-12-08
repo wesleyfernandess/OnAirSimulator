@@ -7,7 +7,6 @@ import { REFERENCES } from '../data/solutions.js';
 import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
 import { icon, starIcon } from './icons.js';
 import { routeCables, roundedPath } from './route.js';
-import './board-organize.js';
 import { t, tn, tx, num, lang, langDef, applyI18n, langSelect, BASE_LANG } from '../i18n/i18n.js';
 import { engText, dataText } from './engmsg.js';
 
@@ -17,6 +16,18 @@ const art = (e, size) => e.img
   : icon(e.icon, Math.round(size * 0.7));
 
 const $ = (id) => document.getElementById(id);
+import './board-organize.js';
+addEventListener('onair:organize:apply', (e) => {
+  const positions = e.detail?.positions;
+  if (!Array.isArray(positions)) return;
+  const selected = [...board.querySelectorAll('.dev.sel')].map((el) => el.dataset.uid);
+  for (const p of positions) {
+    const d = S.devices.find((x) => x.uid === p.uid);
+    if (d) { d.x = Math.max(0, Math.round(p.x)); d.y = Math.max(0, Math.round(p.y)); }
+  }
+  fitBoard(); clearTest(); render(); drawWires(); save();
+  board.querySelectorAll('.dev').forEach((el) => el.classList.toggle('sel', selected.includes(el.dataset.uid)));
+});
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Moeda do jogo ($) com o número formatado pelo idioma (pt/es 4.000, en 4,000).
 const money = (n) => (n < 0 ? '-\u00a0' : '') + '$\u00a0' + num(Math.abs(n));
@@ -583,15 +594,6 @@ function followRightEdge(w0, s0) {
 // Cabos dependem da posição das portas: redesenha quando a bancada muda de tamanho.
 let rafWires = 0;
 const redrawSoon = () => { if (!rafWires) rafWires = requestAnimationFrame(() => { rafWires = 0; drawWires(); }); };
-addEventListener('onair:organize:apply', (e) => {
-  const positions = e.detail?.positions;
-  if (!Array.isArray(positions)) return;
-  for (const p of positions) {
-    const d = S.devices.find((x) => x.uid === p.uid);
-    if (d) { d.x = Math.max(0, Math.round(p.x)); d.y = Math.max(0, Math.round(p.y)); }
-  }
-  fitBoard(); clearTest(); render(); drawWires(); save();
-});
 for (const k of Object.keys(PANES)) {
   PANES[k].btn.addEventListener('click', () => togglePane(k));
   PANES[k].rail.addEventListener('click', () => { if (!L[k]) togglePane(k); });

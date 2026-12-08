@@ -6,15 +6,14 @@ import { alignLayout, distributeLayout, organizeLayout, LAYOUT_CONTRACT } from '
 import { t } from '../i18n/i18n.js';
 
 const STYLE_ID = 'onair-organize-style';
-const STYLE = `#onair-orgbar{position:fixed;z-index:60;display:none;gap:3px;padding:5px;border-radius:11px;
+const STYLE = `#onair-orgbar,.selbar.cntx{position:fixed;z-index:60;display:none;gap:3px;padding:5px;border-radius:11px;
 background:#171d26f2;border:1px solid #46515e;box-shadow:0 10px 30px #0008}
-#onair-orgbar.show{display:flex}
-#onair-orgbar button{min-width:36px;min-height:36px;border-radius:8px;border:1px solid #39434f;background:#222c38;color:#e9ecf1;
+#onair-orgbar.show,.selbar.cntx.show{display:inline-flex}
+#onair-orgbar button,.selbar.cntx button{min-width:36px;min-height:36px;border-radius:8px;border:1px solid #39434f;background:#222c38;color:#e9ecf1;
 font:700 15px "Barlow Condensed",sans-serif;cursor:pointer}
-#onair-orgbar button:hover{border-color:var(--amb)}
-#onair-orgbar button:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
-#onair-orgbar .sep{width:1px;background:#46515e;margin:2px 3px}
-.selbar{display:none!important}`;
+#onair-orgbar button:hover,.selbar.cntx button:hover{border-color:var(--amb)}
+#onair-orgbar button:focus-visible,.selbar.cntx button:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+#onair-orgbar .sep,.selbar.cntx .sep{width:1px;background:#46515e;margin:2px 3px}`;
 const doc = globalThis.document;
 if (doc && !doc.getElementById(STYLE_ID)) {
   const s = doc.createElement('style'); s.id = STYLE_ID; s.textContent = STYLE; doc.head.appendChild(s);
@@ -76,18 +75,26 @@ function run(action) {
 
 function build() {
   if (bar) return bar;
-  bar = doc.createElement('div'); bar.id = 'onair-orgbar'; bar.setAttribute('role', 'toolbar');
+  const existing = doc.querySelector('.selbar');
+  bar = existing || doc.createElement('div');
+  if (existing) bar.classList.add('cntx');
+  else { bar.id = 'onair-orgbar'; bar.setAttribute('role', 'toolbar'); doc.body.appendChild(bar); }
   bar.setAttribute('aria-label', t('bench.contextToolbar'));
-  let group = 0;
+  const legacy = { alignL: 'alignL', alignHC: 'alignC', alignR: 'alignR', distributeH: 'distribute' };
   for (const [id, glyph, key] of ACTIONS) {
-    if (id === 'group') { const s = doc.createElement('span'); s.className = 'sep'; bar.appendChild(s); }
-    const b = doc.createElement('button'); b.type = 'button'; b.dataset.org = id;
-    b.textContent = glyph; b.title = t(key); b.setAttribute('aria-label', t(key));
-    bar.appendChild(b); group++;
+    const old = legacy[id] && bar.querySelector(`[data-sel-action="${legacy[id]}"]`);
+    if (old) { old.title = t(key); old.setAttribute('aria-label', t(key)); continue; }
+    if (id === 'group' && !bar.querySelector('.sep')) {
+      const s = doc.createElement('span'); s.className = 'sep'; bar.appendChild(s);
+    }
+    let b = bar.querySelector(`[data-org="${id}"]`);
+    if (!b) {
+      b = doc.createElement('button'); b.type = 'button'; b.dataset.org = id;
+      b.textContent = glyph; bar.appendChild(b);
+    }
+    b.title = t(key); b.setAttribute('aria-label', t(key));
   }
-  void group;
   bar.addEventListener('click', (e) => { const b = e.target.closest('[data-org]'); if (b) run(b.dataset.org); });
-  doc.body.appendChild(bar);
   return bar;
 }
 
