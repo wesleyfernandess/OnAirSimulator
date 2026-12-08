@@ -28,6 +28,18 @@ const art = (e, size) => e.img
   : icon(e.icon, Math.round(size * 0.7));
 
 const $ = (id) => document.getElementById(id);
+import './board-organize.js';
+addEventListener('onair:organize:apply', (e) => {
+  const positions = e.detail?.positions;
+  if (!Array.isArray(positions)) return;
+  const selected = [...board.querySelectorAll('.dev.sel')].map((el) => el.dataset.uid);
+  for (const p of positions) {
+    const d = S.devices.find((x) => x.uid === p.uid);
+    if (d) { d.x = Math.max(0, Math.round(p.x)); d.y = Math.max(0, Math.round(p.y)); }
+  }
+  fitBoard(); clearTest(); render(); drawWires(); save();
+  board.querySelectorAll('.dev').forEach((el) => el.classList.toggle('sel', selected.includes(el.dataset.uid)));
+});
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Moeda do jogo ($) com o número formatado pelo idioma (pt/es 4.000, en 4,000).
 const money = (n) => (n < 0 ? '-\u00a0' : '') + '$\u00a0' + num(Math.abs(n));
