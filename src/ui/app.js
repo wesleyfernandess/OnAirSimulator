@@ -163,6 +163,7 @@ const byCategory = (dept, items) => dept.categories.map((c) => {
   return its.length ? `<h3>${esc(tx(c.name))}</h3>${its.map(itemHtml).join('')}` : '';
 }).join('');
 function renderCat() {
+import './sports-replay.js';
   const team = CV.view === 'team', base = team ? TEAM : GEAR, q = CV.q.trim();
   const list = matches(base, q), other = q ? matches(team ? GEAR : TEAM, q).length : 0;
   const mobile = mobileCat.matches;
