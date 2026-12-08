@@ -100,6 +100,8 @@ export const STRINGS = {
   'inspector.capacity': { pt: 'Capacidade', en: 'Capacity', es: 'Capacidad' },
   'inspector.priceDaily': { pt: 'Preço / diária', en: 'Price / daily', es: 'Precio / diaria' },
   'bench.aria': { pt: 'Bancada de montagem', en: 'Setup bench', es: 'Mesa de trabajo' },
+  'timer.assembly': { pt: 'Montagem', en: 'Assembly', es: 'Montaje' },
+  'timer.best': { pt: 'Melhor tempo desta fase:', en: 'Best time for this phase:', es: 'Mejor tiempo de esta fase:' },
   'bench.added': { pt: '{name} na bancada.', en: '{name} is on the bench.', es: '{name} en la mesa de trabajo.' },
   'bench.removed': { pt: '{name} removido.', en: '{name} removed.', es: '{name} retirado.' },
   'bench.selectAll': { pt: 'Selecionar todos', en: 'Select all', es: 'Seleccionar todo' },
