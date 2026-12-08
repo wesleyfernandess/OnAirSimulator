@@ -19,11 +19,11 @@ with sync_playwright() as p:
     pg.click('#bFormacao'); pg.wait_for_timeout(150)
     check('menu de formacao abre', pg.locator('#formationMenu').count() == 1)
     entries = pg.locator('#formationMenu button[data-formation]').count()
-    expected = pg.evaluate("[!!globalThis.onairAcademy, !!globalThis.onairSos, !!globalThis.onairTutorial].filter(Boolean).length")
+    expected = pg.evaluate("(globalThis.onairFormationModules||[]).length")
     check('modulos disponiveis listados', entries == expected, f'{entries}/{expected}')
     if entries:
         pg.locator('#formationMenu button[data-formation]').first.click(); pg.wait_for_timeout(200)
-        check('modulo abre pelo menu', pg.locator('.modal.show').count() >= 1)
+        check('modulo abre pelo menu', pg.evaluate("document.querySelectorAll('.modal.show, [role=dialog]').length") >= 1)
         pg.evaluate("globalThis.onairFormationHub.close()")
     else:
         check('estado vazio traduzido', pg.locator('#formationMenu').inner_text().find('Nenhum') >= 0)
