@@ -72,15 +72,15 @@ export const PORTS = {
   fone: { color: '#5fd6c0', cost: 6,
     label: { pt: 'Fone', en: 'Headphones', es: 'Auriculares' },
     cable: { pt: 'Cabo de fone (P10/P2)', en: 'Headphone cable (1/4" or 3.5 mm)', es: 'Cable de auriculares (6,3 o 3,5 mm)' },
-    desc: { pt: 'Leva o áudio de retorno até o fone de quem está falando.',
-      en: 'Carries the monitor mix to the headphones of whoever is talking.',
-      es: 'Lleva el audio de retorno hasta los auriculares de quien habla.' } },
+    desc: { pt: 'Saída amplificada de fone (Phones / Headphone out). Leva a mixagem de monitoração até o fone. Não é saída de linha: XLR/P10 precisam de um amplificador de fones. O cabo P10/P2 (ou um adaptador entre eles) se ajusta ao conector do fone.',
+      en: 'Amplified headphone output (Phones / Headphone out). Carries the monitor mix to the headphones. It is not a line output: XLR/P10 need a headphone amplifier. The 1/4" or 3.5 mm cable (or an adapter between them) fits the headphone plug.',
+      es: 'Salida amplificada de auriculares (Phones / Headphone out). Lleva la mezcla de monitoreo a los auriculares. No es una salida de línea: XLR/P10 necesitan un amplificador de auriculares. El cable de 6,3 o 3,5 mm (o un adaptador entre ellos) se ajusta al conector de los auriculares.' } },
   p10: { color: '#e8a24a', cost: 6,
     label: { pt: 'P10', en: 'P10', es: 'P10' },
     cable: { pt: 'Cabo P10 (linha/instrumento)', en: 'P10 cable (1/4" line/instrument)', es: 'Cable P10 (plug 6,3 mm, línea/instrumento)' },
-    desc: { pt: 'Áudio analógico de linha ou instrumento. Não é a mesma coisa que XLR de microfone.',
-      en: 'Analog line or instrument audio. Not the same thing as a microphone XLR.',
-      es: 'Audio analógico de línea o instrumento. No es lo mismo que un XLR de micrófono.' } },
+    desc: { pt: 'Áudio analógico de linha ou instrumento, em TRS mono balanceado ou TS. Não é a mesma coisa que XLR de microfone nem que a saída estéreo de fone.',
+      en: 'Analog line or instrument audio, on balanced mono TRS or TS. Not the same thing as a microphone XLR or a stereo headphone output.',
+      es: 'Audio analógico de línea o instrumento, en TRS mono balanceado o TS. No es lo mismo que un XLR de micrófono ni que una salida estéreo de auriculares.' } },
   speakon: { color: '#ff8d4d', cost: 12,
     label: { pt: 'Speakon', en: 'Speakon', es: 'Speakon' },
     cable: { pt: 'Cabo de alto-falante (Speakon)', en: 'Speaker cable (Speakon)', es: 'Cable de altavoz (Speakon)' },
@@ -160,7 +160,10 @@ for (const p of Object.values(PORTS)) { ptText(p.label); ptText(p.cable); ptText
 export const UTILITY = new Set(['ac', 'pilha', 'lente']);
 // Controle/comunicação/sincronismo: não são programa, mesmo sendo cabo de sinal.
 export const CONTROL = new Set(['dmx', 'tally', 'intercom', 'genlock', 'timecode']);
-export const carriesProgram = (type) => !UTILITY.has(type) && !CONTROL.has(type);
+// Fone é destino de monitoração: leva áudio, mas não é caminho de programa até a internet.
+export const MONITOR = new Set(['fone']);
+export const carriesProgram = (type) => !UTILITY.has(type) && !CONTROL.has(type) && !MONITOR.has(type);
+export const carriesAudio = (type) => carriesProgram(type) || MONITOR.has(type);
 // Tipos que viram item na lista de cabos para levar.
 // NDI e Dante não são cabos: são sinais que passam pelo cabo de rede (rj45). Ver docs/contratos/rede-ndi-dante.md.
 export const PHYSICAL_CABLES = ['sdi', 'hdmi', 'xlr', 'usb', 'rj45', 'ac', 'fone', 'p10', 'speakon', 'fiber', 'poe', 'dmx', 'tally', 'intercom', 'genlock', 'timecode', 'thunderbolt', 'usbc'];

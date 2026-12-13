@@ -1,6 +1,6 @@
 // Motor de sinal: funções puras, sem DOM. Testado em tests/engine.test.mjs.
 // state = { devices: [{ uid, type, x, y }], cables: [{ id, from:{uid,port}, to:{uid,port}, type }] }
-import { PORTS, PHYSICAL_CABLES, carriesProgram } from '../data/ports.js';
+import { PORTS, PHYSICAL_CABLES, carriesProgram, carriesAudio } from '../data/ports.js';
 
 export const def = (cat, state, uid) => cat[state.devices.find(d => d.uid === uid)?.type];
 export const portOf = (cat, state, ref) => def(cat, state, ref.uid)?.ports.find(p => p.id === ref.port);
@@ -19,8 +19,8 @@ export function canConnect(cat, state, a, b) {
     if (pf.type === 'hdmi' && pt.type === 'sdi') msg += ' Use um conversor HDMI → SDI.';
     if (pf.type === 'hdmi' && pt.type === 'usb') msg += ' Use uma captura HDMI → USB entre os dois.';
     if (pf.type === 'sdi' && pt.type === 'hdmi') msg += ' Use um conversor SDI → HDMI.';
-    if (pt.type === 'fone') msg += ' Fone só liga na saída de um amplificador de fones. Mande uma saída XLR da mesa de som para o amplificador.';
-    if (pf.type === 'fone') msg += ' A saída de fone vai direto num fone de ouvido.';
+    if (pt.type === 'fone') msg += ' Fone não liga em saída de linha. Use a saída de fones (Phones) da mesa, da interface, do PC, do switcher ou de um amplificador de fones.';
+    if (pf.type === 'fone') msg += ' Saída de fone é amplificada e vai direto num fone de ouvido; não entra em linha XLR/P10.';
     return { ok: false, reason: 'type', msg };
   }
   if (used(state, from) || used(state, to)) return { ok: false, reason: 'busy', msg: 'Essa porta já está ocupada.' };
@@ -74,12 +74,13 @@ export function onAir(cat, state, active = computeActive(cat, state)) {
 
 const withRole = (cat, state, role) => state.devices.filter(d => cat[d.type].roles.includes(role));
 
-// Conjunto de equipamentos ativos que recebem sinal (cabos não utilitários, só por equipamentos ativos)
-// vindo de algum microfone ativo (role 'mic'). Usado no check 'fed' (ex.: retorno de fone).
+// Conjunto de equipamentos ativos que recebem sinal (cabos de áudio/programa, só por equipamentos ativos)
+// vindo de algum microfone ativo (role 'mic'). Usado no check 'fed' (ex.: retorno de fone) e na monitoração.
+// Fone entra aqui porque leva áudio até o ouvido; não entra no `onAir`, porque não é programa.
 export function fedFromMics(cat, state, active = computeActive(cat, state)) {
   const fwd = new Map();
   for (const c of state.cables) {
-    if (!carriesProgram(c.type)) continue;
+    if (!carriesAudio(c.type)) continue;
     if (!fwd.has(c.from.uid)) fwd.set(c.from.uid, []);
     fwd.get(c.from.uid).push(c.to.uid);
   }
@@ -90,6 +91,47 @@ export function fedFromMics(cat, state, active = computeActive(cat, state)) {
     for (const down of fwd.get(u) || []) if (!seen.has(down) && active.get(down)) { seen.add(down); fed.add(down); queue.push(down); }
   }
   return fed;
+}
+
+// Monitoração de fone: fone é destino, nunca fonte de áudio, distribuição ou transmissão.
+// Devolve o estado de um equipamento com role `headphone`:
+//   kind: 'cable' (fone com cabo), 'wireless' (receptor IEM/IFB) ou 'device' (sem entrada de áudio)
+//   state: 'unplugged' (sem cabo), 'off' (ponta desligada), 'nosignal' (sem som de microfone na rota) ou 'live'
+//   off: 'source' ou 'device' quando state é 'off' (qual ponta está desligada)
+//   source: equipamento e porta que alimentam o fone (null sem cabo)
+// Só há áudio se o cabo entra numa saída de fone, a origem está ativa e o `fedFromMics` alcança o fone.
+export function monitorInfo(cat, state, uid, active = computeActive(cat, state), fed = fedFromMics(cat, state, active)) {
+  const d = state.devices.find((x) => x.uid === uid);
+  const e = d && cat[d.type];
+  if (!e || !e.roles.includes('headphone')) return null;
+  const jack = e.ports.find((p) => p.dir === 'in' && p.type === 'fone');
+  const input = jack || e.ports.find((p) => p.dir === 'in' && p.type === 'rf') || e.ports.find((p) => p.dir === 'in');
+  const base = { kind: jack ? 'cable' : input?.type === 'rf' ? 'wireless' : 'device', port: input ?? null, device: e.name, source: null };
+  if (!input) return { ...base, state: 'unplugged' };
+  const cable = state.cables.find((c) => c.to.uid === uid && c.to.port === input.id && c.type === input.type);
+  if (!cable) return { ...base, state: 'unplugged' };
+  const src = state.devices.find((x) => x.uid === cable.from.uid);
+  const srcPort = src && cat[src.type].ports.find((p) => p.id === cable.from.port);
+  const source = src ? { uid: src.uid, type: src.type, name: cat[src.type].name, port: srcPort ?? null, cable } : null;
+  if (!src || !active.get(src.uid)) return { ...base, state: 'off', off: 'source', source };
+  if (!active.get(uid)) return { ...base, state: 'off', off: 'device', source };
+  if (!fed.has(uid)) return { ...base, state: 'nosignal', source };
+  return { ...base, state: 'live', source };
+}
+
+// Estado de todos os destinos de monitoração da bancada (cards da interface e testes).
+export function monitorState(cat, state, active = computeActive(cat, state)) {
+  const fed = fedFromMics(cat, state, active), out = new Map();
+  for (const d of state.devices) {
+    const m = monitorInfo(cat, state, d.uid, active, fed);
+    if (m) out.set(d.uid, m);
+  }
+  return out;
+}
+
+// Cabos de fone com áudio chegando (animação do teste e destaque da porta).
+export function monitorCables(cat, state, active = computeActive(cat, state), mon = monitorState(cat, state, active)) {
+  return new Set(state.cables.filter((c) => c.type === 'fone' && mon.get(c.to.uid)?.state === 'live').map((c) => c.id));
 }
 
 // Equipamentos com o role dado, ativos, cujo sinal chega na internet passando por pelo menos um cabo do tipo
