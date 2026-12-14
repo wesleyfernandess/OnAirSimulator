@@ -9,6 +9,7 @@ import { icon, starIcon } from './icons.js';
 import { routeCables, roundedPath } from './route.js';
 import { t, tn, tx, num, lang, langDef, applyI18n, langSelect, BASE_LANG } from '../i18n/i18n.js';
 import { engText, dataText } from './engmsg.js';
+import { migrateSave, SAVE_VERSION } from '../data/saves.js';
 
 // Ícone ilustrado quando existe; senão, o ícone de traço.
 const art = (e, size) => e.img
@@ -46,7 +47,14 @@ const board = $('board'), stage = $('stage'), wiresSvg = $('wires'), tempSvg = $
 /* ---------- carreira (nível, XP, dinheiro da produtora) ---------- */
 const newCareer = () => ({ version: 1, xp: 0, money: 0, cards: 1, phases: {} });
 let C = newCareer();
-try { const raw = JSON.parse(localStorage.getItem(CAREER_KEY)); if (raw && typeof raw === 'object' && raw.phases) C = { ...newCareer(), ...raw }; } catch {}
+// Saves antigos são migrados antes de qualquer leitura; save corrompido cai no inicial.
+try {
+  const raw = JSON.parse(localStorage.getItem(CAREER_KEY));
+  if (raw && typeof raw === 'object' && (raw.phases || raw.xp != null)) {
+    C = migrateSave(raw);
+    if (raw.version !== SAVE_VERSION) localStorage.setItem(CAREER_KEY, JSON.stringify(C));
+  }
+} catch {}
 // Carreira antiga sem `cards` (ou valor inválido) começa com 1 carta de ajuda.
 C.cards = cardsOf(C);
 const saveCareer = () => { try { localStorage.setItem(CAREER_KEY, JSON.stringify(C)); } catch {} };
