@@ -239,6 +239,8 @@ export function classify(e) {
     department = 'rede'; category = 'switches'; sub = 'Local';
   } else if (id === 'local-mesa-pa') {
     department = 'audio'; category = 'mesas'; sub = 'Digital';
+  } else if (id === 'controlador-ptz') {
+    department = 'comunicacao'; category = 'controle'; sub = 'PTZ';
   } else if (e.cat === 'Vídeo') {
     if (id === 'lente') { category = 'optica'; sub = 'Lentes'; }
     else if (id.startsWith('cam-')) {

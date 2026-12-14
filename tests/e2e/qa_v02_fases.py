@@ -11,6 +11,10 @@ OUT = '/tmp/qa2/'
 os.makedirs(OUT, exist_ok=True)
 RESULTS, CONSOLE = [], []
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from qa_data import PHASES, money, thousands
+LUCRO = {pid: money(v['profit']) for pid, v in PHASES.items()}   # verba - custo da referência (Normal)
+LV2, LV3 = PHASES['f2-podcast']['minLevel'], PHASES['f3-culto']['minLevel']
 
 
 
@@ -141,8 +145,8 @@ with sync_playwright() as pw:
     check('1. primeira visita abre a tela de fases', p.locator('#fases.show').count() == 1)
     cards = p.locator('#fasesBody .fcard')
     txt = [cards.nth(i).inner_text() for i in range(cards.count())]
-    check('1. Fase 2 trancada (nível 2)', 'Libera no nível 2' in txt[1] and p.locator('#fasesBody [data-play="f2-podcast"]').count() == 0, txt[1].replace('\n', ' | '))
-    check('1. Fase 3 trancada (nível 3)', 'Libera no nível 3' in txt[2] and p.locator('#fasesBody [data-play="f3-culto"]').count() == 0, txt[2].replace('\n', ' | '))
+    check(f'1. Fase 2 trancada (nível {LV2})', f'Libera no nível {LV2}' in txt[1] and p.locator('#fasesBody [data-play="f2-podcast"]').count() == 0, txt[1].replace('\n', ' | '))
+    check(f'1. Fase 3 trancada (nível {LV3})', f'Libera no nível {LV3}' in txt[2] and p.locator('#fasesBody [data-play="f3-culto"]').count() == 0, txt[2].replace('\n', ' | '))
     p.screenshot(path=OUT + '01-fases-primeira-visita-1440.png')
     p.keyboard.press('Escape'); p.wait_for_timeout(100)
     check('1. Esc não fecha a tela de fases sem fase escolhida', p.locator('#fases.show').count() == 1)
@@ -158,7 +162,7 @@ with sync_playwright() as pw:
     check('2. F1: No ar + 3 estrelas', 'No ar!' in r and n[1] == '3 de 3 estrelas', n[1])
     check('2. F1: subiu para nível 2', 'Subiu para o nível 2' in r)
     check('2. F1: "Fase liberada: Fase 2"', 'Fase liberada' in r and 'Podcast' in r)
-    check('2. F1: lucro 931', 'Sobrou $ 931' in r.replace('\xa0', ' '), [l for l in r.split('\n') if 'Sobrou' in l])
+    check(f"2. F1: lucro {LUCRO['f1-forum']}", f"Sobrou {LUCRO['f1-forum']}" in r.replace('\xa0', ' '), [l for l in r.split('\n') if 'Sobrou' in l])
     p.locator('#rFases').click(); p.wait_for_selector('#fases.show')
     check('2. F2 destrancou, F3 segue trancada', p.locator('[data-play="f2-podcast"]').count() == 1 and p.locator('[data-play="f3-culto"]').count() == 0)
     p.screenshot(path=OUT + '03-fases-nivel2-1440.png')
@@ -167,7 +171,7 @@ with sync_playwright() as pw:
     p.locator('[data-play="f2-podcast"]').click(); p.wait_for_selector('#brief.show')
     p.screenshot(path=OUT + '04-f2-briefing-1440.png')
     btxt = p.locator('#briefBody').inner_text()
-    check('3. F2 briefing: verba 2.700 e nota do retorno', '2.700' in btxt and 'fone' in btxt)
+    check(f"3. F2 briefing: verba {thousands(PHASES['f2-podcast']['budget'])} e nota do retorno", thousands(PHASES['f2-podcast']['budget']) in btxt and 'fone' in btxt)
     p.locator('#bStart').click(); p.wait_for_timeout(200)
     check('3. F2 bancada nova só com tomada + internet', sorted(p.eval_on_selector_all('.dev', 'e=>e.map(x=>x.dataset.uid)')) == ['local-internet#2', 'local-tomada#1'])
     mesa = add(p, 'mesa-som'); amp = add(p, 'amp-fone')
@@ -231,7 +235,7 @@ with sync_playwright() as pw:
     check('2. F2: No ar + 3 estrelas', 'No ar!' in r and n[1] == '3 de 3 estrelas', n[1])
     check('2. F2: subiu para nível 3', 'Subiu para o nível 3' in r)
     check('2. F2: "Fase liberada" Fase 3', 'Fase liberada' in r and 'Culto' in r)
-    check('2. F2: lucro 382', 'Sobrou $ 382' in r.replace('\xa0', ' '), [l for l in r.split('\n') if 'Sobrou' in l])
+    check(f"2. F2: lucro {LUCRO['f2-podcast']}", f"Sobrou {LUCRO['f2-podcast']}" in r.replace('\xa0', ' '), [l for l in r.split('\n') if 'Sobrou' in l])
     p.locator('#rFases').click(); p.wait_for_selector('#fases.show')
     p.screenshot(path=OUT + '09-fases-nivel3-1440.png')
 
@@ -256,7 +260,7 @@ with sync_playwright() as pw:
     r = test_and_result(p, '13-f3-resultado-1440.png')
     n = stars_shown(p)
     check('2. F3: No ar + 3 estrelas', 'No ar!' in r and n[1] == '3 de 3 estrelas', n[1])
-    check('2. F3: lucro 444', 'Sobrou $ 444' in r.replace('\xa0', ' '), [l for l in r.split('\n') if 'Sobrou' in l])
+    check(f"2. F3: lucro {LUCRO['f3-culto']}", f"Sobrou {LUCRO['f3-culto']}" in r.replace('\xa0', ' '), [l for l in r.split('\n') if 'Sobrou' in l])
     p.locator('#rClose').click()
 
     # ---------- 5. troca de fase e recarregar ----------
