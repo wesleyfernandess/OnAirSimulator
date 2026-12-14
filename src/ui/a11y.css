@@ -1,7 +1,8 @@
 :focus-visible{outline:3px solid var(--amb);outline-offset:2px}
 .modal.show [tabindex]:focus-visible,.modal.show button:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
 .catency,.cattabs button,#catQ,.info,.btool,.langsel select,.diffsel select{min-height:44px}
-.port{min-width:36px;min-height:36px}
+/* Área de toque maior nas portas sem mudar a altura do card (bancadas salvas não se sobrepõem). */
+.port::after{content:"";position:absolute;inset:-4px 0}
 .reqs li.ok .s::after{content:"✓";color:var(--grn);font-weight:700}
 .reqs li:not(.ok) .s::after{content:"○";color:var(--mute)}
 .fin-total.ok b::before{content:"+ "}
