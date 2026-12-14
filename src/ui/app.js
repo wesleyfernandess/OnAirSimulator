@@ -776,7 +776,35 @@ let tTimer = 0, tPending = false;
 // Fecha o aviso "porta selecionada" quando a seleção termina (ligou, cancelou ou trocou de aviso).
 // Abre um modal/painel e some com o aviso da tela (no celular ele cobriria os botões do rodapé).
 function hideToast() { clearTimeout(tTimer); $('toast').classList.remove('show'); tPending = false; }
-function showModal(id) { hideToast(); $(id).classList.add('show'); }
+// WCAG 2.2: foco preso no diálogo aberto.
+function showModal(id) {
+  hideToast();
+  const el = $(id);
+  if (!el) return;
+  el.classList.add('show');
+  const focusables = () => [...el.querySelectorAll(
+    'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
+  )].filter((node) => node.offsetParent !== null || node === document.activeElement);
+  focusables()[0]?.focus({ preventScroll: true });
+  if (el._trapKey) el.removeEventListener('keydown', el._trapKey);
+  el._trapKey = (event) => {
+    if (!el.classList.contains('show')) {
+      el.removeEventListener('keydown', el._trapKey); el._trapKey = null; return;
+    }
+    if (event.key !== 'Tab') return;
+    const list = focusables();
+    if (!list.length) return;
+    const first = list[0], last = list[list.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  };
+  el.addEventListener('keydown', el._trapKey);
+}
+function closeBrief() {
+  if (!$('brief').classList.contains('show')) return;
+  $('brief').classList.remove('show');
+  $('bFases').focus({ preventScroll: true });
+}
 function hidePendingToast() { if (tPending) { clearTimeout(tTimer); $('toast').classList.remove('show'); tPending = false; } }
 function toast(msg, action, fn, isErr, ms) {
   tPending = false;
@@ -1158,7 +1186,8 @@ addEventListener('keydown', (e) => {
   if ($('report').classList.contains('show')) { closeReport(); return; }
   if ($('fases').classList.contains('show')) { closeFases(); return; }
   if ($('career').classList.contains('show')) closeCareer();
-  $('result').classList.remove('show'); if (seen) $('brief').classList.remove('show');
+  if ($('result').classList.contains('show')) { $('result').classList.remove('show'); $('bTest').focus({ preventScroll: true }); return; }
+  if ($('brief').classList.contains('show')) closeBrief();
 });
 addEventListener('resize', redrawSoon);
 
