@@ -298,9 +298,17 @@ test('negativo: conexão errada e saída com saída são recusadas', () => {
 });
 
 test('abstração: playback, PTZ e GC não têm porta de programa em rede', () => {
-  for (const id of ['servidor-playback', 'cam-ptz', 'gerador-caracteres']) {
+  for (const id of ['servidor-playback', 'gerador-caracteres']) {
     assert.ok(CATALOG[id].ports.every((p) => p.type !== 'rj45'), `${id}: RJ45 indevido para programa`);
   }
+  // PTZ: o rj45 é só a ENTRADA de controle do joystick (contrato cameras-operadas); a imagem sai por SDI/HDMI.
+  const ptzRede = CATALOG['cam-ptz'].ports.filter((p) => p.type === 'rj45');
+  assert.deepEqual(ptzRede.map((p) => [p.id, p.dir]), [['in-rj45-ctrl', 'in']], 'cam-ptz: só a entrada rj45 de controle');
+  for (const id of ['out-sdi-1', 'out-hdmi-1', 'in-ac-1']) assert.ok(CATALOG['cam-ptz'].ports.some((p) => p.id === id), `cam-ptz: porta antiga sumiu (${id})`);
+  const ctrl = CATALOG['controlador-ptz'];
+  assert.ok(ctrl.roles.includes('ptz-controller'), 'controlador-ptz: role ptz-controller');
+  assert.ok(ctrl.ports.some((p) => p.id === 'out-rj45-ctrl' && p.dir === 'out' && p.type === 'rj45'), 'controlador-ptz: saída rj45 de controle');
+  assert.ok(ctrl.ports.some((p) => p.type === 'ac' && p.req), 'controlador-ptz: precisa de energia');
 });
 
 

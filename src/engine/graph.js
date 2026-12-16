@@ -207,6 +207,42 @@ export function reachedBypass(cat, state, role, skip, active = computeActive(cat
   return new Set(withRole(cat, state, role).filter(d => !cat[d.type].roles.includes(skip) && airWithout.has(d.uid)).map(d => d.uid));
 }
 
+// Posições de câmera operadas (check 'operated'). Cada equipamento ativo com role `camera-operator` vale 1.
+// Sem `noPtz`: cada câmera `camera-ptz` ativa e controlada também vale 1. Controlada = ligada a um `ptz-controller`
+// ativo por cabos rj45 (em qualquer sentido), direto ou atravessando switches de rede ativos. Switch de rede =
+// equipamento sem roles cujas portas de sinal são todas rj45, com entrada e saída (switch-rede, roteador).
+// Devolve { n, operators, ptz, controlled } (ptz = PTZ ativas na bancada; controlled = Set dos uids controlados).
+const isNetSwitch = (e) => {
+  if (!e || (e.roles ?? []).length) return false;
+  const sig = e.ports.filter(p => carriesProgram(p.type));
+  return sig.length > 1 && sig.every(p => p.type === 'rj45') && sig.some(p => p.dir === 'in') && sig.some(p => p.dir === 'out');
+};
+export function controlledPtz(cat, state, active = computeActive(cat, state)) {
+  const adj = new Map();
+  const link = (a, b) => { if (!adj.has(a)) adj.set(a, []); adj.get(a).push(b); };
+  for (const c of state.cables) if (c.type === 'rj45') { link(c.from.uid, c.to.uid); link(c.to.uid, c.from.uid); }
+  const hit = new Set();
+  const ctrls = withRole(cat, state, 'ptz-controller').filter(d => active.get(d.uid)).map(d => d.uid);
+  const seen = new Set(ctrls), queue = [...ctrls];
+  while (queue.length) {
+    const u = queue.shift();
+    for (const v of adj.get(u) || []) {
+      if (seen.has(v) || !active.get(v)) continue;
+      seen.add(v);
+      const e = def(cat, state, v);
+      if (e.roles.includes('camera-ptz')) hit.add(v);
+      if (isNetSwitch(e)) queue.push(v);
+    }
+  }
+  return hit;
+}
+export function operatedCount(cat, state, { noPtz = false } = {}, active = computeActive(cat, state)) {
+  const operators = withRole(cat, state, 'camera-operator').filter(d => active.get(d.uid)).length;
+  const ptz = withRole(cat, state, 'camera-ptz').filter(d => active.get(d.uid));
+  const controlled = noPtz ? new Set() : controlledPtz(cat, state, active);
+  return { n: operators + ptz.filter(d => controlled.has(d.uid)).length, operators, ptz, controlled };
+}
+
 // Avalia os requisitos de um briefing. Devolve { reqs:[{...req, ok, detail}], allOk, active, air }.
 export function evaluate(cat, state, briefing) {
   const active = computeActive(cat, state), air = onAir(cat, state, active);
@@ -222,6 +258,11 @@ export function evaluate(cat, state, briefing) {
     else if (k.type === 'shows') { const n = showing(cat, state, k.role, k.source, active).size; ok = n >= k.min; detail = `${Math.min(n, k.min)}/${k.min}`; }
     else if (k.type === 'through') { const n = reachedThrough(cat, state, k.role, k.via, active, air).size; ok = n >= k.min; detail = `${Math.min(n, k.min)}/${k.min}`; }
     else if (k.type === 'bypass') { const n = reachedBypass(cat, state, k.role, k.skip, active).size; ok = n >= k.min; detail = `${Math.min(n, k.min)}/${k.min}`; }
+    else if (k.type === 'operated') {
+      // min e noPtz no check; sem eles, lidos de briefing.cameras ({ moving, noPtz }).
+      const min = k.min ?? briefing.cameras?.moving ?? 1, noPtz = k.noPtz ?? briefing.cameras?.noPtz ?? false;
+      const n = operatedCount(cat, state, { noPtz }, active).n; ok = n >= min; detail = `${Math.min(n, min)}/${min}`;
+    }
     else if (k.type === 'allActive') { const off = state.devices.filter(d => !active.get(d.uid)); ok = state.devices.length > 2 && off.length === 0; detail = off.length ? `${off.length} desligado(s)` : ''; }
     else if (k.type === 'monitor') {
       // role opcional (padrão 'monitor'): ex. 'screen' para o telão fixo do local (sem energia = já ativo).
@@ -348,7 +389,10 @@ export function applyResult(career, phaseId, result) {
 //     do caminho (ex.: o PC sem cabo para a internet), port = saída livre de um tipo que ele ainda não usa,
 //     preferindo o tipo de entrada da internet (rj45); sem porta adequada, sem port
 //     (fed segue apontando o item que não recebe som: o caminho dele vem dos microfones, não sai dele)
+//     operated: PTZ ativa sem caminho rj45 até um controle ativo (havendo controle na bancada) aponta a PTZ,
+//     port = entrada rj45 livre dela
 //  3. { kind:'missing', role, msg }        falta equipamento (count, perRole, ou nenhum/poucos itens da role)
+//     operated: role 'ptz-controller' se há PTZ sem controle e nenhum controle; senão 'camera-operator'
 //  4. { kind:'budget', msg }               só a verba falhando
 // Valor na moeda do jogo, no mesmo formato da UI: "$ 1.234".
 const money = (n) => (n < 0 ? '- ' : '') + '$ ' + Math.abs(n).toLocaleString('pt-BR');
@@ -401,6 +445,20 @@ export function findProblem(cat, state, briefing) {
   const missingOut = [];  // [índice do requisito, problema], para manter a ordem do briefing
   for (const r of failing) {
     const k = r.check, label = r.label ?? r.id, i = failing.indexOf(r);
+    if (k.type === 'operated') {
+      const noPtz = k.noPtz ?? briefing.cameras?.noPtz ?? false;
+      const { ptz, controlled } = operatedCount(cat, state, { noPtz }, active);
+      const loose = noPtz ? null : ptz.find(d => !controlled.has(d.uid));
+      if (loose && withRole(cat, state, 'ptz-controller').length) {
+        const port = def(cat, state, loose.uid).ports.find(p => p.dir === 'in' && p.type === 'rj45' && !used(state, { uid: loose.uid, port: p.id }))?.id;
+        const msg = `${label}: esta câmera PTZ não recebe o cabo de rede do controle de PTZ.`;
+        return port ? { kind: 'signal', uid: loose.uid, port, msg } : { kind: 'signal', uid: loose.uid, msg };
+      }
+      if (loose) missingOut.push([i, { kind: 'missing', role: 'ptz-controller', msg: `${label}: as câmeras PTZ precisam de um controle de PTZ. Adicione do catálogo.` }]);
+      else if (noPtz) missingOut.push([i, { kind: 'missing', role: 'camera-operator', msg: `${label}: o cliente não quer PTZ. Adicione um cinegrafista do catálogo.` }]);
+      else missingOut.push([i, { kind: 'missing', role: 'camera-operator', msg: `${label}: falta alguém operando as câmeras. Adicione um cinegrafista ou use câmeras PTZ com controle.` }]);
+      continue;
+    }
     if (!SIGNAL_CHECKS.has(k.type)) continue;
     const role = k.type === 'monitor' ? (k.role ?? 'monitor') : k.role;
     const items = withRole(cat, state, role);

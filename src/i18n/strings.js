@@ -313,6 +313,10 @@ export const STRINGS = {
   'eng.shows': { pt: '{label}: esta tela não mostra a fonte certa.', en: '{label}: this screen does not show the right source.', es: '{label}: esta pantalla no muestra la fuente correcta.' },
   'eng.monitor': { pt: '{label}: esta tela não recebe a saída do corte no ar.', en: '{label}: this screen does not get the on-air program output.', es: '{label}: esta pantalla no recibe la salida del programa al aire.' },
   'eng.missing': { pt: '{label}: falta equipamento. Adicione do catálogo.', en: '{label}: equipment missing. Add it from the catalog.', es: '{label}: falta equipo. Agrégalo desde el catálogo.' },
+  'eng.operatedPtz': { pt: '{label}: esta câmera PTZ não recebe o cabo de rede do controle de PTZ.', en: '{label}: this PTZ camera does not get the network cable from the PTZ controller.', es: '{label}: esta cámara PTZ no recibe el cable de red del control de PTZ.' },
+  'eng.operatedCtrl': { pt: '{label}: as câmeras PTZ precisam de um controle de PTZ. Adicione do catálogo.', en: '{label}: the PTZ cameras need a PTZ controller. Add one from the catalog.', es: '{label}: las cámaras PTZ necesitan un control de PTZ. Agrégalo desde el catálogo.' },
+  'eng.operatedNoPtz': { pt: '{label}: o cliente não quer PTZ. Adicione um cinegrafista do catálogo.', en: '{label}: the client does not want PTZ. Add a camera operator from the catalog.', es: '{label}: el cliente no quiere PTZ. Agrega un camarógrafo desde el catálogo.' },
+  'eng.operated': { pt: '{label}: falta alguém operando as câmeras. Adicione um cinegrafista ou use câmeras PTZ com controle.', en: '{label}: nobody is operating the cameras. Add a camera operator or use PTZ cameras with a controller.', es: '{label}: falta alguien que opere las cámaras. Agrega un camarógrafo o usa cámaras PTZ con control.' },
   'eng.empty': { pt: '{label}: a bancada ainda está vazia.', en: '{label}: the bench is still empty.', es: '{label}: la mesa todavía está vacía.' },
   'eng.noCost': { pt: '{label}: monte o setup para calcular o custo.', en: '{label}: build the setup to calculate the cost.', es: '{label}: arma el setup para calcular el costo.' },
 

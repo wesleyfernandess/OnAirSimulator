@@ -1,4 +1,9 @@
 // Solução de referência da Fase 1. Usada nos testes e como "setup enxuto" de comparação.
+// Câmera móvel (cameras.moving = 1): a terceira câmera é PTZ, com o controle de PTZ na mão do operador do corte
+// (cabo de rede do controle até a entrada de controle da PTZ). É o caminho mais barato que cumpre:
+//   2 câmeras comuns + 1 PTZ + controle = referência (+ $ 275 sobre 3 câmeras comuns sem ninguém operando)
+//   3 câmeras comuns + 1 cinegrafista    = + $ 450 (alternativa válida, testada em engine.test.mjs)
+//   3 PTZ + controle                     = + $ 585 (alternativa válida, testada em engine.test.mjs)
 export function referenceF1() {
   const devices = [], cables = [];
   let n = 0;
@@ -13,7 +18,7 @@ export function referenceF1() {
 
   const pc = add('pc'); power(pc);
   const cap = add('cap-sdi'); link(cap, 'out-pcie-1', pc, 'in-pcie-1', 'pcie');
-  for (let i = 1; i <= 3; i++) { const c = add('cam-fixa'); power(c); link(c, 'out-sdi-1', cap, `in-sdi-${i}`, 'sdi'); add('tripe'); }
+  for (let i = 1; i <= 3; i++) { const c = add(i === 3 ? 'cam-ptz' : 'cam-fixa'); power(c); link(c, 'out-sdi-1', cap, `in-sdi-${i}`, 'sdi'); add('tripe'); }
   const nb = add('notebook'); power(nb);
   const conv = add('conv-hdmi-sdi'); power(conv);
   link(nb, 'out-hdmi-1', conv, 'in-hdmi-1', 'hdmi'); link(conv, 'out-sdi-1', cap, 'in-sdi-4', 'sdi');
@@ -24,6 +29,8 @@ export function referenceF1() {
   const ma = add('mic-amb'); link(ma, 'out-xlr-1', iface, 'in-xlr-3', 'xlr');
   const mon = add('monitor'); power(mon); link(pc, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
   link(pc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  const ctrl = add('controlador-ptz'); power(ctrl);
+  link(ctrl, 'out-rj45-ctrl', devices.find(d => d.type === 'cam-ptz').uid, 'in-rj45-ctrl', 'rj45');
   add('operador');
   return { devices, cables };
 }
@@ -101,6 +108,8 @@ export function referenceF3() {
 // Áudio: mic sem fio (pilhas + receptor), 2 mics com fio em pedestal e mic ambiente -> mesa de som -> USB do corte.
 // Energia: house mix (corte, monitor, encoder, projeção, 2 distribuidores, mesa, receptor = 8) em 2 réguas nas tomadas da house mix;
 // palco (4 câmeras + 2 TVs de retorno = 6) em 3 tomadas do palco + 1 régua. Nenhuma régua puxada de outra régua.
+// Câmera móvel (moving = 1): a do púlpito é PTZ, movida pelo controle de PTZ na house mix (3ª tomada da house mix);
+// o cabo de rede vai até o palco. Mais barato que cinegrafista (+ $ 275 contra + $ 450).
 export function referenceF4() {
   const devices = [], cables = [];
   let n = 0;
@@ -121,8 +130,10 @@ export function referenceF4() {
   // Corte + câmeras
   const pc = add('pc'); power(pc);
   const cap = add('cap-sdi'); link(cap, 'out-pcie-1', pc, 'in-pcie-1', 'pcie');
-  for (let i = 1; i <= 4; i++) { const c = add('cam-fixa'); powerStage(c); link(c, 'out-sdi-1', cap, `in-sdi-${i}`, 'sdi'); add('tripe'); }
+  for (let i = 1; i <= 4; i++) { const c = add(i === 3 ? 'cam-ptz' : 'cam-fixa'); powerStage(c); link(c, 'out-sdi-1', cap, `in-sdi-${i}`, 'sdi'); add('tripe'); }
   const mon = add('monitor'); power(mon); link(pc, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
+  const ctrl = add('controlador-ptz'); link(tomada, 'out-ac-3', ctrl, 'in-ac-1', 'ac');
+  link(ctrl, 'out-rj45-ctrl', devices.find(d => d.type === 'cam-ptz').uid, 'in-rj45-ctrl', 'rj45');
 
   // Programa -> distribuidor -> TV de programa + encoder -> internet
   const dPgm = add('dist-hdmi'); power(dPgm); link(pc, 'out-hdmi-2', dPgm, 'in-hdmi-1', 'hdmi');
@@ -167,6 +178,8 @@ function makeReference() {
 // Programa: saída 1 -> multiview; saída 2 -> distribuidor -> 2 TVs de retorno no palco.
 // Energia: house mix (corte, mesa, amplificador, monitor, distribuidor = 5) em 1 régua + 2 tomadas diretas;
 // palco (4 câmeras + 2 TVs = 6) em 3 tomadas diretas + 1 régua.
+// Câmeras móveis (moving = 2): passarela e público são PTZ, as duas no mesmo controle de PTZ na tenda (6ª energia
+// da house mix). Mais barato que 2 cinegrafistas (+ $ 430 contra + $ 900).
 export function referenceF5() {
   const { devices, cables, add, link } = makeReference();
   const tomada = add('local-tomada'), palco = add('local-tomada-palco'), net = add('local-internet'), pa = add('local-mesa-pa');
@@ -180,7 +193,7 @@ export function referenceF5() {
   const pc = add('pc'); power(pc);
   const cap = add('cap-sdi'); link(cap, 'out-pcie-1', pc, 'in-pcie-1', 'pcie');
   for (let i = 1; i <= 4; i++) {
-    const c = add(i === 4 ? 'cam-cinema' : 'cam-fixa'); powerStage(c); link(c, 'out-sdi-1', cap, `in-sdi-${i}`, 'sdi'); add('tripe');
+    const c = add(i === 4 ? 'cam-cinema' : i === 1 ? 'cam-fixa' : 'cam-ptz'); powerStage(c); link(c, 'out-sdi-1', cap, `in-sdi-${i}`, 'sdi'); add('tripe');
     if (i === 4) { const l = add('lente'); link(l, 'out-lente-1', c, 'in-lente-1', 'lente'); }
   }
 
@@ -195,6 +208,8 @@ export function referenceF5() {
   const dist = add('dist-hdmi'); power(dist); link(pc, 'out-hdmi-2', dist, 'in-hdmi-1', 'hdmi');
   for (let i = 1; i <= 2; i++) { const tv = add('tv-retorno'); powerStage(tv); link(dist, `out-hdmi-${i}`, tv, 'in-hdmi-1', 'hdmi'); }
   link(pc, 'out-rj45-1', net, 'in-rj45-1', 'rj45');
+  const ctrl = add('controlador-ptz'); power(ctrl);
+  devices.filter(d => d.type === 'cam-ptz').forEach((d, i) => link(ctrl, i ? `out-rj45-ctrl-${i + 1}` : 'out-rj45-ctrl', d.uid, 'in-rj45-ctrl', 'rj45'));
   add('operador'); add('coordenador');
   return { devices, cables };
 }
@@ -206,6 +221,7 @@ export function referenceF5() {
 // Áudio: narração sem fio (pilhas + receptor) + microfone ambiente da torcida -> mesa de som -> USB do corte.
 // Energia: house mix (corte, replay, mesa, receptor, monitor, câmera do plano geral = 6) em 1 régua + 2 tomadas;
 // outro lado da quadra (câmera de acompanhamento, câmera do gol, conversor = 3) direto nas tomadas de lá.
+// Câmeras móveis (moving = 2, noPtz): a liga não aceita PTZ, então os 2 cinegrafistas são obrigatórios.
 export function referenceF6() {
   const { devices, cables, add, link } = makeReference();
   const tomada = add('local-tomada'), longe = add('local-tomada-remota'), net = add('local-internet');
