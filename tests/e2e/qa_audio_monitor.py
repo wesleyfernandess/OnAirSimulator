@@ -117,9 +117,41 @@ def toast(p):
     return p.locator('#tMsg').inner_text()
 
 def remove_cable(p, cid):
-    p.evaluate("cid=>{const el=document.querySelector(`path[data-cable='${cid}']`);"
-               "el&&el.dispatchEvent(new MouseEvent('click',{bubbles:true}))}", cid)
-    p.wait_for_timeout(250)
+    # Clique de verdade num trecho exposto do cabo, como o jogador faria: cabos se cruzam,
+    # entao escolhe um ponto do traco onde o proprio cabo e o elemento visivel no topo.
+    pt = p.evaluate("""cid=>{const e=document.querySelector(`path[data-cable='${cid}']`);if(!e)return null;
+      const L=e.getTotalLength(),m=e.getScreenCTM();
+      for(let f=0.05;f<=0.95;f+=0.05){const q=e.getPointAtLength(L*f);
+        const x=q.x*m.a+q.y*m.c+m.e,y=q.x*m.b+q.y*m.d+m.f;const hit=document.elementFromPoint(x,y);
+        if(hit&&(hit===e||e.contains(hit)))return [x,y];}
+      return null}""", cid)
+    if not pt: return False
+    p.mouse.click(pt[0], pt[1]); p.wait_for_timeout(250)
+    return True
+
+def open_phase(p, pid):
+    if p.locator('#fases.show').count() == 0:
+        p.keyboard.press('Escape'); p.wait_for_timeout(150)
+        p.click('#bFases'); p.wait_for_timeout(250)
+    p.click(f'[data-play="{pid}"]'); p.wait_for_timeout(400)
+    if p.locator('#brief.show').count():
+        p.click('#bStart'); p.wait_for_timeout(300)
+
+def add(p, eq):
+    # Clica no item do catalogo como o jogador: abre o departamento (ou o chip, no celular) e clica.
+    it = p.locator(f'[data-add="{eq}"]')
+    if it.evaluate("e=>{const r=e.getBoundingClientRect();return !r.width || !r.height}"):
+        dept = it.evaluate("e=>e.closest('.dgrp')?.dataset.dept || e.closest('details')?.dataset.dept || null")
+        chip = p.locator(f'[data-chip="{dept}"]')
+        if dept and chip.count():
+            chip.first.scroll_into_view_if_needed(); chip.first.click(); p.wait_for_timeout(350)
+    dept = it.evaluate("e=>e.closest('details')?.dataset.dept || null")
+    if dept:
+        det = p.locator(f'details[data-dept="{dept}"]')
+        if not det.evaluate('d=>d.open'):
+            sm = det.locator('summary'); sm.scroll_into_view_if_needed(); sm.click(); p.wait_for_timeout(250)
+    it.scroll_into_view_if_needed(); p.wait_for_timeout(120)
+    it.click(); p.wait_for_timeout(250)
 
 def mons(p):
     return p.eval_on_selector_all('#mons li', 'els=>els.map(e=>({state:[...e.classList].find(c=>["live","off","nosignal","unplugged"].includes(c)), text:e.innerText.replace(/\\n/g," | ")}))')
@@ -280,6 +312,36 @@ with sync_playwright() as pw:
       if(r.width&&(r.right>vw+1||r.left<-1))out.push((e.className||e.tagName)+':'+Math.round(r.left)+'-'+Math.round(r.right))});return out.slice(0,8)}""")
     check('[390] monitoracao sem estouro horizontal', not o, o)
     p.screenshot(path=OUT + '13-monitoracao-celular.png')
+    ctx.close()
+
+    # ---------- 6. Jogo de verdade: bancada vazia, montada na mao pela interface ----------
+    ctx, p = new_page(br, 1440, 900, {CAREER: career(XP_L7)})
+    open_phase(p, 'f5-show')
+    check('[mao] F5 abre na bancada com o catalogo', p.locator('.dev').count() > 0)
+    add(p, 'mesa-som'); add(p, 'mic-fio'); add(p, 'fone')
+    nfixed = p.locator('.dev.fixed').count()
+    check('[mao] 3 equipamentos adicionados clicando no catalogo', p.locator('.dev').count() == 3 + nfixed, p.locator('.dev').count())
+    tomada = p.locator('.dev.fixed .port[data-type="ac"][data-dir="out"]').first.get_attribute('data-uid')
+    mesa = p.locator('.dev[data-uid^="mesa-som"]').get_attribute('data-uid')
+    mic = p.locator('.dev[data-uid^="mic-fio"]').get_attribute('data-uid')
+    fone = p.locator('.dev[data-uid^="fone"]').get_attribute('data-uid')
+    drag(p, (tomada, 'out-ac-1'), (mesa, 'in-ac-1'))
+    drag(p, (mic, 'out-xlr-1'), (mesa, 'in-xlr-1'))
+    drag(p, (mesa, 'out-fone-1'), (fone, 'in-fone-1'))
+    check('[mao] fone ligado na mao ouve a mesa', 'live' in [m['state'] for m in mons(p)] and 'Mesa de som' in mons(p)[0]['text'], mons(p))
+    cab = fone_cable(state(p, 'f5-show'), fone)
+    check('[mao] clique de verdade no cabo o desconecta', remove_cable(p, cab['id']) and mons(p)[0]['state'] == 'unplugged', mons(p)[0])
+    # Teclado: Enter na porta de origem, Enter na entrada do fone.
+    p.locator(f'.port[data-uid="{mesa}"][data-port="out-fone-1"]').focus()
+    p.keyboard.press('Enter'); p.wait_for_timeout(150)
+    p.locator(f'.port[data-uid="{fone}"][data-port="in-fone-1"]').focus()
+    p.keyboard.press('Enter'); p.wait_for_timeout(300)
+    check('[mao] so teclado liga o fone na mesa', mons(p)[0]['state'] == 'live', mons(p)[0])
+    # Recarregar: a bancada salva continua e o fone continua ao vivo.
+    p.reload(); p.wait_for_timeout(600)
+    if p.locator('#brief.show').count(): p.click('#bStart'); p.wait_for_timeout(250)
+    check('[mao] recarregar mantem a bancada e o fone ao vivo', p.locator('.dev').count() == 3 + nfixed and mons(p)[0]['state'] == 'live', mons(p))
+    p.screenshot(path=OUT + '14-mao-bancada.png')
     ctx.close()
 
     br.close()
