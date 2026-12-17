@@ -1,0 +1,49 @@
+{
+  "samples": [
+    {
+      "id": "c1-esports",
+      "label": "C1",
+      "devices": 20,
+      "result_title": "No ar!",
+      "ok_rows": 3,
+      "filled_stars": 3,
+      "career_record": {
+        "bestStars": 3,
+        "bestProfit": 341,
+        "plays": 1
+      },
+      "passed": true
+    },
+    {
+      "id": "c15-arena-esports-2",
+      "label": "C15",
+      "devices": 44,
+      "result_title": "No ar!",
+      "ok_rows": 3,
+      "filled_stars": 3,
+      "career_record": {
+        "bestStars": 3,
+        "bestProfit": 425,
+        "plays": 1
+      },
+      "passed": true
+    },
+    {
+      "id": "c31-estudio-ptz-remoto",
+      "label": "C31",
+      "devices": 18,
+      "result_title": "No ar!",
+      "ok_rows": 3,
+      "filled_stars": 3,
+      "career_record": {
+        "bestStars": 3,
+        "bestProfit": 2929,
+        "plays": 1
+      },
+      "passed": true
+    }
+  ],
+  "state_injection": true,
+  "real_interaction": true,
+  "console_errors": []
+}

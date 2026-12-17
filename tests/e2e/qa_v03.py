@@ -3,6 +3,7 @@ Uso: python3 -m http.server 8791 (na raiz) e depois python3 tests/e2e/qa_v03.py
 (porta configurável: QA_PORT=8791 python3 tests/e2e/qa_v03.py)
 Screenshots em /tmp/qa/. Imprime um log de verificações (OK/FALHA)."""
 import json, os, re, subprocess, sys
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 PORT = os.environ.get('QA_PORT', '8791')
@@ -10,6 +11,7 @@ BASE = f'http://localhost:{PORT}/'
 OUT = '/tmp/qa/'
 os.makedirs(OUT, exist_ok=True)
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+JS_ROOT = Path(ROOT).as_uri()  # file:///... : ESM não aceita 'D:\...' no Windows (e vale no Linux)
 RESULTS = []
 CONSOLE = []
 F1 = 'f1-forum'
@@ -36,15 +38,15 @@ def check(name, cond, info=''):
 
 # Solução de referência gerada pelo próprio módulo, com posições em grade.
 REF = json.loads(subprocess.check_output(['node', '--input-type=module', '-e',
-    f"import {{referenceF1}} from '{ROOT}/src/data/solutions.js';"
+    f"import {{referenceF1}} from '{JS_ROOT}/src/data/solutions.js';"
     "const r=referenceF1();r.devices.forEach((d,i)=>{d.x=20+(i%8)*250;d.y=20+Math.floor(i/8)*330});"
     "console.log(JSON.stringify(r))"]))
 CABLE_COST = json.loads(subprocess.check_output(['node', '--input-type=module', '-e',
-    f"import {{PORTS}} from '{ROOT}/src/data/ports.js';"
+    f"import {{PORTS}} from '{JS_ROOT}/src/data/ports.js';"
     "console.log(JSON.stringify(Object.fromEntries(Object.entries(PORTS).map(([k, v]) => [k, v.cost]))))"]))
 # Fases (e "em breve") que seguem trancadas no nível 2, lidas dos dados.
 LOCKED_LV2 = int(subprocess.check_output(['node', '--input-type=module', '-e',
-    f"import {{BRIEFINGS, UPCOMING}} from '{ROOT}/src/data/briefings.js';"
+    f"import {{BRIEFINGS, UPCOMING}} from '{JS_ROOT}/src/data/briefings.js';"
     "console.log([...BRIEFINGS, ...UPCOMING].filter(b => (b.minLevel ?? 1) > 2).length)"]))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from qa_data import PHASES, PRICES, money, XP_PER_LEVEL, XP_PER_STAR
@@ -55,7 +57,7 @@ LV_AFTER = XP3 // XP_PER_LEVEL + 1             # nível depois de fechar a F1
 EXTRA = PRICES['cinegrafista']                 # 3a: cinegrafista a mais
 OVER = REF_COST + PRICES['cinegrafista'] + PRICES['tecnico-audio'] - VERBA  # 3b: estouro da verba
 TOL = int(subprocess.check_output(['node', '--input-type=module', '-e',
-    f"import {{BRIEFINGS}} from '{ROOT}/src/data/briefings.js';"
+    f"import {{BRIEFINGS}} from '{JS_ROOT}/src/data/briefings.js';"
     f"console.log(BRIEFINGS.find(b => b.id === '{F1}').stars?.mistakes ?? 0)"]))
 
 

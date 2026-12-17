@@ -7,9 +7,11 @@ import { REFERENCES } from '../data/solutions.js';
 import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
 import { icon, starIcon } from './icons.js';
 import { routeCables, roundedPath } from './route.js';
+import { focusables, trapTab } from './focus.js';
+import { nearestPath } from './cablehit.js';
 import { t, tn, tx, num, lang, langDef, applyI18n, langSelect, BASE_LANG } from '../i18n/i18n.js';
 import { engText, dataText } from './engmsg.js';
-import { migrateSave, SAVE_VERSION } from '../data/saves.js';
+import { migrateSave, saveVersion, SAVE_VERSION } from '../data/saves.js';
 
 // Ícone ilustrado quando existe; senão, o ícone de traço.
 const art = (e, size) => e.img
@@ -48,9 +50,10 @@ const board = $('board'), stage = $('stage'), wiresSvg = $('wires'), tempSvg = $
 const newCareer = () => ({ version: 1, xp: 0, money: 0, cards: 1, phases: {} });
 let C = newCareer();
 // Saves antigos são migrados antes de qualquer leitura; save corrompido cai no inicial.
+// saveVersion reconhece qualquer formato de carreira (inclusive o v1 só com stars/money).
 try {
   const raw = JSON.parse(localStorage.getItem(CAREER_KEY));
-  if (raw && typeof raw === 'object' && (raw.phases || raw.xp != null)) {
+  if (raw && typeof raw === 'object' && saveVersion(raw) >= 1) {
     C = migrateSave(raw);
     if (raw.version !== SAVE_VERSION) localStorage.setItem(CAREER_KEY, JSON.stringify(C));
   }
@@ -124,7 +127,10 @@ const starRow = (n, size, cls = 'stars') => `<div class="${cls}" role="img" aria
 function phaseHeader() {
   const d = diffDef(D);
   $('phase').innerHTML = `${esc(tx(F.title))} <span class="dtag" data-d="${esc(d.id)}">${esc(tx(d.name))}</span>`;
-  $('phaseNo').textContent = t('app.phaseNo', { n: BRIEFINGS.indexOf(F) + 1 });
+  // O selo mostra o código da fase (F8, C1...), não a posição no array (C1 aparecia como F17).
+  const head = tx(F.title).split(' · ')[0];
+  const code = head.match(/^(?:Fase\s+)?([FC]\d+)$/i)?.[1];
+  $('phaseNo').textContent = code ? code.toUpperCase() : t('app.phaseNo', { n: BRIEFINGS.indexOf(F) + 1 });
   $('bFases').setAttribute('aria-label', t('app.phases.aria', { title: tx(F.title), diff: tx(d.name) }));
   $('bFases').title = t('app.phases.title');
   // Selo no checklist: abre o briefing no seletor de dificuldade.
@@ -677,15 +683,22 @@ addEventListener('pointerup', (e) => {
   else if (!w.moved) { pending = w.ref; markCompat(w.ref); toast(t('bench.portSelected', { port: tx(PORTS[w.ref.type].label) })); tPending = true; }
   else markCompat(null);
 });
+// Cabos se cruzam no desenho: o clique no SVG pega o que está por cima. Para desempatar,
+// mede a distância do ponteiro ao traço de cada cabo (cablehit.js); o CTM do SVG cuida
+// de zoom/rolagem e o mesmo clique atende mouse e toque. Sem medição, vale o alvo do clique.
+function cableUnder(x, y, fallback) {
+  const paths = [...wiresSvg.querySelectorAll('path[data-cable]')];
+  return nearestPath(paths, x, y, board.getBoundingClientRect(), 24) || fallback || null;
+}
 board.addEventListener('click', (e) => {
   const x = e.target.closest('.x');
   if (x) { removeDevice(x.closest('.dev').dataset.uid); return; }
-  const p = e.target.closest('path[data-cable]');
-  if (p) {
-    const c = S.cables.find((c) => c.id === p.dataset.cable);
-    S.cables = S.cables.filter((k) => k !== c); clearTest(); render();
-    toast(t('bench.cableRemoved', { cable: tx(PORTS[c.type].cable) }), t('act.undo'), () => { S.cables.push(c); render(); });
-  }
+  const hit = e.target.closest('path[data-cable]');
+  if (!hit) return;
+  const p = cableUnder(e.clientX, e.clientY, hit);
+  const c = S.cables.find((c) => c.id === p.dataset.cable);
+  S.cables = S.cables.filter((k) => k !== c); clearTest(); render();
+  toast(t('bench.cableRemoved', { cable: tx(PORTS[c.type].cable) }), t('act.undo'), () => { S.cables.push(c); render(); });
 });
 board.addEventListener('keydown', (e) => {
   const port = e.target.closest('.port');
@@ -782,21 +795,13 @@ function showModal(id) {
   const el = $(id);
   if (!el) return;
   el.classList.add('show');
-  const focusables = () => [...el.querySelectorAll(
-    'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
-  )].filter((node) => node.offsetParent !== null || node === document.activeElement);
-  focusables()[0]?.focus({ preventScroll: true });
+  focusables(el)[0]?.focus({ preventScroll: true });
   if (el._trapKey) el.removeEventListener('keydown', el._trapKey);
   el._trapKey = (event) => {
     if (!el.classList.contains('show')) {
       el.removeEventListener('keydown', el._trapKey); el._trapKey = null; return;
     }
-    if (event.key !== 'Tab') return;
-    const list = focusables();
-    if (!list.length) return;
-    const first = list[0], last = list[list.length - 1];
-    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    trapTab(el, event);
   };
   el.addEventListener('keydown', el._trapKey);
 }
@@ -1066,7 +1071,12 @@ function openFases() {
   if ($('fClose')) $('fClose').onclick = closeFases;
   langSelect($('langF'));
   if (langFocus) $('langF').focus({ preventScroll: true });
-  if (!wasOpen) { $('fasesBody').scrollTop = 0; $('fasesBody').querySelector('.fcard.cur [data-play], [data-play]')?.focus({ preventScroll: true }); }
+  if (!wasOpen) {
+    $('fasesBody').scrollTop = 0;
+    const cur = $('fasesBody').querySelector('.fcard.cur [data-play], [data-play]');
+    cur?.focus({ preventScroll: true });
+    cur?.scrollIntoView({ block: 'center' });
+  }
   else $('fasesBody').scrollTop = sc;
 }
 function closeFases() { if (!chosen) return; confirmWipe = false; $('fases').classList.remove('show'); $('bFases').focus(); }
@@ -1076,6 +1086,8 @@ $('fasesBody').addEventListener('click', (e) => {
   confirmWipe = false; $('fases').classList.remove('show');
   if (chosen && b.dataset.play === F.id) { $('bFases').focus(); return; }
   loadPhase(b.dataset.play);
+  // O botão focado sumiu com a janela: devolve o foco à bancada (o briefing aberto cuida do próprio foco).
+  if (!$('brief').classList.contains('show')) $('bFases').focus({ preventScroll: true });
 });
 $('fases').addEventListener('click', (e) => { if (e.target === $('fases')) closeFases(); });
 $('bFases').onclick = openFases;

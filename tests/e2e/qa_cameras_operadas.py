@@ -12,6 +12,7 @@ Cenários (desktop 1440x900 e celular 390x844), montados pela interface a partir
   E. F6 trocando os cinegrafistas por PTZ + controle: falha com "o cliente não quer PTZ" (pt, en, es).
 Expectativas numéricas (verba, custo, estrelas) vêm dos dados via node (qa_data.py e o motor)."""
 import json, os, subprocess, sys
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -22,6 +23,7 @@ BASE = f'http://localhost:{PORT}/'
 OUT = '/tmp/qa-cam/'
 os.makedirs(OUT, exist_ok=True)
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+JS_ROOT = Path(ROOT).as_uri()  # file:///... : ESM não aceita 'D:\...' no Windows (e vale no Linux)
 RESULTS, CONSOLE = [], []
 CAREER, LANG_KEY = 'onair-carreira-v1', 'onair-idioma-v1'
 F1, F6 = 'f1-forum', 'f6-futsal'
@@ -50,17 +52,17 @@ def node(js):
 
 
 def ref(fn):
-    return node(f"import {{{fn}}} from '{ROOT}/src/data/solutions.js';"
+    return node(f"import {{{fn}}} from '{JS_ROOT}/src/data/solutions.js';"
                 f"const r={fn}();r.devices.forEach((d,i)=>{{d.x=20+(i%8)*250;d.y=20+Math.floor(i/8)*340}});"
                 "r.seq=r.devices.length;r.mistakes=0;r.mistakeLog=[];console.log(JSON.stringify(r))")
 
 
 def score(pid, state, mistakes=0):
     """Nota do motor (stars + bill) para a bancada salva, na dificuldade Normal."""
-    return node(f"""import {{ BRIEFINGS }} from '{ROOT}/src/data/briefings.js';
-import {{ REFERENCES }} from '{ROOT}/src/data/solutions.js';
-import {{ CATALOG }} from '{ROOT}/src/data/equipment.js';
-import {{ bill, stars, evaluate }} from '{ROOT}/src/engine/graph.js';
+    return node(f"""import {{ BRIEFINGS }} from '{JS_ROOT}/src/data/briefings.js';
+import {{ REFERENCES }} from '{JS_ROOT}/src/data/solutions.js';
+import {{ CATALOG }} from '{JS_ROOT}/src/data/equipment.js';
+import {{ bill, stars, evaluate }} from '{JS_ROOT}/src/engine/graph.js';
 const b = BRIEFINGS.find(x => x.id === {json.dumps(pid)}), s = {json.dumps(state)};
 const st = stars(CATALOG, s, b, {{ refCost: bill(CATALOG, REFERENCES[b.id]()).total, mistakes: {mistakes} }});
 const fails = evaluate(CATALOG, s, b).reqs.filter(r => !r.ok).map(r => r.id);

@@ -2,6 +2,7 @@
 Uso: python3 -m http.server 8798 (na raiz) e depois QA_PORT=8798 python3 tests/e2e/qa_v02_cartas.py
 Screenshots em /tmp/qa-cartas2/. Imprime um log de verificações (OK/FALHA) e sai com 1 se algo falhar."""
 import json, os, subprocess, sys
+from pathlib import Path
 from urllib.parse import unquote
 from playwright.sync_api import sync_playwright
 
@@ -10,6 +11,7 @@ BASE = f'http://localhost:{PORT}/'
 OUT = '/tmp/qa-cartas2/'
 os.makedirs(OUT, exist_ok=True)
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+JS_ROOT = Path(ROOT).as_uri()  # file:///... : ESM não aceita 'D:\...' no Windows (e vale no Linux)
 RESULTS, CONSOLE = [], []
 CAREER = 'onair-carreira-v1'
 F1, F4 = 'f1-forum', 'f4-culto-completo'
@@ -22,7 +24,7 @@ def check(name, cond, info=''):
 
 def ref(fn):
     return json.loads(subprocess.check_output(['node', '--input-type=module', '-e',
-        f"import {{{fn}}} from '{ROOT}/src/data/solutions.js';"
+        f"import {{{fn}}} from '{JS_ROOT}/src/data/solutions.js';"
         f"const r={fn}();r.devices.forEach((d,i)=>{{d.x=20+(i%8)*250;d.y=20+Math.floor(i/8)*340}});"
         "r.seq=r.devices.length;r.mistakes=0;r.mistakeLog=[];console.log(JSON.stringify(r))"]))
 

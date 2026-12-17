@@ -36,10 +36,15 @@ export function computeActive(cat, state) {
     changed = false;
     for (const d of state.devices) {
       if (active.get(d.uid)) continue;
-      const ok = cat[d.type].ports.filter(p => p.dir === 'in' && p.req).every(p => {
-        const c = state.cables.find(c => c.to.uid === d.uid && c.to.port === p.id);
-        return c && active.get(c.from.uid);
-      });
+      const fed = (portId) => {
+        const c = state.cables.find(c => c.to.uid === d.uid && c.to.port === portId);
+        return Boolean(c && active.get(c.from.uid));
+      };
+      const def = cat[d.type];
+      const altGroups = Array.isArray(def.altReq) ? def.altReq : [];
+      const altPorts = new Set(altGroups.flat());
+      const plain = def.ports.filter(p => p.dir === 'in' && p.req && !altPorts.has(p.id));
+      const ok = plain.every(p => fed(p.id)) && altGroups.every(group => group.some(fed));
       if (ok) { active.set(d.uid, true); changed = true; }
     }
   }
@@ -49,10 +54,21 @@ export function computeActive(cat, state) {
 // O que falta para um equipamento funcionar (para mostrar no card).
 export function missing(cat, state, uid, active) {
   const d = state.devices.find(d => d.uid === uid);
-  return cat[d.type].ports.filter(p => p.dir === 'in' && p.req).filter(p => {
+  const def = cat[d.type];
+  const altGroups = Array.isArray(def.altReq) ? def.altReq : [];
+  const altPorts = new Set(altGroups.flat());
+  const missingPorts = def.ports.filter(p => p.dir === 'in' && p.req && !altPorts.has(p.id)).filter(p => {
     const c = state.cables.find(c => c.to.uid === uid && c.to.port === p.id);
     return !c || !active.get(c.from.uid);
-  }).map(p => ({ ac: 'Sem energia', pilha: 'Sem pilhas', lente: 'Sem lente' }[p.type] || `Falta ${PORTS[p.type].label}`));
+  });
+  for (const group of altGroups) {
+    const ok = group.some(id => {
+      const c = state.cables.find(c => c.to.uid === uid && c.to.port === id);
+      return Boolean(c && active.get(c.from.uid));
+    });
+    if (!ok) missingPorts.push({ type: String(group[0]).replace(/^(in|out)-/, '').replace(/-\d+$/, ''), id: group[0] });
+  }
+  return missingPorts.map(p => ({ ac: 'Sem energia', pilha: 'Sem pilhas', lente: 'Sem lente' }[p.type] || `Falta ${PORTS[p.type]?.label || p.id}`));
 }
 
 // Conjunto de equipamentos cujo sinal chega na internet passando só por equipamentos funcionando.
@@ -103,17 +119,21 @@ export function reachedVia(cat, state, role, cable, active = computeActive(cat, 
     fwd.get(c.from.uid).push(c);
   }
   const isNet = (u) => def(cat, state, u)?.roles.includes('internet');
+  // O cabo que sai do CORTE é o sinal já produzido pela mesa, não a conexão da fonte:
+  // depois do primeiro mixer o tipo de cabo não conta mais para a fonte.
+  const isMixer = (u) => def(cat, state, u)?.roles.includes('mixer');
   const hit = new Set();
   for (const d of withRole(cat, state, role)) {
     if (!active.get(d.uid)) continue;
-    const seen = new Set([`${d.uid}|0`]), queue = [[d.uid, false]];
+    const seen = new Set([`${d.uid}|0|0`]), queue = [[d.uid, false, false]];
     while (queue.length) {
-      const [u, via] = queue.shift();
+      const [u, via, cut] = queue.shift();
       if (via && isNet(u)) { hit.add(d.uid); break; }
       for (const c of fwd.get(u) || []) {
-        const v = c.to.uid, nv = via || c.type === cable, key = `${v}|${nv ? 1 : 0}`;
+        const v = c.to.uid, nv = via || (!cut && c.type === cable), ncut = cut || isMixer(v);
+        const key = `${v}|${nv ? 1 : 0}|${ncut ? 1 : 0}`;
         if (!active.get(v) || seen.has(key)) continue;
-        seen.add(key); queue.push([v, nv]);
+        seen.add(key); queue.push([v, nv, ncut]);
       }
     }
   }
@@ -221,10 +241,33 @@ export function evaluate(cat, state, briefing) {
       const min = k.min ?? briefing.cameras?.moving ?? 1, noPtz = k.noPtz ?? briefing.cameras?.noPtz ?? false;
       const n = operatedCount(cat, state, { noPtz }, active).n; ok = n >= min; detail = `${Math.min(n, min)}/${min}`;
     }
-    else if (k.type === 'allActive') { const off = state.devices.filter(d => !active.get(d.uid)); ok = state.devices.length > 2 && off.length === 0; detail = off.length ? `${off.length} desligado(s)` : ''; }
+    else if (k.type === 'allActive') {
+    // "Tudo ligado" só vale com equipamento colocado pelo jogador: os fixos do local não montam a bancada.
+    const off = state.devices.filter(d => !active.get(d.uid));
+    const placed = state.devices.filter(d => !cat[d.type].fixed).length;
+    ok = placed > 0 && off.length === 0;
+    detail = off.length ? `${off.length} desligado(s)` : '';
+  }
     else if (k.type === 'monitor') {
       // role opcional (padrão 'monitor'): ex. 'screen' para o telão fixo do local (sem energia = já ativo).
-      ok = withRole(cat, state, k.role ?? 'monitor').some(m => active.get(m.uid) && state.cables.some(c => c.to.uid === m.uid && carriesProgram(c.type) && air.has(c.from.uid) && def(cat, state, c.from.uid).roles.includes('mixer')));
+      // O monitor pode ser alimentado por distribuidor/conversor no meio: sobe pelo cabo até achar o corte.
+      const fedByMixer = (uid) => {
+        const seen = new Set([uid]), q = [uid];
+        while (q.length) {
+          const u = q.shift();
+          for (const c of state.cables) {
+            if (!carriesProgram(c.type)) continue;
+            const other = c.to.uid === u ? c.from.uid : c.from.uid === u ? c.to.uid : null;
+            if (!other || seen.has(other) || !active.get(other)) continue;
+            const e = def(cat, state, other);
+            if (!e) continue;
+            if (e.roles.includes('mixer')) return air.has(other);
+            if (isTransparent(e)) { seen.add(other); q.push(other); }
+          }
+        }
+        return false;
+      };
+      ok = withRole(cat, state, k.role ?? 'monitor').some(m => active.get(m.uid) && fedByMixer(m.uid));
     }
     else if (k.type === 'budget') {
       const cost = bill(cat, state).total;

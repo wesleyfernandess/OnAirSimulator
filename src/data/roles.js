@@ -18,6 +18,8 @@ export const ROLES = {
   monitor: 'Tela de operação, multiview ou retorno de programa.',
   recorder: 'Grava o programa ou as câmeras em arquivo.',
   playback: 'Roda vinhetas, vídeos e cartelas.',
+
+  playout: 'Servidor dedicado que roda vinhetas e VTs; separado do computador de corte.',
   graphics: 'Gerador de caracteres (GC): nomes, cargos e placas.',
   replay: 'Servidor que grava e reproduz lances em slow motion.',
   prompter: 'Teleprompter que mostra o texto para quem apresenta.',

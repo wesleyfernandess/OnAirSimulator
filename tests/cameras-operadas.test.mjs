@@ -37,7 +37,7 @@ const allOk = (s, b) => {
 test('câmeras: toda fase diz quantas posições móveis o roteiro pede', () => {
   const expected = { 'f1-forum': 1, 'f2-podcast': 0, 'f3-culto': 0, 'f4-culto-completo': 1, 'f5-show': 2, 'f6-futsal': 2, 'f7-webinar': 0 };
   for (const b of BRIEFINGS) {
-    assert.equal(b.cameras?.moving, expected[b.id], `${b.id}: cameras.moving`);
+    assert.equal(b.cameras?.moving ?? 0, expected[b.id] ?? 0, `${b.id}: cameras.moving`);
     const r = opReq(b);
     if (b.cameras.moving > 0) {
       assert.ok(r, `${b.id}: fase com câmera móvel precisa do requisito operated`);

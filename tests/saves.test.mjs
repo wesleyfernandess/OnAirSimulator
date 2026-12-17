@@ -17,6 +17,17 @@ test('migração é idempotente e aceita save corrompido', () => {
   assert.equal(Number.isFinite(migrateSave(null).xp), true);
 });
 
+test('save antigo só com stars/money é reconhecido como carreira e migrado', () => {
+  const raw = { stars: 5, money: 100 };
+  assert.equal(saveVersion(raw), 1);
+  const out = migrateSave(raw);
+  assert.equal(out.version, SAVE_VERSION);
+  assert.equal(out.stars, 5);
+  assert.equal(out.money, 100);
+  assert.deepEqual(out.phases, {});
+  assert.equal(out.xp, 0);
+});
+
 test('mesclagem com nuvem preserva o melhor de cada lado', () => {
   const local = migrateSave({ version: 1, xp: 100, phases: { f1: 1 } });
   const remote = migrateSave({ version: 2, xp: 250, phases: { f2: 2 } });
