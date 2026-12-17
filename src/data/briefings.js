@@ -25,7 +25,7 @@
 //                                câmera → placa de captura do corte conta; câmera → replay → corte não conta, porque o
 //                                corte perde a câmera enquanto o replay roda. Sem `skip` na bancada, funciona como reach
 //  operated { min?, noPtz? }  -> N posições de câmera com alguém mexendo (seguir palestrante, plateia, bola).
-//                                Cada cinegrafista (ou operador de PTZ) ligado na bancada vale 1. Sem noPtz, cada
+//                                Cada cinegrafista (role camera-operator) ligado na bancada vale 1. Sem noPtz, cada
 //                                câmera PTZ ligada e controlada também vale 1: controlada = cabo de rede (rj45) até um
 //                                controle de PTZ ligado, direto ou passando por switch de rede. PTZ sem controle não
 //                                vale. Sem min/noPtz no check, o motor lê briefing.cameras (abaixo). O check conta

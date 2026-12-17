@@ -16,9 +16,9 @@ function makeReference() {
 export function referenceC13() {
   const { devices, cables, add, link } = makeReference();
   const tomada = add('local-tomada'), net = add('local-internet');
-  const r1 = add('regua');
-  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac');
-  const slots = [[tomada, 'out-ac-2'], [tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`])];
+  const r1 = add('regua'), r2 = add('regua');
+  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac'); link(tomada, 'out-ac-2', r2, 'in-ac-1', 'ac');
+  const slots = [[tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`]), ...[1, 2, 3, 4].map(i => [r2, `out-ac-${i}`])];
   const power = (uid) => { const [src, port] = slots.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
 
   const nb = add('notebook-producao'); power(nb);
@@ -27,6 +27,10 @@ export function referenceC13() {
   const captura = add('captura-sdi-usb');
   link(cam, 'out-sdi-1', captura, 'in-sdi-1', 'sdi');
   link(captura, 'out-usb-1', nb, 'in-usb-1', 'usb');
+  const cam2 = add('cam-pov'); add('tripe'); power(cam2);
+  const cap2 = add('cap-usb');
+  link(cam2, 'out-hdmi-1', cap2, 'in-hdmi-1', 'hdmi');
+  link(cap2, 'out-usb-1', nb, 'in-usb-3', 'usb');
   const gravador = add('gravador-sdi'); power(gravador);
   link(cam, 'out-hdmi-1', gravador, 'in-hdmi-1', 'hdmi');
 
@@ -54,9 +58,9 @@ export function referenceC13() {
 export function alternativeC13() {
   const { devices, cables, add, link } = makeReference();
   const tomada = add('local-tomada'), net = add('local-internet');
-  const r1 = add('regua');
-  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac');
-  const slots = [[tomada, 'out-ac-2'], [tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`])];
+  const r1 = add('regua'), r2 = add('regua');
+  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac'); link(tomada, 'out-ac-2', r2, 'in-ac-1', 'ac');
+  const slots = [[tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`]), ...[1, 2, 3, 4].map(i => [r2, `out-ac-${i}`])];
   const power = (uid) => { const [src, port] = slots.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
 
   const pc = add('pc'); power(pc);
@@ -65,6 +69,10 @@ export function alternativeC13() {
   const cam = add('cam-mirrorless-pro'), lente = add('lente'); add('gimbal'); power(cam);
   link(lente, 'out-lente-1', cam, 'in-lente-1', 'lente');
   link(cam, 'out-sdi-1', captura, 'in-sdi-1', 'sdi');
+  const cam2 = add('cam-pov'); add('tripe'); power(cam2);
+  const conv2 = add('conv-hdmi-sdi'); power(conv2);
+  link(cam2, 'out-hdmi-1', conv2, 'in-hdmi-1', 'hdmi');
+  link(conv2, 'out-sdi-1', captura, 'in-sdi-2', 'sdi');
   const gravador = add('gravador-sdi'); power(gravador);
   link(cam, 'out-hdmi-1', gravador, 'in-hdmi-1', 'hdmi');
 
@@ -185,7 +193,7 @@ export function referenceC15() {
   const capHdmi = add('cap-hdmi-8'); link(capHdmi, 'out-pcie-1', pc, 'in-pcie-1', 'pcie');
   const capSdi = add('cap-sdi-8'); link(capSdi, 'out-pcie-1', pc, 'in-pcie-2', 'pcie');
 
-  const games = [add('pc'), add('pc'), add('pc'), add('pc')];
+  const games = [add('pc-jogo'), add('pc-jogo'), add('pc-jogo'), add('pc-jogo')];
   games.forEach((g, i) => { power(g); link(g, 'out-hdmi-1', capHdmi, `in-hdmi-${i + 1}`, 'hdmi'); });
 
   const castCam = add('cam-broadcast'); add('tripe'); power(castCam);
@@ -239,20 +247,21 @@ export function referenceC15() {
 export function alternativeC15() {
   const { devices, cables, add, link } = makeReference();
   const tomada = add('local-tomada'), palco = add('local-tomada-palco'), net = add('local-internet');
-  const r1 = add('regua'), r2 = add('regua'), r3 = add('regua'), r4 = add('regua');
-  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac'); link(tomada, 'out-ac-2', r2, 'in-ac-1', 'ac');
+  const r1 = add('regua'), r2 = add('regua'), r3 = add('regua'), r4 = add('regua'), r5 = add('regua');
+  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac'); link(tomada, 'out-ac-2', r2, 'in-ac-1', 'ac'); link(tomada, 'out-ac-3', r5, 'in-ac-1', 'ac');
   link(palco, 'out-ac-1', r3, 'in-ac-1', 'ac'); link(palco, 'out-ac-2', r4, 'in-ac-1', 'ac');
-  const slots = [[tomada, 'out-ac-3'], [palco, 'out-ac-3'], [palco, 'out-ac-4'],
+  const slots = [[palco, 'out-ac-3'], [palco, 'out-ac-4'],
     ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`]), ...[1, 2, 3, 4].map(i => [r2, `out-ac-${i}`]),
-    ...[1, 2, 3, 4].map(i => [r3, `out-ac-${i}`]), ...[1, 2, 3, 4].map(i => [r4, `out-ac-${i}`])];
+    ...[1, 2, 3, 4].map(i => [r3, `out-ac-${i}`]), ...[1, 2, 3, 4].map(i => [r4, `out-ac-${i}`]),
+    ...[1, 2, 3, 4].map(i => [r5, `out-ac-${i}`])];
   const power = (uid) => { const [src, port] = slots.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
 
   const sw = add('switcher-hdmi-12'); power(sw);
   const enc = add('encoder-hdmi'); power(enc);
   const dist = add('dist-hdmi-8'); power(dist);
-  const mon = add('monitor-4k'); power(mon);
+  const mon = add('monitor'); power(mon);
 
-  const games = [add('pc'), add('pc'), add('pc')];
+  const games = [add('pc-jogo'), add('pc-jogo'), add('pc-jogo'), add('pc-jogo')];
   games.forEach((g, i) => { power(g); link(g, 'out-hdmi-1', sw, `in-hdmi-${i + 1}`, 'hdmi'); });
 
   const castCam = add('cam-broadcast'); add('tripe'); power(castCam);
@@ -267,11 +276,11 @@ export function alternativeC15() {
   link(castCam, 'out-sdi-1', da, 'in-sdi-1', 'sdi');
   link(da, 'out-sdi-1', replay, 'in-sdi-1', 'sdi');
   link(da, 'out-sdi-2', conv, 'in-sdi-1', 'sdi');
-  link(conv, 'out-hdmi-1', sw, 'in-hdmi-8', 'hdmi');
-  link(ptz, 'out-hdmi-1', sw, 'in-hdmi-4', 'hdmi');
-  link(pov, 'out-hdmi-1', sw, 'in-hdmi-5', 'hdmi');
-  link(replay, 'out-hdmi-1', sw, 'in-hdmi-6', 'hdmi');
-  link(gc, 'out-hdmi-1', sw, 'in-hdmi-7', 'hdmi');
+  link(conv, 'out-hdmi-1', sw, 'in-hdmi-9', 'hdmi');
+  link(ptz, 'out-hdmi-1', sw, 'in-hdmi-5', 'hdmi');
+  link(pov, 'out-hdmi-1', sw, 'in-hdmi-6', 'hdmi');
+  link(replay, 'out-hdmi-1', sw, 'in-hdmi-7', 'hdmi');
+  link(gc, 'out-hdmi-1', sw, 'in-hdmi-8', 'hdmi');
 
   link(sw, 'out-hdmi-1', dist, 'in-hdmi-1', 'hdmi');
   link(dist, 'out-hdmi-1', enc, 'in-hdmi-1', 'hdmi');

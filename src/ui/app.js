@@ -7,7 +7,7 @@ import { REFERENCES } from '../data/solutions.js';
 import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
 import { icon, starIcon } from './icons.js';
 import { routeCables, roundedPath } from './route.js';
-import { focusables, trapTab } from './focus.js';
+import { focusables, trapTab, isVisible } from './focus.js';
 import { nearestPath } from './cablehit.js';
 import { t, tn, tx, num, lang, langDef, applyI18n, langSelect, BASE_LANG } from '../i18n/i18n.js';
 import { engText, dataText } from './engmsg.js';
@@ -859,7 +859,10 @@ function openBrief(focusDiff) {
 }
 function bindBrief() {
   $('diffSel').addEventListener('change', (e) => { if (e.target.name === 'diff') setDifficulty(e.target.value); });
-  $('bStart').onclick = () => { seen = true; save(); $('brief').classList.remove('show'); };
+  $('bStart').onclick = () => {
+    seen = true; save(); $('brief').classList.remove('show');
+    const back = $('bFases'); if (back) back.focus({ preventScroll: true });
+  };
 }
 $('bBrief').onclick = () => openBrief();
 $('bDiff').onclick = () => openBrief(true);
@@ -1063,7 +1066,17 @@ function openFases() {
   const langFocus = document.activeElement?.id === 'langF';
   $('fasesBody').innerHTML = `${careerHead('fT', 'langF')}${careerStats()}
     <h2 style="font-size:28px;margin:0 0 10px">${esc(t('phases.choose'))}</h2>
-    <ul class="fgrid">${BRIEFINGS.map(phaseCard).join('')}${UPCOMING.map(soonCard).join('')}</ul>
+    ${(() => {
+      const groups = new Map();
+      for (const b of BRIEFINGS) {
+        const key = b.chapter ? b.chapter.pt : t('chapters.fundamentals');
+        const label = b.chapter ? tx(b.chapter) : key;
+        if (!groups.has(key)) groups.set(key, { label, items: [] });
+        groups.get(key).items.push(b);
+      }
+      return [...groups.values()].map((g) => `<section class="fgroup"><h3 class="fgh">${esc(g.label)}</h3><ul class="fgrid">${g.items.map(phaseCard).join('')}</ul></section>`).join('')
+        + (UPCOMING.length ? `<ul class="fgrid fupcoming">${UPCOMING.map(soonCard).join('')}</ul>` : '');
+    })()}
     <div class="fsim"><div><b>${esc(t('phases.sim'))}</b><span>${esc(t('phases.sim.d'))}</span></div><a class="btn" href="${SIM_URL}" target="_blank" rel="noopener">${esc(t('phases.sim.open'))}</a></div>
     ${wipeFoot(chosen ? `<button class="btn" id="fClose">${esc(t('act.back'))}</button>` : '')}`;
   showModal('fases');
@@ -1187,7 +1200,7 @@ function openReport(from, relang) {
 function closeReport() {
   if (!$('report').classList.contains('show')) return;
   $('report').classList.remove('show');
-  if (reportFrom?.isConnected && reportFrom.offsetParent !== null) reportFrom.focus(); else $('bReport').focus();
+  if (reportFrom?.isConnected && isVisible(reportFrom)) reportFrom.focus(); else $('bReport').focus();
 }
 $('bReport').querySelector('.ic').innerHTML = icon('report', 22);
 $('bReport').onclick = () => openReport($('bReport'));

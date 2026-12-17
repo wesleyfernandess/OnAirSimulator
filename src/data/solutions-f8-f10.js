@@ -10,13 +10,16 @@ function makeReference() {
 export function referenceF8() {
   const { devices, cables, add, link } = makeReference();
   const tomada = add('local-tomada'), net = add('local-internet');
-  const r1 = add('regua'); link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac');
-  const outs = [[tomada, 'out-ac-2'], [tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`])];
+  const r1 = add('regua'), r2 = add('regua');
+  link(tomada, 'out-ac-1', r1, 'in-ac-1', 'ac'); link(tomada, 'out-ac-2', r2, 'in-ac-1', 'ac');
+  const outs = [[tomada, 'out-ac-3'], ...[1, 2, 3, 4].map(i => [r1, `out-ac-${i}`]), ...[1, 2, 3, 4].map(i => [r2, `out-ac-${i}`])];
   const power = (uid) => { const [src, port] = outs.shift(); link(src, port, uid, 'in-ac-1', 'ac'); };
 
   const pc = add('pc'); power(pc);
   const cap = add('cap-sdi'); link(cap, 'out-pcie-1', pc, 'in-pcie-1', 'pcie');
   for (let i = 1; i <= 2; i++) { const c = add(i === 1 ? 'cam-fixa' : 'cam-ptz'); power(c); link(c, 'out-sdi-1', cap, `in-sdi-${i}`, 'sdi'); add('tripe'); }
+  const ptzCtrl = add('controlador-ptz'); power(ptzCtrl);
+  link(ptzCtrl, 'out-rj45-ctrl', devices.find((d) => d.type === 'cam-ptz').uid, 'in-rj45-ctrl', 'rj45');
 
   const mesa = add('mesa-som'); power(mesa);
   for (let i = 1; i <= 3; i++) { const m = add('mic-fio'); link(m, 'out-xlr-1', mesa, `in-xlr-${i}`, 'xlr'); }
@@ -82,7 +85,7 @@ export function referenceF10() {
   for (let i = 1; i <= 3; i++) { const c = add('cam-fixa'); powerStage(c); link(c, 'out-sdi-1', cap, `in-sdi-${i}`, 'sdi'); add('tripe'); }
 
   const mesa = add('mesa-som'); power(mesa);
-  for (let i = 1; i <= 4; i++) { const m = add('mic-fio'); link(m, 'out-xlr-1', mesa, `in-xlr-${i}`, 'xlr'); }
+  for (let i = 1; i <= 5; i++) { const m = add('mic-fio'); link(m, 'out-xlr-1', mesa, `in-xlr-${i}`, 'xlr'); }
   link(mesa, 'out-usb-1', pc, 'in-usb-1', 'usb');
   const amp = add('amp-fone'); power(amp); link(mesa, 'out-xlr-2', amp, 'in-xlr-1', 'xlr');
   for (let i = 1; i <= 4; i++) { const f = add('fone'); link(amp, `out-fone-${i}`, f, 'in-fone-1', 'fone'); }

@@ -204,6 +204,7 @@ export const STRINGS = {
 
   /* ---------- tela de fases ---------- */
   'phases.choose': { pt: 'Escolha a fase', en: 'Choose a phase', es: 'Elige la fase' },
+  'chapters.fundamentals': { pt: 'Fundamentos', en: 'Fundamentals', es: 'Fundamentos' },
   'phases.onBench': { pt: 'Na bancada', en: 'On the bench', es: 'En la mesa' },
   'phases.budget': { pt: 'Verba {v}', en: 'Budget {v}', es: 'Presupuesto {v}' },
   'phases.never': { pt: 'Nunca jogada', en: 'Never played', es: 'Nunca jugada' },

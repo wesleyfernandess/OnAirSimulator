@@ -228,7 +228,13 @@ export function evaluate(cat, state, briefing) {
   const reqs = briefing.requirements.map(r => {
     const k = r.check;
     let ok = false, detail = '';
-    if (k.type === 'reach') { const n = withRole(cat, state, k.role).filter(d => air.has(d.uid)).length; ok = n >= k.min; detail = `${Math.min(n, k.min)}/${k.min}`; }
+    if (k.type === 'reach') {
+      // Um equipamento de internet só conta como destino alcançado se o sinal de programa chega nele:
+      // ficar ligado na tomada (ou ser o ponto fixo do local) não prova que a transmissão chega ali.
+      const served = (d) => air.has(d.uid) && (!cat[d.type].roles.includes('internet')
+        || state.cables.some(c => c.to.uid === d.uid && carriesProgram(c.type) && active.get(c.from.uid)));
+      const n = withRole(cat, state, k.role).filter(served).length; ok = n >= k.min; detail = `${Math.min(n, k.min)}/${k.min}`;
+    }
     else if (k.type === 'count') { const n = withRole(cat, state, k.role).length; ok = n >= k.min; detail = `${Math.min(n, k.min)}/${k.min}`; }
     else if (k.type === 'perRole') { const n = withRole(cat, state, k.role).length, need = withRole(cat, state, k.per).length; ok = need > 0 && n >= need; detail = `${n}/${need}`; }
     else if (k.type === 'fed') { fed ??= fedFromMics(cat, state, active); const n = withRole(cat, state, k.role).filter(d => fed.has(d.uid)).length; ok = n >= k.min; detail = `${Math.min(n, k.min)}/${k.min}`; }

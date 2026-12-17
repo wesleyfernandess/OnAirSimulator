@@ -1,0 +1,2426 @@
+{
+ "base": "http://127.0.0.1:8099",
+ "started": "2026-12-17T10:25:11",
+ "phases": {
+  "f1-forum": {
+   "index": 1,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "Fase 1 · Fórum com palestra",
+   "venue": null,
+   "ref_devices": 24,
+   "ref_cables": 28,
+   "A_mount": {
+    "added": 22,
+    "expected_devs": 24,
+    "cables_ok": 28,
+    "expected_cables": 28,
+    "dom_devs": 24,
+    "dom_wires": 28,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-fixa#8",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 2,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 16.4
+  },
+  "f2-podcast": {
+   "index": 2,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "Fase 2 · Podcast com 2 câmeras",
+   "venue": null,
+   "ref_devices": 20,
+   "ref_cables": 22,
+   "A_mount": {
+    "added": 18,
+    "expected_devs": 20,
+    "cables_ok": 22,
+    "expected_cables": 22,
+    "dom_devs": 20,
+    "dom_wires": 22,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-fixa#6",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 2,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 15.9
+  },
+  "f3-culto": {
+   "index": 3,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "Fase 3 · Culto com banda",
+   "venue": [
+    "local-tomada",
+    "local-internet",
+    "local-mesa-pa",
+    "local-telao"
+   ],
+   "ref_devices": 17,
+   "ref_cables": 17,
+   "A_mount": {
+    "added": 13,
+    "expected_devs": 17,
+    "cables_ok": 17,
+    "expected_cables": 17,
+    "dom_devs": 17,
+    "dom_wires": 17,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-fixa#8",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 4,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 15.5
+  },
+  "f4-culto-completo": {
+   "index": 4,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "Fase 4 · Culto com estrutura completa",
+   "venue": [
+    "local-tomada",
+    "local-tomada-palco",
+    "local-internet",
+    "local-telao"
+   ],
+   "ref_devices": 37,
+   "ref_cables": 42,
+   "A_mount": {
+    "added": 33,
+    "expected_devs": 37,
+    "cables_ok": 42,
+    "expected_cables": 42,
+    "dom_devs": 37,
+    "dom_wires": 42,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-fixa#10",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 4,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 17.7
+  },
+  "f5-show": {
+   "index": 5,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "Fase 5 · Show com câmeras longe da house mix",
+   "venue": [
+    "local-tomada",
+    "local-tomada-palco",
+    "local-internet",
+    "local-mesa-pa"
+   ],
+   "ref_devices": 29,
+   "ref_cables": 33,
+   "A_mount": {
+    "added": 25,
+    "expected_devs": 29,
+    "cables_ok": 33,
+    "expected_cables": 33,
+    "dom_devs": 29,
+    "dom_wires": 33,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-fixa#9",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 4,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 16.8
+  },
+  "f6-futsal": {
+   "index": 6,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "Fase 6 · Final de futsal no ginásio",
+   "venue": [
+    "local-tomada",
+    "local-tomada-remota",
+    "local-internet"
+   ],
+   "ref_devices": 24,
+   "ref_cables": 24,
+   "A_mount": {
+    "added": 21,
+    "expected_devs": 24,
+    "cables_ok": 24,
+    "expected_cables": 24,
+    "dom_devs": 24,
+    "dom_wires": 24,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-fixa#7",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 3,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 16.3
+  },
+  "f7-webinar": {
+   "index": 7,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "Fase 7 · Webinar corporativo",
+   "venue": null,
+   "ref_devices": 10,
+   "ref_cables": 10,
+   "A_mount": {
+    "added": 8,
+    "expected_devs": 10,
+    "cables_ok": 10,
+    "expected_cables": 10,
+    "dom_devs": 10,
+    "dom_wires": 10,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-fixa#5",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 2,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 15.0
+  },
+  "f8-camara": {
+   "index": 8,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "Fase 8 · Sessão da Câmara Municipal",
+   "venue": null,
+   "ref_devices": 19,
+   "ref_cables": 21,
+   "A_mount": {
+    "added": 17,
+    "expected_devs": 19,
+    "cables_ok": 21,
+    "expected_cables": 21,
+    "dom_devs": 19,
+    "dom_wires": 21,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-fixa#7",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 2,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 15.8
+  },
+  "f9-telejornal": {
+   "index": 9,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "Fase 9 · Telejornal ao vivo",
+   "venue": [
+    "local-tomada",
+    "local-tomada-palco",
+    "local-internet"
+   ],
+   "ref_devices": 29,
+   "ref_cables": 29,
+   "A_mount": {
+    "added": 26,
+    "expected_devs": 29,
+    "cables_ok": 29,
+    "expected_cables": 29,
+    "dom_devs": 29,
+    "dom_wires": 29,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-fixa#8",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 3,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 16.7
+  },
+  "f10-debate": {
+   "index": 10,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "Fase 10 · Debate eleitoral",
+   "venue": [
+    "local-tomada",
+    "local-tomada-palco",
+    "local-internet"
+   ],
+   "ref_devices": 35,
+   "ref_cables": 35,
+   "A_mount": {
+    "added": 32,
+    "expected_devs": 35,
+    "cables_ok": 35,
+    "expected_cables": 35,
+    "dom_devs": 35,
+    "dom_wires": 35,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-fixa#8",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 3,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 17.2
+  },
+  "f11-formatura": {
+   "index": 11,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "Fase 11 · Formatura no teatro",
+   "venue": [
+    "local-tomada",
+    "local-tomada-palco",
+    "local-internet",
+    "local-mesa-pa"
+   ],
+   "ref_devices": 23,
+   "ref_cables": 21,
+   "A_mount": {
+    "added": 19,
+    "expected_devs": 23,
+    "cables_ok": 21,
+    "expected_cables": 21,
+    "dom_devs": 23,
+    "dom_wires": 21,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-fixa#8",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 4,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 16.0
+  },
+  "f12-leilao": {
+   "index": 12,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "Fase 12 · Leilão ao vivo",
+   "venue": [
+    "local-tomada",
+    "local-internet"
+   ],
+   "ref_devices": 26,
+   "ref_cables": 26,
+   "A_mount": {
+    "added": 24,
+    "expected_devs": 26,
+    "cables_ok": 26,
+    "expected_cables": 26,
+    "dom_devs": 26,
+    "dom_wires": 26,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-fixa#7",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 2,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 16.5
+  },
+  "f13-casamento": {
+   "index": 13,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "Fase 13 · Casamento no jardim",
+   "venue": [
+    "local-tomada",
+    "local-internet"
+   ],
+   "ref_devices": 25,
+   "ref_cables": 25,
+   "A_mount": {
+    "added": 23,
+    "expected_devs": 25,
+    "cables_ok": 25,
+    "expected_cables": 25,
+    "dom_devs": 25,
+    "dom_wires": 25,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-fixa#7",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 2,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 16.4
+  },
+  "f14-entrevista": {
+   "index": 14,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "Fase 14 · Entrevista de estúdio",
+   "venue": [
+    "local-tomada",
+    "local-internet"
+   ],
+   "ref_devices": 27,
+   "ref_cables": 27,
+   "A_mount": {
+    "added": 25,
+    "expected_devs": 27,
+    "cables_ok": 27,
+    "expected_cables": 27,
+    "dom_devs": 27,
+    "dom_wires": 27,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-fixa#7",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 2,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 16.4
+  },
+  "f15-podcast-4": {
+   "index": 15,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "Fase 15 · Podcast com quatro participantes",
+   "venue": [
+    "local-tomada",
+    "local-internet"
+   ],
+   "ref_devices": 30,
+   "ref_cables": 25,
+   "A_mount": {
+    "added": 28,
+    "expected_devs": 30,
+    "cables_ok": 25,
+    "expected_cables": 25,
+    "dom_devs": 30,
+    "dom_wires": 25,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-fixa#7",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 2,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 16.5
+  },
+  "f16-congresso": {
+   "index": 16,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "Fase 16 · Congresso com múltiplos retornos",
+   "venue": [
+    "local-tomada",
+    "local-tomada-palco",
+    "local-internet"
+   ],
+   "ref_devices": 29,
+   "ref_cables": 31,
+   "A_mount": {
+    "added": 26,
+    "expected_devs": 29,
+    "cables_ok": 31,
+    "expected_cables": 31,
+    "dom_devs": 29,
+    "dom_wires": 31,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-fixa#7",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 3,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 16.9
+  },
+  "c1-esports": {
+   "index": 17,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C1 · E-sports com game feed e POV",
+   "venue": [
+    "local-tomada",
+    "local-internet"
+   ],
+   "ref_devices": 20,
+   "ref_cables": 24,
+   "A_mount": {
+    "added": 18,
+    "expected_devs": 20,
+    "cables_ok": 24,
+    "expected_cables": 24,
+    "dom_devs": 20,
+    "dom_wires": 24,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-pov#6",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 2,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 16.0
+  },
+  "c2-aula-magna": {
+   "index": 18,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C2 · Aula magna com telão e slides",
+   "venue": [
+    "local-tomada",
+    "local-internet",
+    "local-telao"
+   ],
+   "ref_devices": 19,
+   "ref_cables": 21,
+   "A_mount": {
+    "added": 16,
+    "expected_devs": 19,
+    "cables_ok": 21,
+    "expected_cables": 21,
+    "dom_devs": 19,
+    "dom_wires": 21,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-ptz#9",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 3,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 15.8
+  },
+  "c3-feira-negocios": {
+   "index": 19,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C3 · Feira de negócios no pavilhão",
+   "venue": [
+    "local-tomada",
+    "local-tomada-palco",
+    "local-internet",
+    "local-telao"
+   ],
+   "ref_devices": 26,
+   "ref_cables": 31,
+   "A_mount": {
+    "added": 22,
+    "expected_devs": 26,
+    "cables_ok": 31,
+    "expected_cables": 31,
+    "dom_devs": 26,
+    "dom_wires": 31,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-ptz#5",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 4,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 16.5
+  },
+  "c4-show-acustico": {
+   "index": 20,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C4 · Show acústico com PA e gravador",
+   "venue": [
+    "local-tomada",
+    "local-tomada-palco",
+    "local-internet"
+   ],
+   "ref_devices": 25,
+   "ref_cables": 29,
+   "A_mount": {
+    "added": 22,
+    "expected_devs": 25,
+    "cables_ok": 29,
+    "expected_cables": 29,
+    "dom_devs": 25,
+    "dom_wires": 29,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-mirrorless-pro#4",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 4,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 3,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 16.5
+  },
+  "c5-podcast-plateia": {
+   "index": 21,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C5 · Podcast ao vivo com plateia",
+   "venue": [
+    "local-tomada",
+    "local-internet"
+   ],
+   "ref_devices": 26,
+   "ref_cables": 29,
+   "A_mount": {
+    "added": 24,
+    "expected_devs": 26,
+    "cables_ok": 29,
+    "expected_cables": 29,
+    "dom_devs": 26,
+    "dom_wires": 29,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-ptz#5",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 2,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 16.5
+  },
+  "c6-treinamento-encoder": {
+   "index": 22,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C6 · Treinamento corporativo com encoder separado",
+   "venue": [
+    "local-tomada",
+    "local-internet"
+   ],
+   "ref_devices": 21,
+   "ref_cables": 23,
+   "A_mount": {
+    "added": 19,
+    "expected_devs": 21,
+    "cables_ok": 23,
+    "expected_cables": 23,
+    "dom_devs": 21,
+    "dom_wires": 23,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-broadcast#7",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 2,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 16.0
+  },
+  "c7-telejornal-gc": {
+   "index": 23,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C7 · Telejornal com GC, playback e teleprompter",
+   "venue": [
+    "local-tomada",
+    "local-tomada-palco",
+    "local-internet"
+   ],
+   "ref_devices": 20,
+   "ref_cables": 22,
+   "A_mount": {
+    "added": 17,
+    "expected_devs": 20,
+    "cables_ok": 22,
+    "expected_cables": 22,
+    "dom_devs": 20,
+    "dom_wires": 22,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-broadcast#8",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 3,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 15.9
+  },
+  "c8-festival-led": {
+   "index": 24,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C8 · Festival com painel LED, PA e retorno",
+   "venue": [
+    "local-tomada",
+    "local-tomada-palco",
+    "local-internet"
+   ],
+   "ref_devices": 32,
+   "ref_cables": 40,
+   "A_mount": {
+    "added": 29,
+    "expected_devs": 32,
+    "cables_ok": 40,
+    "expected_cables": 40,
+    "dom_devs": 32,
+    "dom_wires": 40,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-cinema#9",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 4,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 3,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 17.4
+  },
+  "c9-movel-esportiva": {
+   "index": 25,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C9 · Unidade móvel esportiva com replay e GC",
+   "venue": [
+    "local-tomada",
+    "local-tomada-palco",
+    "local-internet"
+   ],
+   "ref_devices": 27,
+   "ref_cables": 28,
+   "A_mount": {
+    "added": 24,
+    "expected_devs": 27,
+    "cables_ok": 28,
+    "expected_cables": 28,
+    "dom_devs": 27,
+    "dom_wires": 28,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-broadcast#8",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 4,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 3,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 16.7
+  },
+  "c10-externa-4g": {
+   "index": 26,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C10 · Live externa com transmissão por 4G",
+   "venue": [
+    "local-tomada"
+   ],
+   "ref_devices": 17,
+   "ref_cables": 19,
+   "A_mount": {
+    "added": 17,
+    "expected_devs": 17,
+    "cables_ok": 19,
+    "expected_cables": 19,
+    "dom_devs": 18,
+    "dom_wires": 19,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-ptz#8",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 1,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 15.7
+  },
+  "c11-formatura-telao": {
+   "index": 27,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C11 · Formatura com telão e câmera longe",
+   "venue": [
+    "local-tomada",
+    "local-tomada-palco",
+    "local-internet",
+    "local-mesa-pa"
+   ],
+   "ref_devices": 21,
+   "ref_cables": 22,
+   "A_mount": {
+    "added": 17,
+    "expected_devs": 21,
+    "cables_ok": 22,
+    "expected_cables": 22,
+    "dom_devs": 21,
+    "dom_wires": 22,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-mirrorless-pro#8",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 4,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 4,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 15.9
+  },
+  "c12-podcast-ifb": {
+   "index": 28,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C12 · Podcast de estúdio com IFB e gravação",
+   "venue": [
+    "local-tomada",
+    "local-internet"
+   ],
+   "ref_devices": 24,
+   "ref_cables": 26,
+   "A_mount": {
+    "added": 22,
+    "expected_devs": 24,
+    "cables_ok": 26,
+    "expected_cables": 26,
+    "dom_devs": 24,
+    "dom_wires": 26,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-ptz#6",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 2,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 16.3
+  },
+  "c13-documentario-campo": {
+   "index": 29,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C13 · Documentário e entrevista em externa",
+   "venue": [
+    "local-tomada",
+    "local-internet"
+   ],
+   "ref_devices": 22,
+   "ref_cables": 22,
+   "A_mount": {
+    "added": 20,
+    "expected_devs": 22,
+    "cables_ok": 22,
+    "expected_cables": 22,
+    "dom_devs": 22,
+    "dom_wires": 22,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-mirrorless-pro#6",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 5,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 2,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 16.1
+  },
+  "c14-cozinha-ao-vivo": {
+   "index": 30,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C14 · Cozinha ao vivo com câmera suspensa",
+   "venue": [
+    "local-tomada",
+    "local-tomada-palco",
+    "local-internet"
+   ],
+   "ref_devices": 26,
+   "ref_cables": 25,
+   "A_mount": {
+    "added": 23,
+    "expected_devs": 26,
+    "cables_ok": 25,
+    "expected_cables": 25,
+    "dom_devs": 26,
+    "dom_wires": 25,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-ptz#8",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 3,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 16.4
+  },
+  "c15-arena-esports-2": {
+   "index": 31,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C15 · Arena de e-sports com replay e telão",
+   "venue": [
+    "local-tomada",
+    "local-tomada-palco",
+    "local-internet"
+   ],
+   "ref_devices": 44,
+   "ref_cables": 49,
+   "A_mount": {
+    "added": 41,
+    "expected_devs": 44,
+    "cables_ok": 49,
+    "expected_cables": 49,
+    "dom_devs": 44,
+    "dom_wires": 49,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-broadcast#15",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 4,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 3,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 18.9
+  },
+  "c16-congresso-hibrido": {
+   "index": 32,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C16 · Congresso híbrido com palestrante remoto",
+   "venue": [
+    "local-tomada",
+    "local-tomada-palco",
+    "local-internet"
+   ],
+   "ref_devices": 33,
+   "ref_cables": 42,
+   "A_mount": {
+    "added": 30,
+    "expected_devs": 33,
+    "cables_ok": 42,
+    "expected_cables": 42,
+    "dom_devs": 33,
+    "dom_wires": 42,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-mirrorless-pro#9",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 4,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 3,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 17.9
+  },
+  "c17-casamento-externo": {
+   "index": 33,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C17 · Casamento ao ar livre com energia própria",
+   "venue": [],
+   "ref_devices": 30,
+   "ref_cables": 32,
+   "A_mount": {
+    "added": 30,
+    "expected_devs": 30,
+    "cables_ok": 32,
+    "expected_cables": 32,
+    "dom_devs": 30,
+    "dom_wires": 32,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-cinema#7",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 4,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 0,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 17.1
+  },
+  "c18-comedia-clube": {
+   "index": 34,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C18 · Show de comédia com telão e matriz",
+   "venue": [
+    "local-tomada",
+    "local-tomada-palco",
+    "local-internet",
+    "local-telao"
+   ],
+   "ref_devices": 40,
+   "ref_cables": 49,
+   "A_mount": {
+    "added": 36,
+    "expected_devs": 40,
+    "cables_ok": 49,
+    "expected_cables": 49,
+    "dom_devs": 40,
+    "dom_wires": 49,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-broadcast#14",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 4,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 4,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 18.4
+  },
+  "c19-telemedicina": {
+   "index": 35,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C19 · Telemedicina com consulta remota",
+   "venue": [
+    "local-tomada",
+    "local-internet"
+   ],
+   "ref_devices": 19,
+   "ref_cables": 22,
+   "A_mount": {
+    "added": 17,
+    "expected_devs": 19,
+    "cables_ok": 22,
+    "expected_cables": 22,
+    "dom_devs": 19,
+    "dom_wires": 22,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-ptz#7",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 2,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 15.9
+  },
+  "c20-aula-remota": {
+   "index": 36,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C20 · Aula remota com duas câmeras",
+   "venue": [
+    "local-tomada",
+    "local-internet",
+    "local-telao"
+   ],
+   "ref_devices": 21,
+   "ref_cables": 24,
+   "A_mount": {
+    "added": 18,
+    "expected_devs": 21,
+    "cables_ok": 24,
+    "expected_cables": 24,
+    "dom_devs": 21,
+    "dom_wires": 24,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-fixa#8",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 3,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 16.1
+  },
+  "c21-leilao-arte": {
+   "index": 37,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C21 · Leilão de arte com dois destinos",
+   "venue": [
+    "local-tomada",
+    "local-tomada-palco",
+    "local-internet"
+   ],
+   "ref_devices": 21,
+   "ref_cables": 22,
+   "A_mount": {
+    "added": 18,
+    "expected_devs": 21,
+    "cables_ok": 22,
+    "expected_cables": 22,
+    "dom_devs": 21,
+    "dom_wires": 22,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-broadcast#7",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 3,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 16.0
+  },
+  "c22-desfile-moda": {
+   "index": 38,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C22 · Desfile de moda com LED e playback",
+   "venue": [
+    "local-tomada",
+    "local-tomada-palco",
+    "local-internet"
+   ],
+   "ref_devices": 26,
+   "ref_cables": 30,
+   "A_mount": {
+    "added": 23,
+    "expected_devs": 26,
+    "cables_ok": 30,
+    "expected_cables": 30,
+    "dom_devs": 26,
+    "dom_wires": 30,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-cinema#9",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 4,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 3,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 16.6
+  },
+  "c23-feira-agro": {
+   "index": 39,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C23 · Feira agro com PA e externa",
+   "venue": [],
+   "ref_devices": 25,
+   "ref_cables": 31,
+   "A_mount": {
+    "added": 25,
+    "expected_devs": 25,
+    "cables_ok": 31,
+    "expected_cables": 31,
+    "dom_devs": 25,
+    "dom_wires": 31,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-broadcast#8",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 0,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 16.7
+  },
+  "c24-culto-natal": {
+   "index": 40,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C24 · Culto de Natal com coral e telão",
+   "venue": [
+    "local-tomada",
+    "local-tomada-palco",
+    "local-internet",
+    "local-telao",
+    "local-mesa-pa"
+   ],
+   "ref_devices": 22,
+   "ref_cables": 20,
+   "A_mount": {
+    "added": 17,
+    "expected_devs": 22,
+    "cables_ok": 20,
+    "expected_cables": 20,
+    "dom_devs": 22,
+    "dom_wires": 20,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-fixa#8",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 5,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 15.9
+  },
+  "c25-final-campeonato": {
+   "index": 41,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C25 · Final de campeonato com replay e quatro câmeras",
+   "venue": [
+    "local-tomada",
+    "local-tomada-palco",
+    "local-internet"
+   ],
+   "ref_devices": 41,
+   "ref_cables": 45,
+   "A_mount": {
+    "added": 38,
+    "expected_devs": 41,
+    "cables_ok": 45,
+    "expected_cables": 45,
+    "dom_devs": 41,
+    "dom_wires": 45,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-broadcast#9",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 4,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 3,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 18.5
+  },
+  "c26-festival-inverno": {
+   "index": 42,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C26 · Festival de inverno com retorno in-ear",
+   "venue": [
+    "local-tomada",
+    "local-tomada-palco",
+    "local-internet"
+   ],
+   "ref_devices": 37,
+   "ref_cables": 43,
+   "A_mount": {
+    "added": 34,
+    "expected_devs": 37,
+    "cables_ok": 43,
+    "expected_cables": 43,
+    "dom_devs": 37,
+    "dom_wires": 43,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-mirrorless-pro#12",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 4,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 3,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 18.0
+  },
+  "c27-opera-legendas": {
+   "index": 43,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C27 · Ópera no teatro com legendas",
+   "venue": [
+    "local-tomada",
+    "local-tomada-palco",
+    "local-internet",
+    "local-mesa-pa",
+    "local-telao"
+   ],
+   "ref_devices": 25,
+   "ref_cables": 26,
+   "A_mount": {
+    "added": 20,
+    "expected_devs": 25,
+    "cables_ok": 26,
+    "expected_cables": 26,
+    "dom_devs": 25,
+    "dom_wires": 26,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-mirrorless-pro#14",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 4,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 5,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 16.3
+  },
+  "c28-apuracao-eleitoral": {
+   "index": 44,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C28 · Apuração eleitoral com GC e dados",
+   "venue": [
+    "local-tomada",
+    "local-tomada-palco",
+    "local-internet"
+   ],
+   "ref_devices": 34,
+   "ref_cables": 36,
+   "A_mount": {
+    "added": 31,
+    "expected_devs": 34,
+    "cables_ok": 36,
+    "expected_cables": 36,
+    "dom_devs": 34,
+    "dom_wires": 36,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-fixa#10",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 3,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 3,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 17.5
+  },
+  "c29-formatura-militar": {
+   "index": 45,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C29 · Formatura militar ao ar livre",
+   "venue": [
+    "local-internet"
+   ],
+   "ref_devices": 27,
+   "ref_cables": 33,
+   "A_mount": {
+    "added": 26,
+    "expected_devs": 27,
+    "cables_ok": 33,
+    "expected_cables": 33,
+    "dom_devs": 27,
+    "dom_wires": 33,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-broadcast#9",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 4,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 1,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 17.1
+  },
+  "c30-final-esportiva": {
+   "index": 46,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C30 · Grande final esportiva com link redundante",
+   "venue": [
+    "local-tomada",
+    "local-tomada-palco",
+    "local-internet"
+   ],
+   "ref_devices": 48,
+   "ref_cables": 52,
+   "A_mount": {
+    "added": 45,
+    "expected_devs": 48,
+    "cables_ok": 52,
+    "expected_cables": 52,
+    "dom_devs": 48,
+    "dom_wires": 52,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-broadcast#10",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 4,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 3,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 19.7
+  },
+  "c31-estudio-ptz-remoto": {
+   "index": 47,
+   "unlocked": true,
+   "briefing_open": true,
+   "title": "C31 · Estúdio remoto com PTZ, NDI e PoE",
+   "venue": [
+    "local-tomada",
+    "local-internet"
+   ],
+   "ref_devices": 18,
+   "ref_cables": 23,
+   "A_mount": {
+    "added": 16,
+    "expected_devs": 18,
+    "cables_ok": 23,
+    "expected_cables": 23,
+    "dom_devs": 18,
+    "dom_wires": 23,
+    "positioned": true,
+    "fails": []
+   },
+   "A_pass": true,
+   "A_stars": 3,
+   "career_saved_after_A": {
+    "stars": 3,
+    "plays": 1,
+    "xp": true
+   },
+   "C_absent_fails": true,
+   "C_removed": "cam-ptz-ndi#7",
+   "E_device_recovery": {
+    "method": "remounted",
+    "pass": true
+   },
+   "D_cable_index": 0,
+   "D_cable_removed": true,
+   "D_fails": true,
+   "E_cable_missing_count": 4,
+   "E_cable_recovery": true,
+   "F_persistence": {
+    "devs_kept": true,
+    "wires_kept": true,
+    "phase_kept": true,
+    "career_kept": true,
+    "pass": true
+   },
+   "B_bench_devs_after_reset": 2,
+   "B_incomplete_fails": true,
+   "page_errors": [],
+   "seconds": 16.1
+  }
+ },
+ "commit": "7835e86",
+ "phase_count": 47,
+ "finished": "2026-12-17T10:38:16",
+ "page_errors_total": []
+}
