@@ -392,10 +392,12 @@ function drawWires(dragUid) {
   wiresSvg.innerHTML = S.cables.map((c) => {
     const e = ends.get(c.id);
     if (!e) return '';
-    const [a, b] = e, pts = dragUid && (c.from.uid === dragUid || c.to.uid === dragUid) ? null : routes.get(c.id);
+    const [a, b] = e, pts = c.bend ? [{ x: a[0], y: a[1] }, { x: c.bend[0], y: c.bend[1] }, { x: b[0], y: b[1] }] : dragUid && (c.from.uid === dragUid || c.to.uid === dragUid) ? null : routes.get(c.id);
     const col = PORTS[c.type].color;
     return `<path d="${pts ? roundedPath(pts) : curve(a, b)}" stroke="${col}" style="color:${col}" class="${c.type === 'rf' ? 'rf' : ''}${flowing.has(c.id) ? ' flow' : ''}" data-cable="${esc(c.id)}"><title>${esc(t('bench.wire', { cable: tx(PORTS[c.type].cable) }))}</title></path>`;
   }).join('');
+  // A sobreposicao de dobras/etiquetas segue os cabos desenhados (some ao remover, aparece ao ligar).
+  cableTools?.paint();
 }
 function panel(ev) {
   const done = ev.reqs.filter((r) => r.ok).length, total = ev.reqs.length;

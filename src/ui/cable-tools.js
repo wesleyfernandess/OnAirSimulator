@@ -12,6 +12,7 @@ export function mountCableTools({ doc = globalThis.document, host = null,
   const bar = doc.createElement('div');
   bar.className = 'cablebar';
   bar.setAttribute('role', 'toolbar');
+  bar.setAttribute('data-i18n-attr', 'aria-label:cable.tools');
   bar.setAttribute('aria-label', t('cable.tools'));
   const overlay = doc.createElementNS(SVG_NS, 'svg');
   overlay.id = 'cableOverlay';
@@ -19,7 +20,7 @@ export function mountCableTools({ doc = globalThis.document, host = null,
   host.appendChild(bar);
   host.appendChild(overlay);
 
-  const state = { folds: true, harness: false, labels: false };
+  const state = { folds: false, harness: false, labels: false };
   const buttons = [
     ['folds', 'cable.folds'], ['harness', 'cable.harness'], ['labels', 'cable.labels'],
   ];
@@ -28,6 +29,7 @@ export function mountCableTools({ doc = globalThis.document, host = null,
     const b = doc.createElement('button');
     b.type = 'button';
     b.dataset.cableTool = id;
+    b.dataset.i18n = key;
     b.textContent = t(key);
     b.setAttribute('aria-pressed', String(state[id]));
     const fn = () => { state[id] = !state[id]; b.setAttribute('aria-pressed', String(state[id])); paint(); };
@@ -40,28 +42,39 @@ export function mountCableTools({ doc = globalThis.document, host = null,
     const a = devices.find((d) => d.uid === c.from?.uid);
     const b = devices.find((d) => d.uid === c.to?.uid);
     if (!a || !b) return null;
-    const shift = state.harness ? 18 : 0;
-    return [((Number(a.x) || 0) + (Number(b.x) || 0)) / 2 + shift,
-      ((Number(a.y) || 0) + (Number(b.y) || 0)) / 2 - shift];
+    return [((Number(a.x) || 0) + (Number(b.x) || 0)) / 2,
+      ((Number(a.y) || 0) + (Number(b.y) || 0)) / 2];
   }
 
   function paint() {
     const devices = getDevices(), cables = getCables();
+    const wires = doc.getElementById('wires');
     overlay.replaceChildren();
     overlay.setAttribute('viewBox', '0 0 2200 1500');
     for (const c of cables) {
-      const p = c.bend || midpoint(c, devices);
-      if (!p) continue;
-      if (state.folds && c.bend) {
-        const dot = doc.createElementNS(SVG_NS, 'circle');
-        dot.setAttribute('cx', String(p[0])); dot.setAttribute('cy', String(p[1]));
-        dot.setAttribute('r', '8'); dot.setAttribute('class', 'cable-fold');
-        dot.dataset.cable = c.id;
-        overlay.appendChild(dot);
+      const mid = c.bend || midpoint(c, devices);
+      if (!mid) continue;
+      if (state.folds) {
+        // Faixa invisivel sobre o traco do cabo: com a ferramenta ligada, o clique cria/move a dobra
+        // em vez de remover o cabo (o desenho do cabo ja existe em #wires).
+        const d = wires?.querySelector(`path[data-cable="${c.id}"]`)?.getAttribute('d');
+        if (d) {
+          const hit = doc.createElementNS(SVG_NS, 'path');
+          hit.setAttribute('d', d); hit.setAttribute('class', 'cable-hit'); hit.dataset.cable = c.id;
+          overlay.appendChild(hit);
+        }
+        if (c.bend) {
+          const dot = doc.createElementNS(SVG_NS, 'circle');
+          dot.setAttribute('cx', String(mid[0])); dot.setAttribute('cy', String(mid[1]));
+          dot.setAttribute('r', '8'); dot.setAttribute('class', 'cable-fold');
+          dot.dataset.cable = c.id;
+          overlay.appendChild(dot);
+        }
       }
       if (state.labels) {
+        const shift = state.harness ? 18 : 0;
         const label = doc.createElementNS(SVG_NS, 'text');
-        label.setAttribute('x', String(p[0] + 12)); label.setAttribute('y', String(p[1] - 10));
+        label.setAttribute('x', String(mid[0] + 12 + shift)); label.setAttribute('y', String(mid[1] - 10 - shift));
         label.setAttribute('class', 'cable-label');
         label.textContent = tx(PORTS[c.type]?.label, lang()) || c.type;
         overlay.appendChild(label);
@@ -70,11 +83,21 @@ export function mountCableTools({ doc = globalThis.document, host = null,
   }
 
   function onClick(e) {
-    const dot = e.target.closest?.('[data-cable]');
-    if (!dot || !state.folds) return;
-    const cable = getCables().find((c) => c.id === dot.dataset.cable);
+    // O clique tambem chega no board (que remove cabos): a ferramenta de dobras responde primeiro.
+    if (!state.folds) return;
+    const el = e.target.closest?.('[data-cable]');
+    if (!el) return;
+    e.stopPropagation();
+    const cable = getCables().find((c) => c.id === el.dataset.cable);
     if (!cable) return;
-    delete cable.bend;
+    if (el.classList.contains('cable-fold')) delete cable.bend;
+    else {
+      // Coordenada do clique no mesmo sistema do board (viewBox 1:1 com #board).
+      const r = overlay.getBoundingClientRect(), vb = overlay.viewBox.baseVal;
+      const x = vb.x + (e.clientX - r.left) * (r.width ? vb.width / r.width : 1);
+      const y = vb.y + (e.clientY - r.top) * (r.height ? vb.height / r.height : 1);
+      cable.bend = [Math.round(x), Math.round(y)];
+    }
     onChange(); paint();
   }
   overlay.addEventListener('click', onClick);
