@@ -100,7 +100,7 @@ const EXTRA = {
 const CATALOG = { ...MAIN_CATALOG, ...EXTRA };
 
 // Assinatura exata dos checks da fonte: nenhum requisito pode ser acrescentado ou trocado.
-const SOURCE_CHECKS = 'allActive:|budget:|count:decoder|count:internet|count:operator|count:ptz-operator|count:tally|monitor:|reach:camera-ptz|reach:mixer|through:mixer|via:camera-ptz';
+const SOURCE_CHECKS = 'allActive:|budget:|count:decoder|count:operator|count:ptz-operator|count:tally|monitor:|reach:camera-ptz|reach:internet|reach:mixer|through:mixer|via:camera-ptz';
 
 function assertText(value, path) {
   assert.ok(value && typeof value === 'object', `${path}: não é { pt, en, es }`);

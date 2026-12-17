@@ -146,7 +146,7 @@ export const CAMPAIGN_C31 = [
       {
         id: 'backup',
         label: { pt: 'Internet principal e link de reserva', en: 'Main internet and backup link', es: 'Internet principal y enlace de respaldo' },
-        check: { type: 'count', role: 'internet', min: 2 },
+        check: { type: 'reach', role: 'internet', min: 2 },
         hint: { pt: 'O ponto de internet do local e o modem 4G são os dois destinos do programa.', en: 'The venue internet point and the 4G modem are the program’s two destinations.', es: 'El punto de internet del local y el módem 4G son los dos destinos del programa.' }
       },
       {
