@@ -4,15 +4,9 @@ import { EQUIPMENT, CATALOG } from '../data/equipment.js';
 import { DEPARTMENTS, departmentById, categoryById } from '../data/taxonomy.js';
 import { BRIEFINGS, UPCOMING, DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/briefings.js';
 import { REFERENCES } from '../data/solutions.js';
-import { canConnect, evaluate as baseEvaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
-import { evaluateWithSlots } from '../data/equipment-slots.js';
-import { decorateBoard } from './equipment-slots.js';
-const evaluate = (cat, state, phase) => evaluateWithSlots(cat, state, phase);
-const attachSlots = () => decorateBoard(S, () => { render(); save(); });
-if (globalThis.document?.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => {
-  attachSlots(); new MutationObserver(attachSlots).observe(board, { childList:true, subtree:true });
-});
-else { setTimeout(() => { attachSlots(); new MutationObserver(attachSlots).observe(board, { childList:true, subtree:true }); }, 0); }
+import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
+import { slotsFor, slotOptions, attachAccessory, detachAccessory, accessoryDevices, isVisibleAccessory, migrateSlotState } from '../data/equipment-slots.js';
+import { renderSlots, SLOT_STRIP_HEIGHT } from './equipment-slots.js';
 import { icon, starIcon } from './icons.js';
 import { routeCables, roundedPath } from './route.js';
 import { t, tn, tx, num, lang, langDef, applyI18n, langSelect, BASE_LANG } from '../i18n/i18n.js';
@@ -96,12 +90,16 @@ const fresh = () => {
 const DIFF_IDS = DIFFICULTIES.map((d) => d.id);
 const diffDef = (id) => DIFFICULTIES.find((d) => d.id === id) || DIFFICULTIES.find((d) => d.id === DEFAULT_DIFFICULTY);
 const readBench = (id) => { try { return JSON.parse(localStorage.getItem(benchKey(id))); } catch { return null; } };
-let S = fresh(), seen = false, D = DEFAULT_DIFFICULTY, P = F;
+let S = fresh(), seen = false, D = DEFAULT_DIFFICULTY, P = F, reflowPending = false;
 const applyD = () => { P = applyDifficulty(F, diffDef(D)); };
 function loadBench() {
   S = fresh(); seen = false;
   const raw = readBench(F.id);
   if (raw?.state?.devices) { S = raw.state; seen = !!raw.seen; }
+  // Save antigo: encaixes guardados só na lista `accessories` viram equipamento/cabo real.
+  migrateSlotState(S);
+  // Cards com faixa de encaixes mudaram de altura: reposiciona o que sobrepõe no primeiro render.
+  reflowPending = true;
   // Save antigo (sem `difficulty`) ou id desconhecido: Normal.
   D = savedDifficulty(raw, DIFF_IDS, DEFAULT_DIFFICULTY);
   applyD();
@@ -287,9 +285,9 @@ function freeSpot(h, skip) {
 // Item solto num ponto da bancada: fica ali se couber; senão vai para o espaço livre mais próximo
 // (anéis de passo STEP em volta do ponto). Se nada couber por perto, cai no freeSpot.
 const clampX = (x) => Math.max(0, Math.min(BOARD_W - CARD_W, x));
-function nearSpot(x, y, h, skip) {
+function nearSpot(x, y, h, skip, boxes = boxesOf(skip)) {
   x = clampX(Math.round(x)); y = Math.max(0, Math.round(y));
-  const free = fits(boxesOf(skip), h);
+  const free = fits(boxes, h);
   if (free(x, y)) return [x, y];
   let best = null, bd = Infinity;
   for (let r = 1; r <= 40 && r * STEP < bd; r++)
@@ -303,7 +301,10 @@ function nearSpot(x, y, h, skip) {
 }
 const estH = (type) => {
   const ports = CATALOG[type].ports;
-  return 60 + Math.max(1, Math.max(ports.filter((p) => p.dir === 'in').length, ports.filter((p) => p.dir === 'out').length)) * 34;
+  // A faixa de encaixes é fixa (uma linha) e faz parte do card desde o render: reservar aqui
+  // evita que o item caia em cima de outro card.
+  const slots = slotsFor(type).length ? SLOT_STRIP_HEIGHT : 0;
+  return 60 + Math.max(1, Math.max(ports.filter((p) => p.dir === 'in').length, ports.filter((p) => p.dir === 'out').length)) * 34 + slots;
 };
 // `at` = [x, y] na bancada (item arrastado do catálogo); sem `at`, procura o primeiro espaço livre visível.
 function addDevice(type, at) {
@@ -325,11 +326,58 @@ function addDevice(type, at) {
   toast(t('bench.added', { name: tx(CATALOG[type].name) }));
 }
 function removeDevice(uid) {
-  const d = S.devices.find((d) => d.uid === uid), cab = S.cables.filter((c) => c.from.uid === uid || c.to.uid === uid);
-  S.devices = S.devices.filter((x) => x !== d); S.cables = S.cables.filter((c) => !cab.includes(c));
+  const d = S.devices.find((d) => d.uid === uid);
+  if (!d) return;
+  // Leva junto os acessórios que moram neste equipamento (e os cabos deles).
+  const gone = [d, ...accessoryDevices(S, uid)];
+  const cab = S.cables.filter((c) => gone.some((g) => c.from.uid === g.uid || c.to.uid === g.uid));
+  S.devices = S.devices.filter((x) => !gone.includes(x));
+  S.cables = S.cables.filter((c) => !cab.includes(c));
   clearTest(); render();
-  toast(t('bench.removed', { name: tx(CATALOG[d.type].name) }), t('act.undo'), () => { S.devices.push(d); S.cables.push(...cab); render(); });
+  toast(t('bench.removed', { name: tx(CATALOG[d.type].name) }), t('act.undo'), () => { S.devices.push(...gone); S.cables.push(...cab); render(); });
 }
+
+// Encaixe: chip preenchido remove; vazio abre o seletor (nunca anexa o primeiro item escondido).
+function onSlotActivate(uid, slotId, attached) {
+  if (attached) {
+    const r = detachAccessory(S, uid, slotId);
+    if (r.ok) {
+      toast(t('slot.removed', { name: tx(CATALOG[r.removed.type].name) }));
+      render();
+    }
+    return;
+  }
+  openSlotPicker(uid, slotId);
+}
+function openSlotPicker(uid, slotId) {
+  const host = S.devices.find((d) => d.uid === uid);
+  if (!host) return;
+  const opts = slotOptions(host.type, slotId);
+  $('slotPickBody').innerHTML = `<div class="mhd"><h2 id="slotPickT">${esc(t('slot.pick.title', { name: tx(CATALOG[host.type].name) }))}</h2></div>
+    <p class="slot-note">${esc(t('slot.pick.note'))}</p>
+    ${opts.length ? `<div class="slot-opts">${opts.map((id) => `<button type="button" class="slot-opt" data-add="${esc(id)}"><b>${esc(tx(CATALOG[id].name))}</b><span>${esc(money(CATALOG[id].price))}</span><small>${esc(tx(CATALOG[id].desc))}</small></button>`).join('')}</div>`
+    : `<p class="slot-note">${esc(t('slot.none'))}</p>`}
+    <div class="acts"><button type="button" class="btn ghost" id="slotPickCancel">${esc(t('act.cancel'))}</button></div>`;
+  $('slotPickCancel').onclick = () => $('slotPick').classList.remove('show');
+  $('slotPickBody').querySelectorAll('[data-add]').forEach((b) => {
+    b.onclick = () => {
+      const id = b.dataset.add;
+      const r = attachAccessory(S, uid, slotId, id);
+      if (!r.ok) { toast(t(`slot.err.${r.reason}`)); return; }
+      // Acessório com portas de entrada vira card visível: procura espaço ao lado do equipamento.
+      if (isVisibleAccessory(r.accessory)) {
+        const [x, y] = nearSpot(host.x + 240, host.y, estH(r.accessory.type));
+        r.accessory.x = x; r.accessory.y = y;
+      }
+      $('slotPick').classList.remove('show');
+      toast(t('slot.added', { name: tx(CATALOG[id].name) }));
+      render();
+    };
+  });
+  showModal('slotPick');
+  $('slotPickBody').querySelector('.slot-opt, #slotPickCancel')?.focus();
+}
+$('slotPick').addEventListener('click', (e) => { if (e.target === $('slotPick')) $('slotPick').classList.remove('show'); });
 
 /* ---------- render ---------- */
 let lastEval = null;
@@ -342,6 +390,8 @@ function render() {
   board.querySelectorAll('.dev').forEach((el) => el.remove());
   const frag = document.createDocumentFragment();
   for (const d of S.devices) {
+    // Acessório sem portas de entrada vive dentro do card do equipamento (chip do encaixe).
+    if (d.accessoryOf && !isVisibleAccessory(d)) continue;
     const e = CATALOG[d.type], conn = new Set(S.cables.flatMap((c) => [c.from.uid === d.uid ? c.from.port : null, c.to.uid === d.uid ? c.to.port : null]));
     const miss = ev.active.get(d.uid) ? [] : missing(CATALOG, S, d.uid, ev.active);
     const el = document.createElement('div');
@@ -352,11 +402,37 @@ function render() {
     el.innerHTML = `<div class="hd">${art(e, 34)}<b>${esc(tx(e.name))}</b>${e.fixed ? '' : `<button class="x" aria-label="${esc(t('bench.removeName', { name: tx(e.name) }))}" title="${esc(t('bench.remove'))}">×</button>`}</div>`
       + (miss.length ? `<div class="warn">${esc(miss.map(engMsg).join(' · '))}</div>` : '')
       + (e.ports.length ? `<div class="ports"><div class="col">${ins}</div><div class="col">${outs}</div></div>` : `<div class="note">${esc(tx(e.desc))}</div>`);
+    // Faixa de encaixes faz parte do card desde o render (sem observer depois): estH/nearSpot contam com ela.
+    renderSlots(el, S, d.uid, onSlotActivate);
     frag.append(el);
   }
   board.append(frag); fitBoard();
+  // Bancada salva antes da faixa de encaixes: reposiciona uma vez o que ficou sobreposto.
+  if (reflowPending) { reflowPending = false; reflowOverlaps(); fitBoard(); }
   applyHint();
   drawWires(); panel(ev); save();
+}
+// Uma bancada antiga (sem a faixa de encaixes) pode ter cards sobrepostos depois que a faixa entra
+// no card. Percorre na ordem do estado mantendo os já posicionados e move só o que encosta.
+function reflowOverlaps() {
+  const placed = [];
+  for (const d of S.devices) {
+    if (d.accessoryOf && !isVisibleAccessory(d)) continue;
+    const el = board.querySelector(`.dev[data-uid="${CSS.escape(d.uid)}"]`);
+    if (!el) continue;
+    const w = el.offsetWidth, h = el.offsetHeight;
+    const clash = placed.some(([x, y, pw, ph]) => d.x < x + pw + GAP && d.x + w + GAP > x && d.y < y + ph + GAP && d.y + h + GAP > y);
+    if (clash) {
+      const [x, y] = nearSpot(d.x, d.y, h, d.uid, placed);
+      d.x = x; d.y = y; el.style.left = x + 'px'; el.style.top = y + 'px';
+    }
+    placed.push([d.x, d.y, w, h]);
+  }
+  // Acessório escondido acompanha o card do equipamento (só o chip é desenhado).
+  for (const a of S.devices) if (a.accessoryOf && !isVisibleAccessory(a)) {
+    const h = S.devices.find((x) => x.uid === a.accessoryOf);
+    if (h) { a.x = h.x; a.y = h.y; }
+  }
 }
 function dotPos(uid, port) {
   const el = board.querySelector(`.port[data-uid="${CSS.escape(uid)}"][data-port="${port}"] i`);
@@ -374,6 +450,7 @@ let routes = new Map();
 function drawWires(dragUid) {
   const ends = new Map();
   for (const c of S.cables) {
+    if (c.slot) continue; // cabo interno do encaixe: o chip do slot já representa a conexão
     const a = dotPos(c.from.uid, c.from.port), b = dotPos(c.to.uid, c.to.port);
     if (a && b) ends.set(c.id, [a, b]);
   }
@@ -659,7 +736,12 @@ addEventListener('pointermove', (e) => {
     tempSvg.innerHTML = `<path d="${curve(a, z)}" fill="none" stroke="${PORTS[wire.ref.type].color}" stroke-width="4" stroke-dasharray="8 6" stroke-linecap="round"/>`;
   }
 });
-function endDrag() { if (!drag) return; drag.el.style.zIndex = ''; drag.el.querySelector('.hd').style.cursor = ''; drag = null; drawWires(); save(); }
+function endDrag() {
+  if (!drag) return;
+  // Acessórios escondidos acompanham o card do equipamento.
+  for (const a of S.devices) if (a.accessoryOf === drag.d.uid && !isVisibleAccessory(a)) { a.x = drag.d.x; a.y = drag.d.y; }
+  drag.el.style.zIndex = ''; drag.el.querySelector('.hd').style.cursor = ''; drag = null; drawWires(); save();
+}
 // O navegador cancelou o ponteiro (drag nativo, gesto do sistema, janela perdeu o foco): encerra arrasto e cabo sem ligar nada.
 function cancelPointer() {
   endDrag(); endCatDrag(false);
@@ -1155,6 +1237,7 @@ $('report').addEventListener('click', (e) => { if (e.target === $('report')) clo
 
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
+  if ($('slotPick').classList.contains('show')) { $('slotPick').classList.remove('show'); return; }
   if ($('report').classList.contains('show')) { closeReport(); return; }
   if ($('fases').classList.contains('show')) { closeFases(); return; }
   if ($('career').classList.contains('show')) closeCareer();

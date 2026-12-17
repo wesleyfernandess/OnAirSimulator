@@ -1,8 +1,6 @@
-// Extensão de encaixes (slots) para equipamentos novos do catálogo.
-// Contrato puro: sem DOM, sem importar equipment-slots.js (PR #50) e sem avaliação/custo.
-// Funciona sozinho; quando o #50 estiver instalado, basta injetar as funções dele em
-// createCatalogSlots() — elas continuam sendo as únicas a converter acessórios em
-// efeitos no motor e a calcular avaliação/custo.
+// Extensão de encaixes (slots) para equipamentos do catálogo.
+// Contrato puro: sem DOM e sem avaliação/custo próprios. A derivação por porta/role é a
+// fonte dos encaixes; o #50 injeta attach/detach e continua dono do efeito no motor.
 
 import { CATALOG } from './equipment.js';
 import { tx } from '../i18n/i18n.js';
@@ -31,21 +29,10 @@ const mount = () => def('mount', CATALOG_SLOT_KIND.MECHANICAL, ['tripe', 'tripe-
 const lens = () => def('lens', CATALOG_SLOT_KIND.OPTICAL, ['lente']);
 const power = () => def('power', CATALOG_SLOT_KIND.POWER, ['pilhas']);
 
-// Hosts conhecidos. Todos os encaixes são opcionais: sem acessório o equipamento
-// continua funcionando como antes (requisitos são do motor, por porta/role).
-export const CATALOG_SLOT_DEFS = Object.freeze({
-  'cam-mirrorless': Object.freeze([mount(), lens(), power()]),
-  'cam-mirrorless-pro': Object.freeze([mount(), lens(), power()]),
-  'cam-cinema': Object.freeze([mount(), lens(), power()]),
-  'cam-fixa': Object.freeze([mount(), power()]),
-  'cam-broadcast': Object.freeze([mount(), power()]),
-  'cam-ptz': Object.freeze([mount(), power()]),
-  'cam-pov': Object.freeze([mount(), power()]),
-});
-
-// Hosts ainda não listados acima (lote novo do catálogo) são descobertos pelas
-// próprias portas/roles: in-lente -> lente, in-pilha -> pilhas, role de câmera -> tripé.
-// Um equipamento novo não exige editar este arquivo nem o #50.
+// Hosts são descobertos pelas próprias portas/roles do catálogo:
+// in-lente -> lente, in-pilha -> pilhas, role 'camera' -> tripé.
+// Só existe encaixe de energia onde existe porta de pilha: câmera que só tem entrada AC
+// não ganha compartimento de pilha falsa. Um equipamento novo não exige editar este arquivo.
 function derivedDefs(type, catalog) {
   const e = catalog && catalog[type];
   if (!e) return [];
@@ -54,9 +41,15 @@ function derivedDefs(type, catalog) {
   const out = [];
   if (ports.some((p) => p.dir === 'in' && p.type === 'lente')) out.push(lens());
   if (ports.some((p) => p.dir === 'in' && p.type === 'pilha')) out.push(power());
-  if (roles.some((r) => r === 'camera' || (typeof r === 'string' && r.startsWith('camera-')))) out.push(mount());
+  if (roles.includes('camera')) out.push(mount());
   return out;
 }
+
+// Hosts conhecidos só pelo catálogo padrão (documentação e testes). A fonte em tempo
+// de execução é derivedDefs(type, catalog), que aceita um catálogo ampliado.
+export const CATALOG_SLOT_DEFS = Object.freeze(Object.fromEntries(
+  Object.keys(CATALOG).map((type) => [type, Object.freeze(derivedDefs(type, CATALOG))]).filter(([, defs]) => defs.length),
+));
 
 export function createCatalogSlots(deps = {}) {
   const {
@@ -83,7 +76,7 @@ export function createCatalogSlots(deps = {}) {
     return true;
   };
 
-  const ownDefs = (type) => registered.get(type) || CATALOG_SLOT_DEFS[type] || derivedDefs(type, catalog);
+  const ownDefs = (type) => registered.get(type) || derivedDefs(type, catalog);
 
   const slotsFor = (type) => {
     const own = ownDefs(type);
@@ -98,15 +91,10 @@ export function createCatalogSlots(deps = {}) {
   const isCompatible = (type, slotId, accessoryType) =>
     slotsFor(type).some((s) => s.id === slotId && s.accepts.includes(accessoryType));
 
-  const baseOwns = (type, slotId) =>
-    typeof baseSlotsFor === 'function' && (baseSlotsFor(type) || []).some((s) => s.id === slotId);
-
   function attachAccessory(state, hostUid, slotId, accessoryType) {
     const host = state?.devices?.find((d) => d.uid === hostUid);
     if (!host || !isCompatible(host.type, slotId, accessoryType)) return { ok: false, reason: 'incompatible' };
-    if (typeof baseAttach === 'function' && baseOwns(host.type, slotId)) {
-      return baseAttach(state, hostUid, slotId, accessoryType); // delega: um só dono do efeito
-    }
+    if (typeof baseAttach === 'function') return baseAttach(state, hostUid, slotId, accessoryType); // #50 é dono do efeito
     host.accessories ||= [];
     if (host.accessories.some((a) => a.type === accessoryType && a.slotId === slotId)) {
       return { ok: false, reason: 'duplicate' };
@@ -120,8 +108,7 @@ export function createCatalogSlots(deps = {}) {
   }
 
   function detachAccessory(state, hostUid, slotId) {
-    const type = state?.devices?.find((d) => d.uid === hostUid)?.type;
-    if (typeof baseDetach === 'function' && baseOwns(type, slotId)) return baseDetach(state, hostUid, slotId);
+    if (typeof baseDetach === 'function') return baseDetach(state, hostUid, slotId); // #50 é dono do efeito
     const host = state?.devices?.find((d) => d.uid === hostUid);
     if (!host?.accessories) return { ok: false, reason: 'not-found' };
     const i = host.accessories.findIndex((a) => a.slotId === slotId);
@@ -143,13 +130,8 @@ export function createCatalogSlots(deps = {}) {
     return s?.label ? t(s.label, lang) : '';
   };
 
-  // Pass-through explícito: o #50 continua dono de avaliação, custo e efeitos no motor.
-  // Sem injeção ficam null — este módulo nunca inventa nem reexecuta essas funções.
+  // Pass-through explícito: avaliação, custo e efeitos continuam só no motor do #50.
   const delegated = Object.freeze({
-    withSlotEffects: engine.withSlotEffects ?? null,
-    evaluateWithSlots: engine.evaluateWithSlots ?? null,
-    computeActiveWithSlots: engine.computeActiveWithSlots ?? null,
-    onAirWithSlots: engine.onAirWithSlots ?? null,
     bill: engine.bill ?? null,
     onAir: engine.onAir ?? null,
   });
@@ -161,7 +143,7 @@ export function createCatalogSlots(deps = {}) {
   });
 }
 
-// API padrão: funciona sem #50 instalado (nenhum import de equipment-slots.js).
+// API padrão autônoma (sem injeção do #50).
 const api = createCatalogSlots();
 export const slotsFor = api.slotsFor;
 export const isCompatible = api.isCompatible;

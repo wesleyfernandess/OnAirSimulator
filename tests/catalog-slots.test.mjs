@@ -28,18 +28,18 @@ test('contrato de extensão e definições imutáveis, todas opcionais', () => {
   }
 });
 
-test('positivo: câmera aceita lente, tripé e pilhas; troca e remoção', () => {
+test('positivo: câmera aceita lente e tripé; troca e remoção', () => {
   const s = state();
   assert.equal(isCompatible('cam-mirrorless', 'lens', 'lente'), true);
   assert.equal(isCompatible('cam-mirrorless', 'mount', 'tripe'), true);
-  assert.equal(isCompatible('cam-mirrorless', 'power', 'pilhas'), true);
+  assert.equal(isCompatible('cam-mirrorless', 'power', 'pilhas'), false, 'câmera AC-only sem porta de pilha');
   assert.equal(attachAccessory(s, 'cam#1', 'lens', 'lente').ok, true);
   assert.equal(attachAccessory(s, 'cam#1', 'mount', 'tripe').ok, true);
-  assert.equal(attachAccessory(s, 'cam#1', 'power', 'pilhas').ok, true);
+  assert.equal(attachAccessory(s, 'cam#1', 'power', 'pilhas').reason, 'incompatible');
   assert.deepEqual(s.cables, [], 'extensão não cria cabos');
-  assert.deepEqual(slotSummary(s, 'cam#1'), { filled: 3, total: 3 });
+  assert.deepEqual(slotSummary(s, 'cam#1'), { filled: 2, total: 2 });
   assert.equal(detachAccessory(s, 'cam#1', 'lens').ok, true);
-  assert.equal(slotSummary(s, 'cam#1').filled, 2);
+  assert.equal(slotSummary(s, 'cam#1').filled, 1);
   assert.equal(attachAccessory(s, 'cam#1', 'mount', 'pedestal').ok, true);
   assert.equal(s.devices[0].accessories.filter((a) => a.slotId === 'mount').length, 1);
 });
@@ -64,14 +64,13 @@ test('sem #50: módulo é autônomo, não importa equipment-slots e não mexe em
   const src = readFileSync(new URL('../src/data/catalog-slots.js', import.meta.url), 'utf8');
   assert.ok(!/from\s+['"][^'"]*equipment-slots\.js['"]/.test(src), 'sem dependência estática do #50');
   const api = createCatalogSlots();
-  assert.equal(api.engine.withSlotEffects, null);
-  assert.equal(api.engine.evaluateWithSlots, null);
   assert.equal(api.engine.bill, null);
+  assert.equal(api.engine.onAir, null);
   const s = state();
   attachAccessory(s, 'cam#1', 'lens', 'lente');
-  attachAccessory(s, 'cam#1', 'power', 'pilhas');
-  assert.deepEqual(bill(CATALOG, s), bill(CATALOG, state()), 'acessório não altera custo');
-  assert.equal(api.slotsFor('cam-mirrorless').length, 3, 'consulta funciona sem #50');
+  attachAccessory(s, 'cam#1', 'mount', 'tripe');
+  assert.deepEqual(bill(CATALOG, s), bill(CATALOG, state()), 'extensão sozinha não altera custo');
+  assert.equal(api.slotsFor('cam-mirrorless').length, 2, 'consulta funciona sem #50');
 });
 
 test('i18n: rótulos pt/en/es pelo resolvedor canônico, sem dicionário concorrente', () => {
@@ -79,7 +78,7 @@ test('i18n: rótulos pt/en/es pelo resolvedor canônico, sem dicionário concorr
   assert.equal(slotLabel('cam-mirrorless', 'lens', 'en'), 'Lens mount');
   assert.equal(slotLabel('cam-mirrorless', 'lens', 'es'), 'Montura de lente');
   assert.equal(slotLabel('cam-mirrorless', 'mount', 'pt'), 'Encaixe de tripé');
-  assert.equal(slotLabel('cam-mirrorless', 'power', 'es'), 'Compartimento de pilas');
+  assert.equal(slotLabel('mic-sf', 'power', 'es'), 'Compartimento de pilas');
   assert.equal(slotLabel('cam-mirrorless', 'inexistente', 'pt'), '');
 });
 
@@ -110,10 +109,6 @@ test('injeção opcional do #50: defs dele prevalecem, funções são delegadas,
       : [],
     attachAccessory: () => { attachCalls++; return { ok: true, delegated: true }; },
     detachAccessory: () => ({ ok: true, delegated: true }),
-    withSlotEffects: (st) => ({ ...st, injected: true }),
-    evaluateWithSlots: () => ({ injected: true }),
-    computeActiveWithSlots: () => [],
-    onAirWithSlots: () => true,
     bill: () => 999,
     onAir: () => true,
   };
@@ -125,10 +120,6 @@ test('injeção opcional do #50: defs dele prevalecem, funções são delegadas,
   assert.deepEqual(api.attachAccessory(state(), 'cam#1', 'lens', 'lente'), { ok: true, delegated: true });
   assert.equal(attachCalls, 1);
   assert.deepEqual(api.detachAccessory(state(), 'cam#1', 'lens'), { ok: true, delegated: true });
-  assert.equal(api.engine.evaluateWithSlots, base.evaluateWithSlots, 'mesma função, sem reimplementação');
-  assert.equal(api.engine.computeActiveWithSlots, base.computeActiveWithSlots);
-  assert.equal(api.engine.onAirWithSlots, base.onAirWithSlots);
-  assert.equal(api.engine.withSlotEffects, base.withSlotEffects);
   assert.equal(api.engine.bill, base.bill, 'custo continua só no motor');
   assert.equal(api.engine.onAir, base.onAir);
 });
