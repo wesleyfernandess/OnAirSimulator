@@ -124,7 +124,10 @@ const starRow = (n, size, cls = 'stars') => `<div class="${cls}" role="img" aria
 function phaseHeader() {
   const d = diffDef(D);
   $('phase').innerHTML = `${esc(tx(F.title))} <span class="dtag" data-d="${esc(d.id)}">${esc(tx(d.name))}</span>`;
-  $('phaseNo').textContent = t('app.phaseNo', { n: BRIEFINGS.indexOf(F) + 1 });
+  // O selo mostra o código da fase (F8, C1...), não a posição no array (C1 aparecia como F17).
+  const head = tx(F.title).split(' · ')[0];
+  const code = head.match(/^(?:Fase\s+)?([FC]\d+)$/i)?.[1];
+  $('phaseNo').textContent = code ? code.toUpperCase() : t('app.phaseNo', { n: BRIEFINGS.indexOf(F) + 1 });
   $('bFases').setAttribute('aria-label', t('app.phases.aria', { title: tx(F.title), diff: tx(d.name) }));
   $('bFases').title = t('app.phases.title');
   // Selo no checklist: abre o briefing no seletor de dificuldade.
@@ -1066,7 +1069,12 @@ function openFases() {
   if ($('fClose')) $('fClose').onclick = closeFases;
   langSelect($('langF'));
   if (langFocus) $('langF').focus({ preventScroll: true });
-  if (!wasOpen) { $('fasesBody').scrollTop = 0; $('fasesBody').querySelector('.fcard.cur [data-play], [data-play]')?.focus({ preventScroll: true }); }
+  if (!wasOpen) {
+    $('fasesBody').scrollTop = 0;
+    const cur = $('fasesBody').querySelector('.fcard.cur [data-play], [data-play]');
+    cur?.focus({ preventScroll: true });
+    cur?.scrollIntoView({ block: 'center' });
+  }
   else $('fasesBody').scrollTop = sc;
 }
 function closeFases() { if (!chosen) return; confirmWipe = false; $('fases').classList.remove('show'); $('bFases').focus(); }
@@ -1076,6 +1084,8 @@ $('fasesBody').addEventListener('click', (e) => {
   confirmWipe = false; $('fases').classList.remove('show');
   if (chosen && b.dataset.play === F.id) { $('bFases').focus(); return; }
   loadPhase(b.dataset.play);
+  // O botão focado sumiu com a janela: devolve o foco à bancada (o briefing aberto cuida do próprio foco).
+  if (!$('brief').classList.contains('show')) $('bFases').focus({ preventScroll: true });
 });
 $('fases').addEventListener('click', (e) => { if (e.target === $('fases')) closeFases(); });
 $('bFases').onclick = openFases;
