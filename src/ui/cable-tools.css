@@ -1,5 +1,5 @@
-/* Barra fixa no canto da bancada: acompanha a rolagem do palco e fica acima dos cards (nunca embaixo deles). */
-.cablebar{position:sticky;top:6px;left:6px;z-index:7;display:inline-flex;gap:4px;padding:4px;margin:6px 6px 0;border-radius:10px;background:#171a1fd9;backdrop-filter:blur(2px)}
+/* Barra fixa no topo do palco, fora do #board: nunca fica atrás dos cards nem rola com a bancada. */
+.cablebar{position:sticky;top:0;left:0;z-index:8;display:inline-flex;gap:4px;padding:4px;margin:6px 6px 0;border-radius:10px;background:#171a1fd9;backdrop-filter:blur(2px)}
 .cablebar button{min-height:40px;padding:0 10px;border-radius:8px;border:1px solid #47505c;background:#1c2632;color:#e9ecf1;font:600 13px Barlow,sans-serif;cursor:pointer}
 .cablebar button[aria-pressed=true]{border-color:var(--amb);color:var(--amb)}
 #cableOverlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}

@@ -240,8 +240,15 @@ function spread(gr, axis, all, routes, boxes, o) {
   const V = axis === 'v', K = V ? 'x' : 'y';
   // Ordem lateral: portas na mesma linha mandam (a porta mais à esquerda/acima fica do lado negativo, senão os
   // segmentos das portas passariam um por cima do outro); depois, quem segue para o lado negativo fica no negativo.
+  // Ordem do feixe (chicote) manda entre cabos sem conflito de porta; a geometria decide o resto.
+  const rank = (s) => {
+    const r = o.order instanceof Map ? o.order.get(s.id) : o.order?.[s.id];
+    return Number.isFinite(r) ? r : Infinity;
+  };
   const sorted = [...gr].sort((p, q) => {
     for (const [y1, x1] of portEnds(p)) for (const [y2, x2] of portEnds(q)) if (Math.abs(y1 - y2) < 0.01 && x1 !== x2) return x1 - x2;
+    const rp = rank(p), rq = rank(q);
+    if (rp !== rq) return rp - rq;
     return score(p, K) - score(q, K);
   });
   // Trilha = uma depois da maior trilha dos que já foram colocados e encostam neste (os que não se tocam dividem).

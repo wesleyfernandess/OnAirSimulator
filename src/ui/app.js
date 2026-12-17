@@ -7,7 +7,7 @@ import { REFERENCES } from '../data/solutions.js';
 import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
 import { icon, starIcon } from './icons.js';
 import { routeCables, roundedPath } from './route.js';
-import { mountCableTools } from './cable-tools.js';
+import { mountCableTools, normalizeCableDraw } from './cable-tools.js';
 import { t, tn, tx, num, lang, langDef, applyI18n, langSelect, BASE_LANG } from '../i18n/i18n.js';
 import { engText, dataText } from './engmsg.js';
 import { migrateSave, SAVE_VERSION } from '../data/saves.js';
@@ -109,13 +109,22 @@ function loadBench() {
   if (!Number.isFinite(S.mistakes)) S.mistakes = 0;
   // Bancadas antigas não têm o histórico dos encaixes recusados.
   if (!Array.isArray(S.mistakeLog)) S.mistakeLog = [];
+  // Contrato de desenho dos cabos: dobras antigas moravam em cable.bend; agora ficam em
+  // S.cableDraw (fora da topologia) e chaves de cabos que não existem mais são descartadas.
+  const cables = Array.isArray(S.cables) ? S.cables : (S.cables = []);
+  const savedDraw = raw?.state?.cableDraw && typeof raw.state.cableDraw === 'object' ? raw.state.cableDraw : {};
+  const legacyBends = Object.fromEntries(cables.filter((c) => c.bend != null).map((c) => [c.id, c.bend]));
+  S.cableDraw = normalizeCableDraw({ ...savedDraw, bends: { ...(savedDraw.bends || {}), ...legacyBends } },
+    new Set(cables.map((c) => c.id)));
+  for (const c of cables) delete c.bend;
 }
 loadBench();
 const cableTools = mountCableTools({
   host: board,
-  getDevices: () => S.devices,
+  barHost: stage,
   getCables: () => S.cables,
-  onChange: () => { drawWires(); save(); },
+  getDraw: () => S.cableDraw,
+  updateDraw: (fn) => { fn(S.cableDraw); drawWires(); save(); },
 });
 const save = () => { try { localStorage.setItem(benchKey(F.id), JSON.stringify({ state: S, seen, difficulty: D })); } catch {} };
 function careerBtn() {
@@ -378,6 +387,16 @@ let flowing = new Set();
 // viram curva (fluido) e os outros mantêm a última rota; no fim do arrasto, recalcula.
 // Sem rota (caso degenerado), o cabo cai para a curva.
 let routes = new Map();
+// Chicote: cada cabo ganha uma trilha fixa (persistida em S.cableDraw.lanes) para o feixe
+// não trocar de ordem entre desenhos nem ao recarregar. Cabo novo entra no fim do feixe.
+function harnessOrder() {
+  const lanes = S.cableDraw.lanes;
+  let next = Object.values(lanes).reduce((m, n) => Math.max(m, n + 1), 0);
+  const missing = S.cables.filter((c) => lanes[c.id] == null)
+    .sort((a, b) => String(a.type).localeCompare(String(b.type)) || String(a.id).localeCompare(String(b.id)));
+  for (const c of missing) lanes[c.id] = next++;
+  return new Map(S.cables.map((c) => [c.id, lanes[c.id]]));
+}
 function drawWires(dragUid) {
   const ends = new Map();
   for (const c of S.cables) {
@@ -387,12 +406,12 @@ function drawWires(dragUid) {
   if (!dragUid) {
     const boxes = [...board.querySelectorAll('.dev')].map((el) => ({ id: el.dataset.uid, x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }));
     const list = [...ends].map(([id, [a, b]]) => ({ id, a: { x: a[0], y: a[1], side: 'right' }, b: { x: b[0], y: b[1], side: 'left' } }));
-    try { routes = routeCables(boxes, list); } catch { routes = new Map(); }
+    try { routes = routeCables(boxes, list, S.cableDraw?.tools?.harness ? { spacing: 5, order: harnessOrder() } : undefined); } catch { routes = new Map(); }
   }
   wiresSvg.innerHTML = S.cables.map((c) => {
     const e = ends.get(c.id);
     if (!e) return '';
-    const [a, b] = e, pts = c.bend ? [{ x: a[0], y: a[1] }, { x: c.bend[0], y: c.bend[1] }, { x: b[0], y: b[1] }] : dragUid && (c.from.uid === dragUid || c.to.uid === dragUid) ? null : routes.get(c.id);
+    const [a, b] = e, bend = S.cableDraw?.bends?.[c.id], pts = bend ? [{ x: a[0], y: a[1] }, { x: bend[0], y: bend[1] }, { x: b[0], y: b[1] }] : dragUid && (c.from.uid === dragUid || c.to.uid === dragUid) ? null : routes.get(c.id);
     const col = PORTS[c.type].color;
     return `<path d="${pts ? roundedPath(pts) : curve(a, b)}" stroke="${col}" style="color:${col}" class="${c.type === 'rf' ? 'rf' : ''}${flowing.has(c.id) ? ' flow' : ''}" data-cable="${esc(c.id)}"><title>${esc(t('bench.wire', { cable: tx(PORTS[c.type].cable) }))}</title></path>`;
   }).join('');
