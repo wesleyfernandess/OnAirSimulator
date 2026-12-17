@@ -9,6 +9,7 @@ import { icon, starIcon } from './icons.js';
 import { routeCables, roundedPath } from './route.js';
 import { t, tn, tx, num, lang, langDef, applyI18n, langSelect, BASE_LANG } from '../i18n/i18n.js';
 import { engText, dataText } from './engmsg.js';
+import './board-groups.js';
 
 // Ícone ilustrado quando existe; senão, o ícone de traço.
 const art = (e, size) => e.img
@@ -42,7 +43,6 @@ try {
 } catch {}
 
 const board = $('board'), stage = $('stage'), wiresSvg = $('wires'), tempSvg = $('temp');
-import './board-groups.js';
 
 /* ---------- carreira (nível, XP, dinheiro da produtora) ---------- */
 const newCareer = () => ({ version: 1, xp: 0, money: 0, cards: 1, phases: {} });
@@ -104,6 +104,8 @@ function loadBench() {
 }
 loadBench();
 const save = () => { try { localStorage.setItem(benchKey(F.id), JSON.stringify({ state: S, seen, difficulty: D })); } catch {} };
+// Estado vivo da bancada para módulos de UI que não podem importar `S` (grupos, undo).
+globalThis.OnAirBench = { get state() { return S; } };
 function careerBtn() {
   const lv = levelFor(C.xp).level;
   const n = cardsOf(C);
@@ -834,6 +836,7 @@ $('bBrief').onclick = () => openBrief();
 $('bDiff').onclick = () => openBrief(true);
 $('bReset').onclick = () => {
   const old = S; S = fresh(); clearTest(); render();
+  dispatchEvent(new CustomEvent('onair:bench:loaded'));
   toast(t('bench.cleared'), t('act.undo'), () => { S = old; render(); });
 };
 
@@ -1064,6 +1067,7 @@ function loadPhase(id, { brief = true } = {}) {
   pending = null; drag = null; wire = null; tempSvg.innerHTML = '';
   $('toast').classList.remove('show');
   loadBench(); flowing = new Set();
+  dispatchEvent(new CustomEvent('onair:bench:loaded'));
   phaseHeader(); render(); stage.scrollTo(0, 0);
   if (brief && !seen) openBrief();
   else if (brief) toast(t('bench.added', { name: tx(F.title) }));

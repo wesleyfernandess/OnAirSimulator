@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { GROUP_CONTRACT, createGroup, renameGroup, addToGroup, removeFromGroup, ungroup,
-  setCollapsed, moveGroup, groupStatus, hydrateGroups, snapshot, restore } from '../src/data/board-groups.js';
+import { GROUP_CONTRACT, createGroup, renameGroup, ungroup,
+  setCollapsed, groupStatus, hydrateGroups, snapshot, restore } from '../src/data/board-groups.js';
 
 const fresh = () => ({
   devices: [
@@ -37,31 +37,22 @@ test('um device pertence a no máximo um grupo', () => {
   assert.deepEqual(s.groups.find((g) => g.id === b.id).uids, ['cam2', 'cam3']);
 });
 
-test('renomeia, adiciona, remove e desfaz grupo', () => {
+test('renomeia e desfaz grupo', () => {
   const s = fresh();
   const g = createGroup(s, ['cam1', 'cam2'], 'A').group;
   assert.equal(renameGroup(s, g.id, 'Cinegrafia').ok, true);
   assert.equal(s.groups[0].name, 'Cinegrafia');
-  assert.equal(addToGroup(s, g.id, ['cam3']).ok, true);
-  assert.equal(s.groups[0].uids.length, 3);
-  assert.equal(removeFromGroup(s, g.id, ['cam3']).ok, true);
-  assert.equal(s.groups[0].uids.length, 2);
   assert.equal(ungroup(s, g.id).ok, true);
   assert.equal(s.groups.length, 0);
 });
 
-test('move o grupo inteiro sem alterar topologia nem acessórios', () => {
-  const s = fresh();
-  const g = createGroup(s, ['cam1', 'cam2'], 'A').group;
-  const cables = JSON.stringify(s.cables);
-  assert.equal(moveGroup(s, g.id, 60, -20).ok, true);
-  assert.equal(s.devices[0].x, 160);
-  assert.equal(s.devices[0].y, 80);
-  assert.equal(s.devices[1].x, 460);
-  assert.equal(s.devices[1].y, 80);
-  assert.deepEqual(s.devices[0].accessories, [{ uid: 'lente@1', slotId: 'lens', type: 'lente' }]);
-  assert.equal(JSON.stringify(s.cables), cables);
-  assert.equal(s.devices.length, 3);
+test('restore recusa foto anterior ao Recomeçar (seq reiniciado)', () => {
+  const s = fresh(); s.seq = 10;
+  createGroup(s, ['cam1', 'cam2'], 'A');
+  const before = snapshot(s);
+  s.seq = 0; s.groups = [];
+  assert.equal(restore(s, before).ok, false);
+  assert.equal(s.groups.length, 0);
 });
 
 test('recolhimento é apenas estado visual', () => {
@@ -83,6 +74,15 @@ test('status conta falhas internas e conexões externas', () => {
   assert.equal(st.external, 1); // cam1 -> cam3 (fora do grupo)
 });
 
+test('contador ignora membro excluído da bancada', () => {
+  const s = fresh();
+  const g = createGroup(s, ['cam1', 'cam2'], 'A').group;
+  s.devices = s.devices.filter((d) => d.uid !== 'cam2');
+  const st = groupStatus(s, g.id);
+  assert.equal(st.count, 1);
+  assert.ok(Number.isFinite(st.faults));
+});
+
 test('hydrate remove uids órfãos e grupos duplicados', () => {
   const s = fresh();
   s.groups = [{ id: 'g1', uids: ['cam1', 'nope'], name: 'A' }, { id: 'g1', uids: ['cam2'] }];
@@ -93,10 +93,9 @@ test('hydrate remove uids órfãos e grupos duplicados', () => {
 
 test('snapshot e restore preservam posições e grupos', () => {
   const s = fresh();
-  const g = createGroup(s, ['cam1', 'cam2'], 'A').group;
+  createGroup(s, ['cam1', 'cam2'], 'A');
   const before = snapshot(s);
-  moveGroup(s, g.id, 100, 100);
-  assert.equal(s.devices[0].x, 200);
+  s.devices[0].x = 200; s.groups = [];
   assert.equal(restore(s, before).ok, true);
   assert.equal(s.devices[0].x, 100);
   assert.equal(s.groups.length, 1);

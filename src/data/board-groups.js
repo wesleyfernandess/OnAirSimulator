@@ -39,20 +39,6 @@ export function renameGroup(state, gid, name) {
   g.name = String(name ?? '').slice(0, 60); return { ok: true, group: g };
 }
 
-export function addToGroup(state, gid, uids) {
-  const g = find(state, gid); if (!g) return { ok: false, reason: 'not-found' };
-  const members = list(uids).filter((uid) => state.devices.some((d) => d.uid === uid));
-  for (const other of state.groups || []) if (other !== g) other.uids = other.uids.filter((u) => !members.includes(u));
-  g.uids = [...new Set([...g.uids, ...members])];
-  return { ok: true, group: g };
-}
-
-export function removeFromGroup(state, gid, uids) {
-  const g = find(state, gid); if (!g) return { ok: false, reason: 'not-found' };
-  g.uids = g.uids.filter((uid) => !list(uids).includes(uid));
-  return { ok: true, group: g };
-}
-
 export function ungroup(state, gid) {
   const before = (state.groups || []).length;
   state.groups = (state.groups || []).filter((g) => g.id !== gid);
@@ -64,37 +50,31 @@ export function setCollapsed(state, gid, collapsed) {
   g.collapsed = !!collapsed; return { ok: true, group: g };
 }
 
-export function moveGroup(state, gid, dx, dy) {
-  const g = find(state, gid); if (!g) return { ok: false, reason: 'not-found' };
-  const ox = Math.round(Number(dx) || 0), oy = Math.round(Number(dy) || 0);
-  for (const uid of g.uids) {
-    const d = state.devices.find((x) => x.uid === uid); if (!d) continue;
-    d.x = Math.max(0, Math.round((Number(d.x) || 0) + ox));
-    d.y = Math.max(0, Math.round((Number(d.y) || 0) + oy));
-  }
-  return { ok: true, group: g };
-}
-
 export function groupStatus(state, gid, catalog = CATALOG) {
   const g = find(state, gid); if (!g) return null;
-  const set = new Set(g.uids);
+  // Membro excluído da bancada não pode derrubar o contador: missing() estoura com uid órfão.
+  const uids = g.uids.filter((uid) => state.devices.some((d) => d.uid === uid));
+  const set = new Set(uids);
   let faults = 0;
   try {
     const active = computeActive(catalog, expand(state));
-    faults = g.uids.reduce((n, uid) => n + missing(catalog, state, uid, active).length, 0);
+    faults = uids.reduce((n, uid) => n + missing(catalog, state, uid, active).length, 0);
   } catch { faults = 0; }
   const external = (state.cables || []).filter((c) => set.has(c.from.uid) !== set.has(c.to.uid)).length;
-  return { count: g.uids.length, faults, external, collapsed: !!g.collapsed };
+  return { count: uids.length, faults, external, collapsed: !!g.collapsed };
 }
 
 export const snapshot = (state) => JSON.stringify({
-  groups: state.groups || [], groupSeq: state.groupSeq || 0,
+  groups: state.groups || [], groupSeq: state.groupSeq || 0, seq: state.seq || 0,
   devices: (state.devices || []).map((d) => ({ uid: d.uid, x: d.x, y: d.y })),
 });
 
 export function restore(state, snap) {
   let data; try { data = JSON.parse(snap); } catch { return { ok: false }; }
+  // Recomeçar reinicia o `seq`: uids antigos podem colidir com os novos e esconder cards recém-criados.
+  if ((Number(data.seq) || 0) > (Number(state.seq) || 0)) return { ok: false };
   state.groups = data.groups || []; state.groupSeq = data.groupSeq || 0;
+  state.groups = hydrateGroups(state);
   for (const p of data.devices || []) {
     const d = state.devices.find((x) => x.uid === p.uid);
     if (d) { d.x = p.x; d.y = p.y; }

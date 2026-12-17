@@ -376,8 +376,7 @@ export const STRINGS = {
   'sim.say.2': { pt: 'Apresentadora', en: 'Host', es: 'presentadora' },
   'sim.say.3': { pt: 'Convidados', en: 'Guests', es: 'invitados' },
   'sim.say.4': { pt: 'Plateia', en: 'Audience', es: 'público' },
-  'sim.say.5': { pt: 'Telão', en: 'Screen', es: 'pantalla' }
-,
+  'sim.say.5': { pt: 'Telão', en: 'Screen', es: 'pantalla' },
   'bench.groupNew': { pt: 'Grupo', en: 'Group', es: 'Grupo' },
   'bench.groupName': { pt: 'Nome do grupo', en: 'Group name', es: 'Nombre del grupo' },
   'bench.groupCollapse': { pt: 'Recolher grupo', en: 'Collapse group', es: 'Plegar grupo' },

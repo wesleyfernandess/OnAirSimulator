@@ -19,16 +19,17 @@ with sync_playwright() as p:
     devs = pg.locator('#board .dev:not(.fixed)')
     devs.nth(0).click(modifiers=['Shift']); devs.nth(1).click(modifiers=['Shift']); pg.wait_for_timeout(150)
     check('selecao para agrupar', pg.locator('#board .dev.sel').count() == 2)
-    own = pg.locator('#onair-group-btn.show').count() == 1
-    shared = pg.locator('[data-org=group]').count() == 1
-    check('botao de agrupar disponivel', own or shared)
-    pg.click('[data-org=group]' if shared else '#onair-group-btn'); pg.wait_for_timeout(250)
+    check('botao de agrupar disponivel', pg.locator('#onair-group-btn.show').count() == 1)
+    if pg.locator('#onair-group-btn.show').count():
+        pg.click('#onair-group-btn')
+    else:
+        pg.evaluate("dispatchEvent(new CustomEvent('onair:group:create', { detail: { uids: [...document.querySelectorAll('#board .dev.sel')].map(e => e.dataset.uid) } }))")
+    pg.wait_for_timeout(250)
     check('grupo criado', pg.locator('#onair-groupchips .chip').count() == 1)
     check('chip mostra quantidade', pg.locator('#onair-groupchips .chip .badge').first.inner_text() == '2')
 
-    pg.evaluate("""() => { const n = document.querySelector('#onair-groupchips .chip [data-name]');
-      n.textContent = 'Cinegrafia'; n.dispatchEvent(new FocusEvent('focusout', {bubbles:true})); }""")
-    pg.wait_for_timeout(200)
+    name = pg.locator('#onair-groupchips .chip [data-name]')
+    name.fill('Cinegrafia'); pg.keyboard.press('Enter'); pg.wait_for_timeout(200)
     check('nome personalizado', 'Cinegrafia' in pg.locator('#onair-groupchips .chip').inner_text())
 
     cables_before = pg.evaluate("() => { const id=localStorage.getItem('onair-fase-atual'); const r=JSON.parse(localStorage.getItem('onair-bancada-'+id)); return r?.state?.cables?.length ?? 0 }")
@@ -51,7 +52,8 @@ with sync_playwright() as p:
 
     pg.keyboard.press('Control+z'); pg.wait_for_timeout(250)
     pos_undo = pg.evaluate("[...document.querySelectorAll('#board .dev:not(.fixed)')].slice(0,2).map(e => [parseFloat(e.style.left), parseFloat(e.style.top)])")
-    check('undo restaura grupo', pos_undo == pos_before, str(pos_undo))
+    check('undo restaura posicoes do grupo', pos_undo == pos_before, str(pos_undo))
+    check('undo desfaz o movimento, nao o expandir', pg.locator('#board .dev.group-hidden').count() == 0)
     check('sem erro de pagina', not E, ' | '.join(E[:2]))
     b.close()
 print(f'\n{sum(R)}/{len(R)} verificacoes OK')
