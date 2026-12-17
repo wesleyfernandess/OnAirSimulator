@@ -38,6 +38,7 @@ export function referenceF1() {
 // Solução de referência da Fase 2 (podcast). Caminho mais barato que cumpre tudo:
 // mesa de corte de hardware (4× HDMI) + notebook para a vinheta, em vez de computador + captura.
 // Áudio: 3 microfones com fio -> mesa de som; saída 1 da mesa -> corte, saída 2 -> amplificador -> 3 fones.
+// A mesa também tem saída de fones direta: o amplificador é o caminho para 3 fones com volume independente.
 // Energia: 7 equipamentos na tomada e só 3 tomadas no local -> 2 réguas + 1 ligação direta.
 export function referenceF2() {
   const devices = [], cables = [];
@@ -172,6 +173,8 @@ function makeReference() {
 // a câmera do detalhe é a de cinema (precisa de lente). O computador roda cartela e vídeo dos patrocinadores.
 // Áudio: saída auxiliar da mesa do PA + microfone ambiente -> mesa de som da produção -> USB do corte;
 // outra saída da mesa -> amplificador -> 2 fones de monitoração na house mix.
+// Alternativa válida: fone direto na saída Phones da mesa (ou do PC) para um operador; o amplificador
+// continua sendo o caminho para 2 fones com volume independente.
 // Programa: saída 1 -> multiview; saída 2 -> distribuidor -> 2 TVs de retorno no palco.
 // Energia: house mix (corte, mesa, amplificador, monitor, distribuidor = 5) em 1 régua + 2 tomadas diretas;
 // palco (4 câmeras + 2 TVs = 6) em 3 tomadas diretas + 1 régua.

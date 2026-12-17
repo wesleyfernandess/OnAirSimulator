@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { CATALOG, CATEGORIES, EQUIPMENT } from '../src/data/equipment.js';
 import { ROLES } from '../src/data/roles.js';
 import { BRIEFINGS } from '../src/data/briefings.js';
-import { PORTS, UTILITY, CONTROL, carriesProgram, PHYSICAL_CABLES } from '../src/data/ports.js';
+import { PORTS, UTILITY, CONTROL, carriesProgram, carriesAudio, PHYSICAL_CABLES } from '../src/data/ports.js';
 import { DEPARTMENTS, departmentById, categoryById } from '../src/data/taxonomy.js';
 import { bill, canConnect, computeActive, fedFromMics, missing, onAir } from '../src/engine/graph.js';
 import { LANGS, tx } from '../src/i18n/i18n.js';
@@ -280,7 +280,10 @@ test('portas: tipos novos têm cor única, custo e texto; controle não é progr
     assert.equal(carriesProgram(t), false, `${t}: controle não carrega programa`);
   }
   for (const t of UTILITY) assert.equal(carriesProgram(t), false);
-  for (const t of ['sdi', 'hdmi', 'xlr', 'usb', 'rj45', 'fone', 'rf', 'pcie', 'fiber', 'p10', 'speakon']) assert.equal(carriesProgram(t), true, `${t}: é programa`);
+  for (const t of ['sdi', 'hdmi', 'xlr', 'usb', 'rj45', 'rf', 'pcie', 'fiber', 'p10', 'speakon']) assert.equal(carriesProgram(t), true, `${t}: é programa`);
+  // Fone leva áudio de monitoração, mas não é caminho de programa até a internet.
+  assert.equal(carriesProgram('fone'), false, 'fone não é programa');
+  assert.equal(carriesAudio('fone'), true, 'fone leva áudio');
   for (const t of PHYSICAL_CABLES) assert.ok(PORTS[t], `${t}: cabo sem tipo de porta`);
 });
 
