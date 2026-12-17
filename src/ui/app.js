@@ -350,7 +350,7 @@ function render() {
     el.dataset.uid = d.uid; el.style.left = d.x + 'px'; el.style.top = d.y + 'px';
     const ins = e.ports.filter((p) => p.dir === 'in').map((p) => portHtml(d, p, conn)).join('');
     const outs = e.ports.filter((p) => p.dir === 'out').map((p) => portHtml(d, p, conn)).join('');
-    el.innerHTML = `<div class="hd">${art(e, 34)}<b>${esc(tx(e.name))}</b><button class="info" data-inspect="${esc(d.uid)}" aria-label="${esc(t('bench.inspect'))}" title="${esc(t('bench.inspect'))}">i</button>${e.fixed ? '' : `<button class="x" aria-label="${esc(t('bench.removeName', { name: tx(e.name) }))}" title="${esc(t('bench.remove'))}">×</button>`}</div>`
+    el.innerHTML = `<div class="hd">${art(e, 34)}<b>${esc(tx(e.name))}</b><button class="info" type="button" data-inspect="${esc(d.uid)}" aria-label="${esc(t('bench.inspect'))}" title="${esc(t('bench.inspect'))}">i</button>${e.fixed ? '' : `<button class="x" aria-label="${esc(t('bench.removeName', { name: tx(e.name) }))}" title="${esc(t('bench.remove'))}">×</button>`}</div>`
       + (miss.length ? `<div class="warn">${esc(miss.map(engMsg).join(' · '))}</div>` : '')
       + (e.ports.length ? `<div class="ports"><div class="col">${ins}</div><div class="col">${outs}</div></div>` : `<div class="note">${esc(tx(e.desc))}</div>`);
     frag.append(el);
@@ -680,7 +680,7 @@ addEventListener('pointerup', (e) => {
 });
 board.addEventListener('click', (e) => {
   const info = e.target.closest('[data-inspect]');
-  if (info) { openInspector({ uid: info.dataset.inspect }); return; }
+  if (info) { openInspector({ uid: info.dataset.inspect, state: S, briefing: F }); return; }
   const x = e.target.closest('.x');
   if (x) { removeDevice(x.closest('.dev').dataset.uid); return; }
   const p = e.target.closest('path[data-cable]');
