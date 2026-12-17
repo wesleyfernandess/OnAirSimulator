@@ -1085,7 +1085,7 @@ function showResult(ev) {
       const tolText = tol === 0 ? t('res.tol.zero') : tn('res.tol', tol);
       const rows = [
         [true, t('res.row.air'), t('res.row.air.d')],
-        [st.withinBudget, t('res.row.budget'), st.withinBudget ? (st.budget != null ? t('res.row.budget.ok', { v: money(st.profit) }) : t('res.row.budget.none')) : t('res.row.budget.over', { v: money(st.cost - st.budget) })],
+        [st.withinBudget, t('res.row.budget'), st.withinBudget ? (st.budget != null ? t('res.row.budget.ok', { v: money((F.budget ?? 0) - st.cost) }) : t('res.row.budget.none')) : t('res.row.budget.over', { v: money(st.cost - st.budget) })],
         [st.stars === 3, t('res.row.lean'), st.stars === 3
           ? t('res.row.lean.ok', { x: n === 0 ? t('res.row.lean.clean') : tn('res.row.lean.tol', tol, { m: num(n) }) })
           : !st.withinBudget ? t('res.row.lean.budgetFirst')
