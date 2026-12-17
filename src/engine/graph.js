@@ -119,17 +119,21 @@ export function reachedVia(cat, state, role, cable, active = computeActive(cat, 
     fwd.get(c.from.uid).push(c);
   }
   const isNet = (u) => def(cat, state, u)?.roles.includes('internet');
+  // O cabo que sai do CORTE é o sinal já produzido pela mesa, não a conexão da fonte:
+  // depois do primeiro mixer o tipo de cabo não conta mais para a fonte.
+  const isMixer = (u) => def(cat, state, u)?.roles.includes('mixer');
   const hit = new Set();
   for (const d of withRole(cat, state, role)) {
     if (!active.get(d.uid)) continue;
-    const seen = new Set([`${d.uid}|0`]), queue = [[d.uid, false]];
+    const seen = new Set([`${d.uid}|0|0`]), queue = [[d.uid, false, false]];
     while (queue.length) {
-      const [u, via] = queue.shift();
+      const [u, via, cut] = queue.shift();
       if (via && isNet(u)) { hit.add(d.uid); break; }
       for (const c of fwd.get(u) || []) {
-        const v = c.to.uid, nv = via || c.type === cable, key = `${v}|${nv ? 1 : 0}`;
+        const v = c.to.uid, nv = via || (!cut && c.type === cable), ncut = cut || isMixer(v);
+        const key = `${v}|${nv ? 1 : 0}|${ncut ? 1 : 0}`;
         if (!active.get(v) || seen.has(key)) continue;
-        seen.add(key); queue.push([v, nv]);
+        seen.add(key); queue.push([v, nv, ncut]);
       }
     }
   }
@@ -246,7 +250,24 @@ export function evaluate(cat, state, briefing) {
   }
     else if (k.type === 'monitor') {
       // role opcional (padrão 'monitor'): ex. 'screen' para o telão fixo do local (sem energia = já ativo).
-      ok = withRole(cat, state, k.role ?? 'monitor').some(m => active.get(m.uid) && state.cables.some(c => c.to.uid === m.uid && carriesProgram(c.type) && air.has(c.from.uid) && def(cat, state, c.from.uid).roles.includes('mixer')));
+      // O monitor pode ser alimentado por distribuidor/conversor no meio: sobe pelo cabo até achar o corte.
+      const fedByMixer = (uid) => {
+        const seen = new Set([uid]), q = [uid];
+        while (q.length) {
+          const u = q.shift();
+          for (const c of state.cables) {
+            if (!carriesProgram(c.type)) continue;
+            const other = c.to.uid === u ? c.from.uid : c.from.uid === u ? c.to.uid : null;
+            if (!other || seen.has(other) || !active.get(other)) continue;
+            const e = def(cat, state, other);
+            if (!e) continue;
+            if (e.roles.includes('mixer')) return air.has(other);
+            if (isTransparent(e)) { seen.add(other); q.push(other); }
+          }
+        }
+        return false;
+      };
+      ok = withRole(cat, state, k.role ?? 'monitor').some(m => active.get(m.uid) && fedByMixer(m.uid));
     }
     else if (k.type === 'budget') {
       const cost = bill(cat, state).total;
