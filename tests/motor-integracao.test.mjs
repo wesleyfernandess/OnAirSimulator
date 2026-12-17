@@ -12,6 +12,12 @@ const wire = (s, a, ap, b, bp, type) => {
   s.cables.push({ id: `${a}-${ap}-${b}-${bp}`, type, from: { uid: a, port: ap }, to: { uid: b, port: bp } });
 };
 
+test('catálogo: o computador de corte não é servidor de playout', () => {
+  assert.equal(CATALOG.pc.roles.includes('playout'), false);
+  assert.ok(CATALOG['servidor-playback'].roles.includes('playout'));
+  assert.ok(CATALOG['servidor-playback-4'].roles.includes('playout'));
+});
+
 test('motor: cabo na saída do corte não conta como conexão da câmera', () => {
   const s = { devices: [dev('tom', 'local-tomada'), dev('net', 'local-internet'), dev('r1', 'regua'),
     dev('sw', 'switcher'), dev('cam', 'cam-fixa'), dev('cv', 'conv-hdmi-sdi'), dev('enc', 'encoder-sdi')], cables: [] };
