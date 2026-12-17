@@ -1,13 +1,11 @@
 // Rastreador de sinal: mostra o caminho real de uma fonte até a internet.
 import { CATALOG } from '../data/equipment.js';
-import { PORTS, UTILITY, CONTROL } from '../data/ports.js';
+import { PORTS, carriesProgram } from '../data/ports.js';
 import { computeActive, missing } from '../engine/graph.js';
 import { t, tx, lang } from '../i18n/i18n.js';
 
 export const TRACE_CONTRACT = 'onair.signal.trace/1';
 const ID = 'onair-signal-trace';
-const POWER = new Set(['poe', 'phantom']);
-const isSignal = (type) => !UTILITY.has(type) && !CONTROL.has(type) && !POWER.has(type);
 let lastFocus = null;
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -23,7 +21,7 @@ export function tracePath(state, uid) {
     if (internet.has(current)) return { path, active, internet };
     for (const c of state.cables) {
       const next = c.from.uid === current ? c.to.uid : c.to.uid === current ? c.from.uid : null;
-      if (!next || seen.has(next) || !isSignal(c.type)) continue;
+      if (!next || seen.has(next) || !carriesProgram(c.type)) continue;
       if (!active.get(current) || !active.get(next)) continue;
       seen.add(next);
       queue.push([...path, next]);
@@ -42,6 +40,7 @@ export function openSignalTrace({ uid = null, state = null, doc = globalThis.doc
     modal.className = 'modal';
     modal.setAttribute('role', 'dialog');
     modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'traceTitle');
     modal.innerHTML = '<div class="sheet"><header><h2 id="traceTitle"></h2></header><div id="traceBody"></div><footer><button type="button" id="traceClose"></button></footer></div>';
     doc.body.appendChild(modal);
   }
@@ -107,3 +106,18 @@ export function closeSignalTrace() {
   if (lastFocus?.isConnected) lastFocus.focus();
   lastFocus = null;
 }
+
+// Escape fecha e Tab fica preso na janela (o app também escuta Escape: por isso capture + stop).
+function onKeydown(e) {
+  const modal = globalThis.document?.getElementById(ID);
+  if (!modal?.classList.contains('show')) return;
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSignalTrace(); return; }
+  if (e.key !== 'Tab') return;
+  const list = [...modal.querySelectorAll('button:not([disabled]),select:not([disabled]),[href],input:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+    .filter((el) => el.offsetParent !== null || el === document.activeElement);
+  if (!list.length) { e.preventDefault(); return; }
+  const first = list[0], last = list[list.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+}
+document.addEventListener('keydown', onKeydown, true);
