@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CATALOG } from '../src/data/equipment.js';
 import { BRIEFINGS, DIFFICULTIES, DEFAULT_DIFFICULTY } from '../src/data/briefings.js';
-import { canConnect, computeActive, onAir, evaluate, bill, stars, levelFor, applyResult, XP_PER_LEVEL, showing, reachedThrough, reachedBypass, sourcesOf, MAX_CARDS, cardsOf, useCard, findProblem, TRANSPARENT_ROLES, liveCables, applyDifficulty, savedDifficulty } from '../src/engine/graph.js';
+import { canConnect, computeActive, onAir, evaluate, bill, stars, levelFor, applyResult, XP_PER_LEVEL, showing, reachedThrough, reachedBypass, sourcesOf, MAX_CARDS, cardsOf, useCard, findProblem, TRANSPARENT_ROLES, liveCables, applyDifficulty, savedDifficulty, controlledPtz } from '../src/engine/graph.js';
 import { referenceF1, REFERENCES } from '../src/data/solutions.js';
 
 const F1 = BRIEFINGS[0];
@@ -84,6 +84,7 @@ test('mesa de corte de hardware também resolve a fase', () => {
   L(add('mic-fio'), 'out-xlr-1', mx, 'in-xlr-2', 'xlr'); L(add('mic-amb'), 'out-xlr-1', mx, 'in-xlr-3', 'xlr');
   const mon = add('monitor'); pw(mon); L(sw, 'out-hdmi-1', mon, 'in-hdmi-1', 'hdmi');
   L(sw, 'out-rj45-1', net, 'in-rj45-1', 'rj45'); add('operador');
+  add('cinegrafista'); // câmera móvel da Fase 1: aqui operada por cinegrafista, sem PTZ
   const r = evaluate(CATALOG, s, F1);
   for (const q of r.reqs) assert.ok(q.ok, `falhou: ${q.label}`);
 });
@@ -600,7 +601,9 @@ test('Fase 4: erros didáticos (corte direto na internet, TV de letras no corte)
   L(enc, 'out-rj45-1', 'roteador#x', 'in-rj45-1', 'rj45'); L(pc, 'out-rj45-1', 'roteador#x', 'in-rj45-2', 'rj45');
   L('roteador#x', 'out-rj45-1', net, 'in-rj45-1', 'rj45');
   const tom = find(a, 'local-tomada');
-  assert.ok(!a.cables.some(c => c.from.uid === tom && c.from.port === 'out-ac-3'), '3a tomada da house mix livre');
+  // A 3a tomada da house mix alimenta o controle de PTZ na referência: aqui ela passa para o roteador
+  // (este teste só olha o encoder; o controle desligado não importa).
+  a.cables = a.cables.filter(c => !(c.from.uid === tom && c.from.port === 'out-ac-3'));
   L(tom, 'out-ac-3', 'roteador#x', 'in-ac-1', 'ac');
   assert.ok(onAir(CATALOG, a).has(pc), 'o corte continua no ar');
   assert.equal(byId(a).encoder, false);
@@ -877,20 +880,20 @@ test('dificuldades: três perfis fixos, ids únicos e resumo didático', () => {
 
 test('applyDifficulty: verba arredondada, estrelas e erros ajustados, sem mutar o briefing', () => {
   const b = BRIEFINGS.find(x => x.id === 'f1-forum');
-  assert.equal(b.budget, 4000);
-  assert.deepEqual(b.stars, { efficiency: 1.05, mistakes: 3 });
+  assert.equal(b.budget, 3850);
+  assert.deepEqual(b.stars, { efficiency: 1.06, mistakes: 3 }, 'F1 com 6% de folga: câmeras comuns + cinegrafista também levam a 3ª estrela');
   const snap = clone(b);
   const easy = applyDifficulty(b, DIFF.facil);
-  assert.equal(easy.budget, 4200, '4000 × 1,05 arredondado a $ 10');
-  assert.equal(easy.stars.efficiency, 1.15);
+  assert.equal(easy.budget, 4040, '3850 × 1,05 arredondado a $ 10');
+  assert.ok(Math.abs(easy.stars.efficiency - 1.16) < 1e-9);
   assert.equal(easy.stars.mistakes, 5);
   assert.deepEqual(easy.difficulty, { id: 'facil', name: DIFF.facil.name, summary: DIFF.facil.summary, hints: true });
   assert.equal(easy.difficulty.name.pt, 'Fácil');
   assert.deepEqual(b, snap, 'o briefing original não muda');
 
   const pro = applyDifficulty(b, DIFF.profissional);
-  assert.equal(pro.budget, 3880, '4000 × 0,97 arredondado a $ 10');
-  assert.equal(pro.stars.efficiency, 1, 'profissional exige custo até a referência');
+  assert.equal(pro.budget, 3730, '3850 × 0,97 arredondado a $ 10');
+  assert.ok(Math.abs(pro.stars.efficiency - 1.01) < 1e-9, 'profissional: 5 pontos a menos de folga que a Normal');
   assert.equal(pro.stars.mistakes, 0, 'profissional não tolera encaixe recusado');
   assert.equal(pro.difficulty.hints, false);
 });
@@ -943,4 +946,97 @@ test('cada dificuldade mantém a referência de toda fase no ar, dentro da verba
       assert.equal(findProblem(CATALOG, s, briefing), null, `${b.id} (${d.id}): referência sem problema`);
     }
   }
+});
+
+// ---- operated: câmeras operadas por cinegrafista ou PTZ com controle (catálogo de teste próprio) ----
+// Contrato: docs/contratos/cameras-operadas.md (seção Motor).
+const OX = {
+  tomada: { fixed: true, price: 0, roles: [], ports: [1, 2, 3, 4, 5, 6, 7, 8].map(i => P(`out-ac-${i}`, 'out', 'ac')) },
+  cine:   { name: 'Cinegrafista', price: 450, roles: ['camera-operator'], ports: [] },
+  ptz:    { name: 'Câmera PTZ', price: 450, roles: ['camera', 'camera-ptz'], ports: [P('in-ac', 'in', 'ac', true), P('out-sdi-1', 'out', 'sdi'), P('in-ctrl', 'in', 'rj45')] },
+  ctrl:   { name: 'Controle de PTZ', price: 120, roles: ['ptz-controller'], ports: [P('in-ac', 'in', 'ac', true), P('out-rj45', 'out', 'rj45')] },
+  sw:     { name: 'Switch de rede', price: 120, roles: [], ports: [P('in-ac', 'in', 'ac', true), P('in-rj45-1', 'in', 'rj45'), P('in-rj45-2', 'in', 'rj45'), P('out-rj45', 'out', 'rj45')] },
+};
+function oxScene(list) {
+  const s = { devices: [{ uid: 'tomada', type: 'tomada' }], cables: [] };
+  let n = 0;
+  for (const [uid, type] of list) {
+    s.devices.push({ uid, type });
+    if (OX[type].ports.some(p => p.type === 'ac')) s.cables.push({ id: `ac-${uid}`, from: { uid: 'tomada', port: `out-ac-${++n}` }, to: { uid, port: 'in-ac' }, type: 'ac' });
+  }
+  const link = (a, ap, b, bp) => s.cables.push({ id: `c${s.cables.length}`, from: { uid: a, port: ap }, to: { uid: b, port: bp }, type: 'rj45' });
+  return { s, link };
+}
+const OPER = (min, noPtz) => ({ id: 'op', label: 'Câmera móvel com alguém operando', check: noPtz ? { type: 'operated', min, noPtz } : { type: 'operated', min } });
+const oxReq = (s, req) => evaluate(OX, s, { requirements: [req] }).reqs[0];
+
+test('operated: só cinegrafista conta 1 por pessoa; detail limitado ao pedido', () => {
+  const { s } = oxScene([['c1', 'cine']]);
+  assert.deepEqual([oxReq(s, OPER(1)).ok, oxReq(s, OPER(1)).detail], [true, '1/1']);
+  assert.deepEqual([oxReq(s, OPER(2)).ok, oxReq(s, OPER(2)).detail], [false, '1/2']);
+  const two = oxScene([['c1', 'cine'], ['c2', 'cine']]).s;
+  assert.equal(oxReq(two, OPER(1)).detail, '1/1');
+  // Sem cinegrafista e sem PTZ: falta alguém operando.
+  const p = findProblem(OX, { devices: [{ uid: 'tomada', type: 'tomada' }], cables: [] }, { requirements: [OPER(1)] });
+  assert.deepEqual(p, { kind: 'missing', role: 'camera-operator', msg: 'Câmera móvel com alguém operando: falta alguém operando as câmeras. Adicione um cinegrafista ou use câmeras PTZ com controle.' });
+});
+
+test('operated: 3 PTZ + controle direto vale 3; PTZ sem controle não conta', () => {
+  // O controle de teste tem 1 saída rj45: cada PTZ direta precisa do seu controle; aqui 3 controles.
+  const { s, link } = oxScene([['p1', 'ptz'], ['p2', 'ptz'], ['p3', 'ptz'], ['k1', 'ctrl'], ['k2', 'ctrl'], ['k3', 'ctrl']]);
+  link('k1', 'out-rj45', 'p1', 'in-ctrl'); link('k2', 'out-rj45', 'p2', 'in-ctrl'); link('k3', 'out-rj45', 'p3', 'in-ctrl');
+  assert.deepEqual([oxReq(s, OPER(3)).ok, oxReq(s, OPER(3)).detail], [true, '3/3']);
+  // Tira o cabo da terceira: 2/3 e a carta aponta a PTZ solta e a entrada de controle dela.
+  s.cables = s.cables.filter(c => c.to.uid !== 'p3' || c.type !== 'rj45');
+  assert.deepEqual([oxReq(s, OPER(3)).ok, oxReq(s, OPER(3)).detail], [false, '2/3']);
+  assert.deepEqual(findProblem(OX, s, { requirements: [OPER(3)] }),
+    { kind: 'signal', uid: 'p3', port: 'in-ctrl', msg: 'Câmera móvel com alguém operando: esta câmera PTZ não recebe o cabo de rede do controle de PTZ.' });
+});
+
+test('operated: PTZ sem nenhum controle na bancada não conta e pede o controle', () => {
+  const { s } = oxScene([['p1', 'ptz']]);
+  assert.deepEqual([oxReq(s, OPER(1)).ok, oxReq(s, OPER(1)).detail], [false, '0/1']);
+  assert.deepEqual(findProblem(OX, s, { requirements: [OPER(1)] }),
+    { kind: 'missing', role: 'ptz-controller', msg: 'Câmera móvel com alguém operando: as câmeras PTZ precisam de um controle de PTZ. Adicione do catálogo.' });
+});
+
+test('operated: PTZ controlada via switch de rede (cabo em qualquer sentido); switch sem energia não repassa', () => {
+  // controle → switch A; switch B → switch A (cabo no sentido contrário); A → PTZ 1; B → PTZ 2.
+  const { s, link } = oxScene([['p1', 'ptz'], ['p2', 'ptz'], ['k', 'ctrl'], ['a', 'sw'], ['b', 'sw']]);
+  link('k', 'out-rj45', 'a', 'in-rj45-1');
+  link('a', 'out-rj45', 'p1', 'in-ctrl');
+  link('b', 'out-rj45', 'a', 'in-rj45-2');
+  assert.deepEqual([...controlledPtz(OX, s)], ['p1']);
+  assert.equal(oxReq(s, OPER(2)).detail, '1/2');
+  // PTZ 2 pendurada no switch B: o controle chega por k → A ← B → p2.
+  s.cables = s.cables.filter(c => !(c.from.uid === 'b'));
+  link('b', 'out-rj45', 'p2', 'in-ctrl');
+  link('a', 'out-rj45', 'b', 'in-rj45-1');  // A tem uma saída só: cabo extra só para montar a árvore no teste
+  assert.deepEqual([oxReq(s, OPER(2)).ok, oxReq(s, OPER(2)).detail], [true, '2/2']);
+  // Switch B sem energia: a PTZ 2 perde o controle.
+  s.cables = s.cables.filter(c => !(c.to.uid === 'b' && c.type === 'ac'));
+  assert.equal(oxReq(s, OPER(2)).detail, '1/2');
+});
+
+test('operated: noPtz ignora PTZ controlada e pede cinegrafista; cinegrafista + PTZ somam sem noPtz', () => {
+  const { s, link } = oxScene([['p1', 'ptz'], ['k', 'ctrl']]);
+  link('k', 'out-rj45', 'p1', 'in-ctrl');
+  assert.equal(oxReq(s, OPER(1)).ok, true);
+  assert.deepEqual([oxReq(s, OPER(1, true)).ok, oxReq(s, OPER(1, true)).detail], [false, '0/1']);
+  assert.deepEqual(findProblem(OX, s, { requirements: [OPER(1, true)] }),
+    { kind: 'missing', role: 'camera-operator', msg: 'Câmera móvel com alguém operando: o cliente não quer PTZ. Adicione um cinegrafista do catálogo.' });
+  // noPtz e min lidos de briefing.cameras quando o check não traz.
+  const fromBriefing = { cameras: { moving: 1, noPtz: true }, requirements: [{ id: 'op', label: 'x', check: { type: 'operated' } }] };
+  assert.equal(evaluate(OX, s, fromBriefing).reqs[0].ok, false);
+  s.devices.push({ uid: 'c1', type: 'cine' });
+  assert.equal(evaluate(OX, s, fromBriefing).reqs[0].ok, true);
+  assert.equal(oxReq(s, OPER(2)).detail, '2/2');
+});
+
+test('operated: controle sem energia não conta (e a carta aponta o controle desligado)', () => {
+  const { s, link } = oxScene([['p1', 'ptz'], ['k', 'ctrl']]);
+  link('k', 'out-rj45', 'p1', 'in-ctrl');
+  s.cables = s.cables.filter(c => c.to.uid !== 'k');
+  assert.deepEqual([oxReq(s, OPER(1)).ok, oxReq(s, OPER(1)).detail], [false, '0/1']);
+  assert.deepEqual(findProblem(OX, s, { requirements: [OPER(1)] }), { kind: 'inactive', uid: 'k', port: 'in-ac', msg: 'Sem energia' });
 });
