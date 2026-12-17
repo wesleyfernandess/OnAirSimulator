@@ -48,7 +48,7 @@ const SOURCE_SPEC = {
     reqs: ['cams:reach', 'broadcast:reach', 'replay:reach', 'replay-in:shows', 'gc:reach', 'led:shows',
       'mics:reach', 'casters:reach', 'amb:reach', 'returns:fed', 'comm:count', 'tally:count',
       'mixer:reach', 'encoder:through', 'mv:monitor', 'power:allActive', 'tripe:perRole', 'op:count',
-      'replay-op:count', 'gc-op:count', 'audio:count', 'video:count', 'coord:count', 'budget:budget'], notes: 9,
+      'replay-op:count', 'gc-op:count', 'audio:count', 'video:count', 'coord:count', 'game-feeds:reach', 'budget:budget'], notes: 9,
   },
 };
 
