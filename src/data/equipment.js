@@ -25,10 +25,10 @@ const PH_REC = { pt: 'Fones (gravação)', en: 'Phones (recording)', es: 'Auricu
 const PH_MON = { pt: 'Fones (o que a tela mostra)', en: 'Phones (screen audio)', es: 'Auriculares (audio de la pantalla)' };
 
 // Saídas nomeadas da mesa de som (mesmo id de porta de sempre: não mude, quebra saves e referências).
-// Main Out é o programa que vai para o corte; Aux Out é uma mixagem de retorno separada. Nenhuma das duas
-// é saída de fone: para fone, use a saída Phones da mesa ou um amplificador de fones alimentado por elas.
-const MASTER = { pt: 'Main Out (PGM)', en: 'Main Out (PGM)', es: 'Main Out (PGM)' };
-const AUX = { pt: 'Aux Out (retorno)', en: 'Aux Out (monitor mix)', es: 'Aux Out (retorno)' };
+// Master PGM é o programa que vai para o corte; Aux (retorno) é uma mixagem de retorno separada.
+// Nenhuma das duas é saída de fone: para fone, use a saída Phones da mesa ou um amplificador de fones.
+const MASTER = { pt: 'Master PGM', en: 'Master PGM', es: 'Master PGM' };
+const AUX = { pt: 'Aux (retorno)', en: 'Aux (monitor mix)', es: 'Aux (retorno)' };
 // Porta de rede de controle das PTZ (cabo rj45 comum; o motor segue o caminho rj45 do controle até a câmera).
 const PTZ_CTRL = { pt: 'Controle PTZ (rede)', en: 'PTZ control (network)', es: 'Control PTZ (red)' };
 // Joystick com 4 saídas de controle (uma por câmera PTZ), como os controles com várias portas RJ45 de controle.

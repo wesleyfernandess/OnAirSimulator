@@ -244,7 +244,7 @@ test('catálogo: itens da main continuam com id, role e portas que as fases e os
     'operador', 'cinegrafista', 'tecnico-audio', 'local-tomada', 'local-tomada-palco', 'local-internet', 'local-mesa-pa', 'local-telao'];
   assert.deepEqual(legado.filter((id) => !CATALOG[id]), [], 'equipamento antigo sumiu');
   assert.ok(CATALOG['mesa-som'].roles.includes('audio-mixer'));
-  assert.deepEqual(CATALOG['mesa-som'].ports.filter((p) => p.dir === 'out' && p.type === 'xlr').map((p) => pt(p.label)), ['Main Out (PGM)', 'Aux Out (retorno)']);
+  assert.deepEqual(CATALOG['mesa-som'].ports.filter((p) => p.dir === 'out' && p.type === 'xlr').map((p) => pt(p.label)), ['Master PGM', 'Aux (retorno)']);
   assert.ok(CATALOG['pc-encoder'].roles.includes('encoder'));
   assert.deepEqual(CATALOG['pc-projecao'].roles, ['projection', 'slides']);
   assert.ok(CATALOG['tv-retorno'].roles.includes('return-tv'));
@@ -568,7 +568,7 @@ test('idiomas: textos do catálogo viram pt dentro de strings (mensagens do moto
   const cam = CATALOG['cam-fixa'];
   assert.equal(`${cam.name}`, 'Câmera de lente fixa');
   assert.equal(String(PORTS.rj45.label), 'Rede');
-  assert.equal(`${CATALOG['mesa-som'].ports.find((p) => p.id === 'out-xlr-2').label}`, 'Aux Out (retorno)');
+  assert.equal(`${CATALOG['mesa-som'].ports.find((p) => p.id === 'out-xlr-2').label}`, 'Aux (retorno)');
   assert.equal(tx(CATALOG['switcher'].name, 'en'), 'Switcher 4× HDMI');
   assert.equal(tx(CATALOG['cap-sdi'].ports.find((p) => p.id === 'in-sdi-3').label, 'es'), 'SDI 3');
   assert.equal(tx(CATALOG['mesa-som'].ports.find((p) => p.id === 'in-ac-1').label, 'en'), 'Power');

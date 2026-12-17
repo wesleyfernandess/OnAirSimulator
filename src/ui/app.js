@@ -386,9 +386,8 @@ function render() {
     el.dataset.uid = d.uid; el.style.left = d.x + 'px'; el.style.top = d.y + 'px';
     const ins = e.ports.filter((p) => p.dir === 'in').map((p) => portHtml(d, p, conn, marks.get(`${d.uid}|${p.id}`))).join('');
     const outs = e.ports.filter((p) => p.dir === 'out').map((p) => portHtml(d, p, conn, marks.get(`${d.uid}|${p.id}`))).join('');
-    el.innerHTML = `<div class="hd">${art(e, 34)}<b>${esc(tx(e.name))}</b>${e.fixed ? '' : `<button class="x" aria-label="${esc(t('bench.removeName', { name: tx(e.name) }))}" title="${esc(t('bench.remove'))}">×</button>`}</div>`
+    el.innerHTML = `<div class="hd">${art(e, 34)}<b>${esc(tx(e.name))}</b>${m ? `<i class="mondot ${m.state}" role="img" aria-label="${esc(monText(m))}" title="${esc(monTip(m))}"></i>` : ''}${e.fixed ? '' : `<button class="x" aria-label="${esc(t('bench.removeName', { name: tx(e.name) }))}" title="${esc(t('bench.remove'))}">×</button>`}</div>`
       + (miss.length ? `<div class="warn">${esc(miss.map(engMsg).join(' · '))}</div>` : '')
-      + (m ? `<div class="mon ${m.state}" title="${esc(monTip(m))}"><i></i><span>${esc(monText(m))}</span></div>` : '')
       + (e.ports.length ? `<div class="ports"><div class="col">${ins}</div><div class="col">${outs}</div></div>` : `<div class="note">${esc(tx(e.desc))}</div>`);
     frag.append(el);
   }

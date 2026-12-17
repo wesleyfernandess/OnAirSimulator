@@ -47,7 +47,7 @@ test('catálogo: saída Phones nos equipamentos certos, sem duplicar porta nem c
   assert.equal(CATALOG['amp-fone'].ports.filter((p) => p.type === 'fone').length, 4);
   assert.equal(CATALOG['amp-fone-rack'].ports.filter((p) => p.type === 'fone').length, 8);
   assert.deepEqual(CATALOG['fone'].ports.map((p) => `${p.dir}:${p.type}`), ['in:fone']);
-  // Main e Aux continuam linha: só a saída Phones é amplificada para fone.
+  // Master e Aux continuam linha: só a saída Phones é amplificada para fone.
   assert.deepEqual(CATALOG['mesa-som'].ports.filter((p) => p.dir === 'out' && p.type === 'xlr').map((p) => p.id), ['out-xlr-1', 'out-xlr-2']);
 });
 
@@ -58,10 +58,10 @@ test('catálogo: rótulos distinguem mix da mesa, programa, áudio do PC, interf
   assert.match(label('pc'), /PC/i);
   assert.match(label('interface'), /interface/i);
   assert.match(label('gravador-audio'), /grava/i);
-  // Main Out e Aux Out não viram "fone": são linha e precisam de amplificador.
+  // Master e Aux não viram "fone": são linha e precisam de amplificador.
   const mesa = CATALOG['mesa-som'];
-  assert.match(mesa.ports.find((p) => p.id === 'out-xlr-1').label.pt, /Main Out/i);
-  assert.match(mesa.ports.find((p) => p.id === 'out-xlr-2').label.pt, /Aux Out/i);
+  assert.match(mesa.ports.find((p) => p.id === 'out-xlr-1').label.pt, /Master PGM/i);
+  assert.match(mesa.ports.find((p) => p.id === 'out-xlr-2').label.pt, /Aux \(retorno\)/i);
 });
 
 test('motor: fone não é programa e um cabo de fone não leva sinal para a internet', () => {

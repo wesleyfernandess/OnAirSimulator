@@ -157,7 +157,7 @@ def mons(p):
     return p.eval_on_selector_all('#mons li', 'els=>els.map(e=>({state:[...e.classList].find(c=>["live","off","nosignal","unplugged"].includes(c)), text:e.innerText.replace(/\\n/g," | ")}))')
 
 def cards(p):
-    return p.eval_on_selector_all('.dev', 'els=>els.map(e=>[e.dataset.uid, e.querySelector(".mon")?.className||"", e.querySelector(".mon")?.innerText||""])')
+    return p.eval_on_selector_all('.dev', 'els=>els.map(e=>[e.dataset.uid, e.querySelector(".mondot")?.className||"", e.querySelector(".mondot")?.getAttribute("aria-label")||""])')
 
 def reqs_all(p):
     return p.eval_on_selector_all('#reqs li', 'els=>els.map(e=>[e.classList.contains("ok"), e.children[1].textContent, e.querySelector(".d").textContent])')
@@ -193,10 +193,10 @@ with sync_playwright() as pw:
     check('[F5 alt] os dois fones comecam desconectados', [m['state'] for m in mons(p)] == ['unplugged', 'unplugged'], mons(p))
     ok, label, detail = req(p, 'fone')
     check('[F5 alt] requisito de fones ainda falha (0/2)', ok is False and detail.startswith('0/'), (ok, label, detail))
-    check('[F5 alt] card do fone mostra "Fone desconectado"', any('Fone desconectado' in c[2] for c in cards(p)), cards(p))
+    check('[F5 alt] card do fone mostra o ponto unplugged', any('unplugged' in c[1] for c in cards(p)), cards(p))
     p.screenshot(path=OUT + '01-f5-antes.png')
 
-    # Cabo errado: Main Out (linha XLR) direto no fone.
+    # Cabo errado: Master PGM (linha XLR) direto no fone.
     n0 = len(state(p, 'f5-show')['cables'])
     drag(p, ('mesa-som#18', 'out-xlr-1'), ('fone#21', 'in-fone-1'))
     t = toast(p)
@@ -212,7 +212,7 @@ with sync_playwright() as pw:
     check('[F5 alt] fone da mesa fica ao vivo ouvindo a mesa', m['state'] == 'live' and 'Mesa de som' in m['text'], m)
     check('[F5 alt] porta Phones da mesa marcada como mon-live', 'mon-live' in port_cls(p, 'mesa-som#18', 'out-fone-1'), port_cls(p, 'mesa-som#18', 'out-fone-1'))
     check('[F5 alt] entrada do fone marcada como mon-live', 'mon-live' in port_cls(p, 'fone#21', 'in-fone-1'), port_cls(p, 'fone#21', 'in-fone-1'))
-    check('[F5 alt] card do fone mostra "Ouvindo Mesa de som"', any('Ouvindo Mesa de som' in c[2] for c in cards(p)), cards(p))
+    check('[F5 alt] card do fone mostra o ponto live', any('live' in c[1] for c in cards(p)), cards(p))
     check('[F5 alt] tooltip da saida Phones cita P10/P2', 'P10/P2' in (p.get_attribute('.port[data-uid="mesa-som#18"][data-port="out-fone-1"]', 'title') or ''))
     p.screenshot(path=OUT + '03-f5-fone-mesa.png')
 
@@ -251,7 +251,7 @@ with sync_playwright() as pw:
     remove_cable(p, ac['id'])
     m = mons(p)[0]
     check('[F5 alt] mesa sem energia deixa o fone sem audio', m['state'] == 'off' and 'sem energia' in m['text'], m)
-    check('[F5 alt] card do fone mostra a mesa sem energia', any('sem energia' in c[2] for c in cards(p)), cards(p))
+    check('[F5 alt] card do fone mostra o ponto off', any('off' in c[1] for c in cards(p)), cards(p))
     p.screenshot(path=OUT + '08-f5-mesa-sem-energia.png')
     ctx.close()
 
@@ -264,6 +264,19 @@ with sync_playwright() as pw:
     r = test_tx(p, '05b-f5-alternativa-3-estrelas.png')
     check('[F5 alt limpa] No ar! com 3 estrelas', 'No ar!' in r and nstars(p) == '3 de 3 estrelas', nstars(p))
     print('   [F5 alt limpa] lucro:', [l for l in r.split('\n') if 'Sobrou' in l])
+    ctx.close()
+
+    # ---------- 1c. Bancada salva apertada: monitoração não muda a altura do card ----------
+    st = {'seq': 2, 'mistakes': 0, 'mistakeLog': [], 'cables': [],
+          'devices': [{'uid': 'fone#1', 'type': 'fone', 'x': 24, 'y': 24},
+                      {'uid': 'monitor#2', 'type': 'monitor', 'x': 24, 'y': 120}]}  # 96 px abaixo do fone
+    ctx, p = new_page(br, 1440, 900, {CAREER: career(XP_L7), 'onair-fase-atual': 'f5-show',
+                                      'onair-bancada-f5-show': bench(st)})
+    h = p.evaluate("""() => document.querySelector('.dev[data-uid="fone#1"]').offsetHeight""")
+    over = p.evaluate("""() => { const b=[...document.querySelectorAll('.dev')].map(e=>[e.dataset.uid,e.getBoundingClientRect()]);
+      return b.flatMap(([u,r],i)=>b.slice(i+1).filter(([,o])=>r.left<o.right&&r.right>o.left&&r.top<o.bottom&&r.bottom>o.top).map(([v])=>u+'/'+v)); }""")
+    check('[altura] card do fone não cresce com o status de monitoração', h == 85, h)
+    check('[altura] bancada salva a 96 px não sobrepõe', not over, over)
     ctx.close()
 
     # ---------- 2. Fase 2: mesa, monitor de programa e interface, sem amplificador ----------
