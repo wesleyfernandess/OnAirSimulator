@@ -12,6 +12,14 @@ RESULTS, CONSOLE = [], []
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 PID = 'f4-culto-completo'
 BKEY = f'onair-bancada-{PID}'
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from qa_data import PHASES, money, thousands, xp_for_level, XP_PER_LEVEL, XP_PER_STAR
+F4 = PHASES[PID]
+LV5 = PHASES['f5-show']['minLevel']
+LV = F4['minLevel']                                   # nível que libera a F4
+VERBA = thousands(F4['budget'])                       # ex. '5.070'
+LUCRO = money(F4['profit'])                           # verba - custo da referência
+LV_AFTER = (xp_for_level(LV) + 3 * XP_PER_STAR) // XP_PER_LEVEL + 1  # nível depois das 3 estrelas
 
 
 
@@ -165,29 +173,29 @@ with sync_playwright() as pw:
     br = pw.chromium.launch()
 
     # ---------- 1. tela de fases com nível 3: F4 trancada ----------
-    ctx, p = new_page(br, 1440, 900, ls={'onair-carreira-v1': career(500)})
+    ctx, p = new_page(br, 1440, 900, ls={'onair-carreira-v1': career(xp_for_level(LV - 1))})
     cards = p.locator('#fasesBody .fcard')
     check(f'1. nível 3: tela de fases com {NCARDS} cards', cards.count() == NCARDS, cards.count())
     t4 = cards.nth(3).inner_text().replace('\n', ' | ')
-    check('1. nível 3: F4 trancada ("Libera no nível 4")', 'Libera no nível 4' in t4 and p.locator(f'[data-play="{PID}"]').count() == 0, t4)
+    check(f'1. nível {LV - 1}: F4 trancada ("Libera no nível {LV}")', f'Libera no nível {LV}' in t4 and p.locator(f'[data-play="{PID}"]').count() == 0, t4)
     p.screenshot(path=OUT + '01-fases-nivel3-1440.png')
     ctx.close()
 
-    # ---------- 2. nível 4: F4 liberada, F5 em breve ----------
-    ctx, p = new_page(br, 1440, 900, ls={'onair-carreira-v1': career(750)})
+    # ---------- 2. nível da F4: F4 liberada, F5 ainda trancada ----------
+    ctx, p = new_page(br, 1440, 900, ls={'onair-carreira-v1': career(xp_for_level(LV))})
     cards = p.locator('#fasesBody .fcard'); n = cards.count()
     txt = [cards.nth(i).inner_text().replace('\n', ' | ') for i in range(n)]
-    check(f'2. nível 4: {NCARDS} cards (fases + em breve)', n == NCARDS, n)
+    check(f'2. nível {LV}: {NCARDS} cards (fases + em breve)', n == NCARDS, n)
     check('2. F4 liberada com botão Jogar', p.locator(f'[data-play="{PID}"]').count() == 1, txt[3] if n > 3 else '')
-    check('2. card F4 mostra verba 4.750', '4.750' in (txt[3] if n > 3 else ''), txt[3] if n > 3 else '')
-    check('2. Fase 5 "Libera no nível 5" (nível 4 ainda não tem)', n > 4 and 'Show' in txt[4] and 'nível 5' in txt[4], txt[4] if n > 4 else '')
+    check(f'2. card F4 mostra verba {VERBA}', VERBA in (txt[3] if n > 3 else ''), txt[3] if n > 3 else '')
+    check(f'2. Fase 5 "Libera no nível {LV5}" (nível {LV} ainda não tem)', n > 4 and 'Show' in txt[4] and f'nível {LV5}' in txt[4], txt[4] if n > 4 else '')
     p.screenshot(path=OUT + '02-fases-nivel4-1440.png')
     p.screenshot(path=OUT + '02b-fases-nivel4-1440-full.png', full_page=True)
 
     # ---------- 3. briefing e bancada nova ----------
     p.locator(f'[data-play="{PID}"]').click(); p.wait_for_selector('#brief.show')
     btxt = p.locator('#briefBody').inner_text()
-    check('3. briefing F4 abre com verba 4.750 e nota do encoder', '4.750' in btxt and 'encoder' in btxt)
+    check(f'3. briefing F4 abre com verba {VERBA} e nota do encoder', VERBA in btxt and 'encoder' in btxt)
     p.screenshot(path=OUT + '03-f4-briefing-1440.png')
     p.evaluate("document.querySelector('#brief .sheet').scrollTo(0,99999)"); p.wait_for_timeout(100)
     p.screenshot(path=OUT + '03b-f4-briefing-fim-1440.png')
@@ -199,7 +207,7 @@ with sync_playwright() as pw:
     check('3. os 4 fixos visíveis sem rolar', all(v for _, v in vis), vis)
     check('3. cabeçalho mostra F4', 'Culto com estrutura completa' in p.locator('#phase').inner_text())
     p.screenshot(path=OUT + '04-f4-bancada-nova-1440.png')
-    nreq = p.locator('#reqs li').count(); check('3. checklist com 17 itens', nreq == 17, nreq)
+    nreq = p.locator('#reqs li').count(); check(f"3. checklist com {F4['nreq']} itens", nreq == F4['nreq'], nreq)
 
     # ---------- 4. erros comuns montando pela interface ----------
     cam = add(p, 'cam-fixa'); cap = add(p, 'cap-sdi')
@@ -220,7 +228,7 @@ with sync_playwright() as pw:
     check('4. setup incompleto: "Ainda não dá"', 'Ainda não dá' in r)
     p.locator('#rClose').click()
 
-    # ---------- 5. referência: 3 estrelas, checklist verde, lucro 613 ----------
+    # ---------- 5. referência: 3 estrelas, checklist verde, lucro = verba - custo da referência ----------
     set_ls(p, BKEY, bench(REF4)); p.reload(); p.wait_for_selector('.dev'); p.wait_for_timeout(300)
     nd = p.locator('.dev').count(); check('5. referência carregada', nd == len(REF4['devices']), nd)
     rq = reqs_all(p); check('5. checklist toda verde', all(o for o, _ in rq), [l for o, l in rq if not o])
@@ -238,8 +246,8 @@ with sync_playwright() as pw:
     p.locator('#board').screenshot(path=OUT + '08d-f4-board-inteiro.png')
     r = test_and_result(p, '09-f4-resultado-1440.png'); r = r.replace('\xa0', ' ')
     check('5. No ar + 3 estrelas', 'No ar!' in r and stars_shown(p) == '3 de 3 estrelas', stars_shown(p))
-    check('5. lucro $ 613', 'Sobrou $ 613' in r, [l for l in r.split('\n') if 'Sobrou' in l])
-    check('5. subiu para o nível 5', 'Subiu para o nível 5' in r, r.replace('\n', ' | ')[:300])
+    check(f'5. lucro {LUCRO}', f'Sobrou {LUCRO}' in r, [l for l in r.split('\n') if 'Sobrou' in l])
+    check(f'5. subiu para o nível {LV_AFTER}', f'Subiu para o nível {LV_AFTER}' in r, r.replace('\n', ' | ')[:300])
     print('   resultado:', r.replace('\n', ' | ')[:600])
     p.locator('#rClose').click()
 
@@ -283,7 +291,7 @@ with sync_playwright() as pw:
     ctx.close()
 
     # ---------- 7. celular 390x844 ----------
-    ctx, p = new_page(br, 390, 844, ls={'onair-carreira-v1': career(750)})
+    ctx, p = new_page(br, 390, 844, ls={'onair-carreira-v1': career(xp_for_level(LV))})
     cards = p.locator('#fasesBody .fcard'); check(f'7. celular: {NCARDS} cards na tela de fases', cards.count() == NCARDS, cards.count())
     o = overflow(p, '#fases'); check('7. celular: tela de fases sem estouro horizontal', not o['items'] and o['sw'] <= o['cw'], o)
     p.screenshot(path=OUT + '20-m-fases-topo.png')
@@ -310,7 +318,7 @@ with sync_playwright() as pw:
     clip = card_text_clip(p); check('7. celular: nomes/portas sem vazar do card', not clip, clip[:8])
     p.screenshot(path=OUT + '27-m-bancada-referencia.png')
     r = test_and_result(p, '28-m-resultado-topo.png').replace('\xa0', ' ')
-    check('7. celular: No ar + 3 estrelas + lucro 613', 'No ar!' in r and stars_shown(p) == '3 de 3 estrelas' and 'Sobrou $ 613' in r, stars_shown(p))
+    check(f'7. celular: No ar + 3 estrelas + lucro {LUCRO}', 'No ar!' in r and stars_shown(p) == '3 de 3 estrelas' and f'Sobrou {LUCRO}' in r, stars_shown(p))
     o = overflow(p, '#result'); check('7. celular: resultado sem estouro', not o['items'] and o['sw'] <= o['cw'], o)
     p.evaluate("document.querySelector('#result .sheet').scrollTo(0,99999)"); p.wait_for_timeout(100)
     p.screenshot(path=OUT + '29-m-resultado-fim.png')
