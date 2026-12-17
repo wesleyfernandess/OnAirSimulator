@@ -22,6 +22,7 @@ import { SANDBOX, freshSandboxState, evaluateSandbox } from '../data/sandbox.js'
 import { openSandbox } from './sandbox.js';
 import { openSignalTrace } from './signal-trace.js';
 import { openInspector } from './inspector.js';
+import { mountCableTools } from './cable-tools.js';
 import { t, tn, tx, num, lang, langDef, applyI18n, langSelect, BASE_LANG } from '../i18n/i18n.js';
 import { createAssemblyTimer } from './timer-ui.js';
 import { engText, dataText } from './engmsg.js';
@@ -169,6 +170,7 @@ assemblyTimer.mount(document.body);
 assemblyTimer.startTicking();
 document.addEventListener('onair:phase', (e) => assemblyTimer.setPhase(e.detail?.id || F.id));
 const save = () => { try { localStorage.setItem(sandboxMode ? 'onair-sandbox-bancada-v1' : benchKey(F.id), JSON.stringify({ state: S, seen, difficulty: D })); } catch {} };
+const cableTools = mountCableTools({ host: board, getDevices: () => S.devices, getCables: () => S.cables, onChange: () => { drawWires(); save(); } });
 import { freshSosState, evaluateSos } from '../data/sos.js';
 import './sos.js';
 let sosCampaign = null;
