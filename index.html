@@ -280,6 +280,22 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 .reqs li .s{width:18px;height:18px;border-radius:50%;border:2px solid #4a525d;margin-top:1px}
 .reqs li.ok .s{background:var(--grn);border-color:var(--grn);box-shadow:inset 0 0 0 3px var(--panel)}
 .reqs li .d{color:var(--mute);font-size:13px;white-space:nowrap}
+#monBox{margin:0 0 14px}
+.mons{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mons li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:8px;align-items:start;font-size:13px;color:#c3cad4}
+.mons li i{width:10px;height:10px;border-radius:50%;margin-top:4px;background:#4a525d}
+.mons li.live i{background:#5fd6c0;box-shadow:0 0 0 3px #5fd6c033}
+.mons li.off i,.mons li.nosignal i{background:#ec3b32}
+.mons li small{display:block;color:var(--mute);font-size:12px;line-height:1.35;margin-top:2px}
+.dev .mon{display:flex;align-items:center;gap:6px;padding:5px 9px;font-size:12px;color:#c3cad4;background:#151a20;border-top:1px solid var(--line)}
+.dev .mon i{width:8px;height:8px;border-radius:50%;background:#4a525d;flex:none}
+.dev .mon.live{color:#9ff0e2}
+.dev .mon.live i{background:#5fd6c0;box-shadow:0 0 0 3px #5fd6c033}
+.dev .mon.off i,.dev .mon.nosignal i{background:#ec3b32}
+.port.mon-live i{box-shadow:0 0 0 4px #5fd6c066;border-color:#5fd6c0}
+.port.mon-silent i{box-shadow:0 0 0 4px #ec3b3255;border-color:#ff8f88}
+.port.mon-unplugged i{border-color:#5f6a76}
+.dev.mon-air{border-color:#5fd6c0;box-shadow:0 0 0 2px #5fd6c044,0 6px 18px #0007}
 .money{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:14px}
 .money .tot{font:700 34px/1 "Barlow Condensed",sans-serif;color:var(--amb)}
 .money .tot small{font:500 17px Barlow,sans-serif;color:var(--mute)}
@@ -326,6 +342,10 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
     <p class="lead" data-i18n="side.lead"></p>
     <button class="dbtn" id="bDiff" aria-haspopup="dialog"></button>
     <div class="prog"><div class="bar" id="reqBar" role="progressbar" data-i18n-attr="aria-label:side.progress" aria-valuemin="0"><i></i></div><b id="reqCount">0/0</b></div>
+    <div id="monBox" hidden>
+     <h3 data-i18n="mon.title"></h3>
+     <ul class="mons" id="mons"></ul>
+    </div>
     <ul class="reqs" id="reqs"></ul>
     <div class="hcard"><button class="btn cardbtn" id="bCard" aria-describedby="cardNote"><span class="ic"></span><span id="bCardLbl"></span></button><p id="cardNote"></p></div>
     <div class="money" id="money"><div class="cond" style="color:var(--mute);font-weight:600" data-i18n="money.title"></div><div class="tot" id="tot"></div><div class="bar" id="costBar" role="progressbar" data-i18n-attr="aria-label:money.bar" aria-valuemin="0"><i></i></div><p class="profit" id="profit"></p><p id="totNote"></p></div>

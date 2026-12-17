@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { CATALOG, CATEGORIES, EQUIPMENT } from '../src/data/equipment.js';
 import { ROLES } from '../src/data/roles.js';
 import { BRIEFINGS } from '../src/data/briefings.js';
-import { PORTS, UTILITY, CONTROL, carriesProgram, PHYSICAL_CABLES } from '../src/data/ports.js';
+import { PORTS, UTILITY, CONTROL, carriesProgram, carriesAudio, PHYSICAL_CABLES } from '../src/data/ports.js';
 import { DEPARTMENTS, departmentById, categoryById } from '../src/data/taxonomy.js';
 import { bill, canConnect, computeActive, fedFromMics, missing, onAir } from '../src/engine/graph.js';
 import { LANGS, tx } from '../src/i18n/i18n.js';
@@ -244,7 +244,7 @@ test('catálogo: itens da main continuam com id, role e portas que as fases e os
     'operador', 'cinegrafista', 'tecnico-audio', 'local-tomada', 'local-tomada-palco', 'local-internet', 'local-mesa-pa', 'local-telao'];
   assert.deepEqual(legado.filter((id) => !CATALOG[id]), [], 'equipamento antigo sumiu');
   assert.ok(CATALOG['mesa-som'].roles.includes('audio-mixer'));
-  assert.deepEqual(CATALOG['mesa-som'].ports.filter((p) => p.dir === 'out' && p.type === 'xlr').map((p) => pt(p.label)), ['Master PGM', 'Aux (retorno)']);
+  assert.deepEqual(CATALOG['mesa-som'].ports.filter((p) => p.dir === 'out' && p.type === 'xlr').map((p) => pt(p.label)), ['Main Out (PGM)', 'Aux Out (retorno)']);
   assert.ok(CATALOG['pc-encoder'].roles.includes('encoder'));
   assert.deepEqual(CATALOG['pc-projecao'].roles, ['projection', 'slides']);
   assert.ok(CATALOG['tv-retorno'].roles.includes('return-tv'));
@@ -280,7 +280,10 @@ test('portas: tipos novos têm cor única, custo e texto; controle não é progr
     assert.equal(carriesProgram(t), false, `${t}: controle não carrega programa`);
   }
   for (const t of UTILITY) assert.equal(carriesProgram(t), false);
-  for (const t of ['sdi', 'hdmi', 'xlr', 'usb', 'rj45', 'fone', 'rf', 'pcie', 'fiber', 'p10', 'speakon']) assert.equal(carriesProgram(t), true, `${t}: é programa`);
+  for (const t of ['sdi', 'hdmi', 'xlr', 'usb', 'rj45', 'rf', 'pcie', 'fiber', 'p10', 'speakon']) assert.equal(carriesProgram(t), true, `${t}: é programa`);
+  // Fone leva áudio de monitoração, mas não é caminho de programa até a internet.
+  assert.equal(carriesProgram('fone'), false, 'fone não é programa');
+  assert.equal(carriesAudio('fone'), true, 'fone leva áudio');
   for (const t of PHYSICAL_CABLES) assert.ok(PORTS[t], `${t}: cabo sem tipo de porta`);
 });
 
@@ -565,7 +568,7 @@ test('idiomas: textos do catálogo viram pt dentro de strings (mensagens do moto
   const cam = CATALOG['cam-fixa'];
   assert.equal(`${cam.name}`, 'Câmera de lente fixa');
   assert.equal(String(PORTS.rj45.label), 'Rede');
-  assert.equal(`${CATALOG['mesa-som'].ports.find((p) => p.id === 'out-xlr-2').label}`, 'Aux (retorno)');
+  assert.equal(`${CATALOG['mesa-som'].ports.find((p) => p.id === 'out-xlr-2').label}`, 'Aux Out (retorno)');
   assert.equal(tx(CATALOG['switcher'].name, 'en'), 'Switcher 4× HDMI');
   assert.equal(tx(CATALOG['cap-sdi'].ports.find((p) => p.id === 'in-sdi-3').label, 'es'), 'SDI 3');
   assert.equal(tx(CATALOG['mesa-som'].ports.find((p) => p.id === 'in-ac-1').label, 'en'), 'Power');

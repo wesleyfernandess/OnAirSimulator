@@ -5,6 +5,7 @@ import { EQUIPMENT, CATALOG } from '../data/equipment.js';
 import { DEPARTMENTS, departmentById, categoryById } from '../data/taxonomy.js';
 import { BRIEFINGS, UPCOMING, DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/briefings.js';
 import { REFERENCES } from '../data/solutions.js';
+<<<<<<< HEAD
 import { canConnect, evaluate as baseEvaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
 import { evaluateWithSlots } from '../data/equipment-slots.js';
 import { decorateBoard } from './equipment-slots.js';
@@ -14,6 +15,9 @@ if (globalThis.document?.readyState === 'loading') document.addEventListener('DO
   attachSlots(); new MutationObserver(attachSlots).observe(board, { childList:true, subtree:true });
 });
 else { setTimeout(() => { attachSlots(); new MutationObserver(attachSlots).observe(board, { childList:true, subtree:true }); }, 0); }
+=======
+import { canConnect, evaluate, missing, liveCables, monitorState, monitorCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
+>>>>>>> eddy/pr-audio-monitoring
 import { icon, starIcon } from './icons.js';
 import { routeCables, roundedPath } from './route.js';
 import { focusables, trapTab, isVisible } from './focus.js';
@@ -440,30 +444,78 @@ function removeDevice(uid) {
 
 /* ---------- render ---------- */
 let lastEval = null;
-function portHtml(d, p, conn) {
+// Monitoração de fone: texto e dica de um destino (fone com cabo, receptor IEM ou fone sem cabo).
+const monText = (m) => {
+  if (m.state === 'unplugged') return t(m.kind === 'wireless' ? 'mon.unpluggedWireless' : 'mon.unplugged');
+  if (m.state === 'off') {
+    if (m.off === 'device') return t('mon.off', { name: tx(m.device) });
+    return m.source ? t('mon.off', { name: tx(m.source.name) }) : t('mon.offNoSource');
+  }
+  const name = tx(m.source.name);
+  if (m.state === 'nosignal') return t('mon.nosignal', { name });
+  return t(m.kind === 'wireless' ? 'mon.wireless' : 'mon.live', { name });
+};
+const monTip = (m) => {
+  if (m.state === 'unplugged') return t(m.kind === 'wireless' ? 'mon.unpluggedWirelessTip' : 'mon.unpluggedTip');
+  if (m.state === 'off') return t('mon.offTip');
+  if (m.state === 'nosignal') return t('mon.nosignalTip');
+  return t('mon.liveTip', { name: tx(m.source.name), port: m.source.port ? tx(m.source.port.label) : '' });
+};
+// Marca as duas pontas do cabo de fone: a saída Phones que alimenta e a entrada do próprio fone.
+function monMarks(mon) {
+  const marks = new Map();
+  for (const [uid, m] of mon) {
+    // Só o cabo de fone tem porta de fone nas duas pontas. No IEM/IFB o rádio não é porta de fone.
+    if (m.kind !== 'cable' || !m.port) continue;
+    marks.set(`${uid}|${m.port.id}`, m);
+    if (m.source?.port) marks.set(`${m.source.uid}|${m.source.port.id}`, m);
+  }
+  return marks;
+}
+function portHtml(d, p, conn, mark) {
   const pt = PORTS[p.type];
-  return `<div class="port ${p.dir}${conn.has(p.id) ? ' on' : ''}" tabindex="0" data-uid="${esc(d.uid)}" data-port="${p.id}" data-type="${p.type}" data-dir="${p.dir}" style="--c:${pt.color}" title="${esc(tx(pt.cable) + ': ' + tx(pt.desc))}"><i></i><span>${esc(tx(p.label))}</span></div>`;
+  const mon = mark ? ` ${mark.state === 'live' ? 'mon-live' : mark.state === 'unplugged' ? 'mon-unplugged' : 'mon-silent'}` : '';
+  // A mesma marca vale para as duas pontas: na saída Phones falamos da saída; na entrada, do fone.
+  const src = mark?.source?.uid === d.uid && mark.source.port?.id === p.id;
+  const key = mark?.state === 'live' ? (src ? 'mon.portOutLive' : 'mon.portLive')
+    : mark?.state === 'unplugged' ? 'mon.unplugged'
+    : (src ? 'mon.portOutSilent' : 'mon.portSilent');
+  const status = mark ? t('mon.portTitle', { status: t(key) }) : '';
+  return `<div class="port ${p.dir}${conn.has(p.id) ? ' on' : ''}${mon}" tabindex="0" data-uid="${esc(d.uid)}" data-port="${p.id}" data-type="${p.type}" data-dir="${p.dir}" style="--c:${pt.color}" title="${esc(tx(pt.cable) + ': ' + tx(pt.desc) + (status ? ' — ' + status : ''))}"><i></i><span>${esc(tx(p.label))}</span></div>`;
 }
 function render() {
+<<<<<<< HEAD
   const ev = (sandboxMode ? evaluateSandbox(CATALOG, S) : evaluate(CATALOG, S, P)); lastEval = ev;
+=======
+  const ev = evaluate(CATALOG, S, P); lastEval = ev;
+  const mon = monitorState(CATALOG, S, ev.active), marks = monMarks(mon);
+>>>>>>> eddy/pr-audio-monitoring
   board.querySelectorAll('.dev').forEach((el) => el.remove());
   const frag = document.createDocumentFragment();
   for (const d of S.devices) {
     const e = CATALOG[d.type], conn = new Set(S.cables.flatMap((c) => [c.from.uid === d.uid ? c.from.port : null, c.to.uid === d.uid ? c.to.port : null]));
     const miss = ev.active.get(d.uid) ? [] : missing(CATALOG, S, d.uid, ev.active);
+    const m = mon.get(d.uid);
     const el = document.createElement('div');
     el.className = `dev${e.fixed ? ' fixed' : ''}${miss.length ? ' off' : ''}`;
     el.dataset.uid = d.uid; el.style.left = d.x + 'px'; el.style.top = d.y + 'px';
+<<<<<<< HEAD
     const ins = e.ports.filter((p) => p.dir === 'in').map((p) => portHtml(d, p, conn)).join('');
     const outs = e.ports.filter((p) => p.dir === 'out').map((p) => portHtml(d, p, conn)).join('');
     el.innerHTML = `<div class="hd">${art(e, 34)}<b>${esc(tx(e.name))}</b><button class="trace" data-trace="${esc(d.uid)}" aria-label="${esc(t('bench.trace'))}" title="${esc(t('bench.trace'))}">↗</button><button class="info" data-inspect="${esc(d.uid)}" aria-label="${esc(t('bench.inspect'))}" title="${esc(t('bench.inspect'))}">i</button>${e.fixed ? '' : `<button class="x" aria-label="${esc(t('bench.removeName', { name: tx(e.name) }))}" title="${esc(t('bench.remove'))}">×</button>`}</div>`
+=======
+    const ins = e.ports.filter((p) => p.dir === 'in').map((p) => portHtml(d, p, conn, marks.get(`${d.uid}|${p.id}`))).join('');
+    const outs = e.ports.filter((p) => p.dir === 'out').map((p) => portHtml(d, p, conn, marks.get(`${d.uid}|${p.id}`))).join('');
+    el.innerHTML = `<div class="hd">${art(e, 34)}<b>${esc(tx(e.name))}</b>${e.fixed ? '' : `<button class="x" aria-label="${esc(t('bench.removeName', { name: tx(e.name) }))}" title="${esc(t('bench.remove'))}">×</button>`}</div>`
+>>>>>>> eddy/pr-audio-monitoring
       + (miss.length ? `<div class="warn">${esc(miss.map(engMsg).join(' · '))}</div>` : '')
+      + (m ? `<div class="mon ${m.state}" title="${esc(monTip(m))}"><i></i><span>${esc(monText(m))}</span></div>` : '')
       + (e.ports.length ? `<div class="ports"><div class="col">${ins}</div><div class="col">${outs}</div></div>` : `<div class="note">${esc(tx(e.desc))}</div>`);
     frag.append(el);
   }
   board.append(frag); fitBoard();
   applyHint();
-  drawWires(); panel(ev); save();
+  drawWires(); panel(ev, mon); save();
 }
 function dotPos(uid, port) {
   const el = board.querySelector(`.port[data-uid="${CSS.escape(uid)}"][data-port="${port}"] i`);
@@ -497,12 +549,19 @@ function drawWires(dragUid) {
     return `<path d="${pts ? roundedPath(pts) : curve(a, b)}" stroke="${col}" style="color:${col}" class="${c.type === 'rf' ? 'rf' : ''}${flowing.has(c.id) ? ' flow' : ''}" data-cable="${esc(c.id)}"><title>${esc(t('bench.wire', { cable: tx(PORTS[c.type].cable) }))}</title></path>`;
   }).join('');
 }
-function panel(ev) {
+function panel(ev, mon = monitorState(CATALOG, S, ev.active)) {
   const done = ev.reqs.filter((r) => r.ok).length, total = ev.reqs.length;
   $('reqCount').textContent = `${done}/${total}`;
   $('reqBar').firstElementChild.style.width = (total ? (done / total) * 100 : 0) + '%';
   $('reqBar').setAttribute('aria-valuemax', total); $('reqBar').setAttribute('aria-valuenow', done);
   $('reqs').innerHTML = ev.reqs.map((r, i) => `<li data-i="${i}" class="${r.ok ? 'ok' : ''}"><span class="s"></span><span>${esc(tx(r.label))}</span><span class="d">${esc(engMsg(r.detail || ''))}</span></li>`).join('');
+  // Monitoração de fone: só aparece quando há fone/receptor na bancada. Fone é destino, nunca fonte.
+  const mons = [...mon].map(([uid, m]) => {
+    const d = S.devices.find((x) => x.uid === uid);
+    return `<li class="${m.state}" title="${esc(monTip(m))}"><i></i><div><b>${esc(tx(CATALOG[d.type].name))}</b> ${esc(monText(m))}<small>${esc(monTip(m))}</small></div></li>`;
+  }).join('');
+  $('monBox').hidden = !mons;
+  if (mons) $('mons').innerHTML = mons;
   const b = bill(CATALOG, S);
   const over = P.budget != null && b.total > P.budget;
   $('tot').innerHTML = esc(money(b.total)) + (P.budget != null ? ` <small>${esc(t('money.of', { v: money(P.budget) }))}</small>` : '');
@@ -987,13 +1046,21 @@ $('bReset').onclick = () => {
 };
 
 /* ---------- teste de transmissão ---------- */
-function clearTest() { if (flowing.size) { flowing = new Set(); } board.querySelectorAll('.dev.air').forEach((el) => el.classList.remove('air')); }
+function clearTest() { if (flowing.size) { flowing = new Set(); } board.querySelectorAll('.dev.air, .dev.mon-air').forEach((el) => el.classList.remove('air', 'mon-air')); }
 $('bTest').onclick = () => {
+<<<<<<< HEAD
   assemblyTimer.stop();
   const ev = (sandboxMode ? evaluateSandbox(CATALOG, S) : evaluate(CATALOG, S, P));
   flowing = new Set(liveCables(S, ev.air).map((c) => c.id));
+=======
+  const ev = evaluate(CATALOG, S, P), mon = monitorState(CATALOG, S, ev.active);
+  flowing = new Set([...liveCables(S, ev.air), ...monitorCables(CATALOG, S, ev.active, mon)].map((c) => c.id));
+>>>>>>> eddy/pr-audio-monitoring
   render();
-  board.querySelectorAll('.dev').forEach((el) => el.classList.toggle('air', ev.air.has(el.dataset.uid)));
+  board.querySelectorAll('.dev').forEach((el) => {
+    el.classList.toggle('air', ev.air.has(el.dataset.uid));
+    el.classList.toggle('mon-air', mon.get(el.dataset.uid)?.state === 'live');
+  });
   const net = S.devices.find((d) => d.type === 'local-internet');
   if (net) stage.scrollTo({ left: Math.max(0, net.x - stage.clientWidth + 260), top: Math.max(0, net.y - 40), behavior: 'smooth' });
   setTimeout(() => showResult(ev), 1400);
