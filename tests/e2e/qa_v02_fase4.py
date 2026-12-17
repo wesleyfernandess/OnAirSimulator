@@ -2,6 +2,7 @@
 Uso: python3 -m http.server 8797 (na raiz) e depois python3 tests/e2e/qa_v02_fase4.py
 Screenshots em /tmp/qa-f4/. Imprime um log de verificações (OK/FALHA)."""
 import json, os, subprocess, sys
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 PORT = os.environ.get('QA_PORT', '8797')
@@ -10,6 +11,7 @@ OUT = '/tmp/qa-f4/'
 os.makedirs(OUT, exist_ok=True)
 RESULTS, CONSOLE = [], []
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+JS_ROOT = Path(ROOT).as_uri()  # file:///... : ESM não aceita 'D:\...' no Windows (e vale no Linux)
 PID = 'f4-culto-completo'
 BKEY = f'onair-bancada-{PID}'
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -44,7 +46,7 @@ def check(name, cond, info=''):
 def ref(fn):
     # grade de 8 colunas (250 px) e linhas de 330 px: cabe na bancada de 2200 x 1500
     return json.loads(subprocess.check_output(['node', '--input-type=module', '-e',
-        f"import {{{fn}}} from '{ROOT}/src/data/solutions.js';"
+        f"import {{{fn}}} from '{JS_ROOT}/src/data/solutions.js';"
         f"const r={fn}();r.devices.forEach((d,i)=>{{d.x=20+(i%8)*250;d.y=20+Math.floor(i/8)*340}});"
         "r.seq=r.devices.length;r.mistakes=0;console.log(JSON.stringify(r))"]))
 

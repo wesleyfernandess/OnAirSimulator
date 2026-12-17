@@ -3,6 +3,7 @@ Uso: python3 -m http.server 8796 (na raiz) e depois python3 tests/e2e/qa_v02_fas
 (porta configurável: QA_PORT=8796 python3 tests/e2e/qa_v02_fases.py)
 Screenshots em /tmp/qa2/. Imprime um log de verificações (OK/FALHA)."""
 import json, os, subprocess
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 PORT = os.environ.get('QA_PORT', '8796')
@@ -11,6 +12,7 @@ OUT = '/tmp/qa2/'
 os.makedirs(OUT, exist_ok=True)
 RESULTS, CONSOLE = [], []
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+JS_ROOT = Path(ROOT).as_uri()  # file:///... : ESM não aceita 'D:\...' no Windows (e vale no Linux)
 import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from qa_data import PHASES, money, thousands
 LUCRO = {pid: money(v['profit']) for pid, v in PHASES.items()}   # verba - custo da referência (Normal)
@@ -38,7 +40,7 @@ def check(name, cond, info=''):
 
 def ref(fn):
     return json.loads(subprocess.check_output(['node', '--input-type=module', '-e',
-        f"import {{{fn}}} from '{ROOT}/src/data/solutions.js';"
+        f"import {{{fn}}} from '{JS_ROOT}/src/data/solutions.js';"
         f"const r={fn}();r.devices.forEach((d,i)=>{{d.x=20+(i%8)*250;d.y=20+Math.floor(i/8)*330}});"
         "r.seq=r.devices.length;r.mistakes=0;console.log(JSON.stringify(r))"]))
 

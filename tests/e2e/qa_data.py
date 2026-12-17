@@ -9,14 +9,16 @@ XP_PER_LEVEL, XP_PER_STAR = 100 (applyResult).
 money(n) formata como a UI ("$ 3.069"; espaço normal, os scripts já normalizam o \\xa0).
 """
 import json, os, subprocess
+from pathlib import Path
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+JS_ROOT = Path(ROOT).as_uri()  # file:///... : ESM não aceita 'D:\...' no Windows (e vale no Linux)
 
 _JS = f"""
-import {{ BRIEFINGS, DIFFICULTIES }} from '{ROOT}/src/data/briefings.js';
-import {{ REFERENCES }} from '{ROOT}/src/data/solutions.js';
-import {{ CATALOG }} from '{ROOT}/src/data/equipment.js';
-import {{ bill, applyDifficulty, XP_PER_LEVEL }} from '{ROOT}/src/engine/graph.js';
+import {{ BRIEFINGS, DIFFICULTIES }} from '{JS_ROOT}/src/data/briefings.js';
+import {{ REFERENCES }} from '{JS_ROOT}/src/data/solutions.js';
+import {{ CATALOG }} from '{JS_ROOT}/src/data/equipment.js';
+import {{ bill, applyDifficulty, XP_PER_LEVEL }} from '{JS_ROOT}/src/engine/graph.js';
 const phases = {{}};
 for (const b of BRIEFINGS) {{
   const ref = REFERENCES[b.id] ? bill(CATALOG, REFERENCES[b.id]()).total : null;
