@@ -1,0 +1,5 @@
+.selbar{display:inline-flex;gap:4px;align-items:center;padding:4px 0}
+.selbar button{min-height:40px;min-width:40px;border-radius:8px;border:1px solid #47505c;background:#1c2632;color:#e9ecf1;font:700 14px "Barlow Condensed",sans-serif;cursor:pointer}
+.selbar button:disabled{opacity:.4;cursor:not-allowed}
+.selbar button:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.dev.sel{outline:3px solid var(--amb);outline-offset:2px}
