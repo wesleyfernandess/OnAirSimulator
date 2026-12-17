@@ -400,16 +400,18 @@ function panel(ev) {
   $('reqBar').setAttribute('aria-valuemax', total); $('reqBar').setAttribute('aria-valuenow', done);
   $('reqs').innerHTML = ev.reqs.map((r, i) => `<li data-i="${i}" class="${r.ok ? 'ok' : ''}"><span class="s"></span><span>${esc(tx(r.label))}</span><span class="d">${esc(engMsg(r.detail || ''))}</span></li>`).join('');
   const b = bill(CATALOG, S);
-  const over = P.budget != null && b.total > P.budget;
-  $('tot').innerHTML = esc(money(b.total)) + (P.budget != null ? ` <small>${esc(t('money.of', { v: money(P.budget) }))}</small>` : '');
+  // No Sandbox não existe verba: mostra só o custo da montagem, sem comparação com a fase.
+  const budget = sandboxMode ? null : P.budget;
+  const over = budget != null && b.total > budget;
+  $('tot').innerHTML = esc(money(b.total)) + (budget != null ? ` <small>${esc(t('money.of', { v: money(budget) }))}</small>` : '');
   $('tot').classList.toggle('over', over);
   const cb = $('costBar');
-  cb.hidden = P.budget == null;
-  if (P.budget != null) {
-    cb.firstElementChild.style.width = Math.min(100, (b.total / P.budget) * 100) + '%';
+  cb.hidden = budget == null;
+  if (budget != null) {
+    cb.firstElementChild.style.width = Math.min(100, (b.total / budget) * 100) + '%';
     cb.classList.toggle('over', over);
-    cb.setAttribute('aria-valuemax', P.budget); cb.setAttribute('aria-valuenow', Math.min(b.total, P.budget));
-    const pr = P.budget - b.total;
+    cb.setAttribute('aria-valuemax', budget); cb.setAttribute('aria-valuenow', Math.min(b.total, budget));
+    const pr = budget - b.total;
     $('profit').textContent = !b.items ? t('money.empty') : pr >= 0 ? t('money.profit', { v: money(pr) }) : t('money.loss', { v: money(-pr) });
     $('profit').classList.toggle('neg', pr < 0);
   } else $('profit').textContent = '';
@@ -499,6 +501,7 @@ function setHint(h) {
 const openPane = (k) => { if (!L[k]) togglePane(k); };
 // Gasta 1 carta (se houver problema) e aponta o primeiro problema: equipamento na bancada, requisito/catálogo ou custo.
 function useHelpCard() {
+  if (sandboxMode) { toast(t('sandbox.noCards')); return; }
   if (cardsOf(C) <= 0) { toast(t('card.none')); return; }
   const p = findProblem(CATALOG, S, P);
   $('result').classList.remove('show');
@@ -875,7 +878,7 @@ $('bTest').onclick = () => {
   board.querySelectorAll('.dev').forEach((el) => el.classList.toggle('air', ev.air.has(el.dataset.uid)));
   const net = S.devices.find((d) => d.type === 'local-internet');
   if (net) stage.scrollTo({ left: Math.max(0, net.x - stage.clientWidth + 260), top: Math.max(0, net.y - 40), behavior: 'smooth' });
-  setTimeout(() => showResult(ev), 1400);
+  setTimeout(() => (sandboxMode ? showSandboxResult(ev) : showResult(ev)), 1400);
 };
 // Bloco do resultado com os encaixes recusados (recolhível). Aberto quando passou da tolerância.
 function mistBlock(open) {
@@ -960,6 +963,21 @@ function showResult(ev) {
 function bindResult() {
   $('rReport').onclick = () => openReport($('rReport'));
   $('rClose').onclick = () => $('result').classList.remove('show');
+}
+
+// Resultado do Sandbox: o mesmo painel, mas sem estrelas, XP, dinheiro, cartas ou gravação na carreira.
+function showSandboxResult(ev) {
+  const b = bill(CATALOG, S), ok = ev.reqs.every((r) => r.ok);
+  resDraw = () => {
+    $('resBody').innerHTML = `<div class="mhd"><p class="cl">${esc(t('sandbox.title'))}</p><h2 id="rT" class="big${ok ? '' : ' no'}">${esc(t(ok ? 'sandbox.resOk' : 'sandbox.resNo'))}</h2></div>
+    <ul class="why">${ev.reqs.map((r) => `<li class="${r.ok ? 'ok' : ''}">${r.ok ? icon('check', 22) : starIcon(false, 22)}<div><b>${esc(tx(r.label))}</b><span>${esc(r.detail || '')}</span></div></li>`).join('')}</ul>
+    <p class="gain none">${esc(t('sandbox.resNoReward'))}</p>
+    <div class="cmp"><div><span>${esc(t('res.yours'))}</span><b>${esc(money(b.total))}</b><span>${esc(tn('cat.items', b.items))}</span></div></div>
+    <div class="acts"><button class="btn go" id="rClose">${esc(t('act.back'))}</button>${reportBtn()}</div>`;
+    bindResult();
+  };
+  resDraw();
+  showModal('result'); $('rClose').focus();
 }
 
 /* ---------- carreira: partes comuns (modal e tela de fases) ---------- */
@@ -1085,13 +1103,18 @@ $('bSandbox').onclick = () => openSandbox({
   active: sandboxMode,
   onStart: () => {
     sandboxBackup = JSON.parse(JSON.stringify({ state: S, seen, difficulty: D }));
-    sandboxMode = true; S = freshSandboxState(CATALOG); seen = true;
+    sandboxMode = true; seen = true;
+    // Retoma a bancada do sandbox salva; sem save (ou save inválido), começa só com os fixos do local.
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem('onair-sandbox-bancada-v1')); } catch {}
+    S = saved?.state?.devices ? saved.state : freshSandboxState(CATALOG);
+    if (!Array.isArray(S.mistakeLog)) S.mistakeLog = [];
     render(); save();
   },
   onExit: () => {
     sandboxMode = false;
     if (sandboxBackup) { S = sandboxBackup.state; seen = sandboxBackup.seen; D = sandboxBackup.difficulty; applyD(); }
-    sandboxBackup = null; loadBench(); render(); save();
+    sandboxBackup = null; render(); save();
   },
 });
 $('bFases').onclick = openFases;
@@ -1100,6 +1123,7 @@ $('bFases').onclick = openFases;
 function loadPhase(id, { brief = true } = {}) {
   const b = BRIEFINGS.find((x) => x.id === id);
   if (!b || !unlocked(b)) return;
+  if (sandboxMode) { sandboxMode = false; sandboxBackup = null; }
   if (chosen) save();
   F = b; REF = refBill(F); chosen = true;
   try { localStorage.setItem(PHASE_KEY, F.id); } catch {}

@@ -9,7 +9,6 @@ import { t } from '../i18n/i18n.js';
 // Os fixos do local ficam na bancada como nas fases; o resto é livre.
 export const SANDBOX = {
   id: 'sandbox',
-  title: t('sandbox.title'),
   venue: ['local-tomada', 'local-internet'],
   noCareer: true
 };

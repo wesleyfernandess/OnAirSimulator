@@ -57,6 +57,11 @@ export const STRINGS = {
 
   /* ---------- bancada ---------- */
   'sandbox.title': { pt: 'Sandbox', en: 'Sandbox', es: 'Sandbox' },
+  'sandbox.free': { pt: 'Livre', en: 'Free', es: 'Libre' },
+  'sandbox.resOk': { pt: 'Montagem ligada e no ar', en: 'Setup powered and on air', es: 'Montaje encendido y al aire' },
+  'sandbox.resNo': { pt: 'Montagem ainda incompleta', en: 'Setup still incomplete', es: 'Montaje aún incompleto' },
+  'sandbox.resNoReward': { pt: 'Modo livre: sem XP, dinheiro, estrelas ou cartas.', en: 'Free mode: no XP, money, stars or cards.', es: 'Modo libre: sin XP, dinero, estrellas ni cartas.' },
+  'sandbox.noCards': { pt: 'No Sandbox não se gasta carta de ajuda.', en: 'The Sandbox does not use help cards.', es: 'El Sandbox no gasta cartas de ayuda.' },
   'sandbox.note': { pt: 'Monte com o catálogo inteiro, sem briefing, verba ou meta. A bancada do sandbox tem tomada e internet do local; o resto é com você.', en: 'Build with the whole catalog, no briefing, budget or goal. The sandbox bench has the venue outlet and internet; the rest is up to you.', es: 'Monta con todo el catálogo, sin briefing, presupuesto ni meta. La mesa tiene toma e internet del local; el resto depende de ti.' },
   'sandbox.step1': { pt: 'Teste caminhos e equipamentos sem medo de estragar a campanha.', en: 'Test paths and gear without risking the campaign.', es: 'Prueba rutas y equipos sin riesgo de arruinar la campaña.' },
   'sandbox.step2': { pt: 'O diagnóstico mostra o que está ligado e se algum sinal chegou na internet.', en: 'The diagnosis shows what is powered and whether any signal reached the internet.', es: 'El diagnóstico muestra qué está alimentado y si alguna señal llegó a internet.' },
