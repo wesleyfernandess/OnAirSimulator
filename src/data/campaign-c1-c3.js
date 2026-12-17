@@ -38,7 +38,7 @@ export const CAMPAIGN_C1_C3 = [
     "summary": {
       "pt": "Final de e-sports de 2 horas. O jogo sai de um notebook em HDMI, uma câmera POV pega o jogador e uma câmera aberta mostra a arena; os dois casters usam headset e precisam ouvir o jogo no retorno.",
       "en": "A two-hour esports final. The game comes from a laptop over HDMI, a POV camera captures the player and a wide camera shows the arena; both casters wear headsets and need to hear the game in their return feed.",
-      "es": "Final de e-sports de 2 horas. El juego sale de un portátil en HDMI, una cámara POV toma al jugador y una cámara abierta muestra la arena; los dos casters usan headset y necesitan oír el juego en el retorno."
+      "es": "Final de e-sports de 2 horas. El juego sale de una notebook en HDMI, una cámara POV toma al jugador y una cámara abierta muestra la arena; los dos casters usan headset y necesitan oír el juego en el retorno."
     },
     "rundown": [
       [
@@ -51,7 +51,7 @@ export const CAMPAIGN_C1_C3 = [
         {
           "pt": "Cartela da liga rodando do notebook de jogo, com os casters já no ar.",
           "en": "League slate playing from the game laptop, with the casters already on air.",
-          "es": "Placa de la liga reproduciéndose desde el portátil del juego, con los casters ya al aire."
+          "es": "Placa de la liga reproduciéndose desde la notebook del juego, con los casters ya al aire."
         }
       ],
       [
@@ -64,7 +64,7 @@ export const CAMPAIGN_C1_C3 = [
         {
           "pt": "O notebook do jogo entra em tela cheia; a câmera POV mostra o jogador na cabine.",
           "en": "The game laptop goes full screen; the POV camera shows the player in the cab.",
-          "es": "El portátil del juego pasa a pantalla completa; la cámara POV muestra al jugador en la cabina."
+          "es": "La notebook del juego pasa a pantalla completa; la cámara POV muestra al jugador en la cabina."
         }
       ],
       [
@@ -116,7 +116,7 @@ export const CAMPAIGN_C1_C3 = [
       {
         "pt": "O notebook de jogo também alimenta a TV dos casters. Uma saída só liga num lugar: para o mesmo jogo ir ao corte e à TV, distribua o HDMI.",
         "en": "The game laptop also feeds the casters’ TV. One output plugs into one place only: to send the same game to the switcher and the TV, split the HDMI.",
-        "es": "El portátil del juego también alimenta la TV de los casters. Una salida solo se conecta a un lugar: para enviar el mismo juego al corte y a la TV, distribuye la HDMI."
+        "es": "La notebook del juego también alimenta la TV de los casters. Una salida solo se conecta a un lugar: para enviar el mismo juego al corte y a la TV, distribuye la HDMI."
       },
       {
         "pt": "Cada caster usa headset e precisa ouvir o jogo no fone. O retorno sai da mesa de som para um amplificador de fones; fone não liga direto no microfone.",
@@ -186,7 +186,7 @@ export const CAMPAIGN_C1_C3 = [
         "hint": {
           "pt": "O notebook do jogo é uma fonte de vídeo: saída HDMI dele para o corte.",
           "en": "The game laptop is a video source: its HDMI output to the switcher.",
-          "es": "El portátil del juego es una fuente de vídeo: su salida HDMI al corte."
+          "es": "La notebook del juego es una fuente de vídeo: su salida HDMI al corte."
         }
       },
       {
@@ -259,7 +259,7 @@ export const CAMPAIGN_C1_C3 = [
         "hint": {
           "pt": "A TV precisa receber o game feed, não o programa do corte. Distribua a saída HDMI do notebook.",
           "en": "The TV must receive the game feed, not the switcher program. Distribute the laptop HDMI output.",
-          "es": "La TV debe recibir el game feed, no el programa del corte. Distribuye la salida HDMI del portátil."
+          "es": "La TV debe recibir el game feed, no el programa del corte. Distribuye la salida HDMI de la notebook."
         }
       },
       {
@@ -267,7 +267,7 @@ export const CAMPAIGN_C1_C3 = [
         "label": {
           "pt": "Corte no computador ou mesa",
           "en": "Switching on a computer or switcher",
-          "es": "Corte en ordenador o switcher"
+          "es": "Corte en computadora o switcher"
         },
         "check": {
           "type": "reach",
@@ -309,7 +309,7 @@ export const CAMPAIGN_C1_C3 = [
         "hint": {
           "pt": "Notebook, 2 câmeras, corte, mesa, amplificador, distribuidor, TV e monitor pedem energia.",
           "en": "Laptop, 2 cameras, switcher, mixer, amp, distributor, TV and monitor need power.",
-          "es": "Portátil, 2 cámaras, corte, mesa, amplificador, distribuidor, TV y monitor necesitan energía."
+          "es": "Notebook, 2 cámaras, corte, mesa, amplificador, distribuidor, TV y monitor necesitan energía."
         }
       },
       {
@@ -361,7 +361,7 @@ export const CAMPAIGN_C1_C3 = [
         "hint": {
           "pt": "A mesa HDMI de hardware resolve o corte sem computador de produção; o dinheiro fica para a POV e a equipe.",
           "en": "The hardware HDMI switcher handles switching without a production computer; the money stays for the POV and crew.",
-          "es": "El switcher HDMI de hardware resuelve el corte sin ordenador de producción; el dinero queda para la POV y el equipo."
+          "es": "El switcher HDMI de hardware resuelve el corte sin computadora de producción; el dinero queda para la POV y el equipo."
         }
       }
     ]
@@ -553,7 +553,7 @@ export const CAMPAIGN_C1_C3 = [
         "hint": {
           "pt": "O notebook do palestrante é uma fonte HDMI do corte.",
           "en": "The speaker's laptop is an HDMI source for the switcher.",
-          "es": "El portátil del ponente es una fuente HDMI del corte."
+          "es": "La notebook del ponente es una fuente HDMI del corte."
         }
       },
       {
@@ -572,7 +572,7 @@ export const CAMPAIGN_C1_C3 = [
         "hint": {
           "pt": "Nesta fase o telão mostra os slides, não o programa. Ligue o telão numa saída que venha do notebook.",
           "en": "In this phase the big screen shows the slides, not the program. Connect the screen to an output coming from the laptop.",
-          "es": "En esta fase la pantalla grande muestra las diapositivas, no el programa. Conecta la pantalla a una salida que venga del portátil."
+          "es": "En esta fase la pantalla grande muestra las diapositivas, no el programa. Conecta la pantalla a una salida que venga de la notebook."
         }
       },
       {
@@ -652,7 +652,7 @@ export const CAMPAIGN_C1_C3 = [
         "label": {
           "pt": "Corte no computador ou mesa",
           "en": "Switching on a computer or switcher",
-          "es": "Corte en ordenador o switcher"
+          "es": "Corte en computadora o switcher"
         },
         "check": {
           "type": "reach",
@@ -694,7 +694,7 @@ export const CAMPAIGN_C1_C3 = [
         "hint": {
           "pt": "Notebook, 2 câmeras, corte, mesa, caixa, distribuidor e monitor pedem energia.",
           "en": "Laptop, 2 cameras, switcher, mixer, speaker, distributor and monitor need power.",
-          "es": "Portátil, 2 cámaras, corte, mesa, altavoz, distribuidor y monitor necesitan energía."
+          "es": "Notebook, 2 cámaras, corte, mesa, altavoz, distribuidor y monitor necesitan energía."
         }
       },
       {
@@ -764,7 +764,7 @@ export const CAMPAIGN_C1_C3 = [
         "hint": {
           "pt": "A mesa HDMI de hardware evita computador e placas de captura; o dinheiro vai para a PTZ e o PA.",
           "en": "The hardware HDMI switcher avoids a computer and capture cards; the money goes to the PTZ and the PA.",
-          "es": "El switcher HDMI de hardware evita ordenador y tarjetas de captura; el dinero va a la PTZ y al PA."
+          "es": "El switcher HDMI de hardware evita computadora y tarjetas de captura; el dinero va a la PTZ y al PA."
         }
       }
     ]
@@ -1056,7 +1056,7 @@ export const CAMPAIGN_C1_C3 = [
         "label": {
           "pt": "Corte no computador ou mesa",
           "en": "Switching on a computer or switcher",
-          "es": "Corte en ordenador o switcher"
+          "es": "Corte en computadora o switcher"
         },
         "check": {
           "type": "reach",

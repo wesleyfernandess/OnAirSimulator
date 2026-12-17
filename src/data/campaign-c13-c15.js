@@ -22,7 +22,7 @@ export const CAMPAIGN_C13_C15 = [
       'local-tomada',
       'local-internet'
     ],
-    summary: { pt: 'Diária de documentário numa comunidade rural: entrevista sentada e caminhadas com a personagem. Duas câmeras pequenas, sendo uma mirrorless presa no gimbal, microfone shotgun na varanda, monitor de campo e uma gravação de backup da câmera principal. A equipe vai leve: o corte e a transmissão saem de um notebook de produção.', en: 'A documentary shoot day in a rural community: a seated interview and walks with the subject. Two small cameras, one mirrorless on a gimbal, a shotgun microphone on the porch, a field monitor and a backup recording from the main camera. The crew travels light: switching and streaming come from a production laptop.', es: 'Jornada de documental en una comunidad rural: entrevista sentada y caminatas con la protagonista. Dos cámaras pequeñas, una mirrorless montada en el gimbal, micrófono shotgun en la terraza, monitor de campo y una grabación de respaldo de la cámara principal. El equipo viaja ligero: el corte y la transmisión salen de un portátil de producción.' },
+    summary: { pt: 'Diária de documentário numa comunidade rural: entrevista sentada e caminhadas com a personagem. Duas câmeras pequenas, sendo uma mirrorless presa no gimbal, microfone shotgun na varanda, monitor de campo e uma gravação de backup da câmera principal. A equipe vai leve: o corte e a transmissão saem de um notebook de produção.', en: 'A documentary shoot day in a rural community: a seated interview and walks with the subject. Two small cameras, one mirrorless on a gimbal, a shotgun microphone on the porch, a field monitor and a backup recording from the main camera. The crew travels light: switching and streaming come from a production laptop.', es: 'Jornada de documental en una comunidad rural: entrevista sentada y caminatas con la protagonista. Dos cámaras pequeñas, una mirrorless montada en el gimbal, micrófono shotgun en la terraza, monitor de campo y una grabación de respaldo de la cámara principal. El equipo viaja ligero: el corte y la transmisión salen de una notebook de producción.' },
     rundown: [
       [
         '08:00',
@@ -51,11 +51,11 @@ export const CAMPAIGN_C13_C15 = [
       ]
     ],
     notes: [
-      { pt: 'A câmera mirrorless profissional sai em SDI. Uma captura SDI→USB leva a imagem até o notebook de produção sem placa PCIe.', en: 'The professional mirrorless camera outputs SDI. An SDI→USB capture device brings the image to the production laptop without a PCIe card.', es: 'La cámara mirrorless profesional sale por SDI. Una capturadora SDI→USB lleva la imagen al portátil de producción sin tarjeta PCIe.' },
+      { pt: 'A câmera mirrorless profissional sai em SDI. Uma captura SDI→USB leva a imagem até o notebook de produção sem placa PCIe.', en: 'The professional mirrorless camera outputs SDI. An SDI→USB capture device brings the image to the production laptop without a PCIe card.', es: 'La cámara mirrorless profesional sale por SDI. Una capturadora SDI→USB lleva la imagen a la notebook de producción sin tarjeta PCIe.' },
       { pt: 'A mesma câmera tem saída HDMI livre: use no gravador SDI/HDMI como backup da entrevista, fora do caminho da live.', en: 'The same camera has a free HDMI output: use it on the SDI/HDMI recorder as a backup of the interview, off the stream path.', es: 'La misma cámara tiene una salida HDMI libre: úsala en el grabador SDI/HDMI como respaldo de la entrevista, fuera de la ruta del directo.' },
-      { pt: 'O shotgun não transmite sozinho: entra numa interface de áudio de 2 canais, que manda o áudio por USB para o notebook.', en: 'The shotgun does not stream on its own: it goes into a 2-channel audio interface, which sends audio over USB to the laptop.', es: 'El shotgun no transmite por sí solo: entra en una interfaz de audio de 2 canales, que envía el audio por USB al portátil.' },
+      { pt: 'O shotgun não transmite sozinho: entra numa interface de áudio de 2 canais, que manda o áudio por USB para o notebook.', en: 'The shotgun does not stream on its own: it goes into a 2-channel audio interface, which sends audio over USB to the laptop.', es: 'El shotgun no transmite por sí solo: entra en una interfaz de audio de 2 canales, que envía el audio por USB a la notebook.' },
       { pt: 'O monitor de campo funciona a pilha e recebe uma cópia do programa pelo distribuidor HDMI. Ele não precisa de tomada.', en: 'The field monitor runs on battery and receives a copy of the program from the HDMI distributor. It does not need an outlet.', es: 'El monitor de campo funciona con pila y recibe una copia del programa por el distribuidor HDMI. No necesita enchufe.' },
-      { pt: 'O notebook de produção já tem encoder integrado e sai em RJ45 para a internet do local. Não compre um encoder separado para esta diária.', en: 'The production laptop already has a built-in encoder and outputs RJ45 to the venue internet. Do not buy a separate encoder for this shoot day.', es: 'El portátil de producción ya tiene encoder integrado y sale por RJ45 a internet del lugar. No compres un encoder separado para esta jornada.' },
+      { pt: 'O notebook de produção já tem encoder integrado e sai em RJ45 para a internet do local. Não compre um encoder separado para esta diária.', en: 'The production laptop already has a built-in encoder and outputs RJ45 to the venue internet. Do not buy a separate encoder for this shoot day.', es: 'La notebook de producción ya tiene encoder integrado y sale por RJ45 a internet del lugar. No compres un encoder separado para esta jornada.' },
       { pt: 'São 6 equipamentos na energia e o local libera 3 tomadas: uma régua resolve os três equipamentos extras.', en: 'Six devices need power and the venue provides 3 outlets: one power strip covers the three extra devices.', es: 'Seis equipos necesitan energía y el local ofrece 3 enchufes: una regleta cubre los tres equipos extra.' },
       { pt: 'A produtora reservou verba para a diária. Cabos, equipamentos e equipe precisam caber na verba.', en: 'The production company set aside a budget for the shoot day. Cables, equipment and crew must fit within it.', es: 'La productora reservó un presupuesto para la jornada. Los cables, equipos y el personal deben caber en él.' }
     ],
@@ -68,7 +68,7 @@ export const CAMPAIGN_C13_C15 = [
           role: 'camera',
           min: 1
         },
-        hint: { pt: 'A mirrorless é a câmera principal do documentário. Leve o SDI dela até a captura e o USB até o notebook.', en: 'The mirrorless is the documentary\'s main camera. Run its SDI to the capture device and USB to the laptop.', es: 'La mirrorless es la cámara principal del documental. Lleva su SDI a la captura y el USB al portátil.' }
+        hint: { pt: 'A mirrorless é a câmera principal do documentário. Leve o SDI dela até a captura e o USB até o notebook.', en: 'The mirrorless is the documentary\'s main camera. Run its SDI to the capture device and USB to the laptop.', es: 'La mirrorless es la cámara principal del documental. Lleva su SDI a la captura y el USB a la notebook.' }
       },
       {
         id: 'mirrorless',
@@ -89,7 +89,7 @@ export const CAMPAIGN_C13_C15 = [
           cable: 'sdi',
           min: 1
         },
-        hint: { pt: 'Use a saída SDI da mirrorless para a captura SDI→USB. HDMI direto no notebook não teria entrada.', en: 'Use the mirrorless\'s SDI output for the SDI→USB capture. HDMI straight to the laptop wouldn\'t have an input.', es: 'Usa la salida SDI de la mirrorless para la captura SDI→USB. HDMI directo al portátil no tendría entrada.' }
+        hint: { pt: 'Use a saída SDI da mirrorless para a captura SDI→USB. HDMI direto no notebook não teria entrada.', en: 'Use the mirrorless\'s SDI output for the SDI→USB capture. HDMI straight to the laptop wouldn\'t have an input.', es: 'Usa la salida SDI de la mirrorless para la captura SDI→USB. HDMI directo a la notebook no tendría entrada.' }
       },
       {
         id: 'shotgun',
@@ -99,7 +99,7 @@ export const CAMPAIGN_C13_C15 = [
           role: 'mic-shotgun',
           min: 1
         },
-        hint: { pt: 'O shotgun vai num canal da interface de áudio; a interface entra por USB no notebook.', en: 'The shotgun goes into a channel on the audio interface; the interface connects over USB to the laptop.', es: 'El shotgun entra en un canal de la interfaz de audio; la interfaz entra por USB al portátil.' }
+        hint: { pt: 'O shotgun vai num canal da interface de áudio; a interface entra por USB no notebook.', en: 'The shotgun goes into a channel on the audio interface; the interface connects over USB to the laptop.', es: 'El shotgun entra en un canal de la interfaz de audio; la interfaz entra por USB a la notebook.' }
       },
       {
         id: 'mics',
@@ -109,7 +109,7 @@ export const CAMPAIGN_C13_C15 = [
           role: 'mic',
           min: 1
         },
-        hint: { pt: 'A voz da personagem precisa chegar ao notebook e seguir para a transmissão.', en: 'The character\'s voice must reach the laptop and then the stream.', es: 'La voz del personaje debe llegar al portátil y seguir hacia la transmisión.' }
+        hint: { pt: 'A voz da personagem precisa chegar ao notebook e seguir para a transmissão.', en: 'The character\'s voice must reach the laptop and then the stream.', es: 'La voz del personaje debe llegar a la notebook y seguir hacia la transmisión.' }
       },
       {
         id: 'backup',
@@ -131,17 +131,17 @@ export const CAMPAIGN_C13_C15 = [
           source: 'mixer',
           min: 1
         },
-        hint: { pt: 'O notebook manda o programa para o distribuidor HDMI, que alimenta o monitor de campo. Ligue a pilha no monitor.', en: 'The laptop sends the program to the HDMI distributor, which feeds the field monitor. Attach the battery to the monitor.', es: 'El portátil envía el programa al distribuidor HDMI, que alimenta el monitor de campo. Coloca la pila en el monitor.' }
+        hint: { pt: 'O notebook manda o programa para o distribuidor HDMI, que alimenta o monitor de campo. Ligue a pilha no monitor.', en: 'The laptop sends the program to the HDMI distributor, which feeds the field monitor. Attach the battery to the monitor.', es: 'La notebook envía el programa al distribuidor HDMI, que alimenta el monitor de campo. Coloca la pila en el monitor.' }
       },
       {
         id: 'mixer',
-        label: { pt: 'Corte no notebook de produção', en: 'Switching on the production laptop', es: 'Corte en el portátil de producción' },
+        label: { pt: 'Corte no notebook de produção', en: 'Switching on the production laptop', es: 'Corte en la notebook de producción' },
         check: {
           type: 'reach',
           role: 'mixer',
           min: 1
         },
-        hint: { pt: 'O notebook junta a câmera e o áudio e transmite pela rede.', en: 'The laptop combines the camera and audio and streams over the network.', es: 'El portátil junta la cámara y el audio y transmite por la red.' }
+        hint: { pt: 'O notebook junta a câmera e o áudio e transmite pela rede.', en: 'The laptop combines the camera and audio and streams over the network.', es: 'La notebook junta la cámara y el audio y transmite por la red.' }
       },
       {
         id: 'encoder',
@@ -152,7 +152,7 @@ export const CAMPAIGN_C13_C15 = [
           via: 'encoder',
           min: 1
         },
-        hint: { pt: 'O notebook entrega o programa ao encoder HDMI, e só o encoder vai para a internet. Nada de rede saindo do notebook.', en: 'The laptop hands the program to the HDMI encoder, and only the encoder goes to the internet. No network cable from the laptop.', es: 'El portátil entrega el programa al encoder HDMI, y solo el encoder va a internet. Nada de red saliendo del portátil.' }
+        hint: { pt: 'O notebook entrega o programa ao encoder HDMI, e só o encoder vai para a internet. Nada de rede saindo do notebook.', en: 'The laptop hands the program to the HDMI encoder, and only the encoder goes to the internet. No network cable from the laptop.', es: 'La notebook entrega el programa al encoder HDMI, y solo el encoder va a internet. Nada de red saliendo de la notebook.' }
       },
       {
         id: 'power',
@@ -160,7 +160,7 @@ export const CAMPAIGN_C13_C15 = [
         check: {
           type: 'allActive'
         },
-        hint: { pt: 'Notebook, câmera, gravador, interface, distribuidor e encoder pedem energia; o monitor de campo pede pilha.', en: 'Laptop, camera, recorder, interface, distributor and encoder need power; the field monitor needs a battery.', es: 'Portátil, cámara, grabador, interfaz, distribuidor y encoder necesitan energía; el monitor de campo necesita pila.' }
+        hint: { pt: 'Notebook, câmera, gravador, interface, distribuidor e encoder pedem energia; o monitor de campo pede pilha.', en: 'Laptop, camera, recorder, interface, distributor and encoder need power; the field monitor needs a battery.', es: 'Notebook, cámara, grabador, interfaz, distribuidor y encoder necesitan energía; el monitor de campo necesita pila.' }
       },
       {
         id: 'tripe',
@@ -208,7 +208,7 @@ export const CAMPAIGN_C13_C15 = [
         check: {
           type: 'budget'
         },
-        hint: { pt: 'A diária é pequena: use o notebook com encoder integrado e uma captura USB em vez de placas PCIe.', en: 'The day rate is tight: use the laptop with a built-in encoder and a USB capture instead of PCIe cards.', es: 'La tarifa diaria es ajustada: usa el portátil con encoder integrado y una captura USB en lugar de tarjetas PCIe.' }
+        hint: { pt: 'A diária é pequena: use o notebook com encoder integrado e uma captura USB em vez de placas PCIe.', en: 'The day rate is tight: use the laptop with a built-in encoder and a USB capture instead of PCIe cards.', es: 'La tarifa diaria es ajustada: usa la notebook con encoder integrado y una captura USB en lugar de tarjetas PCIe.' }
       }
     ]
   },
@@ -494,10 +494,10 @@ export const CAMPAIGN_C13_C15 = [
       ]
     ],
     notes: [
-      { pt: 'São quatro computadores de jogo: cada um entra numa entrada HDMI da placa de captura de 8 canais dentro do computador de corte.', en: 'There are four gaming computers: each goes into an HDMI input on the 8-channel capture card inside the switcher computer.', es: 'Hay cuatro computadoras de juego: cada una entra en una entrada HDMI de la tarjeta de captura de 8 canales dentro del ordenador de corte.' },
+      { pt: 'São quatro computadores de jogo: cada um entra numa entrada HDMI da placa de captura de 8 canais dentro do computador de corte.', en: 'There are four gaming computers: each goes into an HDMI input on the 8-channel capture card inside the switcher computer.', es: 'Hay cuatro computadoras de juego: cada una entra en una entrada HDMI de la tarjeta de captura de 8 canales dentro de la computadora de corte.' },
       { pt: 'A câmera broadcast tem duas saídas SDI: uma vai para a placa SDI do corte e a outra para o servidor de replay gravar o lance.', en: 'The broadcast camera has two SDI outputs: one goes to the switcher’s SDI card and the other to the replay server to record the play.', es: 'La cámara de broadcast tiene dos salidas SDI: una va a la tarjeta SDI del corte y la otra al servidor de replay para grabar la jugada.' },
       { pt: 'O servidor de replay devolve o lance em SDI para o corte. O GC de dois canais entra por HDMI com o placar.', en: 'The replay server returns the play over SDI to the switcher. The 2-channel CG comes in over HDMI with the score.', es: 'El servidor de replay devuelve la jugada por SDI al corte. El GC de dos canales entra por HDMI con el marcador.' },
-      { pt: 'O computador de corte tem duas saídas HDMI: uma passa por um distribuidor e alimenta o encoder e o painel de LED; a outra vai direto no monitor multiview.', en: 'The switcher computer has two HDMI outputs: one goes through a distributor to feed the encoder and the LED wall; the other goes straight to the multiview monitor.', es: 'El ordenador de corte tiene dos salidas HDMI: una pasa por un distribuidor y alimenta el encoder y el panel LED; la otra va directo al monitor multiview.' },
+      { pt: 'O computador de corte tem duas saídas HDMI: uma passa por um distribuidor e alimenta o encoder e o painel de LED; a outra vai direto no monitor multiview.', en: 'The switcher computer has two HDMI outputs: one goes through a distributor to feed the encoder and the LED wall; the other goes straight to the multiview monitor.', es: 'La computadora de corte tiene dos salidas HDMI: una pasa por un distribuidor y alimenta el encoder y el panel LED; la otra va directo al monitor multiview.' },
       { pt: 'O áudio tem dois headsets dos casters, um shotgun para a narração de arena e um microfone ambiente para a plateia. A mesa digital manda a mixagem por USB.', en: 'Audio has two caster headsets, a shotgun for arena narration and an ambient mic for the crowd. The digital console sends the mix over USB.', es: 'El audio tiene dos headsets de los casters, un shotgun para la narración de la arena y un micrófono ambiental para el público. La mesa digital envía la mezcla por USB.' },
       { pt: 'O retorno dos casters é in-ear: a segunda saída XLR da mesa alimenta o transmissor de 2 canais, e cada receptor de cinto usa uma pilha.', en: 'The casters’ return is in-ear: the console’s second XLR output feeds the 2-channel transmitter, and each beltpack uses a battery.', es: 'El retorno de los casters es in-ear: la segunda salida XLR de la mesa alimenta el transmisor de 2 canales, y cada receptor de cinturón usa una pila.' },
       { pt: 'A comunicação da equipe não entra no programa: intercom para a house mix e tally para acender a câmera que está no ar.', en: 'Crew communication does not enter the program: intercom for the house mix and tally to light the on-air camera.', es: 'La comunicación del equipo no entra en el programa: intercom para el house mix y tally para encender la cámara en el aire.' },
@@ -533,7 +533,7 @@ export const CAMPAIGN_C13_C15 = [
           role: 'replay',
           min: 1
         },
-        hint: { pt: 'A saída SDI do servidor de replay entra na placa SDI do computador de corte.', en: 'The replay server\'s SDI output goes into the SDI card of the switcher computer.', es: 'La salida SDI del servidor de replay entra en la tarjeta SDI del ordenador de corte.' }
+        hint: { pt: 'A saída SDI do servidor de replay entra na placa SDI do computador de corte.', en: 'The replay server\'s SDI output goes into the SDI card of the switcher computer.', es: 'La salida SDI del servidor de replay entra en la tarjeta SDI de la computadora de corte.' }
       },
       {
         id: 'replay-in',
@@ -565,7 +565,7 @@ export const CAMPAIGN_C13_C15 = [
           source: 'mixer',
           min: 1
         },
-        hint: { pt: 'O painel de LED mostra o programa que sai do distribuidor HDMI do computador de corte.', en: 'The LED wall shows the program coming from the switcher computer\'s HDMI distributor.', es: 'La pantalla LED muestra el programa que sale del distribuidor HDMI del ordenador de corte.' }
+        hint: { pt: 'O painel de LED mostra o programa que sai do distribuidor HDMI do computador de corte.', en: 'The LED wall shows the program coming from the switcher computer\'s HDMI distributor.', es: 'La pantalla LED muestra el programa que sale del distribuidor HDMI de la computadora de corte.' }
       },
       {
         id: 'mics',
@@ -629,13 +629,13 @@ export const CAMPAIGN_C13_C15 = [
       },
       {
         id: 'mixer',
-        label: { pt: 'Corte no computador', en: 'Switching on the computer', es: 'Corte en el ordenador' },
+        label: { pt: 'Corte no computador', en: 'Switching on the computer', es: 'Corte en la computadora' },
         check: {
           type: 'reach',
           role: 'mixer',
           min: 1
         },
-        hint: { pt: 'O computador de corte recebe game feeds e câmeras e entrega o programa ao encoder.', en: 'The switcher computer receives game feeds and cameras and hands the program to the encoder.', es: 'El ordenador de corte recibe game feeds y cámaras y entrega el programa al encoder.' }
+        hint: { pt: 'O computador de corte recebe game feeds e câmeras e entrega o programa ao encoder.', en: 'The switcher computer receives game feeds and cameras and hands the program to the encoder.', es: 'La computadora de corte recibe game feeds y cámaras y entrega el programa al encoder.' }
       },
       {
         id: 'encoder',
@@ -646,7 +646,7 @@ export const CAMPAIGN_C13_C15 = [
           via: 'encoder',
           min: 1
         },
-        hint: { pt: 'O computador manda o programa em HDMI para o encoder; só o encoder vai para a internet.', en: 'The computer sends the program over HDMI to the encoder; only the encoder goes to the internet.', es: 'El ordenador envía el programa en HDMI al encoder; solo el encoder va a internet.' }
+        hint: { pt: 'O computador manda o programa em HDMI para o encoder; só o encoder vai para a internet.', en: 'The computer sends the program over HDMI to the encoder; only the encoder goes to the internet.', es: 'La computadora envía el programa en HDMI al encoder; solo el encoder va a internet.' }
       },
       {
         id: 'mv',
@@ -654,7 +654,7 @@ export const CAMPAIGN_C13_C15 = [
         check: {
           type: 'monitor'
         },
-        hint: { pt: 'Ligue o monitor multiview na segunda saída HDMI do computador de corte.', en: 'Connect the multiview monitor to the second HDMI output of the switcher computer.', es: 'Conecta el monitor multiview a la segunda salida HDMI del ordenador de corte.' }
+        hint: { pt: 'Ligue o monitor multiview na segunda saída HDMI do computador de corte.', en: 'Connect the multiview monitor to the second HDMI output of the switcher computer.', es: 'Conecta el monitor multiview a la segunda salida HDMI de la computadora de corte.' }
       },
       {
         id: 'power',
