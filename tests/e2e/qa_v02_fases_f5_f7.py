@@ -11,14 +11,17 @@ os.makedirs(OUT, exist_ok=True)
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 RESULTS, CONSOLE = [], []
 CAREER = 'onair-carreira-v1'
-XP_L4, XP_L7 = 750, 1500  # XP_PER_LEVEL = 250
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import qa_data as QD
+XP_L4, XP_L7 = QD.xp_for_level(QD.PHASES['f4-culto-completo']['minLevel']), QD.xp_for_level(QD.PHASES['f7-webinar']['minLevel'])
+VERBA_F7_PRO = QD.PHASES['f7-webinar']['budgetBy']['profissional']   # verba × fator da Profissional, arredondada a $ 10
 
 PHASES = {
-    'f5-show': dict(fn='referenceF5', lucro='$ 644', title='Show com câmeras longe',
+    'f5-show': dict(fn='referenceF5', lucro=QD.money(QD.PHASES['f5-show']['profit']), title='Show com câmeras longe',
                     venue=['local-tomada', 'local-tomada-palco', 'local-internet', 'local-mesa-pa']),
-    'f6-futsal': dict(fn='referenceF6', lucro='$ 714', title='Final de futsal',
+    'f6-futsal': dict(fn='referenceF6', lucro=QD.money(QD.PHASES['f6-futsal']['profit']), title='Final de futsal',
                       venue=['local-tomada', 'local-tomada-remota', 'local-internet']),
-    'f7-webinar': dict(fn='referenceF7', lucro='$ 217', title='Webinar corporativo',
+    'f7-webinar': dict(fn='referenceF7', lucro=QD.money(QD.PHASES['f7-webinar']['profit']), title='Webinar corporativo',
                        venue=['local-tomada', 'local-internet']),
 }
 VIEWPORTS = [(1440, 900), (1366, 768), (390, 844)]
@@ -281,7 +284,7 @@ with sync_playwright() as pw:
         p.locator('#bBrief').click(); p.wait_for_selector('#brief.show'); p.wait_for_timeout(150)
         p.locator('#diffSel input[value="profissional"]').check(); p.wait_for_timeout(150)
         verba = p.locator('#briefVerba').inner_text().replace('\xa0', ' ')
-        check(f'[{tag}] verba Profissional $ 1.700 (1750 × 0,97 → 10)', '1.700' in verba, verba)
+        check(f'[{tag}] verba Profissional {QD.money(VERBA_F7_PRO)} (verba × fator → $ 10)', QD.thousands(VERBA_F7_PRO) in verba, verba)
         p.screenshot(path=OUT + f'30-f7-briefing-profissional-{w}.png')
         p.locator('#bStart').click(); p.wait_for_timeout(200)
         check(f'[{tag}] save guarda difficulty=profissional', (ls_get(p, 'onair-bancada-f7-webinar') or {}).get('difficulty') == 'profissional')

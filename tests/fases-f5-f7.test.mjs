@@ -10,7 +10,7 @@ import { REFERENCES } from '../src/data/solutions.js';
 import { evaluate, bill, computeActive, canConnect } from '../src/engine/graph.js';
 
 const NEW = ['f5-show', 'f6-futsal', 'f7-webinar'];
-const CHECK_TYPES = new Set(['reach', 'count', 'perRole', 'fed', 'via', 'shows', 'through', 'bypass', 'monitor', 'budget', 'allActive']);
+const CHECK_TYPES = new Set(['reach', 'count', 'perRole', 'fed', 'via', 'shows', 'through', 'bypass', 'monitor', 'budget', 'allActive', 'operated']);
 const phase = (id) => BRIEFINGS.find((b) => b.id === id);
 const req = (state, b, id) => evaluate(CATALOG, state, b).reqs.find((r) => r.id === id);
 const clone = (o) => JSON.parse(JSON.stringify(o));

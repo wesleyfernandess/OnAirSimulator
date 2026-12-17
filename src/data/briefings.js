@@ -24,7 +24,22 @@
 //                                desligados (o contrário do through). Ex.: { role:'camera', skip:'replay', min:3 }:
 //                                câmera → placa de captura do corte conta; câmera → replay → corte não conta, porque o
 //                                corte perde a câmera enquanto o replay roda. Sem `skip` na bancada, funciona como reach
+//  operated { min?, noPtz? }  -> N posições de câmera com alguém mexendo (seguir palestrante, plateia, bola).
+//                                Cada cinegrafista (ou operador de PTZ) ligado na bancada vale 1. Sem noPtz, cada
+//                                câmera PTZ ligada e controlada também vale 1: controlada = cabo de rede (rj45) até um
+//                                controle de PTZ ligado, direto ou passando por switch de rede. PTZ sem controle não
+//                                vale. Sem min/noPtz no check, o motor lê briefing.cameras (abaixo). O check conta
+//                                posições, não qual câmera: o roteiro diz quais são as móveis.
+//                                Ex.: { type: 'operated' } com cameras { moving: 1 }: 3 câmeras comuns + 1 cinegrafista
+//                                passa; 2 comuns + 1 PTZ ligada ao controle também passa
 //  budget  {}                 -> custo total do setup (equipamentos, cabos e equipe) <= briefing.budget
+//
+// Campo de câmeras (contrato docs/contratos/cameras-operadas.md):
+//  cameras { moving, noPtz? } -> moving = quantas posições de câmera o roteiro pede com alguém operando (0 = todas
+//                                fixas no tripé, ex. podcast). O jogador escolhe: cinegrafista na câmera comum OU câmera
+//                                PTZ com o controle na mão do operador do corte. noPtz: true só quando o texto do cliente
+//                                recusa PTZ (ex. futsal: a bola muda de lado rápido demais); aí só cinegrafista conta.
+//                                O roteiro sempre diz em texto quantas posições são móveis e por quê.
 //
 // Campos do briefing ligados ao orçamento (v0.3):
 //  budget                     -> verba/cachê fixo que o cliente paga pelo evento, em $ (moeda neutra do jogo)
@@ -113,7 +128,8 @@ const L = {
   budget: { pt: 'Custo dentro da verba', en: 'Cost within budget', es: 'Costo dentro del presupuesto' },
   sdi: { pt: 'Câmeras longe chegando por SDI', en: 'Far cameras arriving over SDI', es: 'Cámaras lejanas llegando por SDI' },
   pa: { pt: 'Áudio da mesa do PA no ar', en: 'PA console audio on air', es: 'Audio de la consola del PA al aire' },
-  amb: { pt: 'Congregação (ambiente) no ar', en: 'Congregation (ambient) on air', es: 'Congregación (ambiente) al aire' }
+  amb: { pt: 'Congregação (ambiente) no ar', en: 'Congregation (ambient) on air', es: 'Congregación (ambiente) al aire' },
+  moving: { pt: 'Câmera móvel com alguém operando', en: 'Moving camera with someone operating it', es: 'Cámara móvil con alguien operándola' }
 };
 // Dicas repetidas.
 const H = {
@@ -130,8 +146,9 @@ export const BRIEFINGS = [
     title: { pt: 'Fase 1 · Fórum com palestra', en: 'Phase 1 · Forum with a talk', es: 'Fase 1 · Foro con conferencia' },
     client: { pt: 'Associação Comercial da cidade', en: 'The city’s Chamber of Commerce', es: 'Cámara de Comercio de la ciudad' },
     minLevel: 1,
-    budget: 4000,
-    stars: { efficiency: 1.05, mistakes: 3 },
+    budget: 3850,
+    stars: { efficiency: 1.06, mistakes: 3 },
+    cameras: { moving: 1 },
     summary: {
       pt: 'Evento de 3 horas num auditório, transmitido ao vivo pela internet. Você monta toda a produção do zero.',
       en: 'A 3-hour event in an auditorium, streamed live on the internet. You build the whole production from scratch.',
@@ -151,8 +168,8 @@ export const BRIEFINGS = [
         { pt: 'Palestra', en: 'Talk', es: 'Conferencia' },
         { pt: 'Palestrante fala no púlpito, com microfone, e passa slides de PowerPoint no notebook dele.', en: 'The speaker talks at the lectern, with a mic, and advances PowerPoint slides on his own laptop.', es: 'El conferencista habla en el atril, con micrófono, y pasa diapositivas de PowerPoint en su notebook.' }],
       ['00:08',
-        { pt: '3 câmeras', en: '3 cameras', es: '3 cámaras' },
-        { pt: 'Plano geral, close do palco e plateia, cortando ao vivo.', en: 'Wide shot, stage close-up and audience, switched live.', es: 'Plano general, primer plano del escenario y público, con corte en vivo.' }],
+        { pt: '3 câmeras, 1 móvel', en: '3 cameras, 1 moving', es: '3 cámaras, 1 móvil' },
+        { pt: 'Plano geral e close do palco ficam parados no tripé. A terceira é móvel: segue o palestrante quando ele sai do púlpito e vira para a plateia nas perguntas. Corte ao vivo entre as três.', en: 'The wide shot and the stage close-up stay locked off on their tripods. The third one moves: it follows the speaker when he leaves the lectern and turns to the audience during questions. Switched live between the three.', es: 'El plano general y el primer plano del escenario quedan fijos en el trípode. La tercera es móvil: sigue al conferencista cuando sale del atril y gira hacia el público en las preguntas. Corte en vivo entre las tres.' }],
       ['02:50',
         { pt: 'Vídeo de encerramento', en: 'Closing video', es: 'Video de cierre' },
         { pt: 'Vídeo dos patrocinadores e fim da transmissão.', en: 'Sponsors video and end of the stream.', es: 'Video de los patrocinadores y fin de la transmisión.' }]
@@ -182,6 +199,8 @@ export const BRIEFINGS = [
       { id: 'power', label: L.power, check: { type: 'allActive' },
         hint: { pt: 'Confira energia, pilhas e lentes.', en: 'Check power, batteries and lenses.', es: 'Revisa energía, pilas y lentes.' } },
       { id: 'tripe', label: L.tripe, check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: H.tripods },
+      { id: 'moving', label: L.moving, check: { type: 'operated' },
+        hint: { pt: 'O palestrante saiu do púlpito e andou até a beira do palco. Quem reenquadra a câmera móvel agora? Câmera no tripé não se mexe sozinha. Existe quem mexa nela ao lado dela, e existe câmera que se mexe de longe, desde que alguém na house mix tenha o comando dela.', en: 'The speaker left the lectern and walked to the edge of the stage. Who reframes the moving camera now? A camera on a tripod doesn’t move by itself. Someone can move it standing next to it, and some cameras move from far away, as long as someone in the house mix has their controls.', es: 'El conferencista salió del atril y caminó hasta el borde del escenario. ¿Quién reencuadra ahora la cámara móvil? Una cámara en el trípode no se mueve sola. Alguien puede moverla a su lado, y hay cámaras que se mueven desde lejos, siempre que alguien en el house mix tenga su control.' } },
       { id: 'op', label: L.op, check: { type: 'count', role: 'operator', min: 1 },
         hint: { pt: 'Alguém precisa operar no dia.', en: 'Someone has to operate on the day.', es: 'Alguien tiene que operar el día del evento.' } },
       { id: 'budget', label: L.budget, check: { type: 'budget' },
@@ -195,6 +214,7 @@ export const BRIEFINGS = [
     minLevel: 2,
     budget: 2700,
     stars: { efficiency: 1.05, mistakes: 2 },
+    cameras: { moving: 0 },
     summary: {
       pt: 'Gravação e live de 1h30 num estúdio pequeno. Dois apresentadores e um convidado conversam sentados à mesa, e o episódio vai ao vivo para a internet enquanto grava.',
       en: 'A 1h30 recording and live stream in a small studio. Two hosts and a guest talk seated at a table, and the episode goes live on the internet while it records.',
@@ -255,6 +275,7 @@ export const BRIEFINGS = [
     minLevel: 3,
     budget: 3000,
     stars: { efficiency: 1.05, mistakes: 1 },
+    cameras: { moving: 0 },
     venue: ['local-tomada', 'local-internet', 'local-mesa-pa', 'local-telao'],
     summary: {
       pt: 'Culto de domingo à noite, 2 horas, com banda ao vivo. A igreja quer transmitir pela internet e mostrar o mesmo programa no telão do templo.',
@@ -322,8 +343,9 @@ export const BRIEFINGS = [
     title: { pt: 'Fase 4 · Culto com estrutura completa', en: 'Phase 4 · Church service with the full setup', es: 'Fase 4 · Culto con estructura completa' },
     client: { pt: 'Igreja Batista do bairro (a própria equipe de mídia)', en: 'Neighborhood Baptist Church (its own media team)', es: 'Iglesia Bautista del barrio (su propio equipo de medios)' },
     minLevel: 4,
-    budget: 4750,
+    budget: 5070,
     stars: { efficiency: 1.05, mistakes: 0 },
+    cameras: { moving: 1 },
     venue: ['local-tomada', 'local-tomada-palco', 'local-internet', 'local-telao'],
     summary: {
       pt: 'A igreja montou a própria equipe de mídia e quer a estrutura completa: corte num computador, transmissão num computador separado, 4 câmeras, mesa de som própria, projeção de letras no telão e TVs de retorno no palco. Culto de domingo à noite, 2 horas.',
@@ -338,8 +360,8 @@ export const BRIEFINGS = [
         { pt: 'Louvor', en: 'Worship', es: 'Alabanza' },
         { pt: 'Duas vozes conduzem o louvor no palco, cada uma com microfone no pedestal. A letra aparece no telão para a congregação e também na live.', en: 'Two vocalists lead worship on stage, each with a mic on a stand. The lyrics appear on the big screen for the congregation and also in the live stream.', es: 'Dos voces conducen la alabanza en el escenario, cada una con micrófono en pie. La letra aparece en la pantalla gigante para la congregación y también en la transmisión.' }],
       ['19:00',
-        { pt: '4 câmeras', en: '4 cameras', es: '4 cámaras' },
-        { pt: 'Plano geral do fundo do templo, palco (banda), púlpito e uma lateral pegando a congregação.', en: 'Wide shot from the back of the sanctuary, stage (band), pulpit and a side camera on the congregation.', es: 'Plano general desde el fondo del templo, escenario (banda), púlpito y una lateral tomando a la congregación.' }],
+        { pt: '4 câmeras, 1 móvel', en: '4 cameras, 1 moving', es: '4 cámaras, 1 móvil' },
+        { pt: 'Plano geral do fundo do templo, palco (banda), púlpito e uma lateral pegando a congregação. Três ficam paradas no tripé; a do púlpito é móvel: na mensagem, segue o pastor enquanto ele anda pelo palco.', en: 'Wide shot from the back of the sanctuary, stage (band), pulpit and a side camera on the congregation. Three stay locked off on their tripods; the pulpit camera moves: during the message it follows the pastor as he walks across the stage.', es: 'Plano general desde el fondo del templo, escenario (banda), púlpito y una lateral tomando a la congregación. Tres quedan fijas en el trípode; la del púlpito es móvil: en el mensaje sigue al pastor mientras camina por el escenario.' }],
       ['19:30',
         { pt: 'Avisos', en: 'Announcements', es: 'Anuncios' },
         { pt: 'Slides dos avisos da semana, passados pelo computador de projeção.', en: 'Slides with the week’s announcements, run from the projection computer.', es: 'Diapositivas con los anuncios de la semana, pasadas desde la computadora de proyección.' }],
@@ -392,6 +414,8 @@ export const BRIEFINGS = [
       { id: 'power', label: L.power, check: { type: 'allActive' },
         hint: { pt: 'Conte separado o que fica na house mix (computadores, monitor, distribuidores, mesa, receptor) e o que fica no palco (câmeras, TVs). Cada grupo usa as suas tomadas: quantas réguas cada lado pede?', en: 'Count separately what stays at the house mix (computers, monitor, splitters, mixer, receiver) and what stays on stage (cameras, TVs). Each group uses its own outlets: how many power strips does each side need?', es: 'Cuenta por separado lo que queda en el house mix (computadoras, monitor, distribuidores, consola, receptor) y lo que queda en el escenario (cámaras, TVs). Cada grupo usa sus propias tomas: ¿cuántas regletas pide cada lado?' } },
       { id: 'tripe', label: L.tripe, check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: H.videoTripods },
+      { id: 'moving', label: L.moving, check: { type: 'operated' },
+        hint: { pt: 'O pastor anda pelo palco a mensagem inteira, a mais de 25 m da house mix. Alguém ao lado da câmera, ou um controle na house mix: o cabo de rede vai longe sem perder sinal. Compare o preço dos dois caminhos.', en: 'The pastor walks across the stage the whole message, more than 25 m from the house mix. Someone next to the camera, or a controller at the house mix: a network cable runs a long way without losing signal. Compare the price of both paths.', es: 'El pastor camina por el escenario todo el mensaje, a más de 25 m del house mix. Alguien al lado de la cámara, o un control en el house mix: el cable de red llega lejos sin perder señal. Compara el precio de los dos caminos.' } },
       { id: 'op', label: L.op, check: { type: 'count', role: 'operator', min: 1 }, hint: H.opDay },
       { id: 'budget', label: L.budget, check: { type: 'budget' },
         hint: { pt: 'Captura não precisa ser placa cara: para uma fonte HDMI só, uma captura USB simples resolve.', en: 'Capture doesn’t have to mean an expensive card: for a single HDMI source, a simple USB capture does the job.', es: 'La captura no tiene que ser una placa cara: para una sola fuente HDMI, una capturadora USB simple alcanza.' } }
@@ -402,8 +426,9 @@ export const BRIEFINGS = [
     title: { pt: 'Fase 5 · Show com câmeras longe da house mix', en: 'Phase 5 · Concert with cameras far from the house mix', es: 'Fase 5 · Show con cámaras lejos del house mix' },
     client: { pt: 'Produtora do festival (palco principal)', en: 'Festival production company (main stage)', es: 'Productora del festival (escenario principal)' },
     minLevel: 5,
-    budget: 5000,
+    budget: 5500,
     stars: { efficiency: 1.05, mistakes: 0 },
+    cameras: { moving: 2 },
     venue: ['local-tomada', 'local-tomada-palco', 'local-internet', 'local-mesa-pa'],
     summary: {
       pt: 'Show de 3 horas num palco aberto de festival, com 4 câmeras espalhadas e o som da banda vindo da mesa do PA. A house mix da transmissão fica a 30 m do palco e o programa vai para a internet e para duas TVs no palco.',
@@ -418,8 +443,8 @@ export const BRIEFINGS = [
         { pt: 'Banda de abertura', en: 'Opening band', es: 'Banda de apertura' },
         { pt: 'Banda toca por 1h30. O técnico do PA já mixa a banda; a transmissão pega uma saída auxiliar da mesa dele.', en: 'The band plays for 1h30. The PA tech already mixes the band; the stream takes an aux output from their console.', es: 'La banda toca durante 1h30. El técnico del PA ya mezcla la banda; la transmisión toma una salida auxiliar de su consola.' }],
       ['19:10',
-        { pt: '4 câmeras', en: '4 cameras', es: '4 cámaras' },
-        { pt: 'Plano geral do palco, câmera na passarela, câmera no público e um plano de detalhe com cara de cinema (fundo desfocado nos músicos).', en: 'Wide shot of the stage, a camera on the runway, a camera on the crowd and a cinematic detail shot (blurred background behind the musicians).', es: 'Plano general del escenario, cámara en la pasarela, cámara en el público y un plano de detalle con look de cine (fondo desenfocado en los músicos).' }],
+        { pt: '4 câmeras, 2 móveis', en: '4 cameras, 2 moving', es: '4 cámaras, 2 móviles' },
+        { pt: 'Plano geral do palco, câmera na passarela, câmera no público e um plano de detalhe com cara de cinema (fundo desfocado nos músicos). O plano geral e o detalhe ficam parados no tripé; a da passarela segue o vocalista e a do público varre a plateia: 2 posições móveis.', en: 'Wide shot of the stage, a camera on the runway, a camera on the crowd and a cinematic detail shot (blurred background behind the musicians). The wide shot and the detail stay locked off on their tripods; the runway camera follows the singer and the crowd camera sweeps the audience: 2 moving positions.', es: 'Plano general del escenario, cámara en la pasarela, cámara en el público y un plano de detalle con look de cine (fondo desenfocado en los músicos). El plano general y el detalle quedan fijos en el trípode; la de la pasarela sigue al cantante y la del público recorre la platea: 2 posiciones móviles.' }],
       ['20:40',
         { pt: 'Troca de palco', en: 'Changeover', es: 'Cambio de escenario' },
         { pt: 'Intervalo de 20 minutos com o vídeo dos patrocinadores rodando do computador.', en: '20-minute break with the sponsors video playing from the computer.', es: 'Intervalo de 20 minutos con el video de los patrocinadores reproducido desde la computadora.' }],
@@ -462,6 +487,8 @@ export const BRIEFINGS = [
       { id: 'power', label: L.power, check: { type: 'allActive' },
         hint: { pt: 'Separe em duas listas: o que fica na tenda e o que fica no palco. Cada lado usa as suas tomadas.', en: 'Make two lists: what stays in the tent and what stays on stage. Each side uses its own outlets.', es: 'Separa en dos listas: lo que queda en la carpa y lo que queda en el escenario. Cada lado usa sus propias tomas.' } },
       { id: 'tripe', label: L.tripe, check: { type: 'perRole', role: 'tripod', per: 'camera' }, hint: H.videoTripods },
+      { id: 'moving', label: { pt: '2 câmeras móveis com alguém operando', en: '2 moving cameras with someone operating them', es: '2 cámaras móviles con alguien operándolas' }, check: { type: 'operated' },
+        hint: { pt: 'Passarela e público mudam o tempo todo. São duas posições: pague duas pessoas ou coloque as duas na mão do operador do corte, por um controle na tenda. Quantas câmeras um controle comanda?', en: 'The runway and the crowd change all the time. That’s two positions: pay two people or put both in the switcher operator’s hands, through a controller in the tent. How many cameras does one controller drive?', es: 'La pasarela y el público cambian todo el tiempo. Son dos posiciones: paga a dos personas o ponlas en manos del operador del corte, con un control en la carpa. ¿Cuántas cámaras maneja un control?' } },
       { id: 'op', label: L.op, check: { type: 'count', role: 'operator', min: 1 },
         hint: { pt: 'Alguém precisa operar o corte durante o show.', en: 'Someone has to run the switcher during the show.', es: 'Alguien tiene que operar el corte durante el show.' } },
       { id: 'coord', label: { pt: 'Coordenador técnico contratado', en: 'Technical coordinator hired', es: 'Coordinador técnico contratado' }, check: { type: 'count', role: 'coordinator', min: 1 },
@@ -477,6 +504,7 @@ export const BRIEFINGS = [
     minLevel: 6,
     budget: 5550,
     stars: { efficiency: 1.05, mistakes: 0 },
+    cameras: { moving: 2, noPtz: true },
     venue: ['local-tomada', 'local-tomada-remota', 'local-internet'],
     summary: {
       pt: 'Final do campeonato regional de futsal, ao vivo para a internet: 3 câmeras, narração, som da torcida e replay dos gols. A house mix fica na lateral da quadra, ao lado da mesa de arbitragem.',
@@ -506,6 +534,7 @@ export const BRIEFINGS = [
       { pt: 'O narrador usa microfone sem fio, porque desce para a beira da quadra no intervalo. O som da torcida faz parte do jogo: sem microfone ambiente, a final parece um treino.', en: 'The commentator uses a wireless mic, because they go down to courtside at half-time. Crowd sound is part of the game: without an ambient mic, the final sounds like a practice.', es: 'El relator usa micrófono inalámbrico, porque baja al borde de la cancha en el entretiempo. El sonido de la hinchada es parte del partido: sin micrófono ambiente, la final parece un entrenamiento.' },
       { pt: 'O ginásio libera 3 tomadas na house mix e 4 tomadas do outro lado da quadra, além de um ponto de internet cabeada perto da mesa de arbitragem.', en: 'The sports hall gives you 3 outlets at the house mix and 4 outlets on the other side of the court, plus one wired internet drop near the scorer’s table.', es: 'El gimnasio libera 3 tomas en el house mix y 4 tomas del otro lado de la cancha, además de un punto de internet por cable cerca de la mesa de anotación.' },
       { pt: 'Equipe: operador de corte, operador de replay e cinegrafistas na câmera de acompanhamento e no plano geral, que seguem a bola. A câmera do gol fica fixa no tripé.', en: 'Crew: switcher operator, replay operator and camera operators on the follow camera and the wide shot, which track the ball. The goal camera stays locked off on its tripod.', es: 'Personal: operador de corte, operador de replay y camarógrafos en la cámara de seguimiento y en el plano general, que siguen la pelota. La cámara del arco queda fija en el trípode.' },
+      { pt: 'A liga avisou: não quer câmera PTZ nas posições que seguem a bola. No futsal a bola troca de lado em um segundo, e o joystick do operador do corte não acompanha; um cinegrafista atrás da câmera reage na hora.', en: 'The league made it clear: no PTZ cameras on the positions that follow the ball. In futsal the ball switches sides in a second, and the switcher operator’s joystick can’t keep up; a camera operator behind the camera reacts instantly.', es: 'La liga avisó: no quiere cámara PTZ en las posiciones que siguen la pelota. En el futsal la pelota cambia de lado en un segundo, y el joystick del operador del corte no la acompaña; un camarógrafo detrás de la cámara reacciona al instante.' },
       { pt: 'A liga paga um valor fechado pela transmissão (a verba do briefing). O que sobrar depois de equipamentos, cabos e equipe é o lucro da produtora.', en: 'The league pays a fixed fee for the broadcast (the briefing budget). Whatever is left after equipment, cables and crew is the production company’s profit.', es: 'La liga paga un monto cerrado por la transmisión (el presupuesto del briefing). Lo que sobre después de equipos, cables y personal es la ganancia de la productora.' }
     ],
     requirements: [
@@ -533,8 +562,8 @@ export const BRIEFINGS = [
         hint: { pt: 'Alguém precisa cortar o jogo.', en: 'Someone has to switch the game.', es: 'Alguien tiene que cortar el partido.' } },
       { id: 'replay-op', label: { pt: 'Operador de replay contratado', en: 'Replay operator hired', es: 'Operador de replay contratado' }, check: { type: 'count', role: 'operator-replay', min: 1 },
         hint: { pt: 'O operador de corte não tem mãos para marcar e soltar o lance. Procure na aba Equipe.', en: 'The switcher operator has no hands free to mark and roll the play. Look in the Crew tab.', es: 'El operador de corte no tiene manos libres para marcar y lanzar la jugada. Busca en la pestaña Personal.' } },
-      { id: 'crew', label: { pt: '2 cinegrafistas nas câmeras que seguem a bola', en: '2 camera operators on the cameras that follow the ball', es: '2 camarógrafos en las cámaras que siguen la pelota' }, check: { type: 'count', role: 'camera-operator', min: 2 },
-        hint: { pt: 'Releia as notas: quais câmeras acompanham a bola e qual fica parada?', en: 'Reread the notes: which cameras follow the ball and which one stays still?', es: 'Relee las notas: ¿qué cámaras siguen la pelota y cuál queda quieta?' } },
+      { id: 'crew', label: { pt: '2 cinegrafistas nas câmeras que seguem a bola', en: '2 camera operators on the cameras that follow the ball', es: '2 camarógrafos en las cámaras que siguen la pelota' }, check: { type: 'operated' },
+        hint: { pt: 'Releia as notas: quais câmeras acompanham a bola e qual fica parada? E o que a liga disse sobre PTZ?', en: 'Reread the notes: which cameras follow the ball and which one stays still? And what did the league say about PTZ?', es: 'Relee las notas: ¿qué cámaras siguen la pelota y cuál queda quieta? ¿Y qué dijo la liga sobre las PTZ?' } },
       { id: 'budget', label: L.budget, check: { type: 'budget' },
         hint: { pt: 'Equipe e replay pesam na conta. Para cada item caro, pergunte: existe um jeito mais barato de cumprir o mesmo requisito?', en: 'Crew and replay weigh on the bill. For each expensive item, ask: is there a cheaper way to meet the same requirement?', es: 'El personal y el replay pesan en la cuenta. Para cada ítem caro, pregúntate: ¿hay una forma más barata de cumplir el mismo requisito?' } }
     ]
@@ -546,6 +575,7 @@ export const BRIEFINGS = [
     minLevel: 7,
     budget: 1750,
     stars: { efficiency: 1.05, mistakes: 0 },
+    cameras: { moving: 0 },
     summary: {
       pt: 'Webinar de 1 hora para 300 funcionários, ao vivo pela internet, gravado numa sala de reunião. Uma apresentadora fala e passa slides, e uma câmera mostra a sala. Depois de shows e jogos, o desafio aqui é o contrário: fazer bem feito com pouco.',
       en: 'A 1-hour webinar for 300 employees, live on the internet, shot in a meeting room. A presenter talks and advances slides, and one camera shows the room. After concerts and games, the challenge here is the opposite: do it well with little.',

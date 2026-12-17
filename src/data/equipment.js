@@ -13,6 +13,10 @@ const AC = P('in', 'ac', 1, true);
 // Saídas nomeadas da mesa de som (mesmo id de porta de sempre: não mude, quebra saves e referências).
 const MASTER = { pt: 'Master PGM', en: 'Master PGM', es: 'Master PGM' };
 const AUX = { pt: 'Aux (retorno)', en: 'Aux (monitor mix)', es: 'Aux (retorno)' };
+// Porta de rede de controle das PTZ (cabo rj45 comum; o motor segue o caminho rj45 do controle até a câmera).
+const PTZ_CTRL = { pt: 'Controle PTZ (rede)', en: 'PTZ control (network)', es: 'Control PTZ (red)' };
+// Joystick com 4 saídas de controle (uma por câmera PTZ), como os controles com várias portas RJ45 de controle.
+const ctrlLabel = (i) => ({ pt: `Controle PTZ ${i}`, en: `PTZ control ${i}`, es: `Control PTZ ${i}` });
 
 // Catálogo genérico. Textos visíveis (name, desc, rótulos de porta) em { pt, en, es }; a interface lê com tx().
 // price = diária de locação em $ (moeda neutra do jogo; valores fictícios de referência).
@@ -182,9 +186,15 @@ export const EQUIPMENT = [
       en: 'ENG/broadcast camera with two SDI outputs and one HDMI. Built to be operated on the shoulder and to last through long events.',
       es: 'Cámara ENG/broadcast con dos salidas SDI y una HDMI. Hecha para operar al hombro y aguantar eventos largos.' }, ports: [...P('out', 'sdi', 2), ...P('out', 'hdmi'), ...AC] },
   { id: 'cam-ptz', cat: 'Vídeo', icon: 'camera', img: 'video/camera-ptz', name: { pt: 'Câmera PTZ', en: 'PTZ camera', es: 'Cámara PTZ' }, price: 450, roles: ['camera', 'camera-ptz'],
-    desc: { pt: 'Câmera robótica com pan, tilt e zoom. Nesta versão ela sai por SDI/HDMI; NDI e PoE ainda não são simulados.',
-      en: 'Robotic camera with pan, tilt and zoom. In this version it outputs over SDI/HDMI; NDI and PoE are not simulated yet.',
-      es: 'Cámara robótica con paneo, inclinación y zoom (pan, tilt, zoom). En esta versión sale por SDI/HDMI; NDI y PoE todavía no se simulan.' }, ports: [...P('out', 'sdi'), ...P('out', 'hdmi'), ...AC] },
+    desc: { pt: 'Câmera robótica com pan, tilt e zoom, movida à distância pelo controle de PTZ ligado por cabo de rede. Sem controle ela fica num plano só. A imagem sai por SDI/HDMI; NDI e PoE ainda não são simulados.',
+      en: 'Robotic camera with pan, tilt and zoom, moved remotely by the PTZ controller over a network cable. Without a controller it stays on a single shot. The picture goes out over SDI/HDMI; NDI and PoE are not simulated yet.',
+      es: 'Cámara robótica con paneo, inclinación y zoom (pan, tilt, zoom), movida a distancia por el control de PTZ conectado por cable de red. Sin control queda en un solo plano. La imagen sale por SDI/HDMI; NDI y PoE todavía no se simulan.' },
+    ports: [...P('out', 'sdi'), ...P('out', 'hdmi'), ...AC, { id: 'in-rj45-ctrl', dir: 'in', type: 'rj45', req: false, label: PTZ_CTRL }] },
+  { id: 'controlador-ptz', cat: 'Vídeo', icon: 'switcher', img: 'tv/controlador-ptz', name: { pt: 'Controle de PTZ (joystick)', en: 'PTZ controller (joystick)', es: 'Control de PTZ (joystick)' }, price: 120, roles: ['ptz-controller'],
+    desc: { pt: 'Joystick que move as câmeras PTZ pela rede: pan, tilt, zoom e posições salvas (presets). Fica na house mix, na mão do operador da mesa de corte, e um só controle comanda até 4 câmeras: um cabo de rede de cada saída de controle até cada PTZ.',
+      en: 'Joystick that moves the PTZ cameras over the network: pan, tilt, zoom and saved positions (presets). It sits in the house mix, in the switcher operator’s hands, and one controller drives up to 4 cameras: one network cable from each control output to each PTZ.',
+      es: 'Joystick que mueve las cámaras PTZ por la red: paneo, inclinación, zoom y posiciones guardadas (presets). Queda en el house mix, en manos del operador del mezclador, y un solo control maneja hasta 4 cámaras: un cable de red de cada salida de control a cada PTZ.' },
+    ports: [{ id: 'out-rj45-ctrl', dir: 'out', type: 'rj45', req: false, label: ctrlLabel(1) }, ...[2, 3, 4].map(i => ({ id: `out-rj45-ctrl-${i}`, dir: 'out', type: 'rj45', req: false, label: ctrlLabel(i) })), ...AC] },
   { id: 'cam-pov', cat: 'Vídeo', icon: 'camera', img: 'tv/camera-portatil', name: { pt: 'Câmera compacta POV', en: 'Compact POV camera', es: 'Cámara compacta POV' }, price: 120, roles: ['camera', 'camera-pov'],
     desc: { pt: 'Câmera pequena para ângulo inusitado, como o pé do palco ou o teclado do músico. Só tem saída HDMI.',
       en: 'Small camera for an unusual angle, like the foot of the stage or the musician’s keyboard. HDMI output only.',
@@ -719,7 +729,7 @@ export const EQUIPMENT = [
     desc: { pt: 'Monta racks, suportes e estruturas com segurança. Não opera o corte.',
       en: 'Builds racks, mounts and structures safely. Doesn’t operate the switcher.',
       es: 'Monta racks, soportes y estructuras con seguridad. No opera el corte.' }, ports: [] },
-  { id: 'operador-ptz', cat: 'Suporte e equipe', icon: 'person', name: { pt: 'Operador de PTZ (diária)', en: 'PTZ operator (daily rate)', es: 'Operador de PTZ (tarifa diaria)' }, price: 500, roles: ['ptz-operator', 'camera-operator'],
+  { id: 'operador-ptz', cat: 'Suporte e equipe', icon: 'person', name: { pt: 'Operador de PTZ (diária)', en: 'PTZ operator (daily rate)', es: 'Operador de PTZ (tarifa diaria)' }, price: 500, roles: ['ptz-operator'],
     desc: { pt: 'Controla câmeras PTZ, presets e enquadramentos sem estar no palco.',
       en: 'Controls PTZ cameras, presets and framing without being on stage.',
       es: 'Controla cámaras PTZ, presets y encuadres sin estar en el escenario.' }, ports: [] },
