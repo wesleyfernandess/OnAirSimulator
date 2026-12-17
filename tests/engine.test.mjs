@@ -253,14 +253,10 @@ test('fed: fone sem caminho até um microfone não conta', () => {
   assert.equal(fedReq(b.s).ok, false);
 });
 
-test('fed: interface tem saída Phones própria; USB não vira linha nem fone', () => {
+test('fed: interface de áudio não tem saída para o amplificador de fones', () => {
   const s = { devices: [{ uid: 'i', type: 'interface' }, { uid: 'a', type: 'amp-fone' }, { uid: 'f', type: 'fone' }], cables: [] };
-  // USB é dado: não entra em amplificador XLR nem em fone.
   assert.equal(canConnect(CATALOG, s, { uid: 'i', port: 'out-usb-1' }, { uid: 'a', port: 'in-xlr-1' }).ok, false);
   assert.equal(canConnect(CATALOG, s, { uid: 'i', port: 'out-usb-1' }, { uid: 'f', port: 'in-fone-1' }).ok, false);
-  // A interface tem Phones: o fone entra direto nela; a saída amplificada não entra em linha.
-  assert.equal(canConnect(CATALOG, s, { uid: 'i', port: 'out-fone-1' }, { uid: 'f', port: 'in-fone-1' }).ok, true);
-  assert.equal(canConnect(CATALOG, s, { uid: 'i', port: 'out-fone-1' }, { uid: 'a', port: 'in-xlr-1' }).ok, false);
 });
 
 test('cada fase passa todos os requisitos com a sua referência', async () => {
@@ -316,12 +312,12 @@ test('monitor sem role continua sendo o monitor padrão (Fase 1)', () => {
   assert.equal(ok.telao, false);
 });
 
-test('fone: ligar linha na entrada de fone ensina a usar a saída Phones', () => {
+test('fone: ligar outro tipo na entrada de fone ensina a usar o amplificador', () => {
   const s = { devices: [{ uid: 'm', type: 'mic-fio' }, { uid: 'f', type: 'fone' }], cables: [] };
   const r = canConnect(CATALOG, s, { uid: 'm', port: 'out-xlr-1' }, { uid: 'f', port: 'in-fone-1' });
   assert.equal(r.ok, false);
   assert.equal(r.reason, 'type');
-  assert.ok(r.msg.endsWith(' Fone não liga em saída de linha. Use a saída de fones (Phones) da mesa, da interface, do PC, do switcher ou de um amplificador de fones.'), r.msg);
+  assert.ok(r.msg.endsWith(' Fone só liga na saída de um amplificador de fones. Mande uma saída XLR da mesa de som para o amplificador.'), r.msg);
 });
 
 test('fone: saída de fone em outra entrada explica que vai direto no fone', () => {
@@ -329,7 +325,7 @@ test('fone: saída de fone em outra entrada explica que vai direto no fone', () 
   const r = canConnect(CATALOG, s, { uid: 'a', port: 'out-fone-1' }, { uid: 'i', port: 'in-xlr-1' });
   assert.equal(r.ok, false);
   assert.equal(r.reason, 'type');
-  assert.match(r.msg, /Saída de fone é amplificada e vai direto num fone de ouvido; não entra em linha XLR\/P10\.$/);
+  assert.match(r.msg, /A saída de fone vai direto num fone de ouvido\.$/);
 });
 
 // Câmera(s) -> captura -> PC -> internet, tudo na tomada. path(cam) liga a câmera na captura.

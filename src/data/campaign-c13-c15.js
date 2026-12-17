@@ -62,11 +62,11 @@ export const CAMPAIGN_C13_C15 = [
     requirements: [
       {
         id: 'cams',
-        label: { pt: '2 câmeras chegando no ar', en: '2 cameras on air', es: '2 cámaras en el aire' },
+        label: { pt: 'Câmera chegando no ar', en: 'Camera on air', es: 'Cámara en el aire' },
         check: {
           type: 'reach',
           role: 'camera',
-          min: 2
+          min: 1
         },
         hint: { pt: 'A mirrorless é a câmera principal do documentário. Leve o SDI dela até a captura e o USB até o notebook.', en: 'The mirrorless is the documentary\'s main camera. Run its SDI to the capture device and USB to the laptop.', es: 'La mirrorless es la cámara principal del documental. Lleva su SDI a la captura y el USB a la notebook.' }
       },
@@ -733,16 +733,6 @@ export const CAMPAIGN_C13_C15 = [
           min: 1
         },
         hint: { pt: 'Arena, palco e house mix em pontos diferentes pedem alguém comandando a equipe.', en: 'Arena, stage and house mix in different spots need someone leading the crew.', es: 'Arena, escenario y house mix en puntos distintos necesitan alguien que dirija al equipo.' }
-      },
-      {
-        id: 'game-feeds',
-        label: { pt: 'Quatro computadores de jogo no corte', en: 'Four gaming computers on the switcher', es: 'Cuatro computadoras de juego en el corte' },
-        check: {
-          type: 'reach',
-          role: 'game-pc',
-          min: 4
-        },
-        hint: { pt: 'São quatro computadores de jogo, um para cada jogador: cada um entra numa entrada HDMI da placa de captura de 8 canais do corte.', en: 'There are four gaming computers, one per player: each one goes into an HDMI input on the switcher card with 8 channels.', es: 'Son cuatro computadoras de juego, una por jugador: cada una entra en una entrada HDMI de la tarjeta de captura de 8 canales del corte.' }
       },
       {
         id: 'budget',

@@ -26,8 +26,6 @@
 <meta name="onair-report-issue" content="https://github.com/wesleyfernandess/OnAirSimulator/issues/new?template=bug.yml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="src/ui/signal-trace.css">
-<link rel="stylesheet" href="src/ui/cable-tools.css">
 <script>/* painéis recolhidos antes da 1ª pintura (sem piscar); o app.js assume daqui em diante */
 try{var L=JSON.parse(localStorage.getItem('onair-layout-v1'));if(L&&L.cat===false)document.documentElement.classList.add('cat-off');if(L&&L.side===false)document.documentElement.classList.add('side-off')}catch(e){}</script>
 <style>
@@ -90,7 +88,6 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
   <h1><picture><source media="(max-width:640px)" srcset="assets/brand/logo-mark.svg"><img class="logo" src="assets/brand/logo.svg" alt="OnAirSimulator"></picture><small id="phase"></small></h1>
   <span class="sp"></span>
   <label class="btn langsel" id="langBox"><span class="ic" aria-hidden="true"></span><span class="code" id="langCode" aria-hidden="true"></span><select id="lang" data-i18n-attr="aria-label:lang.aria"></select></label>
-  <button class="btn" id="bSandbox" data-i18n-attr="title:sandbox.start" title="Sandbox">Livre</button>
   <button class="btn" id="bFases" aria-haspopup="dialog"><span class="ic"></span><span class="lbl" data-i18n="app.phases"></span><span class="fn" id="phaseNo" aria-hidden="true"></span></button>
   <button class="btn" id="bBrief" data-i18n-attr="aria-label:app.brief"><span class="ic" aria-hidden="true"></span><span class="lbl" data-i18n="app.brief"></span></button>
   <button class="btn" id="bCareer" aria-haspopup="dialog"></button>
@@ -263,12 +260,6 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 .port.hint span{color:#fff;font-weight:600}
 @keyframes portBlink{50%{box-shadow:0 0 0 2px var(--red)}}
 </style>
-  <div class="selbar" role="toolbar" data-i18n-attr="aria-label:bench.selectionToolbar" aria-label="Selection tools">
-  <button type="button" data-sel-action="alignL" data-i18n-attr="aria-label:bench.alignLeft" aria-label="Align left">L</button>
-  <button type="button" data-sel-action="alignC" data-i18n-attr="aria-label:bench.alignCenter" aria-label="Center">C</button>
-  <button type="button" data-sel-action="alignR" data-i18n-attr="aria-label:bench.alignRight" aria-label="Align right">R</button>
-  <button type="button" data-sel-action="distribute" data-i18n-attr="aria-label:bench.distribute" aria-label="Distribute">↔</button>
-</div>
   <section id="stage" data-i18n-attr="aria-label:bench.aria">
     <div id="board"><svg id="wires"></svg><svg id="temp"></svg></div>
   </section>
@@ -280,22 +271,6 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 .reqs li .s{width:18px;height:18px;border-radius:50%;border:2px solid #4a525d;margin-top:1px}
 .reqs li.ok .s{background:var(--grn);border-color:var(--grn);box-shadow:inset 0 0 0 3px var(--panel)}
 .reqs li .d{color:var(--mute);font-size:13px;white-space:nowrap}
-#monBox{margin:0 0 14px}
-.mons{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.mons li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:8px;align-items:start;font-size:13px;color:#c3cad4}
-.mons li i{width:10px;height:10px;border-radius:50%;margin-top:4px;background:#4a525d}
-.mons li.live i{background:#5fd6c0;box-shadow:0 0 0 3px #5fd6c033}
-.mons li.off i,.mons li.nosignal i{background:#ec3b32}
-.mons li small{display:block;color:var(--mute);font-size:12px;line-height:1.35;margin-top:2px}
-.dev .mon{display:flex;align-items:center;gap:6px;padding:5px 9px;font-size:12px;color:#c3cad4;background:#151a20;border-top:1px solid var(--line)}
-.dev .mon i{width:8px;height:8px;border-radius:50%;background:#4a525d;flex:none}
-.dev .mon.live{color:#9ff0e2}
-.dev .mon.live i{background:#5fd6c0;box-shadow:0 0 0 3px #5fd6c033}
-.dev .mon.off i,.dev .mon.nosignal i{background:#ec3b32}
-.port.mon-live i{box-shadow:0 0 0 4px #5fd6c066;border-color:#5fd6c0}
-.port.mon-silent i{box-shadow:0 0 0 4px #ec3b3255;border-color:#ff8f88}
-.port.mon-unplugged i{border-color:#5f6a76}
-.dev.mon-air{border-color:#5fd6c0;box-shadow:0 0 0 2px #5fd6c044,0 6px 18px #0007}
 .money{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:14px}
 .money .tot{font:700 34px/1 "Barlow Condensed",sans-serif;color:var(--amb)}
 .money .tot small{font:500 17px Barlow,sans-serif;color:var(--mute)}
@@ -342,10 +317,6 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
     <p class="lead" data-i18n="side.lead"></p>
     <button class="dbtn" id="bDiff" aria-haspopup="dialog"></button>
     <div class="prog"><div class="bar" id="reqBar" role="progressbar" data-i18n-attr="aria-label:side.progress" aria-valuemin="0"><i></i></div><b id="reqCount">0/0</b></div>
-    <div id="monBox" hidden>
-     <h3 data-i18n="mon.title"></h3>
-     <ul class="mons" id="mons"></ul>
-    </div>
     <ul class="reqs" id="reqs"></ul>
     <div class="hcard"><button class="btn cardbtn" id="bCard" aria-describedby="cardNote"><span class="ic"></span><span id="bCardLbl"></span></button><p id="cardNote"></p></div>
     <div class="money" id="money"><div class="cond" style="color:var(--mute);font-weight:600" data-i18n="money.title"></div><div class="tot" id="tot"></div><div class="bar" id="costBar" role="progressbar" data-i18n-attr="aria-label:money.bar" aria-valuemin="0"><i></i></div><p class="profit" id="profit"></p><p id="totNote"></p></div>
@@ -418,9 +389,6 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 /* tela de fases */
 #fases{z-index:25;background:#000d}
 #fases .sheet{max-width:900px}
-.fgroup{margin:0 0 20px}
-.fgh{margin:0 0 8px;font:700 22px/1.15 "Barlow Condensed",sans-serif;color:var(--amb);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line);padding-bottom:4px}
-.fupcoming{margin-top:20px}
 .fgrid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .fcard{display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
 .fcard.cur{border-color:var(--amb);box-shadow:0 0 0 1px var(--amb)}
@@ -512,7 +480,6 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 <div class="modal" id="career" role="dialog" aria-modal="true" aria-labelledby="cT"><div class="sheet" id="careerBody"></div></div>
 <div class="modal" id="fases" role="dialog" aria-modal="true" aria-labelledby="fT"><div class="sheet" id="fasesBody"></div></div>
 <div class="modal" id="report" role="dialog" aria-modal="true" aria-labelledby="rpT"><div class="sheet" id="reportBody" tabindex="-1"></div></div>
-<div class="modal" id="sandbox" role="dialog" aria-modal="true" aria-labelledby="sT"><div class="sheet" id="sandboxBody"></div></div>
 <div id="toast" role="status"><span id="tMsg"></span><button id="tAct"></button></div>
 
 <script type="module" src="src/ui/app.js"></script>

@@ -9,8 +9,6 @@ const I = {
   pc:       '<rect x="6" y="2" width="12" height="20" rx="1.5"/><path d="M9 6h6M9 9h6"/><circle cx="12" cy="17" r="1.5"/>',
   laptop:   '<rect x="4" y="5" width="16" height="11" rx="1"/><path d="M2 19h20l-2-3H4z"/>',
   mic:      '<rect x="9" y="2" width="6" height="10" rx="3"/><path d="M12 12v10m-3 0h6"/>',
-  // Fone de ouvido (monitoração): arco com as duas conchas.
-  fone:     '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13" width="4.5" height="7" rx="2"/><rect x="17" y="13" width="4.5" height="7" rx="2"/>',
   receiver: '<rect x="3" y="11" width="18" height="8" rx="1.5"/><path d="M7 11 5 3m12 8 2-8"/><circle cx="16" cy="15" r="1.3"/>',
   iface:    '<rect x="2" y="7" width="20" height="10" rx="2"/><circle cx="7" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="17" cy="12" r="2"/>',
   mixer:    '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 7v10m5-10v10m5-10v10"/><rect x="5.5" y="9" width="3" height="2"/><rect x="10.5" y="13" width="3" height="2"/><rect x="15.5" y="10" width="3" height="2"/>',

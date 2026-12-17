@@ -1,30 +1,15 @@
 // Interface: catálogo, bancada (cards + cabos SVG), checklist, briefing e teste.
 import { PORTS } from '../data/ports.js';
-import { mountBoardSelection } from './board-selection.js';
 import { EQUIPMENT, CATALOG } from '../data/equipment.js';
 import { DEPARTMENTS, departmentById, categoryById } from '../data/taxonomy.js';
 import { BRIEFINGS, UPCOMING, DIFFICULTIES, DEFAULT_DIFFICULTY } from '../data/briefings.js';
 import { REFERENCES } from '../data/solutions.js';
-import { canConnect, evaluate as baseEvaluate, missing, liveCables, monitorState, monitorCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
-import { evaluateWithSlots } from '../data/equipment-slots.js';
-import { decorateBoard } from './equipment-slots.js';
-const evaluate = (cat, state, phase) => evaluateWithSlots(cat, state, phase);
-const attachSlots = () => decorateBoard(S, () => { render(); save(); });
-if (globalThis.document?.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => {
-  attachSlots(); new MutationObserver(attachSlots).observe(board, { childList:true, subtree:true });
-});
-else { setTimeout(() => { attachSlots(); new MutationObserver(attachSlots).observe(board, { childList:true, subtree:true }); }, 0); }
+import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
 import { icon, starIcon } from './icons.js';
 import { routeCables, roundedPath } from './route.js';
-import { focusables, trapTab, isVisible } from './focus.js';
+import { focusables, trapTab } from './focus.js';
 import { nearestPath } from './cablehit.js';
-import { SANDBOX, freshSandboxState, evaluateSandbox } from '../data/sandbox.js';
-import { openSandbox } from './sandbox.js';
-import { openSignalTrace } from './signal-trace.js';
-import { openInspector } from './inspector.js';
-import { mountCableTools } from './cable-tools.js';
 import { t, tn, tx, num, lang, langDef, applyI18n, langSelect, BASE_LANG } from '../i18n/i18n.js';
-import { createAssemblyTimer } from './timer-ui.js';
 import { engText, dataText } from './engmsg.js';
 import { migrateSave, saveVersion, SAVE_VERSION } from '../data/saves.js';
 
@@ -34,18 +19,6 @@ const art = (e, size) => e.img
   : icon(e.icon, Math.round(size * 0.7));
 
 const $ = (id) => document.getElementById(id);
-import './board-organize.js';
-addEventListener('onair:organize:apply', (e) => {
-  const positions = e.detail?.positions;
-  if (!Array.isArray(positions)) return;
-  const selected = [...board.querySelectorAll('.dev.sel')].map((el) => el.dataset.uid);
-  for (const p of positions) {
-    const d = S.devices.find((x) => x.uid === p.uid);
-    if (d) { d.x = Math.max(0, Math.round(p.x)); d.y = Math.max(0, Math.round(p.y)); }
-  }
-  fitBoard(); clearTest(); render(); drawWires(); save();
-  board.querySelectorAll('.dev').forEach((el) => el.classList.toggle('sel', selected.includes(el.dataset.uid)));
-});
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Moeda do jogo ($) com o número formatado pelo idioma (pt/es 4.000, en 4,000).
 const money = (n) => (n < 0 ? '-\u00a0' : '') + '$\u00a0' + num(Math.abs(n));
@@ -57,27 +30,6 @@ const tH = (key, html) => esc(t(key)).replace(/\{(\w+)\}/g, (m, k) => (k in html
 // idioma atual (engmsg.js; os rótulos da fase em jogo têm prioridade). Sem molde que bata, fica o texto original.
 const engMsg = (msg) => engText(msg, lang(), F);
 const SIM_URL = 'simulador-corte/index.html';
-import { freshAcademyState, evaluateAcademy } from '../data/academy.js';
-import './academy.js';
-let academyCampaign = null;
-addEventListener('onair:academy:start', (e) => {
-  const ex = e.detail?.exercise; if (!ex) return;
-  academyCampaign = { state: S, seen, difficulty: D };
-  S = freshAcademyState(ex);
-  globalThis.onairAcademyCurrent = ex;
-  fitBoard(); clearTest(); render(); drawWires(); save();
-});
-addEventListener('onair:academy:evaluate', (e) => {
-  const ex = globalThis.onairAcademyCurrent; if (!ex) return;
-  const expand = typeof globalThis.onairSlotEffects === 'function' ? globalThis.onairSlotEffects : (s) => s;
-  e.detail?.callback?.(evaluateAcademy(CATALOG, expand(S), ex));
-});
-addEventListener('onair:academy:exit', () => {
-  if (!academyCampaign) return;
-  ({ state: S, seen, difficulty: D } = academyCampaign);
-  academyCampaign = null; globalThis.onairAcademyCurrent = null;
-  applyD(); fitBoard(); clearTest(); render(); drawWires(); save();
-});
 const CAREER_KEY = 'onair-carreira-v1';
 const PHASE_KEY = 'onair-fase-atual';
 const benchKey = (id) => `onair-bancada-${id}`;
@@ -93,7 +45,6 @@ try {
 } catch {}
 
 const board = $('board'), stage = $('stage'), wiresSvg = $('wires'), tempSvg = $('temp');
-import './board-groups.js';
 
 /* ---------- carreira (nível, XP, dinheiro da produtora) ---------- */
 const newCareer = () => ({ version: 1, xp: 0, money: 0, cards: 1, phases: {} });
@@ -146,11 +97,9 @@ const fresh = () => {
 // P = cópia do briefing com o perfil aplicado (applyDifficulty): tudo que avalia, pontua ou mostra verba usa P.
 // F continua sendo a fase do catálogo (título, roteiro, id da carreira).
 const DIFF_IDS = DIFFICULTIES.map((d) => d.id);
-import './sports-replay.js';
 const diffDef = (id) => DIFFICULTIES.find((d) => d.id === id) || DIFFICULTIES.find((d) => d.id === DEFAULT_DIFFICULTY);
 const readBench = (id) => { try { return JSON.parse(localStorage.getItem(benchKey(id))); } catch { return null; } };
 let S = fresh(), seen = false, D = DEFAULT_DIFFICULTY, P = F;
-let sandboxMode = false, sandboxBackup = null;
 const applyD = () => { P = applyDifficulty(F, diffDef(D)); };
 function loadBench() {
   S = fresh(); seen = false;
@@ -164,34 +113,7 @@ function loadBench() {
   if (!Array.isArray(S.mistakeLog)) S.mistakeLog = [];
 }
 loadBench();
-// Cronômetro local: registra tempo por fase sem alterar estrelas, XP ou recompensas.
-const assemblyTimer = createAssemblyTimer({ phaseId: F.id });
-assemblyTimer.mount(document.body);
-assemblyTimer.startTicking();
-document.addEventListener('onair:phase', (e) => assemblyTimer.setPhase(e.detail?.id || F.id));
-const save = () => { try { localStorage.setItem(sandboxMode ? 'onair-sandbox-bancada-v1' : benchKey(F.id), JSON.stringify({ state: S, seen, difficulty: D })); } catch {} };
-const cableTools = mountCableTools({ host: board, getDevices: () => S.devices, getCables: () => S.cables, onChange: () => { drawWires(); save(); } });
-import { freshSosState, evaluateSos } from '../data/sos.js';
-import './sos.js';
-let sosCampaign = null;
-addEventListener('onair:sos:start', (e) => {
-  const ch = e.detail?.challenge; if (!ch) return;
-  sosCampaign = { state: S, seen, difficulty: D };
-  S = freshSosState(ch);
-  globalThis.onairSosCurrent = ch;
-  fitBoard(); clearTest(); render(); drawWires(); save();
-});
-addEventListener('onair:sos:evaluate', (e) => {
-  const ch = globalThis.onairSosCurrent; if (!ch) return;
-  const expand = typeof globalThis.onairSlotEffects === 'function' ? globalThis.onairSlotEffects : (s) => s;
-  e.detail?.callback?.(evaluateSos(CATALOG, expand(S), ch));
-});
-addEventListener('onair:sos:exit', () => {
-  if (!sosCampaign) return;
-  ({ state: S, seen, difficulty: D } = sosCampaign);
-  sosCampaign = null; globalThis.onairSosCurrent = null;
-  applyD(); fitBoard(); clearTest(); render(); drawWires(); save();
-});
+const save = () => { try { localStorage.setItem(benchKey(F.id), JSON.stringify({ state: S, seen, difficulty: D })); } catch {} };
 function careerBtn() {
   const lv = levelFor(C.xp).level;
   const n = cardsOf(C);
@@ -200,26 +122,6 @@ function careerBtn() {
 }
 const cardLabel = (n) => tn('card.count', n);
 const starRow = (n, size, cls = 'stars') => `<div class="${cls}" role="img" aria-label="${esc(t('stars.aria', { n }))}">${[1, 2, 3].map((i) => starIcon(i <= n, size)).join('')}</div>`;
-import { freshTutorialState } from '../data/tutorial.js';
-import './tutorial.js';
-let tutorialCampaign = null;
-addEventListener('onair:tutorial:start', (e) => {
-  if (tutorialCampaign) return;
-  tutorialCampaign = { state: S, seen, difficulty: D };
-  S = e.detail?.state?.devices ? e.detail.state : freshTutorialState();
-  globalThis.onairTutorialCurrent = true;
-  fitBoard(); clearTest(); render(); drawWires(); save();
-});
-addEventListener('onair:tutorial:state', (e) => {
-  if (!globalThis.onairTutorialCurrent) return;
-  e.detail?.callback?.(S);
-});
-addEventListener('onair:tutorial:exit', () => {
-  if (!tutorialCampaign) return;
-  ({ state: S, seen, difficulty: D } = tutorialCampaign);
-  tutorialCampaign = null; globalThis.onairTutorialCurrent = null;
-  applyD(); fitBoard(); clearTest(); render(); drawWires(); save();
-});
 
 /* ---------- catálogo ---------- */
 function phaseHeader() {
@@ -243,7 +145,6 @@ phaseHeader();
 // Com busca, mostra só o que bate (todas as palavras, sem acento e sem caixa), com os departamentos abertos.
 // Fixos do local não entram; profissionais (kind 'professional') ficam na aba Equipe.
 const CAT_KEY = 'onair-catalogo-v1';
-import './formation-hub.js';
 const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const byPrice = (a, b) => a.price - b.price || tx(a.name).localeCompare(tx(b.name), langDef().htmlLang);
 const GEAR = EQUIPMENT.filter((e) => !e.fixed && e.kind !== 'professional');
@@ -275,7 +176,6 @@ const byCategory = (dept, items) => dept.categories.map((c) => {
   const its = items.filter((e) => e.category === c.id).sort(byPrice);
   return its.length ? `<h3>${esc(tx(c.name))}</h3>${its.map(itemHtml).join('')}` : '';
 }).join('');
-import './career-onboarding.js';
 function renderCat() {
   const team = CV.view === 'team', base = team ? TEAM : GEAR, q = CV.q.trim();
   const list = matches(base, q), other = q ? matches(team ? GEAR : TEAM, q).length : 0;
@@ -416,7 +316,6 @@ function addDevice(type, at) {
   const d = { uid: `${type}#${++S.seq}`, type };
   [d.x, d.y] = at ? nearSpot(at[0], at[1], estH(type)) : freeSpot(estH(type));
   S.devices.push(d);
-  assemblyTimer.start();
   clearTest(); render();
   // Confere com a altura real do card (aviso de energia, nomes longos) e reposiciona se encostou em outro.
   const el = board.querySelector(`.dev[data-uid="${CSS.escape(d.uid)}"]`);
@@ -440,68 +339,30 @@ function removeDevice(uid) {
 
 /* ---------- render ---------- */
 let lastEval = null;
-// Monitoração de fone: texto e dica de um destino (fone com cabo, receptor IEM ou fone sem cabo).
-const monText = (m) => {
-  if (m.state === 'unplugged') return t(m.kind === 'wireless' ? 'mon.unpluggedWireless' : 'mon.unplugged');
-  if (m.state === 'off') {
-    if (m.off === 'device') return t('mon.off', { name: tx(m.device) });
-    return m.source ? t('mon.off', { name: tx(m.source.name) }) : t('mon.offNoSource');
-  }
-  const name = tx(m.source.name);
-  if (m.state === 'nosignal') return t('mon.nosignal', { name });
-  return t(m.kind === 'wireless' ? 'mon.wireless' : 'mon.live', { name });
-};
-const monTip = (m) => {
-  if (m.state === 'unplugged') return t(m.kind === 'wireless' ? 'mon.unpluggedWirelessTip' : 'mon.unpluggedTip');
-  if (m.state === 'off') return t('mon.offTip');
-  if (m.state === 'nosignal') return t('mon.nosignalTip');
-  return t('mon.liveTip', { name: tx(m.source.name), port: m.source.port ? tx(m.source.port.label) : '' });
-};
-// Marca as duas pontas do cabo de fone: a saída Phones que alimenta e a entrada do próprio fone.
-function monMarks(mon) {
-  const marks = new Map();
-  for (const [uid, m] of mon) {
-    // Só o cabo de fone tem porta de fone nas duas pontas. No IEM/IFB o rádio não é porta de fone.
-    if (m.kind !== 'cable' || !m.port) continue;
-    marks.set(`${uid}|${m.port.id}`, m);
-    if (m.source?.port) marks.set(`${m.source.uid}|${m.source.port.id}`, m);
-  }
-  return marks;
-}
-function portHtml(d, p, conn, mark) {
+function portHtml(d, p, conn) {
   const pt = PORTS[p.type];
-  const mon = mark ? ` ${mark.state === 'live' ? 'mon-live' : mark.state === 'unplugged' ? 'mon-unplugged' : 'mon-silent'}` : '';
-  // A mesma marca vale para as duas pontas: na saída Phones falamos da saída; na entrada, do fone.
-  const src = mark?.source?.uid === d.uid && mark.source.port?.id === p.id;
-  const key = mark?.state === 'live' ? (src ? 'mon.portOutLive' : 'mon.portLive')
-    : mark?.state === 'unplugged' ? 'mon.unplugged'
-    : (src ? 'mon.portOutSilent' : 'mon.portSilent');
-  const status = mark ? t('mon.portTitle', { status: t(key) }) : '';
-  return `<div class="port ${p.dir}${conn.has(p.id) ? ' on' : ''}${mon}" tabindex="0" data-uid="${esc(d.uid)}" data-port="${p.id}" data-type="${p.type}" data-dir="${p.dir}" style="--c:${pt.color}" title="${esc(tx(pt.cable) + ': ' + tx(pt.desc) + (status ? ' — ' + status : ''))}"><i></i><span>${esc(tx(p.label))}</span></div>`;
+  return `<div class="port ${p.dir}${conn.has(p.id) ? ' on' : ''}" tabindex="0" data-uid="${esc(d.uid)}" data-port="${p.id}" data-type="${p.type}" data-dir="${p.dir}" style="--c:${pt.color}" title="${esc(tx(pt.cable) + ': ' + tx(pt.desc))}"><i></i><span>${esc(tx(p.label))}</span></div>`;
 }
 function render() {
-  const ev = (sandboxMode ? evaluateSandbox(CATALOG, S) : evaluate(CATALOG, S, P)); lastEval = ev;
-  const mon = monitorState(CATALOG, S, ev.active), marks = monMarks(mon);
+  const ev = evaluate(CATALOG, S, P); lastEval = ev;
   board.querySelectorAll('.dev').forEach((el) => el.remove());
   const frag = document.createDocumentFragment();
   for (const d of S.devices) {
     const e = CATALOG[d.type], conn = new Set(S.cables.flatMap((c) => [c.from.uid === d.uid ? c.from.port : null, c.to.uid === d.uid ? c.to.port : null]));
     const miss = ev.active.get(d.uid) ? [] : missing(CATALOG, S, d.uid, ev.active);
-    const m = mon.get(d.uid);
     const el = document.createElement('div');
     el.className = `dev${e.fixed ? ' fixed' : ''}${miss.length ? ' off' : ''}`;
     el.dataset.uid = d.uid; el.style.left = d.x + 'px'; el.style.top = d.y + 'px';
-    const ins = e.ports.filter((p) => p.dir === 'in').map((p) => portHtml(d, p, conn, marks.get(`${d.uid}|${p.id}`))).join('');
-    const outs = e.ports.filter((p) => p.dir === 'out').map((p) => portHtml(d, p, conn, marks.get(`${d.uid}|${p.id}`))).join('');
-    el.innerHTML = `<div class="hd">${art(e, 34)}<b>${esc(tx(e.name))}</b><button class="trace" data-trace="${esc(d.uid)}" aria-label="${esc(t('bench.trace'))}" title="${esc(t('bench.trace'))}">↗</button><button class="info" data-inspect="${esc(d.uid)}" aria-label="${esc(t('bench.inspect'))}" title="${esc(t('bench.inspect'))}">i</button>${e.fixed ? '' : `<button class="x" aria-label="${esc(t('bench.removeName', { name: tx(e.name) }))}" title="${esc(t('bench.remove'))}">×</button>`}</div>`
+    const ins = e.ports.filter((p) => p.dir === 'in').map((p) => portHtml(d, p, conn)).join('');
+    const outs = e.ports.filter((p) => p.dir === 'out').map((p) => portHtml(d, p, conn)).join('');
+    el.innerHTML = `<div class="hd">${art(e, 34)}<b>${esc(tx(e.name))}</b>${e.fixed ? '' : `<button class="x" aria-label="${esc(t('bench.removeName', { name: tx(e.name) }))}" title="${esc(t('bench.remove'))}">×</button>`}</div>`
       + (miss.length ? `<div class="warn">${esc(miss.map(engMsg).join(' · '))}</div>` : '')
-      + (m ? `<div class="mon ${m.state}" title="${esc(monTip(m))}"><i></i><span>${esc(monText(m))}</span></div>` : '')
       + (e.ports.length ? `<div class="ports"><div class="col">${ins}</div><div class="col">${outs}</div></div>` : `<div class="note">${esc(tx(e.desc))}</div>`);
     frag.append(el);
   }
   board.append(frag); fitBoard();
   applyHint();
-  drawWires(); panel(ev, mon); save();
+  drawWires(); panel(ev); save();
 }
 function dotPos(uid, port) {
   const el = board.querySelector(`.port[data-uid="${CSS.escape(uid)}"][data-port="${port}"] i`);
@@ -535,19 +396,12 @@ function drawWires(dragUid) {
     return `<path d="${pts ? roundedPath(pts) : curve(a, b)}" stroke="${col}" style="color:${col}" class="${c.type === 'rf' ? 'rf' : ''}${flowing.has(c.id) ? ' flow' : ''}" data-cable="${esc(c.id)}"><title>${esc(t('bench.wire', { cable: tx(PORTS[c.type].cable) }))}</title></path>`;
   }).join('');
 }
-function panel(ev, mon = monitorState(CATALOG, S, ev.active)) {
+function panel(ev) {
   const done = ev.reqs.filter((r) => r.ok).length, total = ev.reqs.length;
   $('reqCount').textContent = `${done}/${total}`;
   $('reqBar').firstElementChild.style.width = (total ? (done / total) * 100 : 0) + '%';
   $('reqBar').setAttribute('aria-valuemax', total); $('reqBar').setAttribute('aria-valuenow', done);
   $('reqs').innerHTML = ev.reqs.map((r, i) => `<li data-i="${i}" class="${r.ok ? 'ok' : ''}"><span class="s"></span><span>${esc(tx(r.label))}</span><span class="d">${esc(engMsg(r.detail || ''))}</span></li>`).join('');
-  // Monitoração de fone: só aparece quando há fone/receptor na bancada. Fone é destino, nunca fonte.
-  const mons = [...mon].map(([uid, m]) => {
-    const d = S.devices.find((x) => x.uid === uid);
-    return `<li class="${m.state}" title="${esc(monTip(m))}"><i></i><div><b>${esc(tx(CATALOG[d.type].name))}</b> ${esc(monText(m))}<small>${esc(monTip(m))}</small></div></li>`;
-  }).join('');
-  $('monBox').hidden = !mons;
-  if (mons) $('mons').innerHTML = mons;
   const b = bill(CATALOG, S);
   const over = P.budget != null && b.total > P.budget;
   $('tot').innerHTML = esc(money(b.total)) + (P.budget != null ? ` <small>${esc(t('money.of', { v: money(P.budget) }))}</small>` : '');
@@ -665,7 +519,7 @@ function useHelpCard() {
     : p.kind === 'budget' && P.budget != null && cost > P.budget ? t('card.overBudget', { cost: money(cost), budget: money(P.budget) })
     : engMsg(p.msg));
   const behavior = reduceMotion() ? 'auto' : 'smooth';
-  const ev = (sandboxMode ? evaluateSandbox(CATALOG, S) : evaluate(CATALOG, S, P));
+  const ev = evaluate(CATALOG, S, P);
   const reqIdx = ev.reqs.findIndex((q) => !q.ok && p.msg?.startsWith(`${q.label ?? q.id}:`));
   if (p.kind === 'inactive' || p.kind === 'signal') {
     setHint({ uid: p.uid, port: p.port, req: reqIdx >= 0 ? reqIdx : null }); applyHint();
@@ -802,9 +656,8 @@ board.addEventListener('pointerdown', (e) => {
 });
 addEventListener('pointermove', (e) => {
   if (drag) {
-    drag.d.x = Math.max(0, Math.min(2000, Math.round((e.clientX - drag.ox) / 20) * 20)); drag.d.y = Math.max(0, Math.min(board.offsetHeight - 80, Math.round((e.clientY - drag.oy) / 20) * 20));
+    drag.d.x = Math.max(0, Math.min(2000, e.clientX - drag.ox)); drag.d.y = Math.max(0, Math.min(board.offsetHeight - 80, e.clientY - drag.oy));
     drag.el.style.left = drag.d.x + 'px'; drag.el.style.top = drag.d.y + 'px'; drawWires(drag.d.uid);
-    if (globalThis.onairMagneticGuides) { const s = globalThis.onairMagneticGuides.snap(drag.d, drag.el, e); drag.d.x = s.x; drag.d.y = s.y; drag.el.style.left = s.x + 'px'; drag.el.style.top = s.y + 'px'; globalThis.onairMagneticGuides.draw(s.guides); }
   } else if (wire) {
     if (Math.hypot(e.clientX - wire.sx, e.clientY - wire.sy) > 6) wire.moved = true;
     const b = board.getBoundingClientRect(), end = [e.clientX - b.left, e.clientY - b.top];
@@ -838,10 +691,6 @@ function cableUnder(x, y, fallback) {
   return nearestPath(paths, x, y, board.getBoundingClientRect(), 24) || fallback || null;
 }
 board.addEventListener('click', (e) => {
-  const tr = e.target.closest('[data-trace]');
-  if (tr) { openSignalTrace({ uid: tr.dataset.trace, state: S }); return; }
-  const info = e.target.closest('[data-inspect]');
-  if (info) { openInspector({ uid: info.dataset.inspect }); return; }
   const x = e.target.closest('.x');
   if (x) { removeDevice(x.closest('.dev').dataset.uid); return; }
   const hit = e.target.closest('path[data-cable]');
@@ -862,15 +711,6 @@ board.addEventListener('keydown', (e) => {
 });
 
 /* ---------- arrastar do catálogo para a bancada ---------- */
-addEventListener('onair:groups:apply', (e) => {
-  const mutate = e.detail?.mutate;
-  if (typeof mutate !== 'function') return;
-  const selected = [...board.querySelectorAll('.dev.sel')].map((el) => el.dataset.uid);
-  mutate(S);
-  fitBoard(); clearTest(); render(); drawWires(); save();
-  board.querySelectorAll('.dev').forEach((el) => el.classList.toggle('sel', selected.includes(el.dataset.uid)));
-  globalThis.onairBoardGroups?.refresh();
-});
 // Pointer Events (sem drag nativo). Mouse e caneta: arrasta depois de mover alguns px. Toque: só depois de segurar
 // HOLD_MS parado, para não brigar com a rolagem do catálogo. Fantasma segue o ponteiro; o contorno na bancada mostra
 // onde o card vai cair (canto superior esquerdo sob o ponteiro, empurrado para o espaço livre mais próximo).
@@ -1019,10 +859,7 @@ function openBrief(focusDiff) {
 }
 function bindBrief() {
   $('diffSel').addEventListener('change', (e) => { if (e.target.name === 'diff') setDifficulty(e.target.value); });
-  $('bStart').onclick = () => {
-    seen = true; save(); $('brief').classList.remove('show');
-    const back = $('bFases'); if (back) back.focus({ preventScroll: true });
-  };
+  $('bStart').onclick = () => { seen = true; save(); $('brief').classList.remove('show'); };
 }
 $('bBrief').onclick = () => openBrief();
 $('bDiff').onclick = () => openBrief(true);
@@ -1032,16 +869,12 @@ $('bReset').onclick = () => {
 };
 
 /* ---------- teste de transmissão ---------- */
-function clearTest() { if (flowing.size) { flowing = new Set(); } board.querySelectorAll('.dev.air, .dev.mon-air').forEach((el) => el.classList.remove('air', 'mon-air')); }
+function clearTest() { if (flowing.size) { flowing = new Set(); } board.querySelectorAll('.dev.air').forEach((el) => el.classList.remove('air')); }
 $('bTest').onclick = () => {
-  assemblyTimer.stop();
-  const ev = (sandboxMode ? evaluateSandbox(CATALOG, S) : evaluate(CATALOG, S, P)), mon = monitorState(CATALOG, S, ev.active);
-  flowing = new Set([...liveCables(S, ev.air), ...monitorCables(CATALOG, S, ev.active, mon)].map((c) => c.id));
+  const ev = evaluate(CATALOG, S, P);
+  flowing = new Set(liveCables(S, ev.air).map((c) => c.id));
   render();
-  board.querySelectorAll('.dev').forEach((el) => {
-    el.classList.toggle('air', ev.air.has(el.dataset.uid));
-    el.classList.toggle('mon-air', mon.get(el.dataset.uid)?.state === 'live');
-  });
+  board.querySelectorAll('.dev').forEach((el) => el.classList.toggle('air', ev.air.has(el.dataset.uid)));
   const net = S.devices.find((d) => d.type === 'local-internet');
   if (net) stage.scrollTo({ left: Math.max(0, net.x - stage.clientWidth + 260), top: Math.max(0, net.y - 40), behavior: 'smooth' });
   setTimeout(() => showResult(ev), 1400);
@@ -1085,7 +918,7 @@ function showResult(ev) {
       const tolText = tol === 0 ? t('res.tol.zero') : tn('res.tol', tol);
       const rows = [
         [true, t('res.row.air'), t('res.row.air.d')],
-        [st.withinBudget, t('res.row.budget'), st.withinBudget ? (st.budget != null ? t('res.row.budget.ok', { v: money((F.budget ?? 0) - st.cost) }) : t('res.row.budget.none')) : t('res.row.budget.over', { v: money(st.cost - st.budget) })],
+        [st.withinBudget, t('res.row.budget'), st.withinBudget ? (st.budget != null ? t('res.row.budget.ok', { v: money(st.profit) }) : t('res.row.budget.none')) : t('res.row.budget.over', { v: money(st.cost - st.budget) })],
         [st.stars === 3, t('res.row.lean'), st.stars === 3
           ? t('res.row.lean.ok', { x: n === 0 ? t('res.row.lean.clean') : tn('res.row.lean.tol', tol, { m: num(n) }) })
           : !st.withinBudget ? t('res.row.lean.budgetFirst')
@@ -1230,17 +1063,7 @@ function openFases() {
   const langFocus = document.activeElement?.id === 'langF';
   $('fasesBody').innerHTML = `${careerHead('fT', 'langF')}${careerStats()}
     <h2 style="font-size:28px;margin:0 0 10px">${esc(t('phases.choose'))}</h2>
-    ${(() => {
-      const groups = new Map();
-      for (const b of BRIEFINGS) {
-        const key = b.chapter ? b.chapter.pt : t('chapters.fundamentals');
-        const label = b.chapter ? tx(b.chapter) : key;
-        if (!groups.has(key)) groups.set(key, { label, items: [] });
-        groups.get(key).items.push(b);
-      }
-      return [...groups.values()].map((g) => `<section class="fgroup"><h3 class="fgh">${esc(g.label)}</h3><ul class="fgrid">${g.items.map(phaseCard).join('')}</ul></section>`).join('')
-        + (UPCOMING.length ? `<ul class="fgrid fupcoming">${UPCOMING.map(soonCard).join('')}</ul>` : '');
-    })()}
+    <ul class="fgrid">${BRIEFINGS.map(phaseCard).join('')}${UPCOMING.map(soonCard).join('')}</ul>
     <div class="fsim"><div><b>${esc(t('phases.sim'))}</b><span>${esc(t('phases.sim.d'))}</span></div><a class="btn" href="${SIM_URL}" target="_blank" rel="noopener">${esc(t('phases.sim.open'))}</a></div>
     ${wipeFoot(chosen ? `<button class="btn" id="fClose">${esc(t('act.back'))}</button>` : '')}`;
   showModal('fases');
@@ -1267,19 +1090,6 @@ $('fasesBody').addEventListener('click', (e) => {
   if (!$('brief').classList.contains('show')) $('bFases').focus({ preventScroll: true });
 });
 $('fases').addEventListener('click', (e) => { if (e.target === $('fases')) closeFases(); });
-$('bSandbox').onclick = () => openSandbox({
-  active: sandboxMode,
-  onStart: () => {
-    sandboxBackup = JSON.parse(JSON.stringify({ state: S, seen, difficulty: D }));
-    sandboxMode = true; S = freshSandboxState(CATALOG); seen = true;
-    render(); save();
-  },
-  onExit: () => {
-    sandboxMode = false;
-    if (sandboxBackup) { S = sandboxBackup.state; seen = sandboxBackup.seen; D = sandboxBackup.difficulty; applyD(); }
-    sandboxBackup = null; loadBench(); render(); save();
-  },
-});
 $('bFases').onclick = openFases;
 
 // Troca de fase: salva a bancada atual e carrega a da fase escolhida (briefing, verba, checklist, referência).
@@ -1303,7 +1113,7 @@ const REPORT_MAIL = document.querySelector('meta[name="onair-report-mail"]')?.co
 const ISSUE_URL = document.querySelector('meta[name="onair-report-issue"]')?.content.trim() || '';
 // Relatório técnico, sem nada pessoal: fase, nível, bancada, requisitos falhando, erros, idioma, navegador, tela, data.
 function reportText() {
-  const ev = (sandboxMode ? evaluateSandbox(CATALOG, S) : evaluate(CATALOG, S, P)), fails = ev.reqs.filter((r) => !r.ok).map((r) => tx(r.label ?? r.id));
+  const ev = evaluate(CATALOG, S, P), fails = ev.reqs.filter((r) => !r.ok).map((r) => tx(r.label ?? r.id));
   return [t('rep.t.what'), '', '', '', '---', t('rep.t.data'),
     t('rep.t.phase', { v: `${tx(F.title)} (${F.id})` }),
     t('rep.t.level', { v: level() }),
@@ -1377,7 +1187,7 @@ function openReport(from, relang) {
 function closeReport() {
   if (!$('report').classList.contains('show')) return;
   $('report').classList.remove('show');
-  if (reportFrom?.isConnected && isVisible(reportFrom)) reportFrom.focus(); else $('bReport').focus();
+  if (reportFrom?.isConnected && reportFrom.offsetParent !== null) reportFrom.focus(); else $('bReport').focus();
 }
 $('bReport').querySelector('.ic').innerHTML = icon('report', 22);
 $('bReport').onclick = () => openReport($('bReport'));
@@ -1390,12 +1200,6 @@ addEventListener('keydown', (e) => {
   if ($('career').classList.contains('show')) closeCareer();
   if ($('result').classList.contains('show')) { $('result').classList.remove('show'); $('bTest').focus({ preventScroll: true }); return; }
   if ($('brief').classList.contains('show')) closeBrief();
-});
-const boardSelection = mountBoardSelection({
-  board,
-  getDevices: () => S.devices,
-  onChange: () => { drawWires(); render(); save(); },
-  onRemove: (uid) => removeDevice(uid),
 });
 addEventListener('resize', redrawSoon);
 
@@ -1430,6 +1234,4 @@ addEventListener('onair:lang', () => {
 render();
 if (!chosen) openFases();
 else if (!seen) openBrief();
-import './planning-panel.js';
 document.fonts?.ready.then(() => drawWires());
-import './magnetic-guides.js';
