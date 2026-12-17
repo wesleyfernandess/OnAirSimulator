@@ -1,0 +1,30 @@
+[
+  {
+    "phase": "c21-leilao-arte",
+    "ok": true,
+    "added": 18,
+    "devices": 21,
+    "cables": 22,
+    "cablesRef": 22,
+    "checklist": "19/19",
+    "fails": [],
+    "stars": "3 de 3 estrelas",
+    "result": "Teste de transmissão · Normal No ar! No ar O sinal de todas as fontes chegou na internet. Dentro da verba Sobrou $ 558 de lucro. Setup enxuto e montagem limpa Custo perto da referência e nenhum encaixe recusado. Subiu para o nível 54! +300 XP · +$ 558 +1 carta de ajuda Seu setup $ 6.442 18 itens Setup de referência $ 6.442 18 itens Continuar ajustando Ver carreira Ir ao ar e cortar Reportar",
+    "mistakes": 0,
+    "errors": []
+  },
+  {
+    "phase": "c22-desfile-moda",
+    "ok": true,
+    "added": 23,
+    "devices": 26,
+    "cables": 30,
+    "cablesRef": 30,
+    "checklist": "17/17",
+    "fails": [],
+    "stars": "3 de 3 estrelas",
+    "result": "Teste de transmissão · Normal No ar! No ar O sinal de todas as fontes chegou na internet. Dentro da verba Sobrou $ 769 de lucro. Setup enxuto e montagem limpa Custo perto da referência e nenhum encaixe recusado. Subiu para o nível 54! +300 XP · +$ 769 +1 carta de ajuda Seu setup $ 7.031 23 itens Setup de referência $ 7.031 23 itens Continuar ajustando Ver carreira Ir ao ar e cortar Reportar",
+    "mistakes": 0,
+    "errors": []
+  }
+]

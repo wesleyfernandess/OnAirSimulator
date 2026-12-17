@@ -1,0 +1,72 @@
+[
+  {
+    "phase": "f13-casamento",
+    "ok": true,
+    "added": 23,
+    "devices": 25,
+    "cables": 25,
+    "cablesRef": 25,
+    "checklist": "15/15",
+    "fails": [],
+    "stars": "3 de 3 estrelas",
+    "result": "Teste de transmissão · Normal No ar! No ar O sinal de todas as fontes chegou na internet. Dentro da verba Sobrou $ 300 de lucro. Setup enxuto e montagem limpa Custo perto da referência e nenhum encaixe recusado. Subiu para o nível 54! +300 XP · +$ 300 +1 carta de ajuda Seu setup $ 4.400 23 itens Setup de referência $ 4.400 23 itens Continuar ajustando Ver carreira Ir ao ar e cortar Reportar",
+    "mistakes": 0,
+    "errors": []
+  },
+  {
+    "phase": "f14-entrevista",
+    "ok": true,
+    "added": 25,
+    "devices": 27,
+    "cables": 27,
+    "cablesRef": 27,
+    "checklist": "13/13",
+    "fails": [],
+    "stars": "3 de 3 estrelas",
+    "result": "Teste de transmissão · Normal No ar! No ar O sinal de todas as fontes chegou na internet. Dentro da verba Sobrou $ 669 de lucro. Setup enxuto e montagem limpa Custo perto da referência e nenhum encaixe recusado. Subiu para o nível 54! +300 XP · +$ 669 +1 carta de ajuda Seu setup $ 4.531 25 itens Setup de referência $ 4.531 25 itens Continuar ajustando Ver carreira Ir ao ar e cortar Reportar",
+    "mistakes": 0,
+    "errors": []
+  },
+  {
+    "phase": "f15-podcast-4",
+    "ok": true,
+    "added": 28,
+    "devices": 30,
+    "cables": 25,
+    "cablesRef": 25,
+    "checklist": "13/13",
+    "fails": [],
+    "stars": "3 de 3 estrelas",
+    "result": "Teste de transmissão · Normal No ar! No ar O sinal de todas as fontes chegou na internet. Dentro da verba Sobrou $ 788 de lucro. Setup enxuto e montagem limpa Custo perto da referência e nenhum encaixe recusado. Subiu para o nível 54! +300 XP · +$ 788 +1 carta de ajuda Seu setup $ 4.212 28 itens Setup de referência $ 4.212 28 itens Continuar ajustando Ver carreira Ir ao ar e cortar Reportar",
+    "mistakes": 0,
+    "errors": []
+  },
+  {
+    "phase": "f16-congresso",
+    "ok": true,
+    "added": 26,
+    "devices": 29,
+    "cables": 31,
+    "cablesRef": 31,
+    "checklist": "17/17",
+    "fails": [],
+    "stars": "3 de 3 estrelas",
+    "result": "Teste de transmissão · Normal No ar! No ar O sinal de todas as fontes chegou na internet. Dentro da verba Sobrou $ 944 de lucro. Setup enxuto e montagem limpa Custo perto da referência e nenhum encaixe recusado. Subiu para o nível 54! +300 XP · +$ 944 +1 carta de ajuda Seu setup $ 6.256 26 itens Setup de referência $ 6.256 26 itens Continuar ajustando Ver carreira Ir ao ar e cortar Reportar",
+    "mistakes": 0,
+    "errors": []
+  },
+  {
+    "phase": "c2-aula-magna",
+    "ok": true,
+    "added": 16,
+    "devices": 19,
+    "cables": 21,
+    "cablesRef": 21,
+    "checklist": "15/15",
+    "fails": [],
+    "stars": "3 de 3 estrelas",
+    "result": "Teste de transmissão · Normal No ar! No ar O sinal de todas as fontes chegou na internet. Dentro da verba Sobrou $ 498 de lucro. Setup enxuto e montagem limpa Custo perto da referência e nenhum encaixe recusado. Subiu para o nível 54! +300 XP · +$ 498 +1 carta de ajuda Seu setup $ 3.402 16 itens Setup de referência $ 3.402 16 itens Continuar ajustando Ver carreira Ir ao ar e cortar Reportar",
+    "mistakes": 0,
+    "errors": []
+  }
+]

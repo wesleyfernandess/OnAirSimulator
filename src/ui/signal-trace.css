@@ -1,0 +1,7 @@
+#onair-signal-trace .sheet{max-width:680px}
+#traceBody select{width:100%;min-height:44px;margin:8px 0;padding:6px 8px;background:#0c1218;color:#e9ecf1;border:1px solid #47505c;border-radius:8px}
+.trace-result ol{margin:8px 0 0;padding-left:22px;line-height:1.7}
+.trace-ok{color:var(--grn);font-weight:700}.trace-fail{color:var(--red);font-weight:700}
+.dev.trace-node{outline:3px solid var(--grn);outline-offset:2px}
+#wires path.trace-cable{stroke-width:7;opacity:1}
+#onair-signal-trace footer button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--amb);background:#2a2213;color:var(--amb);font-weight:700}
