@@ -46,6 +46,14 @@ CABLE_COST = json.loads(subprocess.check_output(['node', '--input-type=module', 
 LOCKED_LV2 = int(subprocess.check_output(['node', '--input-type=module', '-e',
     f"import {{BRIEFINGS, UPCOMING}} from '{ROOT}/src/data/briefings.js';"
     "console.log([...BRIEFINGS, ...UPCOMING].filter(b => (b.minLevel ?? 1) > 2).length)"]))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from qa_data import PHASES, PRICES, money, XP_PER_LEVEL, XP_PER_STAR
+P1 = PHASES[F1]
+REF_COST, VERBA, LUCRO, NREQ = P1['refCost'], P1['budget'], P1['profit'], P1['nreq']
+XP3 = 3 * XP_PER_STAR                         # XP de 3 estrelas na primeira vez
+LV_AFTER = XP3 // XP_PER_LEVEL + 1             # nível depois de fechar a F1
+EXTRA = PRICES['cinegrafista']                 # 3a: cinegrafista a mais
+OVER = REF_COST + PRICES['cinegrafista'] + PRICES['tecnico-audio'] - VERBA  # 3b: estouro da verba
 TOL = int(subprocess.check_output(['node', '--input-type=module', '-e',
     f"import {{BRIEFINGS}} from '{ROOT}/src/data/briefings.js';"
     f"console.log(BRIEFINGS.find(b => b.id === '{F1}').stars?.mistakes ?? 0)"]))
@@ -221,26 +229,26 @@ with sync_playwright() as pw:
     # ---------- 2. referência no localStorage: 3 estrelas ----------
     ctx, p = new_page(br, 1440, 900, ls=bench_ls(ref_state()))
     pn = panel(p); print('   painel ref:', pn)
-    check('2. painel mostra $ 3.069 de $ 4.000', '$ 3.069' in pn['tot'] and '$ 4.000' in pn['tot'], pn['tot'])
-    check('2. checklist 12/12 e barra 100%', pn['req'] == '12/12' and pn['bar'] == '100%', pn['req'] + ' ' + pn['bar'])
+    check(f'2. painel mostra {money(REF_COST)} de {money(VERBA)}', money(REF_COST) in nb(pn['tot']) and money(VERBA) in nb(pn['tot']), pn['tot'])
+    check(f'2. checklist {NREQ}/{NREQ} e barra 100%', pn['req'] == f'{NREQ}/{NREQ}' and pn['bar'] == '100%', pn['req'] + ' ' + pn['bar'])
     body = test_tx(p)
     print('   resultado ref:\n     ' + body.replace('\n', '\n     '))
     check('2. No ar! com 3 estrelas', 'No ar!' in body and nstars(p) == '3 de 3 estrelas', nstars(p))
-    check('2. +300 XP e +$ 931', '+300 XP' in body and '+$ 931' in body)
-    check('2. "Subiu para o nível 2!"', 'Subiu para o nível 2!' in body)
+    check(f'2. +{XP3} XP e +{money(LUCRO)}', f'+{XP3} XP' in nb(body) and f'+{money(LUCRO)}' in nb(body))
+    check(f'2. "Subiu para o nível {LV_AFTER}!"', f'Subiu para o nível {LV_AFTER}!' in body)
     p.screenshot(path=OUT + 'resultado-3-estrelas.png')
-    check('2. botão do cabeçalho virou Nv 2 · $ 931', hdr(p) == ('2', '· $ 931'), hdr(p))
+    check(f'2. botão do cabeçalho virou Nv {LV_AFTER} · {money(LUCRO)}', hdr(p) == (str(LV_AFTER), f'· {money(LUCRO)}'), hdr(p))
     close_result(p)
     body = test_tx(p)
-    check('2. segundo teste diz "Nada novo"', 'Nada novo' in body and '+300' not in body)
+    check('2. segundo teste diz "Nada novo"', 'Nada novo' in body and f'+{XP3}' not in body)
     cr = career_ls(p); print('   carreira:', cr)
-    check('2. plays=2, xp=300, money=931', cr['xp'] == 300 and cr['money'] == 931 and cr['phases']['f1-forum']['plays'] == 2)
+    check(f'2. plays=2, xp={XP3}, money={LUCRO}', cr['xp'] == XP3 and cr['money'] == LUCRO and cr['phases']['f1-forum']['plays'] == 2)
     close_result(p)
 
     # ---------- 5. Carreira desktop ----------
     p.click('#bCareer'); p.wait_for_selector('#career.show'); p.wait_for_timeout(200)
     ct = p.inner_text('#careerBody'); print('   carreira modal:\n     ' + ct.replace('\n', '\n     '))
-    check('5. Carreira mostra nível 2, XP, caixa', 'Nível 2' in ct and 'XP' in ct and '$ 931' in nb(ct))
+    check(f'5. Carreira mostra nível {LV_AFTER}, XP, caixa', f'Nível {LV_AFTER}' in ct and 'XP' in ct and money(LUCRO) in nb(ct))
     check('5. Fase 1 com 3 estrelas', p.get_attribute('#careerBody .phases li:first-child .mini', 'aria-label') == '3 de 3 estrelas')
     check(f'5. no nível 2 só a fase 2 destranca ({LOCKED_LV2} fases acima do nível 2 trancadas)',
           p.locator('#careerBody li.locked').count() == LOCKED_LV2 and 'Podcast' in p.inner_text('#careerBody .phases li:nth-child(2)')
@@ -251,7 +259,7 @@ with sync_playwright() as pw:
     check('5. Recomeçar pede confirmação no modal', p.is_visible('#career #wYes') and p.is_visible('#career #wNo'))
     p.screenshot(path=OUT + 'carreira-confirmar.png')
     p.click('#wNo'); p.wait_for_timeout(100)
-    check('5. Cancelar mantém a carreira', career_ls(p)['xp'] == 300)
+    check('5. Cancelar mantém a carreira', career_ls(p)['xp'] == XP3)
     p.click('#wWipe'); p.click('#wYes'); p.wait_for_timeout(200)
     cr = career_ls(p); ncab = p.evaluate(NCAB)
     check('5. Apagar zera só a carreira', cr['xp'] == 0 and cr['money'] == 0 and cr['phases'] == {} and ncab == len(REF['cables']), f'{cr} cabos={ncab}')
@@ -263,8 +271,8 @@ with sync_playwright() as pw:
 
     # ---------- 6. reload ----------
     p.reload(); p.wait_for_selector('.dev'); p.wait_for_timeout(300)
-    check('6. reload mantém carreira (Nv 2)', hdr(p)[0] == '2', hdr(p))
-    check('6. reload mantém bancada', p.locator('.dev').count() == len(REF['devices']) and p.inner_text('#reqCount') == '12/12')
+    check(f'6. reload mantém carreira (Nv {LV_AFTER})', hdr(p)[0] == str(LV_AFTER), hdr(p))
+    check('6. reload mantém bancada', p.locator('.dev').count() == len(REF['devices']) and p.inner_text('#reqCount') == f'{NREQ}/{NREQ}')
     check('6. briefing não reabre após reload', not p.is_visible('#brief.show'))
 
     # ---------- 3a. cinegrafista: 2 estrelas ----------
@@ -273,7 +281,7 @@ with sync_playwright() as pw:
     body = test_tx(p)
     print('   resultado +cinegrafista:\n     ' + body.replace('\n', '\n     '))
     check('3. cinegrafista -> 2 estrelas', nstars(p) == '2 de 3 estrelas', nstars(p))
-    check('3. motivo: $ 450 acima da referência', '$ 450 acima da referência' in body)
+    check(f'3. motivo: {money(EXTRA)} acima da referência', f'{money(EXTRA)} acima da referência' in nb(body))
     p.screenshot(path=OUT + 'resultado-2-estrelas.png')
     close_result(p)
     # ---------- 3b. estoura a verba ----------
@@ -289,7 +297,7 @@ with sync_playwright() as pw:
     body = test_tx(p)
     print('   resultado estourado:\n     ' + body.replace('\n', '\n     '))
     check('3. estourou -> 1 estrela', nstars(p) == '1 de 3 estrelas', nstars(p))
-    check('3. motivo: Estourou a verba em $ 19', 'Estourou a verba em $ 19' in body)
+    check(f'3. motivo: Estourou a verba em {money(OVER)}', f'Estourou a verba em {money(OVER)}' in nb(body))
     p.screenshot(path=OUT + 'resultado-1-estrela.png')
     close_result(p)
     ctx.close()
@@ -333,7 +341,7 @@ with sync_playwright() as pw:
     ctx.close()
 
     # ---------- 7. celular ----------
-    car = {'version': 1, 'xp': 300, 'money': 931, 'phases': {'f1-forum': {'bestStars': 3, 'bestProfit': 931, 'plays': 1}}}
+    car = {'version': 1, 'xp': XP3, 'money': LUCRO, 'phases': {'f1-forum': {'bestStars': 3, 'bestProfit': LUCRO, 'plays': 1}}}
     ctx, p = new_page(br, 390, 844, ls={**bench_ls(ref_state()), 'onair-carreira-v1': car})
     p.wait_for_timeout(300)
     p.screenshot(path=OUT + 'cabecalho-celular.png', clip={'x': 0, 'y': 0, 'width': 390, 'height': 120})
