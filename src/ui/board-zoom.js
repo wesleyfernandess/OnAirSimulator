@@ -1,8 +1,12 @@
 // Zoom e pan da bancada 2D, independentes do zoom do navegador.
 // O estado canônico da bancada continua em pixels do tabuleiro (2200×1500);
 // aqui apenas mudamos a apresentação e convertemos coordenadas de ponteiro.
-const KEY = (phaseId) => `onair-bancada-zoom-${phaseId || 'global'}`;
-const MIN = 0.5;
+// O zoom é global (vale para toda a bancada), não por fase.
+const KEY = 'onair-zoom-v1';
+// Chaves antigas (zoom por fase da bancada) só para migrar a posição já salva.
+const OLD_KEYS = ['onair-bancada-zoom-bancada', 'onair-bancada-zoom-global'];
+// O mínimo precisa caber a bancada inteira no celular ("enquadrar tudo").
+const MIN = 0.1;
 const MAX = 2;
 const BASE_W = 2200;
 const BASE_H = 1500;
@@ -13,28 +17,39 @@ export const ZOOM_LIMITS = Object.freeze({ min: MIN, max: MAX, step: 0.2, baseWi
 let api = null;
 
 export function initBoardZoom({ doc = globalThis.document, win = globalThis.window,
-  stage = null, board = null, wrap = null, phaseId = 'global', onChange = null } = {}) {
+  stage = null, board = null, wrap = null, onChange = null } = {}) {
   if (!doc || !stage || !board) return { zoom: () => 1, destroy: () => {} };
   const spacer = wrap || board.parentElement || board;
   if (api) api.destroy();
   let zoom = 1;
+  let ready = false;
 
-  const saved = (() => {
-    try { return JSON.parse(win.localStorage?.getItem(KEY(phaseId)) || 'null'); } catch { return null; }
-  })();
+  const readSaved = () => {
+    try {
+      for (const key of [KEY, ...OLD_KEYS]) {
+        const raw = win.localStorage?.getItem(key);
+        if (raw != null) return JSON.parse(raw);
+      }
+    } catch {}
+    return null;
+  };
+  const saved = readSaved();
   if (saved && Number.isFinite(Number(saved.zoom))) zoom = clamp(Number(saved.zoom));
 
   function clamp(value) { return Math.min(MAX, Math.max(MIN, Math.round(value * 100) / 100)); }
 
+  // Guarda a rolagem em coordenadas do tabuleiro (mundo), não em pixels da tela:
+  // assim a posição não muda de lugar quando o zoom muda entre uma visita e outra.
   function persist() {
+    if (!ready) return;
     try {
-      win.localStorage?.setItem(KEY(phaseId), JSON.stringify({
-        zoom, scrollLeft: Math.round(stage.scrollLeft), scrollTop: Math.round(stage.scrollTop),
+      win.localStorage?.setItem(KEY, JSON.stringify({
+        zoom, left: Math.round(stage.scrollLeft / zoom), top: Math.round(stage.scrollTop / zoom),
       }));
     } catch {}
   }
 
-  function apply({ keepCenter = true } = {}) {
+  function apply({ keepCenter = true, silent = false } = {}) {
     const cx = stage.clientWidth / 2 + stage.scrollLeft;
     const cy = stage.clientHeight / 2 + stage.scrollTop;
     board.style.transform = `scale(${zoom})`;
@@ -48,7 +63,7 @@ export function initBoardZoom({ doc = globalThis.document, win = globalThis.wind
     }
     doc.dispatchEvent(new CustomEvent('onair:board-zoom', { detail: { zoom } }));
     onChange?.(zoom);
-    persist();
+    if (!silent) persist();
   }
 
   function setZoom(next, anchor = null) {
@@ -71,7 +86,7 @@ export function initBoardZoom({ doc = globalThis.document, win = globalThis.wind
   function zoomOut(anchor) { return setZoom(zoom - ZOOM_LIMITS.step, anchor); }
 
   function fit(devices = [], { selected = false } = {}) {
-    if (!devices.length) { reset(); return zoom; }
+    if (!devices.length) return zoom;
     const xs = devices.map((d) => Number(d.x) || 0), ys = devices.map((d) => Number(d.y) || 0);
     const minX = Math.min(...xs) - 140, maxX = Math.max(...xs) + 340;
     const minY = Math.min(...ys) - 80, maxY = Math.max(...ys) + 240;
@@ -79,8 +94,8 @@ export function initBoardZoom({ doc = globalThis.document, win = globalThis.wind
     const next = clamp(Math.min(stage.clientWidth / w, stage.clientHeight / h, selected ? 1.5 : 1.25));
     zoom = next;
     apply({ keepCenter: false });
-    stage.scrollLeft = minX * zoom - Math.max(0, (stage.clientWidth - w * zoom) / 2);
-    stage.scrollTop = minY * zoom - Math.max(0, (stage.clientHeight - h * zoom) / 2);
+    stage.scrollLeft = Math.max(0, minX * zoom - Math.max(0, (stage.clientWidth - w * zoom) / 2));
+    stage.scrollTop = Math.max(0, minY * zoom - Math.max(0, (stage.clientHeight - h * zoom) / 2));
     persist();
     return zoom;
   }
@@ -102,6 +117,11 @@ export function initBoardZoom({ doc = globalThis.document, win = globalThis.wind
   }
   stage.addEventListener('wheel', onWheel, { passive: false });
 
+  // A rolagem também é posição da bancada: salva sempre que ela para (não só quando o zoom muda).
+  let scrollTimer = 0;
+  function onScroll() { clearTimeout(scrollTimer); scrollTimer = setTimeout(persist, 160); }
+  stage.addEventListener('scroll', onScroll, { passive: true });
+
   const buttons = {
     in: doc.getElementById('bZoomIn'), out: doc.getElementById('bZoomOut'),
     fit: doc.getElementById('bFitAll'), selection: doc.getElementById('bFitSelection'),
@@ -121,7 +141,11 @@ export function initBoardZoom({ doc = globalThis.document, win = globalThis.wind
   }
 
   function onKey(event) {
+    // Ctrl/Cmd/Alt: atalhos do navegador (zoom, busca…) continuam valendo.
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.target?.matches?.('input,textarea,select,[contenteditable]')) return;
+    // Com um modal aberto (briefing, fases, resultado…), os atalhos da bancada ficam quietos.
+    if (doc.querySelector('.modal.show')) return;
     if (event.key === '+' || event.key === '=') { event.preventDefault(); zoomIn(); }
     else if (event.key === '-' || event.key === '_') { event.preventDefault(); zoomOut(); }
     else if (event.key === '0') { event.preventDefault(); reset(); }
@@ -145,17 +169,25 @@ export function initBoardZoom({ doc = globalThis.document, win = globalThis.wind
     selected: null,
     destroy: () => {
       stage.removeEventListener('wheel', onWheel);
+      stage.removeEventListener('scroll', onScroll);
+      clearTimeout(scrollTimer);
       win.removeEventListener('keydown', onKey);
       for (const [el, fn] of listeners) el.removeEventListener('click', fn);
       if (api === apiRef) api = null;
     },
   };
   const apiRef = api;
-  apply({ keepCenter: false });
-  if (saved && Number.isFinite(saved.scrollLeft)) {
-    stage.scrollLeft = saved.scrollLeft * zoom;
-    stage.scrollTop = saved.scrollTop * zoom;
+  apply({ keepCenter: false, silent: true });
+  if (saved) {
+    // Formato novo já em coordenadas do tabuleiro; o antigo guardava pixels na tela,
+    // então converte para o mundo dividindo pelo zoom da época e reaplica no zoom atual.
+    const oldZoom = Number(saved.zoom) || 1;
+    const left = Number.isFinite(saved.left) ? saved.left : (Number(saved.scrollLeft) || 0) / oldZoom;
+    const top = Number.isFinite(saved.top) ? saved.top : (Number(saved.scrollTop) || 0) / oldZoom;
+    stage.scrollLeft = left * zoom;
+    stage.scrollTop = top * zoom;
   }
+  ready = true;
   return api;
 }
 

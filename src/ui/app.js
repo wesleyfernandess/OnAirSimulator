@@ -46,19 +46,37 @@ try {
 const board = $('board'), stage = $('stage'), wiresSvg = $('wires'), tempSvg = $('temp');
 
 // Zoom independente do navegador: coordenadas lógicas continuam em 2200×1500.
+// Cards selecionados na bancada (clique ou Shift+clique): "enquadrar seleção" usa esta lista.
+const selectedDev = new Set();
+const syncSelection = () => board.querySelectorAll('.dev').forEach((el) => el.classList.toggle('sel', selectedDev.has(el.dataset.uid)));
+function toggleSelection(uid, additive) {
+  if (additive) { if (selectedDev.has(uid)) selectedDev.delete(uid); else selectedDev.add(uid); }
+  else if (selectedDev.size === 1 && selectedDev.has(uid)) selectedDev.clear();
+  else { selectedDev.clear(); selectedDev.add(uid); }
+  syncSelection();
+}
 const boardZoom = initBoardZoom({
-  stage, board, wrap: $('boardWrap'), phaseId: 'bancada',
+  stage, board, wrap: $('boardWrap'),
   onChange: (z) => { const el = $('zoomLevel'); if (el) el.textContent = Math.round(z * 100) + '%'; },
 });
 boardZoom.devices = () => S.devices;
-boardZoom.selected = () => S.devices.filter((d) =>
-  board.querySelector('.dev.sel[data-uid="' + CSS.escape(d.uid) + '"]'));
+boardZoom.selected = () => S.devices.filter((d) => selectedDev.has(d.uid));
 const boardPoint = (e) => {
   const z = getBoardZoom();
   if (z) return z.toWorld(e.clientX, e.clientY);
   const b = board.getBoundingClientRect();
   return [e.clientX - b.left, e.clientY - b.top];
 };
+// Rola o palco até um equipamento: a posição dele é do tabuleiro, a rolagem é em pixels da tela (× zoom).
+function scrollToDevice(d, el, behavior) {
+  const z = getBoardZoom()?.zoom() || 1;
+  const w = el?.offsetWidth || 210, h = el?.offsetHeight || 120;
+  stage.scrollTo({
+    left: Math.max(0, d.x * z - Math.max(0, (stage.clientWidth - w * z) / 2)),
+    top: Math.max(0, d.y * z - Math.max(16, (stage.clientHeight - h * z) / 3)),
+    behavior,
+  });
+}
 
 /* ---------- carreira (nível, XP, dinheiro da produtora) ---------- */
 const newCareer = () => ({ version: 1, xp: 0, money: 0, cards: 1, phases: {} });
@@ -293,10 +311,11 @@ const boxesOf = (skip) => [...board.querySelectorAll('.dev')].filter((el) => el.
 const fits = (boxes, h) => (x, y) => !boxes.some(([bx, by, bw, bh]) => x < bx + bw + GAP && x + CARD_W + GAP > bx && y < by + bh + GAP && y + h + GAP > by);
 function freeSpot(h, skip) {
   const free = fits(boxesOf(skip), h);
-  const vw = stage.clientWidth || innerWidth;
-  const x0 = Math.max(STEP, Math.floor(stage.scrollLeft / STEP) * STEP);
-  const xMax = Math.max(x0, Math.min(BOARD_W - CARD_W - GAP, stage.scrollLeft + vw - CARD_W - GAP));
-  const y0 = Math.max(STEP, Math.floor(stage.scrollTop / STEP) * STEP);
+  const z = getBoardZoom()?.zoom() || 1;
+  const vw = (stage.clientWidth || innerWidth) / z;
+  const x0 = Math.max(STEP, Math.floor(stage.scrollLeft / z / STEP) * STEP);
+  const xMax = Math.max(x0, Math.min(BOARD_W - CARD_W - GAP, stage.scrollLeft / z + vw - CARD_W - GAP));
+  const y0 = Math.max(STEP, Math.floor(stage.scrollTop / z / STEP) * STEP);
   for (let y = y0; ; y += STEP)
     for (let x = x0; x <= xMax; x += STEP) if (free(x, y)) return [x, y];
 }
@@ -335,12 +354,15 @@ function addDevice(type, at) {
       const [x, y] = at ? nearSpot(d.x, d.y, el.offsetHeight, d.uid) : freeSpot(el.offsetHeight, d.uid);
       d.x = x; d.y = y; el.style.left = x + 'px'; el.style.top = y + 'px'; fitBoard(); drawWires(); save();
     }
-    if (!at && (d.y + el.offsetHeight > stage.scrollTop + stage.clientHeight || d.y < stage.scrollTop))
-      stage.scrollTo({ top: Math.max(0, d.y - 24), behavior: 'smooth' });
+    if (!at) {
+      const z = getBoardZoom()?.zoom() || 1, top = stage.scrollTop / z, bottom = top + stage.clientHeight / z;
+      if (d.y + el.offsetHeight > bottom || d.y < top) stage.scrollTo({ top: Math.max(0, d.y * z - 24), behavior: 'smooth' });
+    }
   }
   toast(t('bench.added', { name: tx(CATALOG[type].name) }));
 }
 function removeDevice(uid) {
+  selectedDev.delete(uid);
   const d = S.devices.find((d) => d.uid === uid), cab = S.cables.filter((c) => c.from.uid === uid || c.to.uid === uid);
   S.devices = S.devices.filter((x) => x !== d); S.cables = S.cables.filter((c) => !cab.includes(c));
   clearTest(); render();
@@ -355,17 +377,18 @@ function portHtml(d, p, conn) {
 }
 function render() {
   const ev = evaluate(CATALOG, S, P); lastEval = ev;
+  for (const uid of selectedDev) if (!S.devices.some((d) => d.uid === uid)) selectedDev.delete(uid);
   board.querySelectorAll('.dev').forEach((el) => el.remove());
   const frag = document.createDocumentFragment();
   for (const d of S.devices) {
     const e = CATALOG[d.type], conn = new Set(S.cables.flatMap((c) => [c.from.uid === d.uid ? c.from.port : null, c.to.uid === d.uid ? c.to.port : null]));
     const miss = ev.active.get(d.uid) ? [] : missing(CATALOG, S, d.uid, ev.active);
     const el = document.createElement('div');
-    el.className = `dev${e.fixed ? ' fixed' : ''}${miss.length ? ' off' : ''}`;
+    el.className = `dev${e.fixed ? ' fixed' : ''}${miss.length ? ' off' : ''}${selectedDev.has(d.uid) ? ' sel' : ''}`;
     el.dataset.uid = d.uid; el.style.left = d.x + 'px'; el.style.top = d.y + 'px';
     const ins = e.ports.filter((p) => p.dir === 'in').map((p) => portHtml(d, p, conn)).join('');
     const outs = e.ports.filter((p) => p.dir === 'out').map((p) => portHtml(d, p, conn)).join('');
-    el.innerHTML = `<div class="hd">${art(e, 34)}<b>${esc(tx(e.name))}</b>${e.fixed ? '' : `<button class="x" aria-label="${esc(t('bench.removeName', { name: tx(e.name) }))}" title="${esc(t('bench.remove'))}">×</button>`}</div>`
+    el.innerHTML = `<div class="hd" tabindex="0">${art(e, 34)}<b>${esc(tx(e.name))}</b>${e.fixed ? '' : `<button class="x" aria-label="${esc(t('bench.removeName', { name: tx(e.name) }))}" title="${esc(t('bench.remove'))}">×</button>`}</div>`
       + (miss.length ? `<div class="warn">${esc(miss.map(engMsg).join(' · '))}</div>` : '')
       + (e.ports.length ? `<div class="ports"><div class="col">${ins}</div><div class="col">${outs}</div></div>` : `<div class="note">${esc(tx(e.desc))}</div>`);
     frag.append(el);
@@ -536,7 +559,7 @@ function useHelpCard() {
     setHint({ uid: p.uid, port: p.port, req: reqIdx >= 0 ? reqIdx : null }); applyHint();
     const d = S.devices.find((x) => x.uid === p.uid), el = board.querySelector(`.dev[data-uid="${CSS.escape(p.uid)}"]`);
     if (d && el) {
-      stage.scrollTo({ left: Math.max(0, d.x - Math.max(0, (stage.clientWidth - el.offsetWidth) / 2)), top: Math.max(0, d.y - Math.max(16, (stage.clientHeight - el.offsetHeight) / 3)), behavior });
+      scrollToDevice(d, el, behavior);
       // Celular: a bancada fica no fluxo da página; traz a bancada para a tela.
       const sr = stage.getBoundingClientRect();
       if (sr.top < 0 || sr.bottom > innerHeight) stage.scrollIntoView({ block: 'nearest', behavior });
@@ -622,7 +645,7 @@ addEventListener('keydown', (e) => {
 });
 
 /* ---------- interações: arrastar card, ligar cabos ---------- */
-let drag = null, wire = null, pending = null;
+let drag = null, wire = null, pending = null, dragMoved = false;
 const portRef = (el) => ({ uid: el.dataset.uid, port: el.dataset.port, type: el.dataset.type, dir: el.dataset.dir });
 const used = (ref) => S.cables.some((c) => (c.from.uid === ref.uid && c.from.port === ref.port) || (c.to.uid === ref.uid && c.to.port === ref.port));
 function markCompat(ref) {
@@ -643,6 +666,7 @@ function tryConnect(a, b) {
   S.cables.push(r.cable); clearTest(); render();
 }
 board.addEventListener('pointerdown', (e) => {
+  dragMoved = false;
   const x = e.target.closest('.x');
   if (x) return;
   const port = e.target.closest('.port');
@@ -668,6 +692,7 @@ board.addEventListener('pointerdown', (e) => {
 });
 addEventListener('pointermove', (e) => {
   if (drag) {
+    dragMoved = true;
     const [wx, wy] = boardPoint(e);
     drag.d.x = Math.max(0, Math.min(2000, wx - drag.ox)); drag.d.y = Math.max(0, Math.min(board.offsetHeight - 80, wy - drag.oy));
     drag.el.style.left = drag.d.x + 'px'; drag.el.style.top = drag.d.y + 'px'; drawWires(drag.d.uid);
@@ -704,7 +729,16 @@ board.addEventListener('click', (e) => {
     const c = S.cables.find((c) => c.id === p.dataset.cable);
     S.cables = S.cables.filter((k) => k !== c); clearTest(); render();
     toast(t('bench.cableRemoved', { cable: tx(PORTS[c.type].cable) }), t('act.undo'), () => { S.cables.push(c); render(); });
+    return;
   }
+  // Seleção de card (clique seleciona um; Shift/Ctrl alterna; vazio limpa).
+  const dev = e.target.closest('.dev');
+  if (dev && !e.target.closest('.port')) {
+    if (dragMoved) return;
+    toggleSelection(dev.dataset.uid, e.shiftKey || e.ctrlKey || e.metaKey);
+    return;
+  }
+  if (!e.target.closest('.zoombar') && !e.target.closest('path')) { selectedDev.clear(); syncSelection(); }
 });
 board.addEventListener('keydown', (e) => {
   const port = e.target.closest('.port');
@@ -713,7 +747,11 @@ board.addEventListener('keydown', (e) => {
     if (pending) { const p = pending; pending = null; markCompat(null); hidePendingToast(); if (!(p.uid === ref.uid && p.port === ref.port)) tryConnect(p, ref); }
     else { pending = ref; markCompat(ref); }
   }
-  if (e.key === 'Escape') { pending = null; markCompat(null); hidePendingToast(); }
+  const hd = e.target.closest('.hd');
+  if (hd && (e.key === 'Enter' || e.key === ' ')) {
+    e.preventDefault(); toggleSelection(hd.parentElement.dataset.uid, e.shiftKey || e.ctrlKey || e.metaKey);
+  }
+  if (e.key === 'Escape') { pending = null; markCompat(null); hidePendingToast(); if (selectedDev.size) { selectedDev.clear(); syncSelection(); } }
 });
 
 /* ---------- arrastar do catálogo para a bancada ---------- */
@@ -892,7 +930,7 @@ $('bTest').onclick = () => {
   render();
   board.querySelectorAll('.dev').forEach((el) => el.classList.toggle('air', ev.air.has(el.dataset.uid)));
   const net = S.devices.find((d) => d.type === 'local-internet');
-  if (net) stage.scrollTo({ left: Math.max(0, net.x - stage.clientWidth + 260), top: Math.max(0, net.y - 40), behavior: 'smooth' });
+  if (net) scrollToDevice(net, board.querySelector(`.dev[data-uid="${CSS.escape(net.uid)}"]`), 'smooth');
   setTimeout(() => showResult(ev), 1400);
 };
 // Bloco do resultado com os encaixes recusados (recolhível). Aberto quando passou da tolerância.
