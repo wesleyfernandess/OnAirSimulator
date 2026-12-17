@@ -21,7 +21,7 @@ export const CAMPAIGN_C19_C21 = [
     chapter: { pt: "Pequenas produções", en: "Small productions", es: "Producciones pequeñas" },
     client: { pt: "Posto de saúde municipal · consulta com especialista remoto", en: "Municipal health clinic · consultation with a remote specialist", es: "Centro de salud municipal · consulta con especialista remoto" },
     minLevel: 30,
-    requires: ["c18-show-comedia"],
+    requires: ["c18-comedia-clube"],
     budget: 4200,
     stars: {"efficiency":1.05,"mistakes":0},
     venue: ["local-tomada","local-internet"],

@@ -15,11 +15,11 @@ export const PHASES_F8_F10 = [
     
     summary: T('Sessão ordinária de 3 horas, transmitida ao vivo pelo site da Câmara. Duas câmeras cobrem a mesa e o plenário, quatro microfones captam os vereadores e o presidente, e a sessão precisa ficar gravada para a ata.', 'A three-hour regular session, streamed live on the Council website. Two cameras cover the dais and the chamber, four microphones pick up the council members and the chair, and the session must be recorded for the minutes.', 'Sesión ordinaria de 3 horas, transmitida en vivo por el sitio del Ayuntamiento. Dos cámaras cubren la mesa y el pleno, cuatro micrófonos captan a los concejales y al presidente, y la sesión debe quedar grabada para el acta.'),
     rundown: [
-      ['09:00', T('Abertura', '09:00', '09:00'), T('Presidente abre a sessão no púlpito, com microfone fixo.', 'Opening', 'Apertura')],
-      ['09:05', T('Leitura da pauta', '09:05', '09:05'), T('Secretário lê os projetos. Câmera aberta no plenário.', 'Agenda reading', 'Lectura del orden del día')],
-      ['09:20', T('Discussão', '09:20', '09:20'), T('Vereadores falam em microfones individuais. O operador corta entre a mesa e o plenário.', 'Discussion', 'Discusión')],
-      ['11:30', T('Votação', '11:30', '11:30'), T('Chamada nominal dos vereadores, com áudio de cada um.', 'Vote', 'Votación')],
-      ['12:00', T('Encerramento', '12:00', '12:00'), T('Presidente encerra a sessão e a gravação é finalizada.', 'Closing', 'Cierre')]
+      ['09:00', T('Abertura', 'Opening', 'Apertura'), T('Presidente abre a sessão no púlpito, com microfone fixo.', 'The chair opens the session at the podium, with a fixed microphone.', 'El presidente abre la sesión en el estrado, con micrófono fijo.')],
+      ['09:05', T('Leitura da pauta', 'Agenda reading', 'Lectura del orden del día'), T('Secretário lê os projetos. Câmera aberta no plenário.', 'The clerk reads the bills. Wide camera on the floor.', 'El secretario lee los proyectos. Cámara abierta en el pleno.')],
+      ['09:20', T('Discussão', 'Discussion', 'Discusión'), T('Vereadores falam em microfones individuais. O operador corta entre a mesa e o plenário.', 'Council members speak on individual microphones. The operator cuts between the dais and the floor.', 'Los concejales hablan por micrófonos individuales. El operador corta entre la mesa y el pleno.')],
+      ['11:30', T('Votação', 'Vote', 'Votación'), T('Chamada nominal dos vereadores, com áudio de cada um.', 'Roll call of the council members, with audio from each one.', 'Llamada nominal de los concejales, con audio de cada uno.')],
+      ['12:00', T('Encerramento', 'Closing', 'Cierre'), T('Presidente encerra a sessão e a gravação é finalizada.', 'The chair closes the session and the recording is finished.', 'El presidente cierra la sesión y se finaliza la grabación.')]
     ],
     notes: [
       T('A Câmara não tem equipe de transmissão: a produtora leva câmeras, áudio e gravação.', 'The Council has no broadcast crew: the production company brings cameras, audio and recording.', 'El Ayuntamiento no tiene equipo de transmisión: la productora lleva cámaras, audio y grabación.'),
@@ -54,12 +54,12 @@ export const PHASES_F8_F10 = [
     venue: ["local-tomada","local-tomada-palco","local-internet"],
     summary: T('Telejornal diário de 1 hora, ao vivo. Três câmeras no estúdio, âncora e convidado com microfones, teleprompter, GC com o nome dos entrevistados e um servidor de playback para as matérias. O programa vai para a internet por um encoder separado do corte.', 'A one-hour daily newscast, live. Three studio cameras, microphones for the anchor and guest, a teleprompter, CG with the interviewees’ names and a playback server for the packages. The program reaches the internet through an encoder separate from the switcher.', 'Telediario diario de 1 hora, en vivo. Tres cámaras en el estudio, micrófonos para el presentador y el invitado, teleprónter, GC con los nombres de los entrevistados y un servidor de playback para las notas. El programa va a internet por un encoder separado del corte.'),
     rundown: [
-      ['18:00', T('Abertura', '18:00', '18:00'), T('Vinheta do telejornal rodando do servidor de playback.', 'Opening', 'Apertura')],
-      ['18:01', T('Manchetes', '18:01', '18:01'), T('Âncora lê o texto no teleprompter, com GC de nome e cargo.', 'Headlines', 'Titulares')],
-      ['18:10', T('Entrevista', '18:10', '18:10'), T('Convidado entra no estúdio. Câmera 2 fecha no convidado e a 3 pega o plano de dois.', 'Interview', 'Entrevista')],
-      ['18:30', T('Matéria externa', '18:30', '18:30'), T('Vídeo gravado roda do servidor de playback enquanto a âncora comenta.', 'Field package', 'Nota exterior')],
-      ['18:50', T('Previsão do tempo', '18:50', '18:50'), T('GC com mapa e temperatura.', 'Weather', 'Pronóstico del tiempo')],
-      ['19:00', T('Encerramento', '19:00', '19:00'), T('Créditos e saída do ar.', 'Closing', 'Cierre')]
+      ['18:00', T('Abertura', 'Opening', 'Apertura'), T('Vinheta do telejornal rodando do servidor de playback.', 'News open playing from the playback server.', 'Cortina del noticiero reproduciéndose desde el servidor de playback.')],
+      ['18:01', T('Manchetes', 'Headlines', 'Titulares'), T('Âncora lê o texto no teleprompter, com GC de nome e cargo.', 'The anchor reads the script on the teleprompter, with a name and role lower third.', 'El presentador lee el texto en el teleprompter, con GC de nombre y cargo.')],
+      ['18:10', T('Entrevista', 'Interview', 'Entrevista'), T('Convidado entra no estúdio. Câmera 2 fecha no convidado e a 3 pega o plano de dois.', 'The guest enters the studio. Camera 2 goes tight on the guest and camera 3 takes the two-shot.', 'El invitado entra al estudio. La cámara 2 cierra en el invitado y la 3 toma el plano de dos.')],
+      ['18:30', T('Matéria externa', 'Field package', 'Nota exterior'), T('Vídeo gravado roda do servidor de playback enquanto a âncora comenta.', 'Pre-recorded video plays from the playback server while the anchor comments.', 'El video grabado corre desde el servidor de playback mientras el presentador comenta.')],
+      ['18:50', T('Previsão do tempo', 'Weather', 'Pronóstico del tiempo'), T('GC com mapa e temperatura.', 'Lower third with map and temperature.', 'GC con mapa y temperatura.')],
+      ['19:00', T('Encerramento', 'Closing', 'Cierre'), T('Créditos e saída do ar.', 'Credits and off air.', 'Créditos y salida del aire.')]
     ],
     notes: [
       T('O teleprompter recebe o texto do computador de corte por HDMI. O âncora precisa olhar para a lente, não para o papel.', 'The teleprompter receives text from the switcher computer over HDMI. The anchor must look into the lens, not at paper.', 'El teleprónter recibe el texto de la computadora de corte por HDMI. El presentador debe mirar a la lente, no al papel.'),
@@ -98,12 +98,12 @@ export const PHASES_F8_F10 = [
     venue: ["local-tomada","local-tomada-palco","local-internet"],
     summary: T('Debate eleitoral de 2 horas, ao vivo, com 4 candidatos no estúdio. Cada candidato tem microfone e retorno de fone, o programa vai para a internet por um encoder separado e uma TV de retorno mostra o que está no ar.', 'A two-hour live election debate with 4 candidates in the studio. Each candidate has a microphone and an earpiece feed, the program goes to the internet through a separate encoder and a return TV shows what is on air.', 'Debate electoral de 2 horas, en vivo, con 4 candidatos en el estudio. Cada candidato tiene micrófono y retorno de auricular, el programa va a internet por un encoder separado y una TV de retorno muestra lo que está al aire.'),
     rundown: [
-      ['20:00', T('Abertura', '20:00', '20:00'), T('Vinheta e apresentação dos candidatos, com GC de nome e partido.', 'Opening', 'Apertura')],
-      ['20:05', T('Regras', '20:05', '20:05'), T('Apresentador explica os blocos. Os 4 candidatos já estão com microfone e fone.', 'Rules', 'Reglas')],
-      ['20:10', T('Primeiro bloco', '20:10', '20:10'), T('Perguntas do mediador e respostas. O operador corta entre os planos e abre o microfone de quem fala.', 'First block', 'Primer bloque')],
-      ['21:00', T('Intervalo', '21:00', '21:00'), T('GC com o tempo de cada bloco e replays curtos.', 'Break', 'Intervalo')],
-      ['21:10', T('Blocos finais', '21:10', '21:10'), T('Considerações finais de cada candidato.', 'Final blocks', 'Bloques finales')],
-      ['22:00', T('Encerramento', '22:00', '22:00'), T('Agradecimento e saída do ar.', 'Closing', 'Cierre')]
+      ['20:00', T('Abertura', 'Opening', 'Apertura'), T('Vinheta e apresentação dos candidatos, com GC de nome e partido.', 'Open and candidate introductions, with name and party lower thirds.', 'Cortina y presentación de los candidatos, con GC de nombre y partido.')],
+      ['20:05', T('Regras', 'Rules', 'Reglas'), T('Apresentador explica os blocos. Os 4 candidatos já estão com microfone e fone.', 'The host explains the blocks. The 4 candidates already have microphones and headphones.', 'El presentador explica los bloques. Los 4 candidatos ya tienen micrófono y auriculares.')],
+      ['20:10', T('Primeiro bloco', 'First block', 'Primer bloque'), T('Perguntas do mediador e respostas. O operador corta entre os planos e abre o microfone de quem fala.', 'Moderator questions and answers. The operator cuts between shots and opens the microphone of whoever speaks.', 'Preguntas del moderador y respuestas. El operador corta entre planos y abre el micrófono de quien habla.')],
+      ['21:00', T('Intervalo', 'Break', 'Intervalo'), T('GC com o tempo de cada bloco e replays curtos.', 'Lower third with each block time and short replays.', 'GC con el tiempo de cada bloque y repeticiones cortas.')],
+      ['21:10', T('Blocos finais', 'Final blocks', 'Bloques finales'), T('Considerações finais de cada candidato.', 'Final remarks from each candidate.', 'Consideraciones finales de cada candidato.')],
+      ['22:00', T('Encerramento', 'Closing', 'Cierre'), T('Agradecimento e saída do ar.', 'Thanks and off air.', 'Agradecimiento y salida del aire.')]
     ],
     notes: [
       T('São 4 candidatos, cada um com microfone com fio e retorno de fone. O retorno ajuda a ouvir o mediador e a própria voz.', 'There are 4 candidates, each with a wired microphone and an earpiece feed. The return helps them hear the moderator and their own voice.', 'Son 4 candidatos, cada uno con micrófono con cable y retorno de auricular. El retorno ayuda a oír al moderador y su propia voz.'),

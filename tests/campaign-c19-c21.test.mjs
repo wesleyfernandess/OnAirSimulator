@@ -93,7 +93,7 @@ test('C19–C21: três fases, ids únicos, conteúdo e encadeamento da campanha'
       if (r.check.per) assert.ok(ROLES.has(r.check.per), `${b.id}/${r.id}: per inventado (${r.check.per})`);
     }
   }
-  assert.deepEqual(PHASES[IDS[0]].requires, ['c18-show-comedia'], 'elo inicial mantido da fonte');
+  assert.deepEqual(PHASES[IDS[0]].requires, ['c18-comedia-clube'], 'elo inicial mantido da fonte');
   assert.deepEqual(PHASES[IDS[1]].requires, [IDS[0]]);
   assert.deepEqual(PHASES[IDS[2]].requires, [IDS[1]]);
 });

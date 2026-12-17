@@ -683,3 +683,7 @@ for (const b of BRIEFINGS) for (const r of b.requirements) {
     Object.defineProperty(r.label, 'toString', { value: ptTextC });
   }
 }
+// Contrato de câmeras (docs/contratos/cameras-operadas.md): toda fase declara quantas posições
+// móveis o roteiro pede. As campanhas C não pedem câmera operada; 0 mantém o contrato sem
+// inventar requisito. Fase que ganhar um check `operated` declara o número no próprio briefing.
+for (const b of BRIEFINGS) b.cameras ??= { moving: 0 };
