@@ -237,7 +237,13 @@ export function evaluate(cat, state, briefing) {
       const min = k.min ?? briefing.cameras?.moving ?? 1, noPtz = k.noPtz ?? briefing.cameras?.noPtz ?? false;
       const n = operatedCount(cat, state, { noPtz }, active).n; ok = n >= min; detail = `${Math.min(n, min)}/${min}`;
     }
-    else if (k.type === 'allActive') { const off = state.devices.filter(d => !active.get(d.uid)); ok = state.devices.length > 2 && off.length === 0; detail = off.length ? `${off.length} desligado(s)` : ''; }
+    else if (k.type === 'allActive') {
+    // "Tudo ligado" só vale com equipamento colocado pelo jogador: os fixos do local não montam a bancada.
+    const off = state.devices.filter(d => !active.get(d.uid));
+    const placed = state.devices.filter(d => !cat[d.type].fixed).length;
+    ok = placed > 0 && off.length === 0;
+    detail = off.length ? `${off.length} desligado(s)` : '';
+  }
     else if (k.type === 'monitor') {
       // role opcional (padrão 'monitor'): ex. 'screen' para o telão fixo do local (sem energia = já ativo).
       ok = withRole(cat, state, k.role ?? 'monitor').some(m => active.get(m.uid) && state.cables.some(c => c.to.uid === m.uid && carriesProgram(c.type) && air.has(c.from.uid) && def(cat, state, c.from.uid).roles.includes('mixer')));
