@@ -57,6 +57,10 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 #bTest{white-space:nowrap}.btn .short{display:none}
 @media(max-width:399px){#bTest .full{display:none}#bTest .short{display:inline}}
 #bCareer{white-space:nowrap}#bCareer b{color:var(--amb)}
+/* cronômetro de montagem: discreto no cabeçalho, sem empurrar a página */
+#assemblyTimer{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--amb);font:700 13px Barlow,sans-serif;white-space:nowrap}
+#assemblyTimer b{font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:640px){#assemblyTimer{min-height:30px;padding:0 8px;font-size:12px}#assemblyTimer .lbl{display:none}}
 #bFases{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}#bFases .ic{display:inline-flex;color:var(--amb)}
 .top h1 small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
 #bFases .fn{display:none;font:700 16px/1 "Barlow Condensed",sans-serif;color:var(--ink)}

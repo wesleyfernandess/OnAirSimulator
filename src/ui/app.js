@@ -8,6 +8,7 @@ import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, apply
 import { icon, starIcon } from './icons.js';
 import { routeCables, roundedPath } from './route.js';
 import { t, tn, tx, num, lang, langDef, applyI18n, langSelect, BASE_LANG } from '../i18n/i18n.js';
+import { createAssemblyTimer } from './timer-ui.js';
 import { engText, dataText } from './engmsg.js';
 import { migrateSave, SAVE_VERSION } from '../data/saves.js';
 
@@ -110,6 +111,13 @@ function loadBench() {
   if (!Array.isArray(S.mistakeLog)) S.mistakeLog = [];
 }
 loadBench();
+// Cronômetro local: registra tempo por fase sem alterar estrelas, XP ou recompensas.
+const assemblyTimer = createAssemblyTimer({ phaseId: F.id });
+assemblyTimer.mount(document.querySelector('header.top'));
+assemblyTimer.startTicking();
+// Fechar/recarregar a página não perde o trecho andado desde o último salvamento automático.
+window.addEventListener('pagehide', () => assemblyTimer.save());
+document.addEventListener('visibilitychange', () => { if (document.hidden) assemblyTimer.save(); });
 const save = () => { try { localStorage.setItem(benchKey(F.id), JSON.stringify({ state: S, seen, difficulty: D })); } catch {} };
 function careerBtn() {
   const lv = levelFor(C.xp).level;
@@ -310,6 +318,7 @@ function addDevice(type, at) {
   const d = { uid: `${type}#${++S.seq}`, type };
   [d.x, d.y] = at ? nearSpot(at[0], at[1], estH(type)) : freeSpot(estH(type));
   S.devices.push(d);
+  assemblyTimer.start();
   clearTest(); render();
   // Confere com a altura real do card (aviso de energia, nomes longos) e reposiciona se encostou em outro.
   const el = board.querySelector(`.dev[data-uid="${CSS.escape(d.uid)}"]`);
@@ -859,13 +868,15 @@ function bindBrief() {
 $('bBrief').onclick = () => openBrief();
 $('bDiff').onclick = () => openBrief(true);
 $('bReset').onclick = () => {
-  const old = S; S = fresh(); clearTest(); render();
-  toast(t('bench.cleared'), t('act.undo'), () => { S = old; render(); });
+  const old = S, oldTimer = assemblyTimer.state;
+  S = fresh(); clearTest(); assemblyTimer.reset(); render();
+  toast(t('bench.cleared'), t('act.undo'), () => { S = old; assemblyTimer.restore(oldTimer); render(); });
 };
 
 /* ---------- teste de transmissão ---------- */
 function clearTest() { if (flowing.size) { flowing = new Set(); } board.querySelectorAll('.dev.air').forEach((el) => el.classList.remove('air')); }
 $('bTest').onclick = () => {
+  assemblyTimer.stop();
   const ev = evaluate(CATALOG, S, P);
   flowing = new Set(liveCables(S, ev.air).map((c) => c.id));
   render();
@@ -898,6 +909,7 @@ function showResult(ev) {
   const n = S.mistakes || 0, tol = tolerance();
   const st = stars(CATALOG, S, P, { refCost: REF?.total, mistakes: n });
   if (st.stars > 0) {
+    assemblyTimer.finish();
     const before = levelFor(C.xp).level, prevBest = C.phases?.[F.id]?.bestStars || 0;
     const { career, gained } = applyResult(C, F.id, { stars: st.stars, onAir: st.onAir, profit: (F.budget ?? 0) - st.cost }); // carreira conta o lucro pela verba Normal: Fácil não rende mais dinheiro
     C = career; saveCareer(); careerBtn(); cardUI();
@@ -1086,6 +1098,7 @@ function loadPhase(id, { brief = true } = {}) {
   if (!b || !unlocked(b)) return;
   if (chosen) save();
   F = b; REF = refBill(F); chosen = true;
+  assemblyTimer.setPhase(F.id);
   try { localStorage.setItem(PHASE_KEY, F.id); } catch {}
   pending = null; drag = null; wire = null; tempSvg.innerHTML = '';
   $('toast').classList.remove('show');
