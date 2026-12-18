@@ -10,6 +10,10 @@ import { routeCables, roundedPath } from './route.js';
 import { t, tn, tx, num, lang, langDef, applyI18n, langSelect, BASE_LANG } from '../i18n/i18n.js';
 import { engText, dataText } from './engmsg.js';
 import { migrateSave, SAVE_VERSION } from '../data/saves.js';
+import {
+  COMPANY_KEY, createCompany, restoreCompany, buyAsset, assetBuyPrice, assetSummary,
+  companyAssetName, companyT, companyReason,
+} from '../data/production-company.js';
 
 // Ícone ilustrado quando existe; senão, o ícone de traço.
 const art = (e, size) => e.img
@@ -60,6 +64,32 @@ C.cards = cardsOf(C);
 const saveCareer = () => { try { localStorage.setItem(CAREER_KEY, JSON.stringify(C)); } catch {} };
 const level = () => levelFor(C.xp).level;
 const unlocked = (b) => level() >= (b.minLevel ?? 1);
+
+/* ---------- produtora (loja e inventário) x carreira ---------- */
+// O caixa da produtora é o mesmo dinheiro da carreira: um lado nunca fica à frente do outro.
+// Save antigo (sem o estado da produtora) começa com o dinheiro da carreira; um save de produtora
+// de outra versão é normalizado e mantém o maior saldo, sem somar duas vezes.
+const readCompany = () => {
+  try {
+    const raw = JSON.parse(localStorage.getItem(COMPANY_KEY));
+    return raw && typeof raw === 'object' ? restoreCompany(raw) : null;
+  } catch { return null; }
+};
+let CO = readCompany();
+const saveCompany = () => { try { localStorage.setItem(COMPANY_KEY, JSON.stringify(CO)); } catch {} };
+if (!CO) { CO = createCompany({ seed: 1, balance: C.money }); saveCompany(); }
+else if (CO.balance !== C.money) {
+  const cash = Math.max(CO.balance, C.money);
+  C.money = cash; CO = { ...CO, balance: cash };
+  saveCareer(); saveCompany();
+}
+// Depois de um resultado (ou de zerar a carreira) o caixa da carreira manda; depois de uma compra, o da loja.
+const syncCash = () => {
+  if (CO.balance === C.money) return;
+  CO = { ...CO, balance: C.money };
+  saveCompany();
+};
+const companyOwned = (type) => CO.assets.filter((a) => a.type === type && a.acquisition === 'own').length;
 
 /* ---------- fase atual e bancada da fase ---------- */
 let F = BRIEFINGS[0], REF = null, chosen = false;
@@ -163,7 +193,8 @@ const itemHtml = (e) => {
   // Capacidade só quando diz algo (ex. "4 entradas · 1 saída", "8 tomadas"); "0 entradas" é ruído.
   const cap = e.kind === 'equipment' && e.capacity && !/\b0 (entradas|saídas)/.test(tx(e.capacity, BASE_LANG)) ? e.capacity : '';
   const meta = [tx(e.subcategory), tx(cap)].filter(Boolean).join(' · ');
-  return `<button class="item" data-add="${esc(e.id)}">${art(e, 56)}<b>${esc(tx(e.name))} <em>${esc(money(e.price))}</em></b><span>${esc(tx(e.desc))}</span>${meta ? `<small>${esc(meta)}</small>` : ''}</button>`;
+  const own = companyOwned(e.id);
+  return `<button class="item" data-add="${esc(e.id)}">${art(e, 56)}<b>${esc(tx(e.name))} <em>${esc(money(e.price))}</em></b><span>${esc(tx(e.desc))}</span>${meta ? `<small>${esc(meta)}</small>` : ''}${own ? `<small class="own">${esc(t('company.owned', { n: num(own) }))}</small>` : ''}</button>`;
 };
 // Itens de um departamento, com subtítulo por categoria na ordem da taxonomia (mais barato primeiro).
 const byCategory = (dept, items) => dept.categories.map((c) => {
@@ -900,7 +931,7 @@ function showResult(ev) {
   if (st.stars > 0) {
     const before = levelFor(C.xp).level, prevBest = C.phases?.[F.id]?.bestStars || 0;
     const { career, gained } = applyResult(C, F.id, { stars: st.stars, onAir: st.onAir, profit: (F.budget ?? 0) - st.cost }); // carreira conta o lucro pela verba Normal: Fácil não rende mais dinheiro
-    C = career; saveCareer(); careerBtn(); cardUI();
+    C = career; saveCareer(); syncCash(); careerBtn(); cardUI();
     const after = levelFor(C.xp).level;
     const factor = P.stars?.efficiency ?? 1.05;
     const overRef = REF && b.total > REF.total * factor;
@@ -985,7 +1016,7 @@ function bindWipe(reopen) {
   if (confirmWipe) {
     $('wNo').onclick = () => { confirmWipe = false; reopen(); $('wWipe').focus(); };
     $('wYes').onclick = () => {
-      confirmWipe = false; C = newCareer(); saveCareer(); careerBtn(); cardUI();
+      confirmWipe = false; C = newCareer(); saveCareer(); syncCash(); careerBtn(); cardUI();
       // A fase atual pode ter trancado de novo: volta para a primeira liberada, sem abrir briefing.
       if (!unlocked(F)) loadPhase(BRIEFINGS.find(unlocked).id, { brief: false });
       reopen(); toast(t('career.wipe.done'));
@@ -1011,13 +1042,17 @@ function openCareer() {
         : lockTag(u.minLevel)}
         <span>${esc(open ? t('career.soonNote') : t('career.unlockAt', { n: u.minLevel }))}</span></li>`;
     }).join('');
+  const own = assetSummary(CO).own;
   $('careerBody').innerHTML = `${careerHead('cT')}${careerStats()}
+    <div class="cteaser"><div><b>${esc(t('company.openTitle'))}</b><span>${esc(t('company.careerLine', { v: money(CO.balance), n: num(own) }))}</span></div>
+      <button class="btn go" id="cShop">${esc(t('company.open'))}</button></div>
     <ul class="phases">${cards}</ul>
     ${wipeFoot(`<button class="btn go" id="cClose">${esc(t('act.back'))}</button><button class="btn" id="cFases">${esc(t('app.phases'))}</button>`)}`;
   showModal('career');
   bindWipe(openCareer);
   if (!confirmWipe) {
     $('cClose').onclick = closeCareer;
+    $('cShop').onclick = () => openCompany('shop');
     $('cFases').onclick = () => { confirmWipe = false; $('career').classList.remove('show'); openFases(); };
     if (!document.activeElement || !$('career').contains(document.activeElement)) $('cClose').focus();
   }
@@ -1026,6 +1061,96 @@ function closeCareer() { confirmWipe = false; $('career').classList.remove('show
 $('bCareer').onclick = openCareer;
 $('career').addEventListener('click', (e) => { if (e.target === $('career')) closeCareer(); });
 careerBtn();
+
+/* ---------- produtora: loja e inventário ---------- */
+// A loja usa production-company.js (catálogo único, compra idempotente, patrimônio por unidade).
+// Tudo que aparece na tela passa por t()/companyT() e o estado é salvo em COMPANY_KEY a cada compra.
+let COV = { tab: 'shop', q: '' };
+const shopGear = () => GEAR.filter((e) => e.price > 0);
+const shopRow = (e) => {
+  const own = companyOwned(e.id), cost = assetBuyPrice(e.price);
+  return `<li class="shopitem">${art(e, 40)}<div class="si-txt"><b>${esc(tx(e.name))}</b>
+    <span>${esc(tx(e.subcategory))} · ${esc(t('company.daily', { v: money(e.price) }))}${own ? ` · <em>${esc(t('company.owned', { n: num(own) }))}</em>` : ''}</span></div>
+    <button class="btn" data-buy="${esc(e.id)}" aria-label="${esc(t('company.buyAria', { name: tx(e.name), v: money(cost) }))}">${esc(t('company.buy'))} <b>${esc(money(cost))}</b></button></li>`;
+};
+const shopListHtml = (list = matches(shopGear(), COV.q.trim()).sort(byPrice), q = COV.q.trim()) => (list.length
+  ? `<ul class="shop">${list.map(shopRow).join('')}</ul>`
+  : `<p class="cempty">${tH('company.empty', { q: `<b>“${esc(q)}”</b>` })}</p>`);
+function shopPaneHtml() {
+  const list = matches(shopGear(), COV.q.trim()).sort(byPrice);
+  return `<div class="csearch" role="search"><span class="ic">${icon('search', 18)}</span>
+    <input id="coQ" type="search" value="${esc(COV.q)}" placeholder="${esc(t('company.search'))}" aria-label="${esc(t('company.search.aria'))}" autocomplete="off" spellcheck="false">
+    <button class="qx" id="coQx" type="button" aria-label="${esc(t('company.search.clear'))}"${COV.q ? '' : ' hidden'}>×</button></div>
+    <div class="cmeta"><span id="coCount" aria-live="polite">${esc(tn('company.count', list.length))}</span></div>
+    <div id="coList">${shopListHtml(list)}</div>`;
+}
+function inventoryHtml() {
+  const s = assetSummary(CO);
+  const rows = [...CO.assets].sort((a, b) => String(b.boughtAt || '').localeCompare(String(a.boughtAt || '')) || String(b.assetId).localeCompare(String(a.assetId)));
+  return `<div class="cosum">
+      <div><b>${num(s.own)}</b><span>${esc(t('company.inv.own'))}</span></div>
+      <div><b>${num(s.rent)}</b><span>${esc(t('company.inv.rent'))}</span></div>
+      <div><b>${num(s.available)}</b><span>${esc(t('company.inv.available'))}</span></div>
+      <div><b>${esc(money(s.value))}</b><span>${esc(t('company.inv.value'))}</span></div>
+    </div>
+    ${rows.length ? `<ul class="invlist">${rows.map((a) => {
+      const own = a.acquisition === 'own';
+      const status = a.available !== false && !a.reservedBy ? 'asset.available' : 'asset.reserved';
+      return `<li class="invitem"><div class="ii-top"><b>${esc(companyAssetName(a.type, lang()))}</b><span class="dtag">${esc(companyT(own ? 'asset.own' : 'asset.rent', lang()))}</span></div>
+        <span class="ii-id">${esc(a.assetId)} · ${esc(companyT(status, lang()))}</span>
+        <div class="ii-meta"><span>${esc(t('company.condition', { n: num(a.condition) }))}</span><span>${esc(t('company.hours', { n: num(a.hours) }))}</span>${own ? `<span>${esc(money(a.value))}</span>` : ''}</div></li>`;
+    }).join('')}</ul>` : `<p class="cempty">${esc(t('company.inv.empty'))}</p>`}`;
+}
+function renderCompany() {
+  const shop = COV.tab === 'shop';
+  $('companyBody').innerHTML = `<div class="mhd"><p class="cl">${esc(t('company.kicker'))}</p>
+    <div class="cr-top"><h2 id="coT">${esc(t('company.title'))}</h2><div class="cash"><span>${esc(t('career.cash'))}</span><b>${esc(money(CO.balance))}</b></div></div></div>
+    <div class="cotabs" role="tablist" aria-label="${esc(t('company.tabs.aria'))}">
+      <button type="button" role="tab" class="btn" data-cotab="shop" aria-selected="${shop}" aria-controls="coPane">${esc(t('company.tab.shop'))}</button>
+      <button type="button" role="tab" class="btn" data-cotab="inventory" aria-selected="${!shop}" aria-controls="coPane">${esc(t('company.tab.inventory'))} <b>${CO.assets.length}</b></button>
+    </div>
+    <div id="coPane" role="tabpanel" aria-labelledby="coT">${shop ? shopPaneHtml() : inventoryHtml()}</div>
+    <div class="acts"><button class="btn" id="coClose">${esc(t('act.back'))}</button></div>`;
+}
+function openCompany(tab = 'shop') {
+  confirmWipe = false;
+  COV.tab = tab;
+  $('career').classList.remove('show');
+  renderCompany();
+  showModal('company');
+  $('companyBody').scrollTop = 0;
+}
+function closeCompany() {
+  $('company').classList.remove('show');
+  openCareer();
+}
+// Compra uma unidade: o módulo debita o caixa e a carreira recebe o mesmo saldo (um caixa só).
+function buyCompanyAsset(type) {
+  const result = buyAsset(CO, type, { reference: `shop-${type}-${Date.now()}-${CO.nextIds.asset + 1}`, at: new Date().toISOString() });
+  if (!result.ok) { toast(t('company.buyFail', { why: companyReason(result.reason, lang()) }), null, null, true); return; }
+  CO = result.state;
+  C.money = CO.balance; saveCareer(); saveCompany(); careerBtn();
+  toast(t('company.buyOk', { name: companyAssetName(type, lang()), v: money(result.cost) }));
+  renderCompany();
+  $('companyBody').querySelector(`[data-buy="${CSS.escape(type)}"]`)?.focus();
+}
+$('companyBody').addEventListener('click', (e) => {
+  const tab = e.target.closest('[data-cotab]');
+  if (tab) { COV.tab = tab.dataset.cotab; renderCompany(); $('companyBody').querySelector(`[data-cotab="${COV.tab}"]`)?.focus(); return; }
+  const buy = e.target.closest('[data-buy]');
+  if (buy) { buyCompanyAsset(buy.dataset.buy); return; }
+  if (e.target.id === 'coQx') { COV.q = ''; renderCompany(); $('coQ').focus(); return; }
+  if (e.target.id === 'coClose') closeCompany();
+});
+$('companyBody').addEventListener('input', (e) => {
+  if (e.target.id !== 'coQ') return;
+  COV.q = e.target.value;
+  const list = matches(shopGear(), COV.q.trim()).sort(byPrice);
+  $('coList').innerHTML = shopListHtml(list);
+  $('coCount').textContent = tn('company.count', list.length);
+  $('coQx').hidden = !COV.q;
+});
+$('company').addEventListener('click', (e) => { if (e.target === $('company')) closeCompany(); });
 
 /* ---------- tela de fases ---------- */
 // Título "Fase 1 · Nome": a parte antes do " · " vira o selo do card.
@@ -1185,6 +1310,7 @@ addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if ($('report').classList.contains('show')) { closeReport(); return; }
   if ($('fases').classList.contains('show')) { closeFases(); return; }
+  if ($('company').classList.contains('show')) { closeCompany(); return; }
   if ($('career').classList.contains('show')) closeCareer();
   if ($('result').classList.contains('show')) { $('result').classList.remove('show'); $('bTest').focus({ preventScroll: true }); return; }
   if ($('brief').classList.contains('show')) closeBrief();
@@ -1214,6 +1340,7 @@ addEventListener('onair:lang', () => {
   if (open('brief')) openBrief('relang');
   if (open('result') && resDraw) resDraw();
   if (open('career')) openCareer();
+  if (open('company')) renderCompany();
   if (open('fases')) openFases();
   if (open('report')) openReport(null, true);
   $('toast').classList.remove('show');
