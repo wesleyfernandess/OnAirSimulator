@@ -317,13 +317,20 @@ export function useCard(career) {
   return { career: { ...base, cards: n - 1 }, ok: true };
 }
 
+// XP do dia do evento a partir da satisfação (0 a 100): até 10 XP, zero até 50.
+const dayXpOf = (satisfaction) => satisfaction == null || !Number.isFinite(Number(satisfaction)) ? 0
+  : Math.max(0, Math.min(10, Math.round((Number(satisfaction) - 50) / 5)));
+
 // Aplica o resultado de uma fase na carreira sem mutar a entrada.
 // Só ganha o que melhorou: XP por estrela nova (100 cada) e dinheiro pelo lucro acima do melhor anterior (se no ar).
 // +1 carta de ajuda ao fechar a fase com 3 estrelas pela primeira vez (até MAX_CARDS).
+// `result.satisfaction` (opcional, do dia do evento) vira XP extra, pago só pelo que a fase ainda não tinha (dayXp).
 export function applyResult(career, phaseId, result) {
   const base = career && typeof career === 'object' ? career : {};
   const prev = base.phases?.[phaseId] || { bestStars: 0, bestProfit: 0, plays: 0 };
-  const xp = Math.max(0, (result.stars || 0) - prev.bestStars) * 100;
+  const dayXp = dayXpOf(result.satisfaction);
+  const bestDayXp = Math.max(prev.dayXp || 0, dayXp);
+  const xp = Math.max(0, (result.stars || 0) - prev.bestStars) * 100 + (bestDayXp - (prev.dayXp || 0));
   const money = result.onAir ? Math.max(0, result.profit - prev.bestProfit) : 0;
   const had = cardsOf(base);
   const cards = (result.stars || 0) >= 3 && (prev.bestStars || 0) < 3 && had < MAX_CARDS ? 1 : 0;
@@ -331,6 +338,7 @@ export function applyResult(career, phaseId, result) {
     bestStars: Math.max(prev.bestStars, result.stars || 0),
     bestProfit: result.onAir ? Math.max(prev.bestProfit, result.profit) : prev.bestProfit,
     plays: (prev.plays || 0) + 1,
+    ...(bestDayXp ? { dayXp: bestDayXp } : {}),
   };
   return {
     career: { version: 1, ...base, xp: (base.xp || 0) + xp, money: (base.money || 0) + money, cards: had + cards, phases: { ...(base.phases || {}), [phaseId]: phase } },

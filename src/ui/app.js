@@ -10,6 +10,8 @@ import { routeCables, roundedPath } from './route.js';
 import { t, tn, tx, num, lang, langDef, applyI18n, langSelect, BASE_LANG } from '../i18n/i18n.js';
 import { engText, dataText } from './engmsg.js';
 import { migrateSave, SAVE_VERSION } from '../data/saves.js';
+import { EVENT_MESSAGES, EVENT_TYPES, EVENT_WHO, DAY_MOMENTS } from '../data/eventos.js';
+import { createEventDayState, migrateEventDayState, progressOf, currentMessage, satisfactionOf, answerMessage, lastOutcome, dayScore } from '../engine/event-day.js';
 
 // Ícone ilustrado quando existe; senão, o ícone de traço.
 const art = (e, size) => e.img
@@ -88,7 +90,7 @@ const fresh = () => {
     row.forEach((type, j) => devices.push({ uid: `${type}#${i + j + 1}`, type, x: VENUE_X + j * VENUE_COL, y }));
     y += 40 + Math.max(...row.map((k) => 60 + 30 * (CATALOG[k].ports?.length || 0)));
   }
-  return { seq: venue.length, mistakes: 0, mistakeLog: [], cables: [], devices };
+  return { seq: venue.length, mistakes: 0, mistakeLog: [], cables: [], devices, event: createEventDayState() };
 };
 // Dificuldade da fase (DIFFICULTIES em briefings.js), salva junto com a bancada no campo `difficulty`.
 // P = cópia do briefing com o perfil aplicado (applyDifficulty): tudo que avalia, pontua ou mostra verba usa P.
@@ -108,6 +110,9 @@ function loadBench() {
   if (!Number.isFinite(S.mistakes)) S.mistakes = 0;
   // Bancadas antigas não têm o histórico dos encaixes recusados.
   if (!Array.isArray(S.mistakeLog)) S.mistakeLog = [];
+  // Dia do evento (#17): save antigo sem `event` abre com o dia zerado; respostas
+  // de mensagens que saíram do banco são descartadas (migrateEventDayState).
+  S.event = migrateEventDayState(S.event, EVENT_MESSAGES);
 }
 loadBench();
 const save = () => { try { localStorage.setItem(benchKey(F.id), JSON.stringify({ state: S, seen, difficulty: D })); } catch {} };
@@ -415,6 +420,7 @@ function panel(ev) {
   const rows = Object.entries(b.cables);
   $('cables').innerHTML = rows.length ? rows.map(([k, n]) => `<li><span>${esc(tx(PORTS[k].cable))}</span><b>${num(n)}×</b></li>`).join('') : `<li><span style="color:var(--mute)">${esc(t('side.noCables'))}</span></li>`;
   railSummary(done, total, b.total, over);
+  eventUI();
 }
 // Resumo do checklist recolhido: trilho vertical (desktop) e texto no botão (celular).
 function railSummary(done, total, cost, over) {
@@ -462,6 +468,49 @@ function logMistake(a, b, msg) {
   S.mistakeLog = [...(S.mistakeLog || []), { from: side(a), to: side(b), msg }].slice(-20);
   save(); mistUI();
 }
+
+/* ---------- dia do evento: mensagens, pedidos e satisfação (#17) ---------- */
+// Banco em src/data/eventos.js, regras em src/engine/event-day.js. O estado mora na
+// bancada da fase (S.event) e é salvo junto com ela: recarregar mantém as respostas.
+const evMoment = (id) => DAY_MOMENTS.find((m) => m.id === id);
+function evBar(who, label, value) {
+  const level = value >= 70 ? 'high' : value >= 45 ? 'mid' : 'low';
+  return `<div class="edbar ${level}"><span>${esc(label)}</span><span class="bar" role="progressbar" aria-label="${esc(t('event.bar.aria', { who: label, v: value }))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value}"><i style="width:${value}%"></i></span><b>${value}</b></div>`;
+}
+function eventUI() {
+  const sat = satisfactionOf(S.event, EVENT_MESSAGES), prog = progressOf(S.event, EVENT_MESSAGES);
+  const msg = currentMessage(S.event, EVENT_MESSAGES);
+  $('evIc').innerHTML = icon('clock', 20);
+  $('evProg').textContent = t('event.progress', { n: prog.answered, total: prog.total });
+  $('evBars').innerHTML = evBar('client', t('event.client'), sat.client) + evBar('crew', t('event.crew'), sat.crew);
+  if (msg) {
+    const type = EVENT_TYPES[msg.type], who = EVENT_WHO[msg.from], moment = evMoment(msg.moment);
+    $('evMsg').textContent = tx(msg.message);
+    $('evMeta').innerHTML = `<span class="evtag t-${esc(msg.type)}">${esc(tx(type?.label))}</span><span class="evtag">${esc(tx(who?.label))}</span>${moment ? `<span class="evtag">${esc(tx(moment.label))}</span>` : ''}`;
+    $('evDead').hidden = false;
+    $('evDead').textContent = t('event.deadline', { v: tx(msg.deadline) });
+    $('evOpts').innerHTML = msg.options.map((o) => `<button type="button" class="evopt" data-opt="${esc(o.id)}">${esc(tx(o.label))}</button>`).join('');
+  } else {
+    const score = dayScore(S.event, EVENT_MESSAGES);
+    $('evMsg').textContent = '';
+    $('evMeta').innerHTML = '';
+    $('evDead').hidden = true;
+    $('evOpts').innerHTML = `<p class="evdone">${esc(t('event.done', { stars: score.stars, avg: score.average }))}</p>`;
+  }
+  const last = lastOutcome(S.event, EVENT_MESSAGES);
+  $('evLast').hidden = !last;
+  if (last) $('evLast').innerHTML = `<b>${esc(t('event.last'))}: ${esc(tx(last.option.label))}</b>${esc(tx(last.option.result))}`;
+}
+$('evOpts').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-opt]');
+  if (!b) return;
+  const r = answerMessage(S.event, b.dataset.opt, EVENT_MESSAGES);
+  if (!r.ok) return;
+  S.event = r.state;
+  render();
+  const next = $('evOpts').querySelector('.evopt');
+  if (next) next.focus({ preventScroll: true }); else $('evday').focus({ preventScroll: true });
+});
 
 /* ---------- cartas de ajuda ---------- */
 function cardUI() {
@@ -899,8 +948,13 @@ function showResult(ev) {
   const st = stars(CATALOG, S, P, { refCost: REF?.total, mistakes: n });
   if (st.stars > 0) {
     const before = levelFor(C.xp).level, prevBest = C.phases?.[F.id]?.bestStars || 0;
-    const { career, gained } = applyResult(C, F.id, { stars: st.stars, onAir: st.onAir, profit: (F.budget ?? 0) - st.cost }); // carreira conta o lucro pela verba Normal: Fácil não rende mais dinheiro
+    // Dia do evento (#17): a satisfação das respostas entra na nota como XP do dia, pago uma vez pela fase.
+    const dayProg = progressOf(S.event, EVENT_MESSAGES), daySat = satisfactionOf(S.event, EVENT_MESSAGES);
+    const dayDone = dayProg.done, dayStars = dayScore(S.event, EVENT_MESSAGES).stars;
+    const dayXpBefore = C.phases?.[F.id]?.dayXp || 0;
+    const { career, gained } = applyResult(C, F.id, { stars: st.stars, onAir: st.onAir, profit: (F.budget ?? 0) - st.cost, ...(dayDone ? { satisfaction: daySat.average } : {}) }); // carreira conta o lucro pela verba Normal: Fácil não rende mais dinheiro
     C = career; saveCareer(); careerBtn(); cardUI();
+    const gainedDayXp = Math.max(0, (C.phases?.[F.id]?.dayXp || 0) - dayXpBefore);
     const after = levelFor(C.xp).level;
     const factor = P.stars?.efficiency ?? 1.05;
     const overRef = REF && b.total > REF.total * factor;
@@ -926,6 +980,8 @@ function showResult(ev) {
       ${starRow(st.stars, 56)}
       <ul class="why">${rows.map(([ok, ti, d]) => `<li class="${ok ? 'ok' : ''}">${ok ? icon('check', 22) : starIcon(false, 22)}<div><b>${esc(ti)}</b><span>${esc(d)}</span></div></li>`).join('')}</ul>
       ${mistBlock(overMist)}
+      ${dayDone ? `<div class="rday">${esc(t('res.day', { c: daySat.client, e: daySat.crew, stars: dayStars }))}${gainedDayXp ? ` <span class="xp">${esc(t('res.day.xp', { n: gainedDayXp }))}</span>` : ''}</div>`
+        : `<p class="rday none">${esc(t('res.day.none'))}</p>`}
       ${after > before ? `<div class="lvlup">${esc(t('res.levelUp', { n: after }))}</div>` : ''}
       ${freed.length ? `<p><b>${esc(t('res.unlocked'))}</b> ${esc(freed.map((x) => tx(x.title)).join(', '))}</p>` : ''}
       ${parts.length ? `<div class="gain">${esc(parts.join(' · '))}</div>` : (cardWon ? '' : `<p class="gain none">${esc(t('res.nothing'))}</p>`)}
