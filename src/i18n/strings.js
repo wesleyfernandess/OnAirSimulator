@@ -129,6 +129,16 @@ export const STRINGS = {
   'pane.withSum': { pt: '{label} ({sum})', en: '{label} ({sum})', es: '{label} ({sum})' },
   'pane.shortcut': { pt: '{label} (atalho {key})', en: '{label} (shortcut {key})', es: '{label} (atajo {key})' },
 
+  /* ---------- dia do evento ---------- */
+  'event.title': { pt: 'Dia do evento', en: 'Event day', es: 'Día del evento' },
+  'event.progress': { pt: '{n} de {total}', en: '{n} of {total}', es: '{n} de {total}' },
+  'event.client': { pt: 'Cliente', en: 'Client', es: 'Cliente' },
+  'event.crew': { pt: 'Equipe', en: 'Crew', es: 'Equipo' },
+  'event.bar.aria': { pt: '{who}: satisfação {v} de 100', en: '{who}: satisfaction {v} out of 100', es: '{who}: satisfacción {v} de 100' },
+  'event.deadline': { pt: 'Prazo: {v}', en: 'Deadline: {v}', es: 'Plazo: {v}' },
+  'event.last': { pt: 'Última decisão', en: 'Last decision', es: 'Última decisión' },
+  'event.done': { pt: 'Dia encerrado. Nota do dia: {stars}/3 (média {avg}).', en: 'Day over. Day score: {stars}/3 (average {avg}).', es: 'Día terminado. Nota del día: {stars}/3 (promedio {avg}).' },
+
   /* ---------- briefing e dificuldade ---------- */
   'diff.label': { pt: 'Dificuldade', en: 'Difficulty', es: 'Dificultad' },
   'diff.change': { pt: 'Trocar', en: 'Change', es: 'Cambiar' },
@@ -180,6 +190,9 @@ export const STRINGS = {
   'res.fails.one': { pt: '{n} item do checklist ainda falha. Os cabos com sinal chegando na internet estão piscando na bancada.', en: '{n} checklist item still fails. The cables carrying signal to the internet are blinking on the bench.', es: '{n} ítem del checklist todavía falla. Los cables con señal que llega a internet parpadean en la mesa.' },
   'res.fails.other': { pt: '{n} itens do checklist ainda falham. Os cabos com sinal chegando na internet estão piscando na bancada.', en: '{n} checklist items still fail. The cables carrying signal to the internet are blinking on the bench.', es: '{n} ítems del checklist todavía fallan. Los cables con señal que llega a internet parpadean en la mesa.' },
   'res.noHints': { pt: 'Dificuldade {d}: sem dicas no teste. A carta de ajuda continua valendo.', en: '{d} difficulty: no hints in the test. Help cards still work.', es: 'Dificultad {d}: sin pistas en la prueba. La carta de ayuda sigue valiendo.' },
+  'res.day': { pt: 'Dia do evento: cliente {c} · equipe {e} · nota {stars}/3', en: 'Event day: client {c} · crew {e} · score {stars}/3', es: 'Día del evento: cliente {c} · equipo {e} · nota {stars}/3' },
+  'res.day.xp': { pt: '+{n} XP pela satisfação', en: '+{n} XP from satisfaction', es: '+{n} XP por la satisfacción' },
+  'res.day.none': { pt: 'Responda as mensagens do dia para a satisfação valer XP.', en: 'Answer the day’s messages for satisfaction to earn XP.', es: 'Responde los mensajes del día para que la satisfacción gane XP.' },
 
   /* ---------- carreira ---------- */
   'career.kicker': { pt: 'Carreira da produtora', en: 'Production company career', es: 'Carrera de la productora' },
