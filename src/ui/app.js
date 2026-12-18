@@ -10,6 +10,7 @@ import { routeCables, roundedPath } from './route.js';
 import { t, tn, tx, num, lang, langDef, applyI18n, langSelect, BASE_LANG } from '../i18n/i18n.js';
 import { engText, dataText } from './engmsg.js';
 import { migrateSave, SAVE_VERSION } from '../data/saves.js';
+import './board-groups.js';
 
 // Ícone ilustrado quando existe; senão, o ícone de traço.
 const art = (e, size) => e.img
@@ -111,6 +112,8 @@ function loadBench() {
 }
 loadBench();
 const save = () => { try { localStorage.setItem(benchKey(F.id), JSON.stringify({ state: S, seen, difficulty: D })); } catch {} };
+// Estado vivo da bancada para módulos de UI que não podem importar `S` (grupos, undo).
+globalThis.OnAirBench = { get state() { return S; } };
 function careerBtn() {
   const lv = levelFor(C.xp).level;
   const n = cardsOf(C);
@@ -698,6 +701,15 @@ board.addEventListener('keydown', (e) => {
 });
 
 /* ---------- arrastar do catálogo para a bancada ---------- */
+addEventListener('onair:groups:apply', (e) => {
+  const mutate = e.detail?.mutate;
+  if (typeof mutate !== 'function') return;
+  const selected = [...board.querySelectorAll('.dev.sel')].map((el) => el.dataset.uid);
+  mutate(S);
+  fitBoard(); clearTest(); render(); drawWires(); save();
+  board.querySelectorAll('.dev').forEach((el) => el.classList.toggle('sel', selected.includes(el.dataset.uid)));
+  globalThis.onairBoardGroups?.refresh();
+});
 // Pointer Events (sem drag nativo). Mouse e caneta: arrasta depois de mover alguns px. Toque: só depois de segurar
 // HOLD_MS parado, para não brigar com a rolagem do catálogo. Fantasma segue o ponteiro; o contorno na bancada mostra
 // onde o card vai cair (canto superior esquerdo sob o ponteiro, empurrado para o espaço livre mais próximo).
@@ -860,6 +872,7 @@ $('bBrief').onclick = () => openBrief();
 $('bDiff').onclick = () => openBrief(true);
 $('bReset').onclick = () => {
   const old = S; S = fresh(); clearTest(); render();
+  dispatchEvent(new CustomEvent('onair:bench:loaded'));
   toast(t('bench.cleared'), t('act.undo'), () => { S = old; render(); });
 };
 
@@ -1090,6 +1103,7 @@ function loadPhase(id, { brief = true } = {}) {
   pending = null; drag = null; wire = null; tempSvg.innerHTML = '';
   $('toast').classList.remove('show');
   loadBench(); flowing = new Set();
+  dispatchEvent(new CustomEvent('onair:bench:loaded'));
   phaseHeader(); render(); stage.scrollTo(0, 0);
   if (brief && !seen) openBrief();
   else if (brief) toast(t('bench.added', { name: tx(F.title) }));
