@@ -46,6 +46,7 @@ function normalizeTimer(timer) {
     running,
     startedAt: running ? startedAt : null,
     hiddenMs: ms(source.hiddenMs),
+    finished: source.finished === true,
   };
 }
 
@@ -53,13 +54,15 @@ function normalizeTimer(timer) {
 // novo nasce parado: quem decide começar é `startTimer`.
 export function newTimer(now = 0) {
   void now;
-  return { version: TIMER_VERSION, elapsedMs: 0, running: false, startedAt: null, hiddenMs: 0 };
+  return { version: TIMER_VERSION, elapsedMs: 0, running: false, startedAt: null, hiddenMs: 0, finished: false };
 }
 
 // Inicia uma contagem nova. Chamar de novo enquanto roda é inofensivo (não reinicia).
 export function startTimer(timer, now = 0) {
   const base = normalizeTimer(timer);
   if (base.running) return base;
+  // Contagem encerrada só recomeça do zero com resetTimer (nova tentativa).
+  if (base.finished) return base;
   return { ...base, elapsedMs: 0, running: true, startedAt: stamp(now), hiddenMs: 0 };
 }
 
@@ -96,7 +99,8 @@ export function snapshotTimer(timer, now = 0) {
 
 // Fim da montagem: mesmo congelamento da pausa, sem contar como tempo oculto.
 export function stopTimer(timer, now = 0) {
-  return pauseTimer(timer, now, false);
+  // `finished` marca a tentativa como encerrada: startTimer não reinicia sem resetTimer.
+  return { ...pauseTimer(timer, now, false), finished: true };
 }
 
 export function resetTimer() {

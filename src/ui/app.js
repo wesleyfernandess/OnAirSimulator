@@ -113,9 +113,11 @@ function loadBench() {
 loadBench();
 // Cronômetro local: registra tempo por fase sem alterar estrelas, XP ou recompensas.
 const assemblyTimer = createAssemblyTimer({ phaseId: F.id });
-assemblyTimer.mount(document.body);
+assemblyTimer.mount(document.querySelector('header.top'));
 assemblyTimer.startTicking();
-document.addEventListener('onair:phase', (e) => assemblyTimer.setPhase(e.detail?.id || F.id));
+// Fechar/recarregar a página não perde o trecho andado desde o último salvamento automático.
+window.addEventListener('pagehide', () => assemblyTimer.save());
+document.addEventListener('visibilitychange', () => { if (document.hidden) assemblyTimer.save(); });
 const save = () => { try { localStorage.setItem(benchKey(F.id), JSON.stringify({ state: S, seen, difficulty: D })); } catch {} };
 function careerBtn() {
   const lv = levelFor(C.xp).level;
@@ -866,8 +868,9 @@ function bindBrief() {
 $('bBrief').onclick = () => openBrief();
 $('bDiff').onclick = () => openBrief(true);
 $('bReset').onclick = () => {
-  const old = S; S = fresh(); clearTest(); render();
-  toast(t('bench.cleared'), t('act.undo'), () => { S = old; render(); });
+  const old = S, oldTimer = assemblyTimer.state;
+  S = fresh(); clearTest(); assemblyTimer.reset(); render();
+  toast(t('bench.cleared'), t('act.undo'), () => { S = old; assemblyTimer.restore(oldTimer); render(); });
 };
 
 /* ---------- teste de transmissão ---------- */
@@ -906,6 +909,7 @@ function showResult(ev) {
   const n = S.mistakes || 0, tol = tolerance();
   const st = stars(CATALOG, S, P, { refCost: REF?.total, mistakes: n });
   if (st.stars > 0) {
+    assemblyTimer.finish();
     const before = levelFor(C.xp).level, prevBest = C.phases?.[F.id]?.bestStars || 0;
     const { career, gained } = applyResult(C, F.id, { stars: st.stars, onAir: st.onAir, profit: (F.budget ?? 0) - st.cost }); // carreira conta o lucro pela verba Normal: Fácil não rende mais dinheiro
     C = career; saveCareer(); careerBtn(); cardUI();
@@ -1094,6 +1098,7 @@ function loadPhase(id, { brief = true } = {}) {
   if (!b || !unlocked(b)) return;
   if (chosen) save();
   F = b; REF = refBill(F); chosen = true;
+  assemblyTimer.setPhase(F.id);
   try { localStorage.setItem(PHASE_KEY, F.id); } catch {}
   pending = null; drag = null; wire = null; tempSvg.innerHTML = '';
   $('toast').classList.remove('show');
