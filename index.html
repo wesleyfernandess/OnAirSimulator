@@ -83,6 +83,9 @@ button:focus-visible,.port:focus-visible{outline:3px solid var(--amb);outline-of
 @media(max-width:370px){.top .langsel{min-width:34px!important;padding:0 4px!important}.top{padding:0 3px!important;gap:2px!important}.top h1 .logo{height:28px!important;width:28px!important}}
 @media(max-width:399px){#bBrief{min-width:44px;padding:0 8px}#bBrief .lbl{display:none}#bBrief .ic{display:inline-flex}.top .langsel .ic{display:none}.top .langsel{min-width:40px;padding:0 6px}}
 @media(max-width:399px){.top{gap:4px;padding:0 6px}.top .btn{padding:0 7px}#bFases .ic{display:none}#bReport{min-width:44px}#bCareer .cdc{display:none}#bReport{padding:0 6px}.top h1 .logo{height:32px;width:32px}}
+/* No celular o cabeçalho não comporta mais um botão: o Sandbox entra pela tela de fases. */
+.fsim.sbx{display:none}
+@media(max-width:640px){#bSandbox{display:none}.fsim.sbx{display:flex}}
 </style>
 <header class="top">
   <h1><picture><source media="(max-width:640px)" srcset="assets/brand/logo-mark.svg"><img class="logo" src="assets/brand/logo.svg" alt="OnAirSimulator"></picture><small id="phase"></small></h1>

@@ -126,10 +126,16 @@ const starRow = (n, size, cls = 'stars') => `<div class="${cls}" role="img" aria
 /* ---------- catálogo ---------- */
 function phaseHeader() {
   const d = diffDef(D);
-  $('phase').innerHTML = `${esc(tx(F.title))} <span class="dtag" data-d="${esc(d.id)}">${esc(tx(d.name))}</span>`;
+  $('phase').innerHTML = sandboxMode
+    ? `${esc(tx(F.title))} <span class="dtag" data-d="sandbox">${esc(t('sandbox.title'))}</span>`
+    : `${esc(tx(F.title))} <span class="dtag" data-d="${esc(d.id)}">${esc(tx(d.name))}</span>`;
   $('phaseNo').textContent = t('app.phaseNo', { n: BRIEFINGS.indexOf(F) + 1 });
   $('bFases').setAttribute('aria-label', t('app.phases.aria', { title: tx(F.title), diff: tx(d.name) }));
   $('bFases').title = t('app.phases.title');
+  // No Sandbox não existe dificuldade nem briefing da fase: os dois botões somem.
+  $('bDiff').style.display = sandboxMode ? 'none' : '';
+  $('bBrief').style.display = sandboxMode ? 'none' : '';
+  if (sandboxMode) return;
   // Selo no checklist: abre o briefing no seletor de dificuldade.
   $('bDiff').innerHTML = `<span>${esc(t('diff.label'))}</span><b class="dtag" data-d="${esc(d.id)}">${esc(tx(d.name))}</b><em>${esc(t('diff.change'))}</em>`;
   $('bDiff').setAttribute('aria-label', t('diff.aria', { d: tx(d.name) }));
@@ -424,14 +430,14 @@ function panel(ev) {
 // Resumo do checklist recolhido: trilho vertical (desktop) e texto no botão (celular).
 function railSummary(done, total, cost, over) {
   const n0 = (n) => num(Math.abs(n));
-  const pct = total ? (done / total) * 100 : 0, hasBudget = P.budget != null;
+  const pct = total ? (done / total) * 100 : 0, hasBudget = !sandboxMode && P.budget != null, budget = hasBudget ? P.budget : 0;
   $('railSide').innerHTML = `<div class="rs${total && done === total ? ' done' : ''}"><b>${esc(`${done}/${total}`)}</b><small>${esc(t('rail.items'))}</small></div>`
     + `<span class="vbar"><i style="height:${pct}%"></i></span>`
-    + `<div class="rs${over ? ' over' : ''}"><small>$</small><b>${esc(n0(cost))}</b>${hasBudget ? `<small>${esc(t('money.of', { v: n0(P.budget) }))}</small>` : ''}</div>`
-    + (hasBudget ? `<span class="vbar${over ? ' over' : ''}"><i style="height:${Math.min(100, (cost / P.budget) * 100)}%"></i></span>` : '')
+    + `<div class="rs${over ? ' over' : ''}"><small>$</small><b>${esc(n0(cost))}</b>${hasBudget ? `<small>${esc(t('money.of', { v: n0(budget) }))}</small>` : ''}</div>`
+    + (hasBudget ? `<span class="vbar${over ? ' over' : ''}"><i style="height:${Math.min(100, (cost / budget) * 100)}%"></i></span>` : '')
     + `<span class="vt">${esc(t('rail.checklist'))}</span>`;
   $('tSideSum').innerHTML = `${esc(`${done}/${total}`)} · <span class="${over ? 'over' : ''}">${esc(money(cost))}</span>`;
-  const sum = t(hasBudget ? 'side.sum.budget' : 'side.sum', { done, total, cost: money(cost), budget: hasBudget ? money(P.budget) : '' });
+  const sum = t(hasBudget ? 'side.sum.budget' : 'side.sum', { done, total, cost: money(cost), budget: hasBudget ? money(budget) : '' });
   sideSum = over ? t('side.sum.over', { sum }) : sum;
   labelPane('side');
 }
@@ -475,6 +481,7 @@ function cardUI() {
   $('bCardLbl').textContent = t('card.useN', { n: num(n) });
   b.setAttribute('aria-disabled', String(n <= 0));
   $('cardNote').textContent = t(n > 0 ? 'card.note' : 'card.none');
+  $('bCard').closest('.hcard').hidden = sandboxMode;
 }
 $('bCard').onclick = () => useHelpCard();
 // Destaque temporário do problema. Sobrevive a um render() enquanto não expira.
@@ -842,6 +849,7 @@ function setDifficulty(id) {
   if ($('briefVerba')) $('briefVerba').innerHTML = verbaHtml();
 }
 function openBrief(focusDiff) {
+  if (sandboxMode) return;
   const sc = $('briefBody').scrollTop;
   $('briefBody').innerHTML = `<div class="mhd"><p class="cl">${esc(tx(F.client))}</p><h2 id="bT">${esc(tx(F.title))}</h2></div>
   <div class="verba" id="briefVerba" aria-live="polite">${verbaHtml()}</div>
@@ -865,12 +873,13 @@ function bindBrief() {
 $('bBrief').onclick = () => openBrief();
 $('bDiff').onclick = () => openBrief(true);
 $('bReset').onclick = () => {
-  const old = S; S = fresh(); clearTest(); render();
+  const old = S; S = sandboxMode ? freshSandboxState(CATALOG) : fresh(); clearTest(); render();
   toast(t('bench.cleared'), t('act.undo'), () => { S = old; render(); });
 };
 
 /* ---------- teste de transmissão ---------- */
 function clearTest() { if (flowing.size) { flowing = new Set(); } board.querySelectorAll('.dev.air').forEach((el) => el.classList.remove('air')); }
+let testTimer = 0;
 $('bTest').onclick = () => {
   const ev = (sandboxMode ? evaluateSandbox(CATALOG, S) : evaluate(CATALOG, S, P));
   flowing = new Set(liveCables(S, ev.air).map((c) => c.id));
@@ -878,7 +887,9 @@ $('bTest').onclick = () => {
   board.querySelectorAll('.dev').forEach((el) => el.classList.toggle('air', ev.air.has(el.dataset.uid)));
   const net = S.devices.find((d) => d.type === 'local-internet');
   if (net) stage.scrollTo({ left: Math.max(0, net.x - stage.clientWidth + 260), top: Math.max(0, net.y - 40), behavior: 'smooth' });
-  setTimeout(() => (sandboxMode ? showSandboxResult(ev) : showResult(ev)), 1400);
+  // O resultado demora 1,4 s: cancela se o jogador sair do Sandbox ou trocar de fase nesse meio-tempo.
+  clearTimeout(testTimer);
+  testTimer = setTimeout(() => (sandboxMode ? showSandboxResult(ev) : showResult(ev)), 1400);
 };
 // Bloco do resultado com os encaixes recusados (recolhível). Aberto quando passou da tolerância.
 function mistBlock(open) {
@@ -1081,10 +1092,13 @@ function openFases() {
     <h2 style="font-size:28px;margin:0 0 10px">${esc(t('phases.choose'))}</h2>
     <ul class="fgrid">${BRIEFINGS.map(phaseCard).join('')}${UPCOMING.map(soonCard).join('')}</ul>
     <div class="fsim"><div><b>${esc(t('phases.sim'))}</b><span>${esc(t('phases.sim.d'))}</span></div><a class="btn" href="${SIM_URL}" target="_blank" rel="noopener">${esc(t('phases.sim.open'))}</a></div>
+    <div class="fsim sbx"><div><b>${esc(t('sandbox.title'))}</b><span>${esc(t('sandbox.step1'))}</span></div><button class="btn" id="fSandbox" type="button">${esc(t('sandbox.start'))}</button></div>
     ${wipeFoot(chosen ? `<button class="btn" id="fClose">${esc(t('act.back'))}</button>` : '')}`;
   showModal('fases');
   bindWipe(openFases);
   if ($('fClose')) $('fClose').onclick = closeFases;
+  // Celular: o Sandbox não cabe no cabeçalho, então entra por aqui.
+  if ($('fSandbox')) $('fSandbox').onclick = () => { $('fases').classList.remove('show'); sandboxMenu(); };
   langSelect($('langF'));
   if (langFocus) $('langF').focus({ preventScroll: true });
   if (!wasOpen) { $('fasesBody').scrollTop = 0; $('fasesBody').querySelector('.fcard.cur [data-play], [data-play]')?.focus({ preventScroll: true }); }
@@ -1099,7 +1113,8 @@ $('fasesBody').addEventListener('click', (e) => {
   loadPhase(b.dataset.play);
 });
 $('fases').addEventListener('click', (e) => { if (e.target === $('fases')) closeFases(); });
-$('bSandbox').onclick = () => openSandbox({
+// Entrada única do Sandbox: o botão do cabeçalho (desktop) e o cartão da tela de fases (celular).
+const sandboxMenu = () => openSandbox({
   active: sandboxMode,
   onStart: () => {
     sandboxBackup = JSON.parse(JSON.stringify({ state: S, seen, difficulty: D }));
@@ -1109,22 +1124,23 @@ $('bSandbox').onclick = () => openSandbox({
     try { saved = JSON.parse(localStorage.getItem('onair-sandbox-bancada-v1')); } catch {}
     S = saved?.state?.devices ? saved.state : freshSandboxState(CATALOG);
     if (!Array.isArray(S.mistakeLog)) S.mistakeLog = [];
-    render(); save();
+    render(); save(); phaseHeader();
   },
   onExit: () => {
-    sandboxMode = false;
+    sandboxMode = false; clearTimeout(testTimer);
     if (sandboxBackup) { S = sandboxBackup.state; seen = sandboxBackup.seen; D = sandboxBackup.difficulty; applyD(); }
-    sandboxBackup = null; render(); save();
+    sandboxBackup = null; render(); save(); phaseHeader();
   },
 });
+$('bSandbox').onclick = sandboxMenu;
 $('bFases').onclick = openFases;
 
 // Troca de fase: salva a bancada atual e carrega a da fase escolhida (briefing, verba, checklist, referência).
 function loadPhase(id, { brief = true } = {}) {
   const b = BRIEFINGS.find((x) => x.id === id);
   if (!b || !unlocked(b)) return;
-  if (sandboxMode) { sandboxMode = false; sandboxBackup = null; }
-  if (chosen) save();
+  if (sandboxMode) { sandboxMode = false; sandboxBackup = null; clearTimeout(testTimer); }
+  else if (chosen) save();
   F = b; REF = refBill(F); chosen = true;
   try { localStorage.setItem(PHASE_KEY, F.id); } catch {}
   pending = null; drag = null; wire = null; tempSvg.innerHTML = '';
