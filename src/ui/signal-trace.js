@@ -1,7 +1,8 @@
 // Rastreador de sinal: mostra o caminho real de uma fonte até a internet.
 import { CATALOG } from '../data/equipment.js';
-import { PORTS, carriesProgram } from '../data/ports.js';
-import { computeActive, missing } from '../engine/graph.js';
+import { carriesProgram } from '../data/ports.js';
+import { computeActive, missing, onAir } from '../engine/graph.js';
+import { engText } from './engmsg.js';
 import { t, tx, lang } from '../i18n/i18n.js';
 
 export const TRACE_CONTRACT = 'onair.signal.trace/1';
@@ -11,26 +12,65 @@ let lastFocus = null;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nameOf = (d) => tx(CATALOG[d?.type]?.name, lang()) || d?.type || '?';
 
+// Equipamento que pode ser fonte de rastreio: tem porta de sinal de programa ou é a internet.
+export const isTraceable = (type) => {
+  const def = CATALOG[type];
+  return !!def && ((def.roles || []).includes('internet') || def.ports.some((p) => carriesProgram(p.type)));
+};
+
+// Lista do seletor: todos os equipamentos de sinal, com número quando o nome repete.
+export function traceSources(state) {
+  const devices = state.devices.filter((d) => isTraceable(d.type));
+  const total = new Map(), seen = new Map();
+  for (const d of devices) { const n = nameOf(d); total.set(n, (total.get(n) || 0) + 1); }
+  return devices.map((d) => {
+    const n = nameOf(d), k = (seen.get(n) || 0) + 1;
+    seen.set(n, k);
+    return { uid: d.uid, name: total.get(n) > 1 ? `${n} (${k})` : n };
+  });
+}
+
+// Último equipamento que o sinal alcança seguindo só a direção saída -> entrada
+// (serve para dizer onde parou quando não chega na internet).
+function furthest(state, uid, active) {
+  const seen = new Set([uid]), queue = [uid];
+  let last = uid;
+  while (queue.length) {
+    const u = queue.shift();
+    last = u;
+    for (const c of state.cables) {
+      if (c.from.uid !== u || !carriesProgram(c.type) || seen.has(c.to.uid) || !active.get(c.to.uid)) continue;
+      seen.add(c.to.uid);
+      queue.push(c.to.uid);
+    }
+  }
+  return last;
+}
+
+// Caminho de sinal de verdade: a mesma regra do motor (onAir: cabo de programa,
+// só equipamento ativo, até a internet) e na direção do sinal (saída -> entrada);
+// o onAir anda ao contrário (to -> from), por isso o caminho é reconstruído da fonte.
 export function tracePath(state, uid) {
   const active = computeActive(CATALOG, state);
   const internet = new Set(state.devices.filter((d) => (CATALOG[d.type]?.roles || []).includes('internet')).map((d) => d.uid));
+  const air = onAir(CATALOG, state, active);
   const queue = [[uid]], seen = new Set([uid]);
   while (queue.length) {
     const path = queue.shift();
     const current = path[path.length - 1];
-    if (internet.has(current)) return { path, active, internet };
+    if (internet.has(current)) return { path, active, internet, stoppedAt: null };
+    if (!air.has(current)) continue;
     for (const c of state.cables) {
-      const next = c.from.uid === current ? c.to.uid : c.to.uid === current ? c.from.uid : null;
-      if (!next || seen.has(next) || !carriesProgram(c.type)) continue;
-      if (!active.get(current) || !active.get(next)) continue;
-      seen.add(next);
-      queue.push([...path, next]);
+      if (c.from.uid !== current || seen.has(c.to.uid) || !carriesProgram(c.type) || !air.has(c.to.uid)) continue;
+      seen.add(c.to.uid);
+      queue.push([...path, c.to.uid]);
     }
   }
-  return { path: [], active, internet };
+  const last = active.get(uid) ? furthest(state, uid, active) : null;
+  return { path: [], active, internet, stoppedAt: last };
 }
 
-export function openSignalTrace({ uid = null, state = null, doc = globalThis.document } = {}) {
+export function openSignalTrace({ uid = null, state = null, doc = globalThis.document, briefing = null } = {}) {
   if (!doc || !state) return null;
   lastFocus = doc.activeElement;
   let modal = doc.getElementById(ID);
@@ -50,15 +90,15 @@ export function openSignalTrace({ uid = null, state = null, doc = globalThis.doc
   modal.onclick = (e) => { if (e.target === modal) closeSignalTrace(); };
 
   const body = doc.getElementById('traceBody');
-  const options = state.devices.filter((d) => (CATALOG[d.type]?.roles || []).some((r) => ['camera', 'mixer', 'internet', 'mic'].includes(r)));
-  const selected = options.find((d) => d.uid === uid) || options[0];
+  const sources = traceSources(state);
+  const selected = sources.find((o) => o.uid === uid) || sources[0];
   const list = doc.createElement('select');
   list.setAttribute('aria-label', t('trace.source'));
-  for (const d of options) {
-    const o = doc.createElement('option');
-    o.value = d.uid;
-    o.textContent = nameOf(d);
-    list.appendChild(o);
+  for (const o of sources) {
+    const opt = doc.createElement('option');
+    opt.value = o.uid;
+    opt.textContent = o.name;
+    list.appendChild(opt);
   }
   if (selected) list.value = selected.uid;
   body.replaceChildren(list);
@@ -66,13 +106,15 @@ export function openSignalTrace({ uid = null, state = null, doc = globalThis.doc
   function draw() {
     const d = state.devices.find((x) => x.uid === list.value);
     if (!d) return;
-    const { path, active } = tracePath(state, d.uid);
+    const { path, active, stoppedAt } = tracePath(state, d.uid);
     const out = doc.createElement('div');
     out.className = 'trace-result';
     if (!path.length) {
       const miss = missing(CATALOG, state, d.uid, active);
+      const stop = stoppedAt ? state.devices.find((x) => x.uid === stoppedAt) : null;
       out.innerHTML = '<p class="trace-fail">' + esc(t('trace.noPath')) + '</p>' +
-        (miss.length ? '<ul>' + miss.map((m) => '<li>' + esc(m.msg || m) + '</li>').join('') + '</ul>' : '');
+        (stop ? '<p class="trace-stop">' + esc(t('trace.stoppedAt', { name: nameOf(stop) })) + '</p>' : '') +
+        (miss.length ? '<ul>' + miss.map((m) => '<li>' + esc(engText(m, lang(), briefing)) + '</li>').join('') + '</ul>' : '');
     } else {
       out.innerHTML = '<p class="trace-ok">' + esc(t('trace.pathFound')) + '</p><ol>' +
         path.map((u) => {
@@ -80,14 +122,14 @@ export function openSignalTrace({ uid = null, state = null, doc = globalThis.doc
           return '<li>' + esc(nameOf(dev)) + (active.get(u) ? '' : ' · ' + esc(t('trace.inactive'))) + '</li>';
         }).join('') + '</ol>';
     }
-    body.appendChild(out);
+    const old = body.querySelector('.trace-result');
+    if (old) old.replaceWith(out); else body.appendChild(out);
     doc.querySelectorAll('#board .dev').forEach((el) => {
       el.classList.toggle('trace-node', path.includes(el.dataset.uid));
     });
     doc.querySelectorAll('#wires [data-cable]').forEach((el) => {
       const c = state.cables.find((k) => k.id === el.dataset.cable);
-      const hit = c && path.some((u, i) => i + 1 < path.length &&
-        ((c.from.uid === u && c.to.uid === path[i + 1]) || (c.to.uid === u && c.from.uid === path[i + 1])));
+      const hit = c && path.some((u, i) => i + 1 < path.length && c.from.uid === u && c.to.uid === path[i + 1]);
       el.classList.toggle('trace-cable', Boolean(hit));
     });
   }
@@ -120,4 +162,4 @@ function onKeydown(e) {
   if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 }
-document.addEventListener('keydown', onKeydown, true);
+if (globalThis.document) document.addEventListener('keydown', onKeydown, true);
