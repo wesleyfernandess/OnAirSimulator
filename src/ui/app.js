@@ -7,6 +7,8 @@ import { REFERENCES } from '../data/solutions.js';
 import { canConnect, evaluate, missing, liveCables, bill, stars, levelFor, applyResult, MAX_CARDS, cardsOf, useCard, findProblem, applyDifficulty, savedDifficulty } from '../engine/graph.js';
 import { icon, starIcon } from './icons.js';
 import { routeCables, roundedPath } from './route.js';
+import { SANDBOX, freshSandboxState, evaluateSandbox } from '../data/sandbox.js';
+import { openSandbox } from './sandbox.js';
 import { t, tn, tx, num, lang, langDef, applyI18n, langSelect, BASE_LANG } from '../i18n/i18n.js';
 import { engText, dataText } from './engmsg.js';
 import { migrateSave, SAVE_VERSION } from '../data/saves.js';
@@ -97,6 +99,7 @@ const DIFF_IDS = DIFFICULTIES.map((d) => d.id);
 const diffDef = (id) => DIFFICULTIES.find((d) => d.id === id) || DIFFICULTIES.find((d) => d.id === DEFAULT_DIFFICULTY);
 const readBench = (id) => { try { return JSON.parse(localStorage.getItem(benchKey(id))); } catch { return null; } };
 let S = fresh(), seen = false, D = DEFAULT_DIFFICULTY, P = F;
+let sandboxMode = false, sandboxBackup = null;
 const applyD = () => { P = applyDifficulty(F, diffDef(D)); };
 function loadBench() {
   S = fresh(); seen = false;
@@ -110,7 +113,7 @@ function loadBench() {
   if (!Array.isArray(S.mistakeLog)) S.mistakeLog = [];
 }
 loadBench();
-const save = () => { try { localStorage.setItem(benchKey(F.id), JSON.stringify({ state: S, seen, difficulty: D })); } catch {} };
+const save = () => { try { localStorage.setItem(sandboxMode ? 'onair-sandbox-bancada-v1' : benchKey(F.id), JSON.stringify({ state: S, seen, difficulty: D })); } catch {} };
 function careerBtn() {
   const lv = levelFor(C.xp).level;
   const n = cardsOf(C);
@@ -123,10 +126,16 @@ const starRow = (n, size, cls = 'stars') => `<div class="${cls}" role="img" aria
 /* ---------- catálogo ---------- */
 function phaseHeader() {
   const d = diffDef(D);
-  $('phase').innerHTML = `${esc(tx(F.title))} <span class="dtag" data-d="${esc(d.id)}">${esc(tx(d.name))}</span>`;
+  $('phase').innerHTML = sandboxMode
+    ? `${esc(tx(F.title))} <span class="dtag" data-d="sandbox">${esc(t('sandbox.title'))}</span>`
+    : `${esc(tx(F.title))} <span class="dtag" data-d="${esc(d.id)}">${esc(tx(d.name))}</span>`;
   $('phaseNo').textContent = t('app.phaseNo', { n: BRIEFINGS.indexOf(F) + 1 });
   $('bFases').setAttribute('aria-label', t('app.phases.aria', { title: tx(F.title), diff: tx(d.name) }));
   $('bFases').title = t('app.phases.title');
+  // No Sandbox não existe dificuldade nem briefing da fase: os dois botões somem.
+  $('bDiff').style.display = sandboxMode ? 'none' : '';
+  $('bBrief').style.display = sandboxMode ? 'none' : '';
+  if (sandboxMode) return;
   // Selo no checklist: abre o briefing no seletor de dificuldade.
   $('bDiff').innerHTML = `<span>${esc(t('diff.label'))}</span><b class="dtag" data-d="${esc(d.id)}">${esc(tx(d.name))}</b><em>${esc(t('diff.change'))}</em>`;
   $('bDiff').setAttribute('aria-label', t('diff.aria', { d: tx(d.name) }));
@@ -338,7 +347,7 @@ function portHtml(d, p, conn) {
   return `<div class="port ${p.dir}${conn.has(p.id) ? ' on' : ''}" tabindex="0" data-uid="${esc(d.uid)}" data-port="${p.id}" data-type="${p.type}" data-dir="${p.dir}" style="--c:${pt.color}" title="${esc(tx(pt.cable) + ': ' + tx(pt.desc))}"><i></i><span>${esc(tx(p.label))}</span></div>`;
 }
 function render() {
-  const ev = evaluate(CATALOG, S, P); lastEval = ev;
+  const ev = (sandboxMode ? evaluateSandbox(CATALOG, S) : evaluate(CATALOG, S, P)); lastEval = ev;
   board.querySelectorAll('.dev').forEach((el) => el.remove());
   const frag = document.createDocumentFragment();
   for (const d of S.devices) {
@@ -397,16 +406,18 @@ function panel(ev) {
   $('reqBar').setAttribute('aria-valuemax', total); $('reqBar').setAttribute('aria-valuenow', done);
   $('reqs').innerHTML = ev.reqs.map((r, i) => `<li data-i="${i}" class="${r.ok ? 'ok' : ''}"><span class="s"></span><span>${esc(tx(r.label))}</span><span class="d">${esc(engMsg(r.detail || ''))}</span></li>`).join('');
   const b = bill(CATALOG, S);
-  const over = P.budget != null && b.total > P.budget;
-  $('tot').innerHTML = esc(money(b.total)) + (P.budget != null ? ` <small>${esc(t('money.of', { v: money(P.budget) }))}</small>` : '');
+  // No Sandbox não existe verba: mostra só o custo da montagem, sem comparação com a fase.
+  const budget = sandboxMode ? null : P.budget;
+  const over = budget != null && b.total > budget;
+  $('tot').innerHTML = esc(money(b.total)) + (budget != null ? ` <small>${esc(t('money.of', { v: money(budget) }))}</small>` : '');
   $('tot').classList.toggle('over', over);
   const cb = $('costBar');
-  cb.hidden = P.budget == null;
-  if (P.budget != null) {
-    cb.firstElementChild.style.width = Math.min(100, (b.total / P.budget) * 100) + '%';
+  cb.hidden = budget == null;
+  if (budget != null) {
+    cb.firstElementChild.style.width = Math.min(100, (b.total / budget) * 100) + '%';
     cb.classList.toggle('over', over);
-    cb.setAttribute('aria-valuemax', P.budget); cb.setAttribute('aria-valuenow', Math.min(b.total, P.budget));
-    const pr = P.budget - b.total;
+    cb.setAttribute('aria-valuemax', budget); cb.setAttribute('aria-valuenow', Math.min(b.total, budget));
+    const pr = budget - b.total;
     $('profit').textContent = !b.items ? t('money.empty') : pr >= 0 ? t('money.profit', { v: money(pr) }) : t('money.loss', { v: money(-pr) });
     $('profit').classList.toggle('neg', pr < 0);
   } else $('profit').textContent = '';
@@ -419,14 +430,14 @@ function panel(ev) {
 // Resumo do checklist recolhido: trilho vertical (desktop) e texto no botão (celular).
 function railSummary(done, total, cost, over) {
   const n0 = (n) => num(Math.abs(n));
-  const pct = total ? (done / total) * 100 : 0, hasBudget = P.budget != null;
+  const pct = total ? (done / total) * 100 : 0, hasBudget = !sandboxMode && P.budget != null, budget = hasBudget ? P.budget : 0;
   $('railSide').innerHTML = `<div class="rs${total && done === total ? ' done' : ''}"><b>${esc(`${done}/${total}`)}</b><small>${esc(t('rail.items'))}</small></div>`
     + `<span class="vbar"><i style="height:${pct}%"></i></span>`
-    + `<div class="rs${over ? ' over' : ''}"><small>$</small><b>${esc(n0(cost))}</b>${hasBudget ? `<small>${esc(t('money.of', { v: n0(P.budget) }))}</small>` : ''}</div>`
-    + (hasBudget ? `<span class="vbar${over ? ' over' : ''}"><i style="height:${Math.min(100, (cost / P.budget) * 100)}%"></i></span>` : '')
+    + `<div class="rs${over ? ' over' : ''}"><small>$</small><b>${esc(n0(cost))}</b>${hasBudget ? `<small>${esc(t('money.of', { v: n0(budget) }))}</small>` : ''}</div>`
+    + (hasBudget ? `<span class="vbar${over ? ' over' : ''}"><i style="height:${Math.min(100, (cost / budget) * 100)}%"></i></span>` : '')
     + `<span class="vt">${esc(t('rail.checklist'))}</span>`;
   $('tSideSum').innerHTML = `${esc(`${done}/${total}`)} · <span class="${over ? 'over' : ''}">${esc(money(cost))}</span>`;
-  const sum = t(hasBudget ? 'side.sum.budget' : 'side.sum', { done, total, cost: money(cost), budget: hasBudget ? money(P.budget) : '' });
+  const sum = t(hasBudget ? 'side.sum.budget' : 'side.sum', { done, total, cost: money(cost), budget: hasBudget ? money(budget) : '' });
   sideSum = over ? t('side.sum.over', { sum }) : sum;
   labelPane('side');
 }
@@ -470,6 +481,7 @@ function cardUI() {
   $('bCardLbl').textContent = t('card.useN', { n: num(n) });
   b.setAttribute('aria-disabled', String(n <= 0));
   $('cardNote').textContent = t(n > 0 ? 'card.note' : 'card.none');
+  $('bCard').closest('.hcard').hidden = sandboxMode;
 }
 $('bCard').onclick = () => useHelpCard();
 // Destaque temporário do problema. Sobrevive a um render() enquanto não expira.
@@ -496,6 +508,7 @@ function setHint(h) {
 const openPane = (k) => { if (!L[k]) togglePane(k); };
 // Gasta 1 carta (se houver problema) e aponta o primeiro problema: equipamento na bancada, requisito/catálogo ou custo.
 function useHelpCard() {
+  if (sandboxMode) { toast(t('sandbox.noCards')); return; }
   if (cardsOf(C) <= 0) { toast(t('card.none')); return; }
   const p = findProblem(CATALOG, S, P);
   $('result').classList.remove('show');
@@ -513,7 +526,7 @@ function useHelpCard() {
     : p.kind === 'budget' && P.budget != null && cost > P.budget ? t('card.overBudget', { cost: money(cost), budget: money(P.budget) })
     : engMsg(p.msg));
   const behavior = reduceMotion() ? 'auto' : 'smooth';
-  const ev = evaluate(CATALOG, S, P);
+  const ev = (sandboxMode ? evaluateSandbox(CATALOG, S) : evaluate(CATALOG, S, P));
   const reqIdx = ev.reqs.findIndex((q) => !q.ok && p.msg?.startsWith(`${q.label ?? q.id}:`));
   if (p.kind === 'inactive' || p.kind === 'signal') {
     setHint({ uid: p.uid, port: p.port, req: reqIdx >= 0 ? reqIdx : null }); applyHint();
@@ -836,6 +849,7 @@ function setDifficulty(id) {
   if ($('briefVerba')) $('briefVerba').innerHTML = verbaHtml();
 }
 function openBrief(focusDiff) {
+  if (sandboxMode) return;
   const sc = $('briefBody').scrollTop;
   $('briefBody').innerHTML = `<div class="mhd"><p class="cl">${esc(tx(F.client))}</p><h2 id="bT">${esc(tx(F.title))}</h2></div>
   <div class="verba" id="briefVerba" aria-live="polite">${verbaHtml()}</div>
@@ -859,20 +873,23 @@ function bindBrief() {
 $('bBrief').onclick = () => openBrief();
 $('bDiff').onclick = () => openBrief(true);
 $('bReset').onclick = () => {
-  const old = S; S = fresh(); clearTest(); render();
+  const old = S; S = sandboxMode ? freshSandboxState(CATALOG) : fresh(); clearTest(); render();
   toast(t('bench.cleared'), t('act.undo'), () => { S = old; render(); });
 };
 
 /* ---------- teste de transmissão ---------- */
 function clearTest() { if (flowing.size) { flowing = new Set(); } board.querySelectorAll('.dev.air').forEach((el) => el.classList.remove('air')); }
+let testTimer = 0;
 $('bTest').onclick = () => {
-  const ev = evaluate(CATALOG, S, P);
+  const ev = (sandboxMode ? evaluateSandbox(CATALOG, S) : evaluate(CATALOG, S, P));
   flowing = new Set(liveCables(S, ev.air).map((c) => c.id));
   render();
   board.querySelectorAll('.dev').forEach((el) => el.classList.toggle('air', ev.air.has(el.dataset.uid)));
   const net = S.devices.find((d) => d.type === 'local-internet');
   if (net) stage.scrollTo({ left: Math.max(0, net.x - stage.clientWidth + 260), top: Math.max(0, net.y - 40), behavior: 'smooth' });
-  setTimeout(() => showResult(ev), 1400);
+  // O resultado demora 1,4 s: cancela se o jogador sair do Sandbox ou trocar de fase nesse meio-tempo.
+  clearTimeout(testTimer);
+  testTimer = setTimeout(() => (sandboxMode ? showSandboxResult(ev) : showResult(ev)), 1400);
 };
 // Bloco do resultado com os encaixes recusados (recolhível). Aberto quando passou da tolerância.
 function mistBlock(open) {
@@ -957,6 +974,21 @@ function showResult(ev) {
 function bindResult() {
   $('rReport').onclick = () => openReport($('rReport'));
   $('rClose').onclick = () => $('result').classList.remove('show');
+}
+
+// Resultado do Sandbox: o mesmo painel, mas sem estrelas, XP, dinheiro, cartas ou gravação na carreira.
+function showSandboxResult(ev) {
+  const b = bill(CATALOG, S), ok = ev.reqs.every((r) => r.ok);
+  resDraw = () => {
+    $('resBody').innerHTML = `<div class="mhd"><p class="cl">${esc(t('sandbox.title'))}</p><h2 id="rT" class="big${ok ? '' : ' no'}">${esc(t(ok ? 'sandbox.resOk' : 'sandbox.resNo'))}</h2></div>
+    <ul class="why">${ev.reqs.map((r) => `<li class="${r.ok ? 'ok' : ''}">${r.ok ? icon('check', 22) : starIcon(false, 22)}<div><b>${esc(tx(r.label))}</b><span>${esc(r.detail || '')}</span></div></li>`).join('')}</ul>
+    <p class="gain none">${esc(t('sandbox.resNoReward'))}</p>
+    <div class="cmp"><div><span>${esc(t('res.yours'))}</span><b>${esc(money(b.total))}</b><span>${esc(tn('cat.items', b.items))}</span></div></div>
+    <div class="acts"><button class="btn go" id="rClose">${esc(t('act.back'))}</button>${reportBtn()}</div>`;
+    bindResult();
+  };
+  resDraw();
+  showModal('result'); $('rClose').focus();
 }
 
 /* ---------- carreira: partes comuns (modal e tela de fases) ---------- */
@@ -1060,10 +1092,13 @@ function openFases() {
     <h2 style="font-size:28px;margin:0 0 10px">${esc(t('phases.choose'))}</h2>
     <ul class="fgrid">${BRIEFINGS.map(phaseCard).join('')}${UPCOMING.map(soonCard).join('')}</ul>
     <div class="fsim"><div><b>${esc(t('phases.sim'))}</b><span>${esc(t('phases.sim.d'))}</span></div><a class="btn" href="${SIM_URL}" target="_blank" rel="noopener">${esc(t('phases.sim.open'))}</a></div>
+    <div class="fsim sbx"><div><b>${esc(t('sandbox.title'))}</b><span>${esc(t('sandbox.step1'))}</span></div><button class="btn" id="fSandbox" type="button">${esc(t('sandbox.start'))}</button></div>
     ${wipeFoot(chosen ? `<button class="btn" id="fClose">${esc(t('act.back'))}</button>` : '')}`;
   showModal('fases');
   bindWipe(openFases);
   if ($('fClose')) $('fClose').onclick = closeFases;
+  // Celular: o Sandbox não cabe no cabeçalho, então entra por aqui.
+  if ($('fSandbox')) $('fSandbox').onclick = () => { $('fases').classList.remove('show'); sandboxMenu(); };
   langSelect($('langF'));
   if (langFocus) $('langF').focus({ preventScroll: true });
   if (!wasOpen) { $('fasesBody').scrollTop = 0; $('fasesBody').querySelector('.fcard.cur [data-play], [data-play]')?.focus({ preventScroll: true }); }
@@ -1078,13 +1113,34 @@ $('fasesBody').addEventListener('click', (e) => {
   loadPhase(b.dataset.play);
 });
 $('fases').addEventListener('click', (e) => { if (e.target === $('fases')) closeFases(); });
+// Entrada única do Sandbox: o botão do cabeçalho (desktop) e o cartão da tela de fases (celular).
+const sandboxMenu = () => openSandbox({
+  active: sandboxMode,
+  onStart: () => {
+    sandboxBackup = JSON.parse(JSON.stringify({ state: S, seen, difficulty: D }));
+    sandboxMode = true; seen = true;
+    // Retoma a bancada do sandbox salva; sem save (ou save inválido), começa só com os fixos do local.
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem('onair-sandbox-bancada-v1')); } catch {}
+    S = saved?.state?.devices ? saved.state : freshSandboxState(CATALOG);
+    if (!Array.isArray(S.mistakeLog)) S.mistakeLog = [];
+    render(); save(); phaseHeader();
+  },
+  onExit: () => {
+    sandboxMode = false; clearTimeout(testTimer);
+    if (sandboxBackup) { S = sandboxBackup.state; seen = sandboxBackup.seen; D = sandboxBackup.difficulty; applyD(); }
+    sandboxBackup = null; render(); save(); phaseHeader();
+  },
+});
+$('bSandbox').onclick = sandboxMenu;
 $('bFases').onclick = openFases;
 
 // Troca de fase: salva a bancada atual e carrega a da fase escolhida (briefing, verba, checklist, referência).
 function loadPhase(id, { brief = true } = {}) {
   const b = BRIEFINGS.find((x) => x.id === id);
   if (!b || !unlocked(b)) return;
-  if (chosen) save();
+  if (sandboxMode) { sandboxMode = false; sandboxBackup = null; clearTimeout(testTimer); }
+  else if (chosen) save();
   F = b; REF = refBill(F); chosen = true;
   try { localStorage.setItem(PHASE_KEY, F.id); } catch {}
   pending = null; drag = null; wire = null; tempSvg.innerHTML = '';
@@ -1101,7 +1157,7 @@ const REPORT_MAIL = document.querySelector('meta[name="onair-report-mail"]')?.co
 const ISSUE_URL = document.querySelector('meta[name="onair-report-issue"]')?.content.trim() || '';
 // Relatório técnico, sem nada pessoal: fase, nível, bancada, requisitos falhando, erros, idioma, navegador, tela, data.
 function reportText() {
-  const ev = evaluate(CATALOG, S, P), fails = ev.reqs.filter((r) => !r.ok).map((r) => tx(r.label ?? r.id));
+  const ev = (sandboxMode ? evaluateSandbox(CATALOG, S) : evaluate(CATALOG, S, P)), fails = ev.reqs.filter((r) => !r.ok).map((r) => tx(r.label ?? r.id));
   return [t('rep.t.what'), '', '', '', '---', t('rep.t.data'),
     t('rep.t.phase', { v: `${tx(F.title)} (${F.id})` }),
     t('rep.t.level', { v: level() }),
