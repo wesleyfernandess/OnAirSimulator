@@ -10,6 +10,7 @@ export const ROLES = {
   'camera-broadcast': 'Câmera de ombro para ENG/broadcast.',
   'camera-ptz': 'Câmera robótica com pan, tilt e zoom.',
   'camera-pov': 'Câmera compacta para ângulo alternativo.',
+  'ptz-controller': 'Controle (joystick) que move câmeras PTZ pela rede; conta como posição operada.',
   mixer: 'Corta e junta fontes de vídeo; é o centro da house mix.',
   converter: 'Converte tipos de vídeo, como HDMI para SDI ou SDI para HDMI.',
   capture: 'Captura vídeo de uma câmera para dentro do computador.',
