@@ -120,6 +120,7 @@ def remove_cable(p, cid):
     # Clique de verdade num trecho exposto do cabo, como o jogador faria: cabos se cruzam,
     # entao escolhe um ponto do traco onde o proprio cabo e o elemento visivel no topo.
     pt = p.evaluate("""cid=>{const e=document.querySelector(`path[data-cable='${cid}']`);if(!e)return null;
+      e.scrollIntoView({block:'center',inline:'center'});
       const L=e.getTotalLength(),m=e.getScreenCTM();
       for(let f=0.05;f<=0.95;f+=0.05){const q=e.getPointAtLength(L*f);
         const x=q.x*m.a+q.y*m.c+m.e,y=q.x*m.b+q.y*m.d+m.f;const hit=document.elementFromPoint(x,y);
