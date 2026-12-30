@@ -1,0 +1,10 @@
+#boardWrap{position:relative;width:2200px;height:1500px}
+/* A barra fica presa no topo do palco (que rola): continua visível ao rolar a bancada. */
+.zoombar{position:sticky;top:0;left:0;z-index:7;display:inline-flex;align-items:center;gap:4px;padding:4px 8px 4px 0;width:max-content;background:#0d0f12f2;border-radius:0 0 8px 0}
+.zoombar button{min-height:40px;min-width:40px;padding:0 8px;border-radius:8px;border:1px solid #47505c;background:var(--card);color:var(--amb);font:700 14px "Barlow Condensed",sans-serif;cursor:pointer}
+.zoombar button:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.zoombar .zoomlevel{min-width:48px;text-align:center;font:700 12px "Barlow Condensed",sans-serif;color:var(--amb)}
+/* Card selecionado na bancada ("enquadrar seleção"). */
+.dev.sel{outline:3px solid var(--amb);outline-offset:2px;z-index:2}
+.dev .hd:focus-visible{outline:2px solid var(--amb);outline-offset:-2px}
+@media(max-width:640px){.zoombar #bFitSelection{display:none}}
